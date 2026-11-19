@@ -1,0 +1,475 @@
+{
+  "count": 47,
+  "wings": [
+    {
+      "wingSlot": 1,
+      "internalName": "Wing_1",
+      "flyTime": 100,
+      "accRunSpeedOverride": 6.25,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 2,
+      "internalName": "Wing_2",
+      "flyTime": 100,
+      "accRunSpeedOverride": 6.25,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 3,
+      "internalName": "Wing_3",
+      "flyTime": 150,
+      "accRunSpeedOverride": 7.0,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 4,
+      "internalName": "Wing_4",
+      "flyTime": 150,
+      "accRunSpeedOverride": 6.5,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 5,
+      "internalName": "Wing_5",
+      "flyTime": 160,
+      "accRunSpeedOverride": 7.5,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 6,
+      "internalName": "Wing_6",
+      "flyTime": 130,
+      "accRunSpeedOverride": 6.75,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 7,
+      "internalName": "Wing_7",
+      "flyTime": 130,
+      "accRunSpeedOverride": 6.75,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 8,
+      "internalName": "Wing_8",
+      "flyTime": 170,
+      "accRunSpeedOverride": 7.5,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 9,
+      "internalName": "Wing_9",
+      "flyTime": 160,
+      "accRunSpeedOverride": 7.5,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 10,
+      "internalName": "Wing_10",
+      "flyTime": 130,
+      "accRunSpeedOverride": 6.75,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 11,
+      "internalName": "Wing_11",
+      "flyTime": 170,
+      "accRunSpeedOverride": 7.5,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 12,
+      "internalName": "Wing_12",
+      "flyTime": 180,
+      "accRunSpeedOverride": 7.5,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 13,
+      "internalName": "Wing_13",
+      "flyTime": 160,
+      "accRunSpeedOverride": 7.5,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 14,
+      "internalName": "Wing_14",
+      "flyTime": 160,
+      "accRunSpeedOverride": 7.5,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 15,
+      "internalName": "Wing_15",
+      "flyTime": 160,
+      "accRunSpeedOverride": 7.5,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 16,
+      "internalName": "Wing_16",
+      "flyTime": 150,
+      "accRunSpeedOverride": 7.0,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 17,
+      "internalName": "Wing_17",
+      "flyTime": 150,
+      "accRunSpeedOverride": 7.0,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 18,
+      "internalName": "Wing_18",
+      "flyTime": 150,
+      "accRunSpeedOverride": 7.0,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 19,
+      "internalName": "Wing_19",
+      "flyTime": 150,
+      "accRunSpeedOverride": 7.0,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 20,
+      "internalName": "Wing_20",
+      "flyTime": 180,
+      "accRunSpeedOverride": 7.5,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 21,
+      "internalName": "Wing_21",
+      "flyTime": 180,
+      "accRunSpeedOverride": 7.5,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 22,
+      "internalName": "Wing_22",
+      "flyTime": 170,
+      "accRunSpeedOverride": 6.5,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": true,
+      "downHoverSpeedOverride": 10.0,
+      "downHoverAccelerationMult": 10.0
+    },
+    {
+      "wingSlot": 23,
+      "internalName": "Wing_23",
+      "flyTime": 180,
+      "accRunSpeedOverride": 7.5,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 24,
+      "internalName": "Wing_24",
+      "flyTime": 170,
+      "accRunSpeedOverride": 7.5,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 25,
+      "internalName": "Wing_25",
+      "flyTime": 130,
+      "accRunSpeedOverride": 6.75,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 26,
+      "internalName": "Wing_26",
+      "flyTime": 180,
+      "accRunSpeedOverride": 8.0,
+      "accRunAccelerationMult": 2.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 27,
+      "internalName": "Wing_27",
+      "flyTime": 170,
+      "accRunSpeedOverride": 7.5,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 28,
+      "internalName": "Wing_28",
+      "flyTime": 150,
+      "accRunSpeedOverride": 7.0,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 31,
+      "internalName": "Wing_31",
+      "flyTime": 180,
+      "accRunSpeedOverride": 6.5,
+      "accRunAccelerationMult": 1.5,
+      "hasDownHoverStats": true,
+      "downHoverSpeedOverride": 12.0,
+      "downHoverAccelerationMult": 12.0
+    },
+    {
+      "wingSlot": 32,
+      "internalName": "Wing_32",
+      "flyTime": 180,
+      "accRunSpeedOverride": 9.0,
+      "accRunAccelerationMult": 2.5,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 33,
+      "internalName": "Wing_33",
+      "flyTime": 150,
+      "accRunSpeedOverride": 7.0,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 34,
+      "internalName": "Wing_34",
+      "flyTime": 150,
+      "accRunSpeedOverride": 7.0,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 35,
+      "internalName": "Wing_35",
+      "flyTime": 150,
+      "accRunSpeedOverride": 7.0,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 36,
+      "internalName": "Wing_36",
+      "flyTime": 150,
+      "accRunSpeedOverride": 7.0,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 37,
+      "internalName": "Wing_37",
+      "flyTime": 150,
+      "accRunSpeedOverride": 7.0,
+      "accRunAccelerationMult": 2.5,
+      "hasDownHoverStats": true,
+      "downHoverSpeedOverride": 12.0,
+      "downHoverAccelerationMult": 12.0
+    },
+    {
+      "wingSlot": 38,
+      "internalName": "Wing_38",
+      "flyTime": 150,
+      "accRunSpeedOverride": 7.0,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 39,
+      "internalName": "Wing_39",
+      "flyTime": 150,
+      "accRunSpeedOverride": 7.0,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 40,
+      "internalName": "Wing_40",
+      "flyTime": 150,
+      "accRunSpeedOverride": 7.0,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 41,
+      "internalName": "Wing_41",
+      "flyTime": 150,
+      "accRunSpeedOverride": 7.0,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 42,
+      "internalName": "Wing_42",
+      "flyTime": 150,
+      "accRunSpeedOverride": 7.0,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 43,
+      "internalName": "Wing_43",
+      "flyTime": 150,
+      "accRunSpeedOverride": 7.0,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 44,
+      "internalName": "Wing_44",
+      "flyTime": 150,
+      "accRunSpeedOverride": 8.0,
+      "accRunAccelerationMult": 2.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 45,
+      "internalName": "Wing_45",
+      "flyTime": 180,
+      "accRunSpeedOverride": 8.0,
+      "accRunAccelerationMult": 4.5,
+      "hasDownHoverStats": true,
+      "downHoverSpeedOverride": 16.0,
+      "downHoverAccelerationMult": 16.0
+    },
+    {
+      "wingSlot": 46,
+      "internalName": "Wing_46",
+      "flyTime": 25,
+      "accRunSpeedOverride": 3.0,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 47,
+      "internalName": "Wing_47",
+      "flyTime": 150,
+      "accRunSpeedOverride": 7.0,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 50,
+      "internalName": "Wing_50",
+      "flyTime": 150,
+      "accRunSpeedOverride": 7.0,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    },
+    {
+      "wingSlot": 51,
+      "internalName": "Wing_51",
+      "flyTime": 150,
+      "accRunSpeedOverride": 7.0,
+      "accRunAccelerationMult": 1.0,
+      "hasDownHoverStats": false,
+      "downHoverSpeedOverride": -1.0,
+      "downHoverAccelerationMult": 1.0
+    }
+  ]
+}

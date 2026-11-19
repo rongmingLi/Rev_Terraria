@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using TerrariaMod.Combat;
+using TerrariaMod.Core;
 using TerrariaMod.Data;
 using TerrariaMod.ID;
 using TerrariaMod.World;
@@ -40,10 +42,12 @@ namespace TerrariaMod.Player
         private PlayerController2D _player;
         private Camera _camera;
         private GameContentCatalog _catalog;
+        private EnemyManager _enemyMgr;
 
         private LineRenderer _cursorBox;
         private readonly List<HitTileEntry> _hitTiles = new List<HitTileEntry>(16);
         private readonly Stack<SpriteRenderer> _crackPool = new Stack<SpriteRenderer>(16);
+        private readonly HashSet<int> _hitEnemiesThisSwing = new HashSet<int>();
         private Sprite[,] _crackSprites;
         private Transform _crackRoot;
         private float _useCooldown;
@@ -53,8 +57,15 @@ namespace TerrariaMod.Player
         public int HoveredTileX { get; private set; }
         public int HoveredTileY { get; private set; }
         public bool IsHoverInRange { get; private set; }
+        public bool SmartCursorEnabled { get; private set; }
 
-        public void Initialize(WorldMap world, TerrariaWorldController worldCtrl, InventoryModel inventory, PlayerController2D player, Camera cam, GameContentCatalog catalog = null)
+        public event System.Action<WorldChest> ChestOpened;
+        public event System.Action<TownNpcEntity> TownNpcInteracted;
+
+        public void SetSmartCursor(bool enabled) => SmartCursorEnabled = enabled;
+        public void ToggleSmartCursor() => SmartCursorEnabled = !SmartCursorEnabled;
+
+        public void Initialize(WorldMap world, TerrariaWorldController worldCtrl, InventoryModel inventory, PlayerController2D player, Camera cam, GameContentCatalog catalog = null, EnemyManager enemyMgr = null)
         {
             _world = world;
             _worldCtrl = worldCtrl;
@@ -62,6 +73,7 @@ namespace TerrariaMod.Player
             _player = player;
             _camera = cam;
             _catalog = catalog;
+            _enemyMgr = enemyMgr;
             _isPrimaryPressed = false;
             _wasFocused = Application.isFocused;
             ClearAllHitTiles();
@@ -113,17 +125,457 @@ namespace TerrariaMod.Player
                 _isPrimaryPressed = true;
             }
 
+            if (Input.GetKeyDown(KeyCode.LeftControl) || Input.GetKeyDown(KeyCode.RightControl))
+                ToggleSmartCursor();
+
             UpdateCursor(pointerValid, screen);
 
-            if (!overUI && IsHoverInRange && (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.E)))
+            if (!overUI && Input.GetMouseButtonDown(1) && IsHoverInRange)
             {
-                if (TryToggleDoor(HoveredTileX, HoveredTileY))
+                if (TryInteractTownNpc(pointerValid, screen) || TryOpenChest(HoveredTileX, HoveredTileY) || TryToggleDoor(HoveredTileX, HoveredTileY))
+                    return;
+            }
+            if (Input.GetKeyDown(KeyCode.E))
+            {
+                if (TryInteractTownNpc(false, screen))
+                    return;
+                if (IsHoverInRange && (TryOpenChest(HoveredTileX, HoveredTileY) || TryToggleDoor(HoveredTileX, HoveredTileY)))
+                    return;
+                if (TryInteractNearby())
                     return;
             }
 
-            if (_isPrimaryPressed && !overUI && IsHoverInRange && _useCooldown <= 0f)
+            if (Input.GetKeyDown(KeyCode.H))
+                TryQuickHeal();
+            if (Input.GetKeyDown(KeyCode.J))
+                TryQuickMana();
+            if (Input.GetKeyDown(KeyCode.B))
+                TryQuickBuff();
+            if (Input.GetKeyDown(KeyCode.R))
+                TryQuickMount();
+
+            if (Input.GetKeyDown(KeyCode.F) && pointerValid)
             {
-                PerformActionAt(HoveredTileX, HoveredTileY);
+                Vector3 gWp = _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z));
+                _player.FireGrapple(gWp);
+            }
+
+            if (_player.IsSwinging)
+                CheckMeleeHits();
+
+            if (_isPrimaryPressed && !overUI && _useCooldown <= 0f)
+            {
+                var def = _inventory.GetSelectedItemDef();
+                bool isWeapon = def != null && (def.useAmmo > 0 || def.shoot > 0 || (def.damage > 0 && def.pick <= 0 && def.axe <= 0 && def.hammer <= 0));
+                bool isConsumableOrUtility = def != null && !isWeapon && def.pick <= 0 && def.axe <= 0 && def.hammer <= 0 &&
+                                             def.createTile < 0 && def.createWall <= 0 &&
+                                             (def.healLife > 0 || def.healMana > 0 || def.buffType > 0 || def.mountType >= 0 || IsUtilityUseItem(def.id));
+                if (isWeapon)
+                    PerformWeaponAttack(def, pointerValid, screen);
+                else if (isConsumableOrUtility)
+                    TryUseConsumableItem(def);
+                else if (IsHoverInRange)
+                    PerformActionAt(HoveredTileX, HoveredTileY);
+            }
+        }
+
+        private static bool IsUtilityUseItem(int itemId)
+        {
+            return itemId == ItemID.LifeCrystal ||
+                   itemId == ItemID.ManaCrystal ||
+                   itemId == ItemID.MagicMirror ||
+                   itemId == ItemID.IceMirror ||
+                   itemId == ItemID.RecallPotion ||
+                   itemId == ItemID.SuspiciousLookingEye ||
+                   itemId == ItemID.SlimeCrown ||
+                   itemId == ItemID.WormFood ||
+                   itemId == ItemID.BloodySpine ||
+                   itemId == ItemID.Abeemination ||
+                   itemId == ItemID.MechanicalEye ||
+                   itemId == ItemID.MechanicalWorm ||
+                   itemId == ItemID.MechanicalSkull;
+        }
+
+        private static int GetBossIdForSummonItem(int itemId)
+        {
+            switch (itemId)
+            {
+                case ItemID.SuspiciousLookingEye: return NPCID.EyeofCthulhu;
+                case ItemID.SlimeCrown: return NPCID.KingSlime;
+                case ItemID.WormFood: return NPCID.EaterofWorldsHead;
+                case ItemID.BloodySpine: return NPCID.BrainofCthulhu;
+                case ItemID.Abeemination: return NPCID.QueenBee;
+                case ItemID.MechanicalEye: return NPCID.Retinazer;
+                case ItemID.MechanicalWorm: return NPCID.TheDestroyer;
+                case ItemID.MechanicalSkull: return NPCID.SkeletronPrime;
+                default: return 0;
+            }
+        }
+
+        private void TryUseConsumableItem(ItemDefinition def)
+        {
+            float animSec = GetItemSeconds(def.useAnimation > 0 ? def.useAnimation : def.useTime, 0.3f);
+            _useCooldown = animSec;
+
+            int bossId = GetBossIdForSummonItem(def.id);
+            if (bossId > 0)
+            {
+                if (_enemyMgr != null && _enemyMgr.TrySummonBoss(bossId))
+                {
+                    _inventory.ConsumeSelected(1);
+                    _player.TriggerSwing(animSec, 4);
+                }
+                return;
+            }
+            if (def.id == ItemID.LifeCrystal)
+            {
+                if (_player.TryUseLifeCrystal())
+                {
+                    _inventory.ConsumeSelected(1);
+                    _player.TriggerSwing(animSec, def.useStyle > 0 ? def.useStyle : 4);
+                }
+                return;
+            }
+            if (def.id == ItemID.ManaCrystal)
+            {
+                if (_player.TryUseManaCrystal())
+                {
+                    _inventory.ConsumeSelected(1);
+                    _player.TriggerSwing(animSec, def.useStyle > 0 ? def.useStyle : 4);
+                }
+                return;
+            }
+            if (def.id == ItemID.MagicMirror || def.id == ItemID.IceMirror)
+            {
+                _player.RecallToSpawn();
+                _player.TriggerSwing(animSec, 4);
+                return;
+            }
+            if (def.id == ItemID.RecallPotion)
+            {
+                if (_inventory.ConsumeSelected(1))
+                {
+                    _player.RecallToSpawn();
+                    _player.TriggerSwing(animSec, 2);
+                }
+                return;
+            }
+            if (def.healLife > 0)
+            {
+                if (_player.TryHealLife(def.healLife, def.potion))
+                {
+                    if (def.consumable) _inventory.ConsumeSelected(1);
+                    _player.TriggerSwing(animSec, def.useStyle > 0 ? def.useStyle : 2);
+                }
+                return;
+            }
+            if (def.healMana > 0)
+            {
+                if (_player.TryHealMana(def.healMana))
+                {
+                    if (def.consumable) _inventory.ConsumeSelected(1);
+                    _player.TriggerSwing(animSec, def.useStyle > 0 ? def.useStyle : 2);
+                }
+                return;
+            }
+            if (def.mountType >= 0)
+            {
+                _player.ToggleMount(def.mountType);
+                _player.TriggerSwing(animSec, def.useStyle > 0 ? def.useStyle : 4);
+                return;
+            }
+            if (def.buffType > 0)
+            {
+                var mount = PlayerController2D.FindMountByBuff(def.buffType);
+                if (mount != null)
+                {
+                    _player.ToggleMount(mount.id);
+                    _player.TriggerSwing(animSec, def.useStyle > 0 ? def.useStyle : 4);
+                    return;
+                }
+                if (def.consumable)
+                {
+                    float sec = def.buffTime > 0 ? def.buffTime / 60f : 180f;
+                    _player.AddBuff(def.buffType, sec);
+                    _inventory.ConsumeSelected(1);
+                    _player.TriggerSwing(animSec, def.useStyle > 0 ? def.useStyle : 2);
+                    return;
+                }
+                // Non-consumable pet / light pet item
+                _player.AddBuff(def.buffType, 3600f);
+                _player.TriggerSwing(animSec, def.useStyle > 0 ? def.useStyle : 4);
+            }
+        }
+
+        private void TryQuickMana()
+        {
+            if (_inventory == null || _player == null || _player.SaveData == null) return;
+            if (_player.SaveData.StatMana >= _player.GetEffectiveMaxMana()) return;
+
+            for (int i = 0; i < InventoryModel.MainSlotCount; i++)
+            {
+                var slot = _inventory.GetSlot(i);
+                if (slot.IsEmpty) continue;
+                var def = _inventory.GetItemDef(slot.itemId);
+                if (def == null || def.healMana <= 0) continue;
+                if (_player.TryHealMana(def.healMana))
+                {
+                    if (def.consumable) _inventory.ConsumeItem(def.id, 1);
+                    return;
+                }
+            }
+        }
+
+        private void TryQuickBuff()
+        {
+            if (_inventory == null || _player == null) return;
+            for (int i = 0; i < InventoryModel.MainSlotCount; i++)
+            {
+                var slot = _inventory.GetSlot(i);
+                if (slot.IsEmpty) continue;
+                var def = _inventory.GetItemDef(slot.itemId);
+                if (def == null || !def.consumable || def.buffType <= 0) continue;
+                if (def.healLife > 0 || def.healMana > 0) continue;
+                if (_player.HasBuff(def.buffType)) continue;
+                if (PlayerController2D.IsDebuff(def.buffType)) continue;
+
+                float sec = def.buffTime > 0 ? def.buffTime / 60f : 180f;
+                _player.AddBuff(def.buffType, sec);
+                _inventory.ConsumeItem(def.id, 1);
+            }
+        }
+
+        private void TryQuickMount()
+        {
+            if (_player == null) return;
+            if (_player.IsMounted)
+            {
+                _player.Dismount();
+                return;
+            }
+            if (_inventory == null) return;
+            for (int i = 0; i < InventoryModel.MainSlotCount; i++)
+            {
+                var slot = _inventory.GetSlot(i);
+                if (slot.IsEmpty) continue;
+                var def = _inventory.GetItemDef(slot.itemId);
+                if (def == null) continue;
+                if (def.mountType >= 0)
+                {
+                    _player.ToggleMount(def.mountType);
+                    return;
+                }
+                if (def.buffType > 0)
+                {
+                    var mount = PlayerController2D.FindMountByBuff(def.buffType);
+                    if (mount != null)
+                    {
+                        _player.ToggleMount(mount.id);
+                        return;
+                    }
+                }
+            }
+        }
+
+        private void TryQuickHeal()
+        {
+            if (_inventory == null || _player == null || _player.SaveData == null) return;
+            if (_player.SaveData.StatLife >= _player.SaveData.StatLifeMax) return;
+
+            int bestItemId = 0;
+            int bestHeal = 0;
+            bool bestPotion = false;
+            for (int i = 0; i < InventoryModel.MainSlotCount; i++)
+            {
+                var slot = _inventory.GetSlot(i);
+                if (slot.IsEmpty) continue;
+                var def = _inventory.GetItemDef(slot.itemId);
+                if (def == null || def.healLife <= 0) continue;
+                if (def.potion && _player.PotionDelay > 0f) continue;
+
+                if (def.healLife > bestHeal)
+                {
+                    bestHeal = def.healLife;
+                    bestItemId = def.id;
+                    bestPotion = def.potion;
+                }
+            }
+
+            if (bestItemId > 0 && _player.TryHealLife(bestHeal, bestPotion))
+                _inventory.ConsumeItem(bestItemId, 1);
+        }
+
+        private void PerformWeaponAttack(ItemDefinition def, bool pointerValid, Vector3 screen)
+        {
+            Vector3 wp = pointerValid
+                ? _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z))
+                : new Vector3(_player.Center.x + _player.Facing * 4f, _player.Center.y, 0f);
+
+            float dx = wp.x - _player.Center.x;
+            if (Mathf.Abs(dx) > 0.1f)
+                _player.SetFacing(dx > 0f ? 1 : -1);
+
+            var selSlot = _inventory != null ? _inventory.SelectedSlot : default(InventorySlot);
+            byte prefix = selSlot.prefix;
+            int rawAnim = def.useAnimation > 0 ? def.useAnimation : def.useTime;
+            int rawUse = def.useTime > 0 ? def.useTime : def.useAnimation;
+            int effAnimTicks = PrefixUtility.GetEffectiveUseTime(rawAnim, prefix);
+            int effUseTicks = PrefixUtility.GetEffectiveUseTime(rawUse, prefix);
+            float meleeSpdMult = (def.melee && def.useAmmo <= 0) ? _player.GetMeleeSpeedMultiplier() : 1f;
+            float animSec = GetItemSeconds(effAnimTicks, 0.28f) / Mathf.Max(0.25f, meleeSpdMult);
+            float useSec = GetItemSeconds(effUseTicks, animSec) / Mathf.Max(0.25f, meleeSpdMult);
+            _useCooldown = def.useAmmo > 0 ? useSec : animSec;
+            _hitEnemiesThisSwing.Clear();
+            float aimDeg = ComputeAimAngleDeg(wp);
+            _player.TriggerSwing(animSec, def.useStyle, aimDeg, def.useAmmo > 0);
+
+            int baseManaCost = PrefixUtility.GetEffectiveMana(def, prefix);
+            int manaCost = baseManaCost > 0 ? Mathf.Max(1, Mathf.RoundToInt(baseManaCost * _player.GetManaCostMultiplier())) : 0;
+            if (manaCost > 0 && _player.SaveData != null)
+            {
+                if (_player.SaveData.StatMana < manaCost && _player.HasManaFlower)
+                    TryQuickMana();
+                if (_player.SaveData.StatMana < manaCost)
+                    return;
+                _player.SaveData.StatMana -= manaCost;
+            }
+
+            Vector2 aimDir = ((Vector2)wp - _player.Center).normalized;
+            if (aimDir.sqrMagnitude < 0.01f) aimDir = new Vector2(_player.Facing, 0f);
+            int critChance = PrefixUtility.GetEffectiveCrit(def, prefix) + _player.GetBonusCrit();
+
+            if (def.useAmmo > 0)
+            {
+                if (_inventory.FindAndConsumeAmmo(def.useAmmo, out var ammoDef))
+                {
+                    SoundManager.PlayBow();
+                    bool isBow = def.useAmmo == ItemID.WoodenArrow;
+                    float baseShootSpd = PrefixUtility.GetEffectiveShootSpeed(def, prefix);
+                    float speed = (baseShootSpd > 0f ? baseShootSpd : 6.5f) * 3.2f * (isBow && _player.HasBuff(BuffID.Archery) ? 1.2f : 1f);
+                    int baseWeaponDmg = PrefixUtility.GetEffectiveDamage(def, prefix);
+                    int totalDmg = Mathf.Max(1, Mathf.RoundToInt((baseWeaponDmg + (ammoDef != null ? ammoDef.damage : 0)) * _player.GetDamageMultiplier(isBow)));
+                    float totalKb = PrefixUtility.GetEffectiveKnockBack(def, prefix) + (ammoDef != null ? ammoDef.knockBack : 0f);
+                    int projId = (ammoDef != null && ammoDef.shoot > 0) ? ammoDef.shoot : (def.shoot > 0 ? def.shoot : ProjectileID.WoodenArrowFriendly);
+
+                    var projGo = new GameObject($"Projectile_{projId}");
+                    var proj = projGo.AddComponent<ProjectileEntity>();
+                    Sprite projSp = _enemyMgr != null ? _enemyMgr.GetProjectileSprite(projId) : null;
+                    proj.InitializeFromDef(projId, _world, _worldCtrl, _player, projSp, _player.Center + aimDir * 0.8f, aimDir * speed, totalDmg, totalKb, critChance, ammoDef != null ? ammoDef.id : 0, forceFriendly: true);
+                }
+            }
+            else if (def.shoot > 0)
+            {
+                SoundManager.PlaySwing();
+                float baseShootSpd = PrefixUtility.GetEffectiveShootSpeed(def, prefix);
+                float speed = (baseShootSpd > 0f ? baseShootSpd : 9f) * 2.8f;
+                int totalDmg = Mathf.Max(1, Mathf.RoundToInt(PrefixUtility.GetEffectiveDamage(def, prefix) * _player.GetDamageMultiplier()));
+                float totalKb = PrefixUtility.GetEffectiveKnockBack(def, prefix);
+
+                var projGo = new GameObject($"Projectile_{def.shoot}");
+                var proj = projGo.AddComponent<ProjectileEntity>();
+                Sprite projSp = _enemyMgr != null ? _enemyMgr.GetProjectileSprite(def.shoot) : null;
+                proj.InitializeFromDef(def.shoot, _world, _worldCtrl, _player, projSp, _player.Center + aimDir * 0.8f, aimDir * speed, totalDmg, totalKb, critChance, 0, forceFriendly: true);
+                if (def.consumable)
+                    _inventory.ConsumeSelected(1);
+            }
+            else
+            {
+                SoundManager.PlaySwing();
+            }
+        }
+
+        private void CheckMeleeHits()
+        {
+            var def = _inventory != null ? _inventory.GetSelectedItemDef() : null;
+            if (def == null || def.damage <= 0 || def.noMelee || def.useAmmo > 0) return;
+            byte prefix = _inventory.SelectedSlot.prefix;
+
+            float range = 2.8f * Mathf.Max(0.85f, PrefixUtility.GetEffectiveScale(def, prefix));
+            float t = _player.SwingProgress;
+            float cx = _player.Center.x;
+            float feetY = _player.transform.position.y;
+            int f = _player.Facing;
+
+            // Vanilla ItemCheck_GetMeleeHitbox: thrust (shortsword) vs 3-phase swing arc
+            float xA, xB, minY, maxY;
+            if (def.useStyle == 3 || def.useStyle == 13)
+            {
+                float thrustExt = (1f - Mathf.Abs(t * 2f - 1f)) * (range * 0.72f);
+                xA = cx;
+                xB = cx + f * (0.6f + thrustExt);
+                minY = feetY + 0.65f;
+                maxY = feetY + PlayerController2D.Height - 0.35f;
+            }
+            else if (t < 0.33f)
+            {
+                xA = cx - f * (range * 0.45f);
+                xB = cx + f * (range * 0.45f);
+                minY = feetY + 0.8f;
+                maxY = feetY + PlayerController2D.Height + 1.25f;
+            }
+            else if (t < 0.66f)
+            {
+                xA = cx - f * 0.35f;
+                xB = cx + f * range;
+                minY = feetY + 0.4f;
+                maxY = feetY + PlayerController2D.Height + 1.15f;
+            }
+            else
+            {
+                xA = cx - f * 0.35f;
+                xB = cx + f * range;
+                minY = feetY - 0.25f;
+                maxY = feetY + PlayerController2D.Height + 0.4f;
+            }
+
+            float minX = Mathf.Min(xA, xB);
+            float maxX = Mathf.Max(xA, xB);
+
+            // Cut tall grass / plants inside melee swing arc (vanilla CutTiles)
+            if (_world != null)
+            {
+                int tMinX = WorldMap.WorldToTileX(minX);
+                int tMaxX = WorldMap.WorldToTileX(maxX);
+                int tMinY = WorldMap.WorldToTileY(maxY);
+                int tMaxY = WorldMap.WorldToTileY(minY);
+                for (int ty = tMinY; ty <= tMaxY; ty++)
+                {
+                    for (int tx = tMinX; tx <= tMaxX; tx++)
+                    {
+                        if (_world.InBounds(tx, ty) && _world.IsActive(tx, ty) && TileRules.IsCuttablePlant(_world.GetTileType(tx, ty)))
+                        {
+                            ushort pType = _world.GetTileType(tx, ty);
+                            _world.ClearTile(tx, ty);
+                            TileFraming.FrameNeighborhood(_world, tx, ty);
+                            DustManager.SpawnTileDust(tx, ty, pType, 5);
+                        }
+                    }
+                }
+            }
+
+            for (int i = EnemyEntity.ActiveEnemies.Count - 1; i >= 0; i--)
+            {
+                var enemy = EnemyEntity.ActiveEnemies[i];
+                if (enemy == null || !enemy.IsAlive) continue;
+                if (_hitEnemiesThisSwing.Contains(enemy.EntityId)) continue;
+
+                Vector2 ec = enemy.Center;
+                float eMinX = ec.x - enemy.HalfWidth;
+                float eMaxX = ec.x + enemy.HalfWidth;
+                float eMinY = enemy.transform.position.y;
+                float eMaxY = enemy.transform.position.y + enemy.Height;
+
+                if (eMaxX >= minX && eMinX <= maxX && eMaxY >= minY && eMinY <= maxY)
+                {
+                    _hitEnemiesThisSwing.Add(enemy.EntityId);
+                    int critChance = PrefixUtility.GetEffectiveCrit(def, prefix) + _player.GetBonusCrit();
+                    bool isCrit = Random.value < Mathf.Clamp01(critChance * 0.01f);
+                    int effBaseDmg = PrefixUtility.GetEffectiveDamage(def, prefix);
+                    float dmgWithMult = effBaseDmg * _player.GetDamageMultiplier();
+                    int finalDmg = Mathf.Max(1, Mathf.RoundToInt(dmgWithMult * Random.Range(0.85f, 1.15f))) * (isCrit ? 2 : 1);
+                    float kbDir = ec.x >= _player.Center.x ? 1f : -1f;
+                    enemy.TakeDamage(finalDmg, kbDir, PrefixUtility.GetEffectiveKnockBack(def, prefix), isCrit);
+                }
             }
         }
 
@@ -139,27 +591,40 @@ namespace TerrariaMod.Player
 
             Vector3 wp = _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z));
 
-            HoveredTileX = WorldMap.WorldToTileX(wp.x);
-            HoveredTileY = WorldMap.WorldToTileY(wp.y);
+            int rawX = WorldMap.WorldToTileX(wp.x);
+            int rawY = WorldMap.WorldToTileY(wp.y);
 
             Vector2 pc = _player.Center;
             int ptx = WorldMap.WorldToTileX(pc.x);
             int pty = WorldMap.WorldToTileY(pc.y);
 
-            int boost = _inventory != null ? (_inventory.GetSelectedItemDef()?.tileBoost ?? 0) : 0;
+            var def = _inventory != null ? _inventory.GetSelectedItemDef() : null;
+            int boost = def != null ? def.tileBoost : 0;
             int rx = Mathf.Max(1, tileReachX + boost);
             int ry = Mathf.Max(1, tileReachY + boost);
 
-            IsHoverInRange =
-                _world.InBounds(HoveredTileX, HoveredTileY) &&
-                Mathf.Abs(HoveredTileX - ptx) <= rx &&
-                Mathf.Abs(HoveredTileY - pty) <= ry;
+            bool showSmartBox = false;
+            if (SmartCursorEnabled && def != null && TryFindSmartCursorTarget(def, wp, pc, ptx, pty, rx, ry, out int smartX, out int smartY))
+            {
+                HoveredTileX = smartX;
+                HoveredTileY = smartY;
+                IsHoverInRange = true;
+                showSmartBox = true;
+            }
+            else
+            {
+                HoveredTileX = rawX;
+                HoveredTileY = rawY;
+                IsHoverInRange =
+                    _world.InBounds(rawX, rawY) &&
+                    Mathf.Abs(rawX - ptx) <= rx &&
+                    Mathf.Abs(rawY - pty) <= ry;
+            }
 
             if (_cursorBox != null)
             {
-                bool show = _world.InBounds(HoveredTileX, HoveredTileY);
-                _cursorBox.enabled = show;
-                if (show)
+                _cursorBox.enabled = showSmartBox;
+                if (showSmartBox)
                 {
                     float x0 = HoveredTileX;
                     float y0 = -HoveredTileY - 1f;
@@ -168,11 +633,184 @@ namespace TerrariaMod.Player
                     _cursorBox.SetPosition(2, new Vector3(x0 + 1f, y0 + 1f, -0.3f));
                     _cursorBox.SetPosition(3, new Vector3(x0, y0 + 1f, -0.3f));
 
-                    Color col = IsHoverInRange ? new Color(1f, 0.85f, 0.25f, 0.9f) : new Color(0.9f, 0.35f, 0.35f, 0.45f);
+                    Color col = new Color(1f, 0.85f, 0.25f, 0.95f);
                     _cursorBox.startColor = col;
                     _cursorBox.endColor = col;
                 }
             }
+        }
+
+        private bool TryFindSmartCursorTarget(
+            ItemDefinition def, Vector3 wp, Vector2 playerCenter,
+            int ptx, int pty, int rx, int ry,
+            out int bestX, out int bestY)
+        {
+            bestX = 0;
+            bestY = 0;
+
+            bool wantPlace = touchModeOverride == InteractionToolMode.Place ||
+                             (touchModeOverride == InteractionToolMode.Auto && (def.createTile >= 0 || def.createWall > 0) && def.pick <= 0 && def.axe <= 0 && def.hammer <= 0);
+
+            Vector2 dir = ((Vector2)wp - playerCenter);
+            float dirLen = dir.magnitude;
+            if (dirLen < 0.05f) dir = new Vector2(_player.Facing, 0f);
+            else dir /= dirLen;
+
+            int minX = Mathf.Max(0, ptx - rx);
+            int maxX = Mathf.Min(_world.Width - 1, ptx + rx);
+            int minY = Mathf.Max(0, pty - ry);
+            int maxY = Mathf.Min(_world.Height - 1, pty + ry);
+
+            float bestScore = float.MaxValue;
+            bool found = false;
+
+            if (!wantPlace && def.pick > 0)
+            {
+                bool horizontalTunnel = Mathf.Abs(dir.x) > 0.6f && Mathf.Abs(dir.y) < 0.55f;
+                for (int y = minY; y <= maxY; y++)
+                {
+                    for (int x = minX; x <= maxX; x++)
+                    {
+                        if (!_world.IsActive(x, y)) continue;
+                        ushort t = _world.GetTileType(x, y);
+                        if (t == TileID.Trees || t == TileID.PalmTree) continue;
+                        if (def.pick < TileRules.GetRequiredPickPower(t) || !TileRules.CanKillTile(_world, x, y)) continue;
+
+                        float score = ScoreAlongRay(x, y, playerCenter, wp, dir);
+                        if (score >= 1e6f) continue;
+                        if (IsOreTile(t)) score -= 1.25f;
+                        if (horizontalTunnel && y >= pty - 1 && y <= pty + 1) score -= 0.75f;
+                        if (score < bestScore) { bestScore = score; bestX = x; bestY = y; found = true; }
+                    }
+                }
+                return found;
+            }
+
+            if (!wantPlace && def.axe > 0)
+            {
+                for (int y = minY; y <= maxY; y++)
+                {
+                    for (int x = minX; x <= maxX; x++)
+                    {
+                        if (!_world.IsActive(x, y)) continue;
+                        ushort t = _world.GetTileType(x, y);
+                        if (t != TileID.Trees && t != TileID.PalmTree) continue;
+                        if (!TileRules.CanKillTile(_world, x, y)) continue;
+
+                        float score = Vector2.SqrMagnitude(new Vector2(WorldMap.TileToWorldX(x), WorldMap.TileToWorldY(y)) - (Vector2)wp);
+                        if (score < bestScore) { bestScore = score; bestX = x; bestY = y; found = true; }
+                    }
+                }
+                return found;
+            }
+
+            if (!wantPlace && def.hammer > 0)
+            {
+                for (int y = minY; y <= maxY; y++)
+                {
+                    for (int x = minX; x <= maxX; x++)
+                    {
+                        if (_world.GetWallType(x, y) == 0 || !HasOpenWallEdge(x, y)) continue;
+                        float score = Vector2.SqrMagnitude(new Vector2(WorldMap.TileToWorldX(x), WorldMap.TileToWorldY(y)) - (Vector2)wp);
+                        if (score < bestScore) { bestScore = score; bestX = x; bestY = y; found = true; }
+                    }
+                }
+                return found;
+            }
+
+            if (wantPlace && def.createTile >= 0)
+            {
+                ushort tileId = (ushort)def.createTile;
+                if (tileId == TileID.ClosedDoor)
+                {
+                    for (int y = minY; y <= maxY; y++)
+                    {
+                        for (int x = minX; x <= maxX; x++)
+                        {
+                            if (!TryResolveDoorPlacement(x, y, out int doorStartY)) continue;
+                            float score = Vector2.SqrMagnitude(new Vector2(WorldMap.TileToWorldX(x), WorldMap.TileToWorldY(doorStartY + 1)) - (Vector2)wp);
+                            if (score < bestScore) { bestScore = score; bestX = x; bestY = doorStartY + 1; found = true; }
+                        }
+                    }
+                    return found;
+                }
+
+                if (TileRules.GetMultiTileSize(tileId, out _, out _, out _, out _))
+                    return false;
+
+                bool isTorch = tileId == TileID.Torches;
+                bool isSolid = TileRules.IsSolidForFraming(tileId) && tileId != TileID.Platforms;
+                for (int y = minY; y <= maxY; y++)
+                {
+                    for (int x = minX; x <= maxX; x++)
+                    {
+                        bool canReplace = _world.IsActive(x, y) && TileRules.IsCuttablePlant(_world.GetTileType(x, y));
+                        if (_world.IsActive(x, y) && !canReplace) continue;
+                        if (isTorch && !TileRules.IsWaterSafeTorchStyle(def.placeStyle) && _world.Liquid[_world.Index(x, y)] >= 32) continue;
+                        if (isTorch ? !HasTorchAnchor(x, y) : !HasAnchorNeighbor(x, y)) continue;
+                        if (isSolid && OverlapsPlayer(x, y)) continue;
+                        if (isTorch && HasNearbyTorch(x, y, 5)) continue;
+
+                        float score = Vector2.SqrMagnitude(new Vector2(WorldMap.TileToWorldX(x), WorldMap.TileToWorldY(y)) - (Vector2)wp);
+                        if (score < bestScore) { bestScore = score; bestX = x; bestY = y; found = true; }
+                    }
+                }
+                return found;
+            }
+
+            if (wantPlace && def.createWall > 0)
+            {
+                for (int y = minY; y <= maxY; y++)
+                {
+                    for (int x = minX; x <= maxX; x++)
+                    {
+                        if (_world.GetWallType(x, y) == def.createWall || !HasAnchorNeighbor(x, y)) continue;
+                        float score = Vector2.SqrMagnitude(new Vector2(WorldMap.TileToWorldX(x), WorldMap.TileToWorldY(y)) - (Vector2)wp);
+                        if (score < bestScore) { bestScore = score; bestX = x; bestY = y; found = true; }
+                    }
+                }
+                return found;
+            }
+
+            return false;
+        }
+
+        private static float ScoreAlongRay(int tx, int ty, Vector2 origin, Vector3 wp, Vector2 dir)
+        {
+            Vector2 center = new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty));
+            Vector2 rel = center - origin;
+            float proj = Vector2.Dot(rel, dir);
+            if (proj < -0.25f) return 1e6f;
+            float perp = Mathf.Abs(rel.x * dir.y - rel.y * dir.x);
+            float mouseDist = Vector2.Distance(center, wp);
+            return perp * 1.8f + proj * 0.45f + mouseDist * 0.35f;
+        }
+
+        private static bool IsOreTile(ushort t)
+        {
+            return t == TileID.Copper || t == TileID.Iron || t == TileID.Silver || t == TileID.Gold ||
+                   t == TileID.Demonite || t == TileID.Crimtane || t == TileID.Meteorite;
+        }
+
+        private bool HasTorchAnchor(int tx, int ty)
+        {
+            return _world.GetWallType(tx, ty) > 0 ||
+                   TileRules.IsSolid(_world, tx, ty + 1) ||
+                   TileRules.IsSolid(_world, tx - 1, ty) ||
+                   TileRules.IsSolid(_world, tx + 1, ty);
+        }
+
+        private bool HasNearbyTorch(int tx, int ty, int radius)
+        {
+            int x0 = Mathf.Max(0, tx - radius);
+            int x1 = Mathf.Min(_world.Width - 1, tx + radius);
+            int y0 = Mathf.Max(0, ty - radius);
+            int y1 = Mathf.Min(_world.Height - 1, ty + radius);
+            for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++)
+                    if (_world.IsActive(x, y) && _world.GetTileType(x, y) == TileID.Torches)
+                        return true;
+            return false;
         }
 
         public void PerformActionAt(int tx, int ty)
@@ -185,9 +823,15 @@ namespace TerrariaMod.Player
             if (Mathf.Abs(dx) > 0.25f)
                 _player.SetFacing(dx > 0f ? 1 : -1);
 
-            float swingSec = def.useTime > 0 ? Mathf.Clamp(def.useTime / 60f, 0.1f, 0.45f) : 0.25f;
-            _useCooldown = swingSec;
-            _player.TriggerSwing(swingSec);
+            float useSec = GetItemSeconds(def.useTime > 0 ? def.useTime : def.useAnimation, 0.25f);
+            float animSec = GetItemSeconds(def.useAnimation > 0 ? def.useAnimation : def.useTime, useSec);
+            _useCooldown = useSec;
+            if (!_player.IsSwinging)
+            {
+                _hitEnemiesThisSwing.Clear();
+                Vector2 targetWorld = new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty));
+                _player.TriggerSwing(animSec, def.useStyle, ComputeAimAngleDeg(targetWorld));
+            }
 
             bool wantPlace = touchModeOverride == InteractionToolMode.Place ||
                              (touchModeOverride == InteractionToolMode.Auto && (def.createTile >= 0 || def.createWall > 0) && def.pick <= 0 && def.axe <= 0 && def.hammer <= 0);
@@ -204,7 +848,24 @@ namespace TerrariaMod.Player
             }
             else if (def.hammer > 0)
             {
-                TryMineWall(def, tx, ty);
+                if (_world.IsActive(tx, ty))
+                {
+                    ushort ht = _world.GetTileType(tx, ty);
+                    if (TileRules.IsHammerTile(ht))
+                        TryMineTile(def, tx, ty);
+                    else if (TileRules.IsSolid(_world, tx, ty))
+                    {
+                        _world.CycleTileShape(tx, ty);
+                        SoundManager.PlayDig(true);
+                        DustManager.SpawnTileDust(tx, ty, ht, 4);
+                    }
+                    else
+                        TryMineWall(def, tx, ty);
+                }
+                else
+                {
+                    TryMineWall(def, tx, ty);
+                }
             }
         }
 
@@ -213,14 +874,22 @@ namespace TerrariaMod.Player
             if (!TileRules.CanKillTile(_world, tx, ty)) return;
             ushort type = _world.GetTileType(tx, ty);
 
-            // Terraria stores Item.axe as (axePower / 5), e.g. IronAxe = 9 -> 45% axe power; trees require an axe (pickaxes cannot chop trees)
-            bool isTree = type == TileID.Trees || type == TileID.PalmTree;
-            int power = isTree ? tool.axe * 5 : tool.pick;
+            // Data-driven tool requirement (Tiles.json axe / hammer / pick)
+            bool isTree = TileRules.IsAxeTile(type);
+            bool isHammerTarget = TileRules.IsHammerTile(type);
+            int power = isHammerTarget ? tool.hammer : (isTree ? tool.axe * 5 : tool.pick);
             if (power < TileRules.GetRequiredPickPower(type) || power <= 0)
                 return;
 
+            // Apply Mining Armor set speed bonus
+            if (_player != null)
+                _useCooldown /= Mathf.Max(1f, _player.GetMiningSpeedMultiplier());
+
             int maxDamage = TileRules.GetTileMaxDamage(type);
             int totalDamage = AddHitTileDamage(tx, ty, power, maxDamage);
+            bool metallic = type == TileID.Stone || type == TileID.Iron || type == TileID.Copper || type == TileID.Silver || type == TileID.Gold || type == TileID.Containers || type == TileID.Anvils || type == TileID.Furnaces;
+            SoundManager.PlayDig(metallic);
+            DustManager.SpawnTileDust(tx, ty, type, totalDamage >= maxDamage ? 10 : 4);
             if (totalDamage < maxDamage)
                 return;
 
@@ -237,8 +906,10 @@ namespace TerrariaMod.Player
                 return;
             }
 
-            if (TileRules.GetMultiTileSize(type, out int mw, out int mh, out _, out _))
+            if (TileRules.GetMultiTileSize(type, out int mw, out int mh, out _, out _) ||
+                (type == TileID.SmallPiles && _world.FrameY[_world.Index(tx, ty)] >= 18))
             {
+                if (type == TileID.SmallPiles) { mw = 2; mh = 1; }
                 int idx = _world.Index(tx, ty);
                 int dx = (_world.FrameX[idx] / 18) % mw;
                 int dy = (_world.FrameY[idx] / 18) % mh;
@@ -258,8 +929,21 @@ namespace TerrariaMod.Player
                     }
                 }
                 int mDropId = TileRules.GetDropItemForTile(type);
-                if (mDropId > 0)
+                if (type == TileID.Containers || type == TileID.Containers2)
+                    _world.RemoveChest(startX, startY);
+                if (type == TileID.Pots)
+                {
+                    Vector2 pos = new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty));
+                    int roll = Random.Range(0, 4);
+                    if (roll == 0) _worldCtrl.SpawnDrop(ItemID.Torch, Random.Range(3, 8), pos);
+                    else if (roll == 1) _worldCtrl.SpawnDrop(ItemID.WoodenArrow, Random.Range(6, 15), pos);
+                    else if (roll == 2) _worldCtrl.SpawnDrop(ItemID.LesserHealingPotion, 1, pos);
+                    else _worldCtrl.SpawnDrop(ItemID.SilverCoin, Random.Range(1, 4), pos);
+                }
+                else if (mDropId > 0 && type != TileID.LargePiles && type != TileID.LargePiles2 && type != TileID.SmallPiles)
+                {
                     _worldCtrl.SpawnDrop(mDropId, 1, new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty)));
+                }
                 return;
             }
 
@@ -425,7 +1109,8 @@ namespace TerrariaMod.Player
                 if (_crackRoot == null)
                 {
                     var rootGo = new GameObject("TileCrackOverlays");
-                    rootGo.transform.SetParent(transform, false);
+                    if (_worldCtrl != null)
+                        rootGo.transform.SetParent(_worldCtrl.transform, false);
                     _crackRoot = rootGo.transform;
                 }
                 entry.Overlay = _crackPool.Count > 0 ? _crackPool.Pop() : CreateCrackRenderer();
@@ -539,6 +1224,75 @@ namespace TerrariaMod.Player
 
         private bool IsWallEmptyOrOut(int tx, int ty) => !_world.InBounds(tx, ty) || _world.GetWallType(tx, ty) == 0;
 
+        private bool TryResolveMultiTilePlacement(ushort tileId, int mw, int mh, int ox, int oy, int tx, int ty, out int startX, out int startY)
+        {
+            startX = tx - ox;
+            if (tileId == TileID.ClosedDoor)
+                return TryResolveDoorPlacement(tx, ty, out startY);
+
+            if (TileRules.IsSolid(_world, tx, ty) || TileRules.IsSolidTop(_world, tx, ty))
+            {
+                startY = ty - mh;
+                if (CanPlaceMultiTileAt(startX, startY, mw, mh)) return true;
+            }
+
+            int baseStartY = ty - oy;
+            int[] offsets = { 0, -1, 1 };
+            for (int i = 0; i < offsets.Length; i++)
+            {
+                startY = baseStartY + offsets[i];
+                if (CanPlaceMultiTileAt(startX, startY, mw, mh))
+                    return true;
+            }
+            startY = baseStartY;
+            return false;
+        }
+
+        private bool TryResolveDoorPlacement(int tx, int ty, out int startY)
+        {
+            int[] candStarts = { ty - 1, ty - 2, ty, ty - 3 };
+            int fallbackStart = -1;
+            for (int i = 0; i < candStarts.Length; i++)
+            {
+                int sy = candStarts[i];
+                if (!CanPlaceMultiTileAt(tx, sy, 1, 3)) continue;
+                bool hasTopFrame = _world.InBounds(tx, sy - 1) && TileRules.IsSolid(_world, tx, sy - 1);
+                if (hasTopFrame)
+                {
+                    startY = sy;
+                    return true;
+                }
+                if (fallbackStart < 0)
+                    fallbackStart = sy;
+            }
+            startY = fallbackStart;
+            return fallbackStart >= 0;
+        }
+
+        private bool CanPlaceMultiTileAt(int startX, int startY, int mw, int mh)
+        {
+            for (int iy = 0; iy < mh; iy++)
+            {
+                for (int ix = 0; ix < mw; ix++)
+                {
+                    int gx = startX + ix;
+                    int gy = startY + iy;
+                    if (!_world.InBounds(gx, gy)) return false;
+                    if (_world.IsActive(gx, gy) && !TileRules.IsCuttablePlant(_world.GetTileType(gx, gy)))
+                        return false;
+                }
+            }
+
+            int groundY = startY + mh;
+            for (int ix = 0; ix < mw; ix++)
+            {
+                int gx = startX + ix;
+                if (!_world.InBounds(gx, groundY) || (!TileRules.IsSolid(_world, gx, groundY) && !TileRules.IsSolidTop(_world, gx, groundY)))
+                    return false;
+            }
+            return true;
+        }
+
         private void TryPlace(ItemDefinition item, int tx, int ty)
         {
             if (item.createTile >= 0)
@@ -546,30 +1300,8 @@ namespace TerrariaMod.Player
                 ushort tileId = (ushort)item.createTile;
                 if (TileRules.GetMultiTileSize(tileId, out int mw, out int mh, out int ox, out int oy))
                 {
-                    // If user clicked directly on the solid ground surface, snap placement 1 tile above
-                    int placeY = TileRules.IsSolid(_world, tx, ty) && ty > 0 ? ty - 1 : ty;
-                    int startX = tx - ox;
-                    int startY = placeY - oy;
-                    for (int iy = 0; iy < mh; iy++)
-                    {
-                        for (int ix = 0; ix < mw; ix++)
-                        {
-                            int gx = startX + ix;
-                            int gy = startY + iy;
-                            if (!_world.InBounds(gx, gy))
-                                return;
-                            if (_world.IsActive(gx, gy) && !TileRules.IsCuttablePlant(_world.GetTileType(gx, gy)))
-                                return;
-                        }
-                    }
-                    // Require solid or solid-top ground beneath the multi-tile base
-                    int groundY = startY + mh;
-                    for (int ix = 0; ix < mw; ix++)
-                    {
-                        int gx = startX + ix;
-                        if (!_world.InBounds(gx, groundY) || (!TileRules.IsSolid(_world, gx, groundY) && !TileRules.IsSolidTop(_world, gx, groundY)))
-                            return;
-                    }
+                    if (!TryResolveMultiTilePlacement(tileId, mw, mh, ox, oy, tx, ty, out int startX, out int startY))
+                        return;
                     if (!_inventory.ConsumeSelected(1)) return;
 
                     for (int iy = 0; iy < mh; iy++)
@@ -584,11 +1316,16 @@ namespace TerrariaMod.Player
                             _world.MarkTileAndNeighborsDirty(gx, gy);
                         }
                     }
+                    if (tileId == TileID.Containers || tileId == TileID.Containers2)
+                        _world.GetOrCreateChest(startX, startY);
+                    _worldCtrl.NotifyLightingChangedAround(tx, ty);
                     return;
                 }
 
                 bool canReplacePlant = _world.IsActive(tx, ty) && TileRules.IsCuttablePlant(_world.GetTileType(tx, ty));
                 if (_world.IsActive(tx, ty) && !canReplacePlant) return;
+                if (tileId == TileID.Torches && !TileRules.IsWaterSafeTorchStyle(item.placeStyle) && _world.Liquid[_world.Index(tx, ty)] >= 32)
+                    return;
                 if (!HasAnchorNeighbor(tx, ty)) return;
 
                 // Prevent placing solid block right inside player hitbox
@@ -613,6 +1350,84 @@ namespace TerrariaMod.Player
                 TileFraming.FrameNeighborhood(_world, tx, ty);
                 _worldCtrl.NotifyLightingChangedAround(tx, ty);
             }
+        }
+
+        private bool TryInteractTownNpc(bool pointerValid, Vector3 screen)
+        {
+            if (TownNpcEntity.ActiveTownNpcs.Count == 0) return false;
+            Vector2 pc = _player.Center;
+            Vector3 wp = pointerValid
+                ? _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z))
+                : Vector3.zero;
+
+            for (int i = 0; i < TownNpcEntity.ActiveTownNpcs.Count; i++)
+            {
+                var npc = TownNpcEntity.ActiveTownNpcs[i];
+                if (npc == null) continue;
+                float distToPlayer = Vector2.Distance(npc.Center, pc);
+                if (distToPlayer > 5.5f) continue;
+
+                if (pointerValid)
+                {
+                    if (Mathf.Abs(wp.x - npc.Center.x) <= 1.2f && Mathf.Abs(wp.y - npc.Center.y) <= 1.8f)
+                    {
+                        TownNpcInteracted?.Invoke(npc);
+                        return true;
+                    }
+                }
+                else
+                {
+                    TownNpcInteracted?.Invoke(npc);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private bool TryInteractNearby()
+        {
+            Vector2 pc = _player.Center;
+            int ptx = WorldMap.WorldToTileX(pc.x);
+            int pty = WorldMap.WorldToTileY(pc.y);
+
+            int bestX = -1, bestY = -1;
+            float bestDist = float.MaxValue;
+            int minX = Mathf.Max(0, ptx - 2);
+            int maxX = Mathf.Min(_world.Width - 1, ptx + 2);
+            int minY = Mathf.Max(0, pty - 2);
+            int maxY = Mathf.Min(_world.Height - 1, pty + 2);
+
+            for (int y = minY; y <= maxY; y++)
+            {
+                for (int x = minX; x <= maxX; x++)
+                {
+                    if (!_world.IsActive(x, y)) continue;
+                    ushort t = _world.GetTileType(x, y);
+                    if (t != TileID.ClosedDoor && t != TileID.OpenDoor && t != TileID.Containers && t != TileID.Containers2)
+                        continue;
+
+                    float d = Vector2.SqrMagnitude(new Vector2(WorldMap.TileToWorldX(x), WorldMap.TileToWorldY(y)) - pc);
+                    if (d < bestDist) { bestDist = d; bestX = x; bestY = y; }
+                }
+            }
+
+            if (bestX < 0) return false;
+            return TryOpenChest(bestX, bestY) || TryToggleDoor(bestX, bestY);
+        }
+
+        private bool TryOpenChest(int tx, int ty)
+        {
+            if (!_world.InBounds(tx, ty) || !_world.IsActive(tx, ty)) return false;
+            ushort type = _world.GetTileType(tx, ty);
+            if (type != TileID.Containers && type != TileID.Containers2) return false;
+
+            int idx = _world.Index(tx, ty);
+            int dx = (_world.FrameX[idx] / 18) % 2;
+            int dy = (_world.FrameY[idx] / 18) % 2;
+            var chest = _world.GetOrCreateChest(tx - dx, ty - dy);
+            SoundManager.PlayMenu(true);
+            ChestOpened?.Invoke(chest);
+            return true;
         }
 
         private bool TryToggleDoor(int tx, int ty)
@@ -649,6 +1464,7 @@ namespace TerrariaMod.Player
                     _world.MarkTileAndNeighborsDirty(leftX + 1, topY + r);
                 }
                 _worldCtrl.NotifyLightingChangedAround(tx, ty);
+                SoundManager.PlayDoor(true);
                 return true;
             }
             else
@@ -675,6 +1491,7 @@ namespace TerrariaMod.Player
                     _world.MarkTileAndNeighborsDirty(hingeX, topY + r);
                 }
                 _worldCtrl.NotifyLightingChangedAround(hingeX, ty);
+                SoundManager.PlayDoor(false);
                 return true;
             }
         }
@@ -702,6 +1519,18 @@ namespace TerrariaMod.Player
             float tTop = -ty;
 
             return pLeft < tRight && pRight > tLeft && pBottom < tTop && pTop > tBottom;
+        }
+
+        private static float GetItemSeconds(int ticks, float fallbackSec)
+        {
+            return ticks > 0 ? Mathf.Clamp(ticks / 60f, 0.08f, 1.2f) : fallbackSec;
+        }
+
+        private float ComputeAimAngleDeg(Vector2 targetWorld)
+        {
+            Vector2 delta = targetWorld - _player.Center;
+            float localX = Mathf.Max(0.05f, Mathf.Abs(delta.x));
+            return Mathf.Atan2(delta.y, localX) * Mathf.Rad2Deg;
         }
 
         private void BuildCursorIndicator()

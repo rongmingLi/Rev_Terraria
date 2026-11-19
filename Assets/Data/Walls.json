@@ -1,0 +1,1650 @@
+{
+  "count": 367,
+  "walls": [
+    {
+      "id": 0,
+      "internalName": "None",
+      "light": true
+    },
+    {
+      "id": 1,
+      "internalName": "Stone",
+      "house": true
+    },
+    {
+      "id": 2,
+      "internalName": "DirtUnsafe"
+    },
+    {
+      "id": 3,
+      "internalName": "EbonstoneUnsafe"
+    },
+    {
+      "id": 4,
+      "internalName": "Wood",
+      "house": true
+    },
+    {
+      "id": 5,
+      "internalName": "GrayBrick",
+      "house": true
+    },
+    {
+      "id": 6,
+      "internalName": "RedBrick",
+      "house": true
+    },
+    {
+      "id": 7,
+      "internalName": "BlueDungeonUnsafe"
+    },
+    {
+      "id": 8,
+      "internalName": "GreenDungeonUnsafe"
+    },
+    {
+      "id": 9,
+      "internalName": "PinkDungeonUnsafe"
+    },
+    {
+      "id": 10,
+      "internalName": "GoldBrick",
+      "house": true
+    },
+    {
+      "id": 11,
+      "internalName": "SilverBrick",
+      "house": true
+    },
+    {
+      "id": 12,
+      "internalName": "CopperBrick",
+      "house": true
+    },
+    {
+      "id": 13,
+      "internalName": "HellstoneBrickUnsafe"
+    },
+    {
+      "id": 14,
+      "internalName": "ObsidianBrickUnsafe"
+    },
+    {
+      "id": 15,
+      "internalName": "MudUnsafe"
+    },
+    {
+      "id": 16,
+      "internalName": "Dirt"
+    },
+    {
+      "id": 17,
+      "internalName": "BlueDungeon"
+    },
+    {
+      "id": 18,
+      "internalName": "GreenDungeon"
+    },
+    {
+      "id": 19,
+      "internalName": "PinkDungeon"
+    },
+    {
+      "id": 20,
+      "internalName": "ObsidianBrick"
+    },
+    {
+      "id": 21,
+      "internalName": "Glass",
+      "light": true
+    },
+    {
+      "id": 22,
+      "internalName": "PearlstoneBrick"
+    },
+    {
+      "id": 23,
+      "internalName": "IridescentBrick"
+    },
+    {
+      "id": 24,
+      "internalName": "MudstoneBrick",
+      "house": true
+    },
+    {
+      "id": 25,
+      "internalName": "CobaltBrick",
+      "house": true
+    },
+    {
+      "id": 26,
+      "internalName": "MythrilBrick",
+      "house": true
+    },
+    {
+      "id": 27,
+      "internalName": "Planked",
+      "house": true
+    },
+    {
+      "id": 28,
+      "internalName": "PearlstoneBrickUnsafe"
+    },
+    {
+      "id": 29,
+      "internalName": "CandyCane"
+    },
+    {
+      "id": 30,
+      "internalName": "GreenCandyCane"
+    },
+    {
+      "id": 31,
+      "internalName": "SnowBrick"
+    },
+    {
+      "id": 32,
+      "internalName": "AdamantiteBeam"
+    },
+    {
+      "id": 33,
+      "internalName": "DemoniteBrick"
+    },
+    {
+      "id": 34,
+      "internalName": "SandstoneBrick"
+    },
+    {
+      "id": 35,
+      "internalName": "EbonstoneBrick"
+    },
+    {
+      "id": 36,
+      "internalName": "RedStucco"
+    },
+    {
+      "id": 37,
+      "internalName": "YellowStucco",
+      "house": true
+    },
+    {
+      "id": 38,
+      "internalName": "GreenStucco",
+      "house": true
+    },
+    {
+      "id": 39,
+      "internalName": "Gray",
+      "house": true
+    },
+    {
+      "id": 40,
+      "internalName": "SnowWallUnsafe"
+    },
+    {
+      "id": 41,
+      "internalName": "Ebonwood",
+      "house": true
+    },
+    {
+      "id": 42,
+      "internalName": "RichMaogany",
+      "house": true
+    },
+    {
+      "id": 43,
+      "internalName": "Pearlwood",
+      "house": true
+    },
+    {
+      "id": 44,
+      "internalName": "RainbowBrick",
+      "house": true
+    },
+    {
+      "id": 45,
+      "internalName": "TinBrick",
+      "house": true
+    },
+    {
+      "id": 46,
+      "internalName": "TungstenBrick",
+      "house": true
+    },
+    {
+      "id": 47,
+      "internalName": "PlatinumBrick",
+      "house": true
+    },
+    {
+      "id": 48,
+      "internalName": "AmethystUnsafe"
+    },
+    {
+      "id": 49,
+      "internalName": "TopazUnsafe"
+    },
+    {
+      "id": 50,
+      "internalName": "SapphireUnsafe"
+    },
+    {
+      "id": 51,
+      "internalName": "EmeraldUnsafe"
+    },
+    {
+      "id": 52,
+      "internalName": "RubyUnsafe"
+    },
+    {
+      "id": 53,
+      "internalName": "DiamondUnsafe"
+    },
+    {
+      "id": 54,
+      "internalName": "CaveUnsafe"
+    },
+    {
+      "id": 55,
+      "internalName": "Cave2Unsafe"
+    },
+    {
+      "id": 56,
+      "internalName": "Cave3Unsafe"
+    },
+    {
+      "id": 57,
+      "internalName": "Cave4Unsafe"
+    },
+    {
+      "id": 58,
+      "internalName": "Cave5Unsafe"
+    },
+    {
+      "id": 59,
+      "internalName": "Cave6Unsafe"
+    },
+    {
+      "id": 60,
+      "internalName": "LivingLeaf",
+      "house": true
+    },
+    {
+      "id": 61,
+      "internalName": "Cave7Unsafe"
+    },
+    {
+      "id": 62,
+      "internalName": "SpiderUnsafe"
+    },
+    {
+      "id": 63,
+      "internalName": "GrassUnsafe"
+    },
+    {
+      "id": 64,
+      "internalName": "JungleUnsafe"
+    },
+    {
+      "id": 65,
+      "internalName": "FlowerUnsafe"
+    },
+    {
+      "id": 66,
+      "internalName": "Grass",
+      "house": true
+    },
+    {
+      "id": 67,
+      "internalName": "Jungle",
+      "house": true
+    },
+    {
+      "id": 68,
+      "internalName": "Flower",
+      "house": true
+    },
+    {
+      "id": 69,
+      "internalName": "CorruptGrassUnsafe"
+    },
+    {
+      "id": 70,
+      "internalName": "HallowedGrassUnsafe"
+    },
+    {
+      "id": 71,
+      "internalName": "IceUnsafe"
+    },
+    {
+      "id": 72,
+      "internalName": "Cactus",
+      "house": true
+    },
+    {
+      "id": 73,
+      "internalName": "Cloud",
+      "house": true
+    },
+    {
+      "id": 74,
+      "internalName": "Mushroom",
+      "house": true
+    },
+    {
+      "id": 75,
+      "internalName": "Bone",
+      "house": true
+    },
+    {
+      "id": 76,
+      "internalName": "Slime",
+      "house": true
+    },
+    {
+      "id": 77,
+      "internalName": "Flesh",
+      "house": true
+    },
+    {
+      "id": 78,
+      "internalName": "LivingWood",
+      "house": true
+    },
+    {
+      "id": 79,
+      "internalName": "ObsidianBackUnsafe"
+    },
+    {
+      "id": 80,
+      "internalName": "MushroomUnsafe"
+    },
+    {
+      "id": 81,
+      "internalName": "CrimsonGrassUnsafe"
+    },
+    {
+      "id": 82,
+      "internalName": "DiscWall",
+      "house": true
+    },
+    {
+      "id": 83,
+      "internalName": "CrimstoneUnsafe"
+    },
+    {
+      "id": 84,
+      "internalName": "IceBrick",
+      "house": true
+    },
+    {
+      "id": 85,
+      "internalName": "Shadewood",
+      "house": true
+    },
+    {
+      "id": 86,
+      "internalName": "HiveUnsafe"
+    },
+    {
+      "id": 87,
+      "internalName": "LihzahrdBrickUnsafe"
+    },
+    {
+      "id": 88,
+      "internalName": "PurpleStainedGlass",
+      "house": true
+    },
+    {
+      "id": 89,
+      "internalName": "YellowStainedGlass",
+      "house": true
+    },
+    {
+      "id": 90,
+      "internalName": "BlueStainedGlass",
+      "house": true
+    },
+    {
+      "id": 91,
+      "internalName": "GreenStainedGlass",
+      "house": true
+    },
+    {
+      "id": 92,
+      "internalName": "RedStainedGlass",
+      "house": true
+    },
+    {
+      "id": 93,
+      "internalName": "RainbowStainedGlass",
+      "house": true
+    },
+    {
+      "id": 94,
+      "internalName": "BlueDungeonSlabUnsafe"
+    },
+    {
+      "id": 95,
+      "internalName": "BlueDungeonTileUnsafe"
+    },
+    {
+      "id": 96,
+      "internalName": "PinkDungeonSlabUnsafe"
+    },
+    {
+      "id": 97,
+      "internalName": "PinkDungeonTileUnsafe"
+    },
+    {
+      "id": 98,
+      "internalName": "GreenDungeonSlabUnsafe"
+    },
+    {
+      "id": 99,
+      "internalName": "GreenDungeonTileUnsafe"
+    },
+    {
+      "id": 100,
+      "internalName": "BlueDungeonSlab",
+      "house": true
+    },
+    {
+      "id": 101,
+      "internalName": "BlueDungeonTile",
+      "house": true
+    },
+    {
+      "id": 102,
+      "internalName": "PinkDungeonSlab",
+      "house": true
+    },
+    {
+      "id": 103,
+      "internalName": "PinkDungeonTile",
+      "house": true
+    },
+    {
+      "id": 104,
+      "internalName": "GreenDungeonSlab",
+      "house": true
+    },
+    {
+      "id": 105,
+      "internalName": "GreenDungeonTile",
+      "house": true
+    },
+    {
+      "id": 106,
+      "internalName": "WoodenFence",
+      "house": true,
+      "light": true
+    },
+    {
+      "id": 107,
+      "internalName": "MetalFence",
+      "house": true,
+      "light": true
+    },
+    {
+      "id": 108,
+      "internalName": "Hive",
+      "house": true
+    },
+    {
+      "id": 109,
+      "internalName": "PalladiumColumn",
+      "house": true
+    },
+    {
+      "id": 110,
+      "internalName": "BubblegumBlock"
+    },
+    {
+      "id": 111,
+      "internalName": "TitanstoneBlock"
+    },
+    {
+      "id": 112,
+      "internalName": "LihzahrdBrick"
+    },
+    {
+      "id": 113,
+      "internalName": "Pumpkin"
+    },
+    {
+      "id": 114,
+      "internalName": "Hay"
+    },
+    {
+      "id": 115,
+      "internalName": "SpookyWood"
+    },
+    {
+      "id": 116,
+      "internalName": "ChristmasTreeWallpaper"
+    },
+    {
+      "id": 117,
+      "internalName": "OrnamentWallpaper"
+    },
+    {
+      "id": 118,
+      "internalName": "CandyCaneWallpaper"
+    },
+    {
+      "id": 119,
+      "internalName": "FestiveWallpaper"
+    },
+    {
+      "id": 120,
+      "internalName": "StarsWallpaper"
+    },
+    {
+      "id": 121,
+      "internalName": "SquigglesWallpaper"
+    },
+    {
+      "id": 122,
+      "internalName": "SnowflakeWallpaper"
+    },
+    {
+      "id": 123,
+      "internalName": "KrampusHornWallpaper"
+    },
+    {
+      "id": 124,
+      "internalName": "BluegreenWallpaper"
+    },
+    {
+      "id": 125,
+      "internalName": "GrinchFingerWallpaper"
+    },
+    {
+      "id": 126,
+      "internalName": "FancyGrayWallpaper",
+      "house": true
+    },
+    {
+      "id": 127,
+      "internalName": "IceFloeWallpaper",
+      "house": true
+    },
+    {
+      "id": 128,
+      "internalName": "MusicWallpaper",
+      "house": true
+    },
+    {
+      "id": 129,
+      "internalName": "PurpleRainWallpaper",
+      "house": true
+    },
+    {
+      "id": 130,
+      "internalName": "RainbowWallpaper",
+      "house": true
+    },
+    {
+      "id": 131,
+      "internalName": "SparkleStoneWallpaper",
+      "house": true
+    },
+    {
+      "id": 132,
+      "internalName": "StarlitHeavenWallpaper",
+      "house": true
+    },
+    {
+      "id": 133,
+      "internalName": "BubbleWallpaper",
+      "house": true
+    },
+    {
+      "id": 134,
+      "internalName": "CopperPipeWallpaper",
+      "house": true
+    },
+    {
+      "id": 135,
+      "internalName": "DuckyWallpaper",
+      "house": true
+    },
+    {
+      "id": 136,
+      "internalName": "Waterfall",
+      "house": true
+    },
+    {
+      "id": 137,
+      "internalName": "Lavafall",
+      "house": true
+    },
+    {
+      "id": 138,
+      "internalName": "EbonwoodFence",
+      "house": true,
+      "light": true
+    },
+    {
+      "id": 139,
+      "internalName": "RichMahoganyFence",
+      "house": true,
+      "light": true
+    },
+    {
+      "id": 140,
+      "internalName": "PearlwoodFence",
+      "house": true,
+      "light": true
+    },
+    {
+      "id": 141,
+      "internalName": "ShadewoodFence",
+      "house": true,
+      "light": true
+    },
+    {
+      "id": 142,
+      "internalName": "WhiteDynasty",
+      "house": true
+    },
+    {
+      "id": 143,
+      "internalName": "BlueDynasty",
+      "house": true
+    },
+    {
+      "id": 144,
+      "internalName": "ArcaneRunes",
+      "house": true
+    },
+    {
+      "id": 145,
+      "internalName": "IronFence",
+      "house": true,
+      "light": true
+    },
+    {
+      "id": 146,
+      "internalName": "CopperPlating",
+      "house": true
+    },
+    {
+      "id": 147,
+      "internalName": "StoneSlab",
+      "house": true
+    },
+    {
+      "id": 148,
+      "internalName": "Sail",
+      "house": true
+    },
+    {
+      "id": 149,
+      "internalName": "BorealWood",
+      "house": true
+    },
+    {
+      "id": 150,
+      "internalName": "BorealWoodFence",
+      "house": true,
+      "light": true
+    },
+    {
+      "id": 151,
+      "internalName": "PalmWood",
+      "house": true
+    },
+    {
+      "id": 152,
+      "internalName": "PalmWoodFence",
+      "house": true,
+      "light": true
+    },
+    {
+      "id": 153,
+      "internalName": "AmberGemspark"
+    },
+    {
+      "id": 154,
+      "internalName": "AmethystGemspark"
+    },
+    {
+      "id": 155,
+      "internalName": "DiamondGemspark"
+    },
+    {
+      "id": 156,
+      "internalName": "EmeraldGemspark"
+    },
+    {
+      "id": 157,
+      "internalName": "AmberGemsparkOff"
+    },
+    {
+      "id": 158,
+      "internalName": "AmethystGemsparkOff"
+    },
+    {
+      "id": 159,
+      "internalName": "DiamondGemsparkOff"
+    },
+    {
+      "id": 160,
+      "internalName": "EmeraldGemsparkOff"
+    },
+    {
+      "id": 161,
+      "internalName": "RubyGemsparkOff"
+    },
+    {
+      "id": 162,
+      "internalName": "SapphireGemsparkOff"
+    },
+    {
+      "id": 163,
+      "internalName": "TopazGemsparkOff"
+    },
+    {
+      "id": 164,
+      "internalName": "RubyGemspark"
+    },
+    {
+      "id": 165,
+      "internalName": "SapphireGemspark"
+    },
+    {
+      "id": 166,
+      "internalName": "TopazGemspark"
+    },
+    {
+      "id": 167,
+      "internalName": "TinPlating",
+      "house": true
+    },
+    {
+      "id": 168,
+      "internalName": "Confetti",
+      "house": true,
+      "light": true
+    },
+    {
+      "id": 169,
+      "internalName": "ConfettiBlack",
+      "house": true
+    },
+    {
+      "id": 170,
+      "internalName": "CaveWall"
+    },
+    {
+      "id": 171,
+      "internalName": "CaveWall2"
+    },
+    {
+      "id": 172,
+      "internalName": "Honeyfall",
+      "house": true
+    },
+    {
+      "id": 173,
+      "internalName": "ChlorophyteBrick",
+      "house": true
+    },
+    {
+      "id": 174,
+      "internalName": "CrimtaneBrick",
+      "house": true
+    },
+    {
+      "id": 175,
+      "internalName": "ShroomitePlating",
+      "house": true
+    },
+    {
+      "id": 176,
+      "internalName": "MartianConduit",
+      "house": true
+    },
+    {
+      "id": 177,
+      "internalName": "HellstoneBrick",
+      "house": true
+    },
+    {
+      "id": 178,
+      "internalName": "MarbleUnsafe"
+    },
+    {
+      "id": 179,
+      "internalName": "MarbleBlock",
+      "house": true
+    },
+    {
+      "id": 180,
+      "internalName": "GraniteUnsafe"
+    },
+    {
+      "id": 181,
+      "internalName": "GraniteBlock",
+      "house": true
+    },
+    {
+      "id": 182,
+      "internalName": "MeteoriteBrick",
+      "house": true
+    },
+    {
+      "id": 183,
+      "internalName": "Marble",
+      "house": true
+    },
+    {
+      "id": 184,
+      "internalName": "Granite",
+      "house": true
+    },
+    {
+      "id": 185,
+      "internalName": "Cave8Unsafe"
+    },
+    {
+      "id": 186,
+      "internalName": "Crystal",
+      "house": true
+    },
+    {
+      "id": 187,
+      "internalName": "Sandstone"
+    },
+    {
+      "id": 188,
+      "internalName": "CorruptionUnsafe1"
+    },
+    {
+      "id": 189,
+      "internalName": "CorruptionUnsafe2"
+    },
+    {
+      "id": 190,
+      "internalName": "CorruptionUnsafe3"
+    },
+    {
+      "id": 191,
+      "internalName": "CorruptionUnsafe4"
+    },
+    {
+      "id": 192,
+      "internalName": "CrimsonUnsafe1"
+    },
+    {
+      "id": 193,
+      "internalName": "CrimsonUnsafe2"
+    },
+    {
+      "id": 194,
+      "internalName": "CrimsonUnsafe3"
+    },
+    {
+      "id": 195,
+      "internalName": "CrimsonUnsafe4"
+    },
+    {
+      "id": 196,
+      "internalName": "DirtUnsafe1"
+    },
+    {
+      "id": 197,
+      "internalName": "DirtUnsafe2"
+    },
+    {
+      "id": 198,
+      "internalName": "DirtUnsafe3"
+    },
+    {
+      "id": 199,
+      "internalName": "DirtUnsafe4"
+    },
+    {
+      "id": 200,
+      "internalName": "HallowUnsafe1"
+    },
+    {
+      "id": 201,
+      "internalName": "HallowUnsafe2"
+    },
+    {
+      "id": 202,
+      "internalName": "HallowUnsafe3"
+    },
+    {
+      "id": 203,
+      "internalName": "HallowUnsafe4"
+    },
+    {
+      "id": 204,
+      "internalName": "JungleUnsafe1"
+    },
+    {
+      "id": 205,
+      "internalName": "JungleUnsafe2"
+    },
+    {
+      "id": 206,
+      "internalName": "JungleUnsafe3"
+    },
+    {
+      "id": 207,
+      "internalName": "JungleUnsafe4"
+    },
+    {
+      "id": 208,
+      "internalName": "LavaUnsafe1"
+    },
+    {
+      "id": 209,
+      "internalName": "LavaUnsafe2"
+    },
+    {
+      "id": 210,
+      "internalName": "LavaUnsafe3"
+    },
+    {
+      "id": 211,
+      "internalName": "LavaUnsafe4"
+    },
+    {
+      "id": 212,
+      "internalName": "RocksUnsafe1"
+    },
+    {
+      "id": 213,
+      "internalName": "RocksUnsafe2"
+    },
+    {
+      "id": 214,
+      "internalName": "RocksUnsafe3"
+    },
+    {
+      "id": 215,
+      "internalName": "RocksUnsafe4"
+    },
+    {
+      "id": 216,
+      "internalName": "HardenedSand"
+    },
+    {
+      "id": 217,
+      "internalName": "CorruptHardenedSand"
+    },
+    {
+      "id": 218,
+      "internalName": "CrimsonHardenedSand"
+    },
+    {
+      "id": 219,
+      "internalName": "HallowHardenedSand"
+    },
+    {
+      "id": 220,
+      "internalName": "CorruptSandstone"
+    },
+    {
+      "id": 221,
+      "internalName": "CrimsonSandstone"
+    },
+    {
+      "id": 222,
+      "internalName": "HallowSandstone"
+    },
+    {
+      "id": 223,
+      "internalName": "DesertFossil"
+    },
+    {
+      "id": 224,
+      "internalName": "LunarBrickWall",
+      "house": true
+    },
+    {
+      "id": 225,
+      "internalName": "CogWall",
+      "house": true
+    },
+    {
+      "id": 226,
+      "internalName": "SandFall",
+      "house": true
+    },
+    {
+      "id": 227,
+      "internalName": "SnowFall",
+      "house": true
+    },
+    {
+      "id": 228,
+      "internalName": "SillyBalloonPinkWall",
+      "house": true
+    },
+    {
+      "id": 229,
+      "internalName": "SillyBalloonPurpleWall",
+      "house": true
+    },
+    {
+      "id": 230,
+      "internalName": "SillyBalloonGreenWall",
+      "house": true
+    },
+    {
+      "id": 231,
+      "internalName": "IronBrick",
+      "house": true
+    },
+    {
+      "id": 232,
+      "internalName": "LeadBrick",
+      "house": true
+    },
+    {
+      "id": 233,
+      "internalName": "LesionBlock",
+      "house": true
+    },
+    {
+      "id": 234,
+      "internalName": "CrimstoneBrick",
+      "house": true
+    },
+    {
+      "id": 235,
+      "internalName": "SmoothSandstone",
+      "house": true
+    },
+    {
+      "id": 236,
+      "internalName": "Spider",
+      "house": true
+    },
+    {
+      "id": 237,
+      "internalName": "SolarBrick",
+      "house": true
+    },
+    {
+      "id": 238,
+      "internalName": "VortexBrick",
+      "house": true
+    },
+    {
+      "id": 239,
+      "internalName": "NebulaBrick",
+      "house": true
+    },
+    {
+      "id": 240,
+      "internalName": "StardustBrick",
+      "house": true
+    },
+    {
+      "id": 241,
+      "internalName": "OrangeStainedGlass",
+      "house": true
+    },
+    {
+      "id": 242,
+      "internalName": "GoldStarryGlassWall",
+      "house": true
+    },
+    {
+      "id": 243,
+      "internalName": "BlueStarryGlassWall",
+      "house": true
+    },
+    {
+      "id": 244,
+      "internalName": "LivingWoodUnsafe"
+    },
+    {
+      "id": 245,
+      "internalName": "WroughtIronFence",
+      "house": true,
+      "light": true
+    },
+    {
+      "id": 246,
+      "internalName": "EbonstoneEcho",
+      "house": true
+    },
+    {
+      "id": 247,
+      "internalName": "MudWallEcho",
+      "house": true
+    },
+    {
+      "id": 248,
+      "internalName": "PearlstoneEcho",
+      "house": true
+    },
+    {
+      "id": 249,
+      "internalName": "SnowWallEcho",
+      "house": true
+    },
+    {
+      "id": 250,
+      "internalName": "AmethystEcho"
+    },
+    {
+      "id": 251,
+      "internalName": "TopazEcho"
+    },
+    {
+      "id": 252,
+      "internalName": "SapphireEcho"
+    },
+    {
+      "id": 253,
+      "internalName": "EmeraldEcho"
+    },
+    {
+      "id": 254,
+      "internalName": "RubyEcho"
+    },
+    {
+      "id": 255,
+      "internalName": "DiamondEcho"
+    },
+    {
+      "id": 256,
+      "internalName": "Cave1Echo"
+    },
+    {
+      "id": 257,
+      "internalName": "Cave2Echo"
+    },
+    {
+      "id": 258,
+      "internalName": "Cave3Echo",
+      "house": true
+    },
+    {
+      "id": 259,
+      "internalName": "Cave4Echo",
+      "house": true
+    },
+    {
+      "id": 260,
+      "internalName": "Cave5Echo",
+      "house": true
+    },
+    {
+      "id": 261,
+      "internalName": "Cave6Echo",
+      "house": true
+    },
+    {
+      "id": 262,
+      "internalName": "Cave7Echo",
+      "house": true
+    },
+    {
+      "id": 263,
+      "internalName": "SpiderEcho",
+      "house": true
+    },
+    {
+      "id": 264,
+      "internalName": "CorruptGrassEcho",
+      "house": true
+    },
+    {
+      "id": 265,
+      "internalName": "HallowedGrassEcho"
+    },
+    {
+      "id": 266,
+      "internalName": "IceEcho"
+    },
+    {
+      "id": 267,
+      "internalName": "ObsidianBackEcho"
+    },
+    {
+      "id": 268,
+      "internalName": "CrimsonGrassEcho"
+    },
+    {
+      "id": 269,
+      "internalName": "CrimstoneEcho"
+    },
+    {
+      "id": 270,
+      "internalName": "CaveWall1Echo"
+    },
+    {
+      "id": 271,
+      "internalName": "CaveWall2Echo"
+    },
+    {
+      "id": 272,
+      "internalName": "MarbleEchoUnused"
+    },
+    {
+      "id": 273,
+      "internalName": "GraniteEchoUnused"
+    },
+    {
+      "id": 274,
+      "internalName": "Cave8Echo"
+    },
+    {
+      "id": 275,
+      "internalName": "SandstoneEcho"
+    },
+    {
+      "id": 276,
+      "internalName": "Corruption1Echo"
+    },
+    {
+      "id": 277,
+      "internalName": "Corruption2Echo"
+    },
+    {
+      "id": 278,
+      "internalName": "Corruption3Echo"
+    },
+    {
+      "id": 279,
+      "internalName": "Corruption4Echo"
+    },
+    {
+      "id": 280,
+      "internalName": "Crimson1Echo"
+    },
+    {
+      "id": 281,
+      "internalName": "Crimson2Echo"
+    },
+    {
+      "id": 282,
+      "internalName": "Crimson3Echo"
+    },
+    {
+      "id": 283,
+      "internalName": "Crimson4Echo"
+    },
+    {
+      "id": 284,
+      "internalName": "Dirt1Echo"
+    },
+    {
+      "id": 285,
+      "internalName": "Dirt2Echo"
+    },
+    {
+      "id": 286,
+      "internalName": "Dirt3Echo"
+    },
+    {
+      "id": 287,
+      "internalName": "Dirt4Echo"
+    },
+    {
+      "id": 288,
+      "internalName": "Hallow1Echo"
+    },
+    {
+      "id": 289,
+      "internalName": "Hallow2Echo"
+    },
+    {
+      "id": 290,
+      "internalName": "Hallow3Echo"
+    },
+    {
+      "id": 291,
+      "internalName": "Hallow4Echo"
+    },
+    {
+      "id": 292,
+      "internalName": "Jungle1Echo"
+    },
+    {
+      "id": 293,
+      "internalName": "Jungle2Echo"
+    },
+    {
+      "id": 294,
+      "internalName": "Jungle3Echo"
+    },
+    {
+      "id": 295,
+      "internalName": "Jungle4Echo"
+    },
+    {
+      "id": 296,
+      "internalName": "Lava1Echo"
+    },
+    {
+      "id": 297,
+      "internalName": "Lava2Echo"
+    },
+    {
+      "id": 298,
+      "internalName": "Lava3Echo"
+    },
+    {
+      "id": 299,
+      "internalName": "Lava4Echo"
+    },
+    {
+      "id": 300,
+      "internalName": "Rocks1Echo"
+    },
+    {
+      "id": 301,
+      "internalName": "Rocks2Echo"
+    },
+    {
+      "id": 302,
+      "internalName": "Rocks3Echo"
+    },
+    {
+      "id": 303,
+      "internalName": "Rocks4Echo"
+    },
+    {
+      "id": 304,
+      "internalName": "HardenedSandEcho"
+    },
+    {
+      "id": 305,
+      "internalName": "CorruptHardenedSandEcho",
+      "house": true
+    },
+    {
+      "id": 306,
+      "internalName": "CrimsonHardenedSandEcho",
+      "house": true
+    },
+    {
+      "id": 307,
+      "internalName": "HallowHardenedSandEcho",
+      "house": true
+    },
+    {
+      "id": 308,
+      "internalName": "CorruptSandstoneEcho",
+      "house": true
+    },
+    {
+      "id": 309,
+      "internalName": "CrimsonSandstoneEcho",
+      "house": true
+    },
+    {
+      "id": 310,
+      "internalName": "HallowSandstoneEcho",
+      "house": true
+    },
+    {
+      "id": 311,
+      "internalName": "DesertFossilEcho",
+      "house": true
+    },
+    {
+      "id": 312,
+      "internalName": "BambooBlockWall",
+      "house": true
+    },
+    {
+      "id": 313,
+      "internalName": "LargeBambooBlockWall",
+      "house": true
+    },
+    {
+      "id": 314,
+      "internalName": "AmberStoneWallEcho",
+      "house": true
+    },
+    {
+      "id": 315,
+      "internalName": "BambooFence",
+      "house": true,
+      "light": true
+    },
+    {
+      "id": 316,
+      "internalName": "AshWood",
+      "house": true
+    },
+    {
+      "id": 317,
+      "internalName": "AshWoodFence",
+      "house": true,
+      "light": true
+    },
+    {
+      "id": 318,
+      "internalName": "EchoWall",
+      "house": true,
+      "light": true
+    },
+    {
+      "id": 319,
+      "internalName": "ReefWall",
+      "house": true
+    },
+    {
+      "id": 320,
+      "internalName": "PoopWall",
+      "house": true
+    },
+    {
+      "id": 321,
+      "internalName": "ShimmerBlockWall",
+      "house": true
+    },
+    {
+      "id": 322,
+      "internalName": "ShimmerBrickWall",
+      "house": true
+    },
+    {
+      "id": 323,
+      "internalName": "LunarRustBrickWall",
+      "house": true
+    },
+    {
+      "id": 324,
+      "internalName": "DarkCelestialBrickWall",
+      "house": true
+    },
+    {
+      "id": 325,
+      "internalName": "AstraBrickWall",
+      "house": true
+    },
+    {
+      "id": 326,
+      "internalName": "CosmicEmberBrickWall",
+      "house": true
+    },
+    {
+      "id": 327,
+      "internalName": "CryocoreBrickWall",
+      "house": true
+    },
+    {
+      "id": 328,
+      "internalName": "MercuryBrickWall",
+      "house": true
+    },
+    {
+      "id": 329,
+      "internalName": "StarRoyaleBrickWall",
+      "house": true
+    },
+    {
+      "id": 330,
+      "internalName": "HeavenforgeBrickWall",
+      "house": true
+    },
+    {
+      "id": 331,
+      "internalName": "AncientBlueBrickWall"
+    },
+    {
+      "id": 332,
+      "internalName": "AncientGreenBrickWall"
+    },
+    {
+      "id": 333,
+      "internalName": "AncientPinkBrickWall"
+    },
+    {
+      "id": 334,
+      "internalName": "AncientGoldBrickWall"
+    },
+    {
+      "id": 335,
+      "internalName": "AncientSilverBrickWall"
+    },
+    {
+      "id": 336,
+      "internalName": "AncientCopperBrickWall"
+    },
+    {
+      "id": 337,
+      "internalName": "AncientObsidianBrickWall"
+    },
+    {
+      "id": 338,
+      "internalName": "AncientHellstoneBrickWall"
+    },
+    {
+      "id": 339,
+      "internalName": "AncientCobaltBrickWall"
+    },
+    {
+      "id": 340,
+      "internalName": "AncientMythrilBrickWall"
+    },
+    {
+      "id": 341,
+      "internalName": "LavaMossBlockWall"
+    },
+    {
+      "id": 342,
+      "internalName": "ArgonMossBlockWall"
+    },
+    {
+      "id": 343,
+      "internalName": "KryptonMossBlockWall"
+    },
+    {
+      "id": 344,
+      "internalName": "XenonMossBlockWall"
+    },
+    {
+      "id": 345,
+      "internalName": "VioletMossBlockWall"
+    },
+    {
+      "id": 346,
+      "internalName": "RainbowMossBlockWall"
+    },
+    {
+      "id": 347,
+      "internalName": "Shimmerfall",
+      "house": true
+    },
+    {
+      "id": 348,
+      "internalName": "FallenStarWall",
+      "house": true
+    },
+    {
+      "id": 349,
+      "internalName": "StoneUnsafe"
+    },
+    {
+      "id": 350,
+      "internalName": "UnbreakableBlockWall"
+    },
+    {
+      "id": 351,
+      "internalName": "FeywoodWall",
+      "house": true
+    },
+    {
+      "id": 352,
+      "internalName": "HallowedBrickWall",
+      "house": true
+    },
+    {
+      "id": 353,
+      "internalName": "PineTreeBlockWall",
+      "house": true
+    },
+    {
+      "id": 354,
+      "internalName": "EasterBlockWall",
+      "house": true
+    },
+    {
+      "id": 355,
+      "internalName": "GothicBrickWall"
+    },
+    {
+      "id": 356,
+      "internalName": "FlinxFurBlockWall"
+    },
+    {
+      "id": 357,
+      "internalName": "JellyfishBlockWall"
+    },
+    {
+      "id": 358,
+      "internalName": "PineWoodBlockWall"
+    },
+    {
+      "id": 359,
+      "internalName": "HarpyBlockWall"
+    },
+    {
+      "id": 360,
+      "internalName": "MoonplateBlockWall"
+    },
+    {
+      "id": 361,
+      "internalName": "LibrarianBlockWall"
+    },
+    {
+      "id": 362,
+      "internalName": "SpikeBlockWall"
+    },
+    {
+      "id": 363,
+      "internalName": "OfficeBlockWall",
+      "house": true
+    },
+    {
+      "id": 364,
+      "internalName": "ForbiddenBlockWall",
+      "house": true
+    },
+    {
+      "id": 365,
+      "internalName": "WaterBlockWall",
+      "house": true
+    },
+    {
+      "id": 366,
+      "internalName": "BoulderBlockWall",
+      "house": true
+    }
+  ]
+}

@@ -49,9 +49,12 @@ namespace TerrariaMod.World
         private bool _syncedThisFrame;
 
         private readonly WorldLighting _lighting = new WorldLighting();
+        private readonly WindGrid _windGrid = new WindGrid();
         private Transform _playerTransform;
         private InventoryModel _inventory;
         private float _liquidTimer;
+        private float _evolutionTimer;
+        private float _lastWindPlayerX;
         private int _lastPlayerTorchTx = int.MinValue;
         private int _lastPlayerTorchTy = int.MinValue;
         private bool _lastHoldingTorch;
@@ -141,7 +144,18 @@ namespace TerrariaMod.World
                     int lMaxX = (_viewMaxCx + 1) * WorldMap.ChunkSize + 8;
                     int lMinY = _viewMinCy * WorldMap.ChunkSize - 8;
                     int lMaxY = (_viewMaxCy + 1) * WorldMap.ChunkSize + 8;
-                    LiquidSim.StepRegion(_world, lMinX, lMaxX, lMinY, lMaxY);
+                    LiquidSim.StepRegion(_world, lMinX, lMaxX, lMinY, lMaxY, OnTileWashedByLiquid);
+                }
+
+                _evolutionTimer += Time.deltaTime;
+                if (_evolutionTimer >= 0.4f)
+                {
+                    _evolutionTimer = 0f;
+                    int eMinX = _viewMinCx * WorldMap.ChunkSize - 8;
+                    int eMaxX = (_viewMaxCx + 1) * WorldMap.ChunkSize + 8;
+                    int eMinY = _viewMinCy * WorldMap.ChunkSize - 8;
+                    int eMaxY = (_viewMaxCy + 1) * WorldMap.ChunkSize + 8;
+                    WorldEvolution.StepRegion(_world, eMinX, eMaxX, eMinY, eMaxY, samples: 16);
                 }
 
                 bool holdingTorch = IsPlayerHoldingLight();
@@ -168,6 +182,45 @@ namespace TerrariaMod.World
             if (!_syncedThisFrame)
                 SyncToCamera();
             _syncedThisFrame = false;
+
+            if (_world != null)
+            {
+                float dt = Mathf.Min(Time.deltaTime, 0.04f);
+                _windGrid.Step(dt);
+
+                if (_playerTransform != null)
+                {
+                    float dx = _playerTransform.position.x - _lastWindPlayerX;
+                    if (Mathf.Abs(dx) > 0.12f)
+                    {
+                        float force = Mathf.Sign(dx) * Mathf.Clamp(Mathf.Abs(dx) / Mathf.Max(0.005f, dt) * 0.035f, 0.22f, 0.45f);
+                        int fx = WorldMap.WorldToTileX(_playerTransform.position.x);
+                        int fy = WorldMap.WorldToTileY(_playerTransform.position.y + 0.3f);
+                        _windGrid.AddPush(fx, fy, force);
+                        _windGrid.AddPush(fx, fy - 1, force * 0.7f);
+                        _lastWindPlayerX = _playerTransform.position.x;
+                    }
+                }
+
+                float now = Time.time;
+                foreach (var chunk in _activeChunks.Values)
+                {
+                    if (chunk.ChunkX >= _viewMinCx && chunk.ChunkX <= _viewMaxCx &&
+                        chunk.ChunkY >= _viewMinCy && chunk.ChunkY <= _viewMaxCy)
+                    {
+                        chunk.UpdateWind(_windGrid, now);
+                    }
+                }
+            }
+        }
+
+        private void OnTileWashedByLiquid(int tx, int ty, ushort tileType)
+        {
+            int dropId = TileRules.GetDropItemForTile(tileType);
+            if (dropId > 0)
+                SpawnDrop(dropId, 1, new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty)));
+            TerrariaMod.Core.DustManager.SpawnTileDust(tx, ty, tileType, 5);
+            NotifyLightingChangedAround(tx, ty);
         }
 
         private bool IsPlayerHoldingLight()

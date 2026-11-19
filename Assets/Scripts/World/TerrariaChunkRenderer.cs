@@ -30,6 +30,18 @@ namespace TerrariaMod.World
             private readonly List<Texture2D> _orderedTextures = new List<Texture2D>(12);
             private readonly List<Material> _submeshMaterials = new List<Material>(12);
 
+            private struct WindQuad
+            {
+                public int VertBase;
+                public int Tx;
+                public int Ty;
+                public float BaseTLx;
+                public float BaseTRx;
+                public float Amp;
+                public bool WindBlocked;
+            }
+            private readonly List<WindQuad> _windQuads = new List<WindQuad>(32);
+
             public ChunkLayer(string layerName, int sortingOrder, int renderQueue)
             {
                 LayerName = layerName;
@@ -56,9 +68,46 @@ namespace TerrariaMod.World
                 _verts.Clear();
                 _uvs.Clear();
                 _colors.Clear();
+                _windQuads.Clear();
                 foreach (var list in _submeshTris.Values)
                     list.Clear();
                 _orderedTextures.Clear();
+            }
+
+            public void RegisterLastQuadWind(int tx, int ty, float amp, bool windBlocked)
+            {
+                if (_verts.Count < 4) return;
+                int bv = _verts.Count - 4;
+                _windQuads.Add(new WindQuad
+                {
+                    VertBase = bv,
+                    Tx = tx,
+                    Ty = ty,
+                    BaseTLx = _verts[bv + 1].x,
+                    BaseTRx = _verts[bv + 2].x,
+                    Amp = amp,
+                    WindBlocked = windBlocked
+                });
+            }
+
+            public void ApplyWind(WindGrid windGrid, float time)
+            {
+                if (_windQuads.Count == 0 || _mesh == null || _go == null || !_go.activeSelf) return;
+                for (int i = 0; i < _windQuads.Count; i++)
+                {
+                    var wq = _windQuads[i];
+                    float ambient = wq.WindBlocked ? 0f : WindGrid.GetAmbientWind(wq.Tx, wq.Ty, time) * wq.Amp;
+                    float push = windGrid != null ? windGrid.GetPushOffset(wq.Tx, wq.Ty) : 0f;
+                    float dx = ambient + push;
+
+                    Vector3 tl = _verts[wq.VertBase + 1];
+                    Vector3 tr = _verts[wq.VertBase + 2];
+                    tl.x = wq.BaseTLx + dx;
+                    tr.x = wq.BaseTRx + dx;
+                    _verts[wq.VertBase + 1] = tl;
+                    _verts[wq.VertBase + 2] = tr;
+                }
+                _mesh.SetVertices(_verts);
             }
 
             public void Recycle()
@@ -267,13 +316,27 @@ namespace TerrariaMod.World
             int startY = ChunkY * WorldMap.ChunkSize;
             int endY = Mathf.Min(world.Height, startY + WorldMap.ChunkSize);
 
-            // Pass 1: Background walls (strictly behind Tiles across all chunks)
+            // Pass 1: Underground darkness mask over parallax + Background walls
+            double surfaceY = world.SurfaceLayer > 10 ? world.SurfaceLayer : world.Height * 0.28;
             for (int x = startX; x < endX; x++)
             {
                 for (int y = startY; y < endY; y++)
                 {
                     ushort wType = world.GetWallType(x, y);
-                    if (wType == 0) continue;
+                    if (wType == 0)
+                    {
+                        if (y > surfaceY && lighting != null)
+                        {
+                            GetCornerLights(lighting, x, y, 1f, out Color32 bBL, out Color32 bTL, out Color32 bTR, out Color32 bBR);
+                            Color32 mBL = DarknessMask(bBL);
+                            Color32 mTL = DarknessMask(bTL);
+                            Color32 mTR = DarknessMask(bTR);
+                            Color32 mBR = DarknessMask(bBR);
+                            if (mBL.a > 2 || mTL.a > 2 || mTR.a > 2 || mBR.a > 2)
+                                _backdropLayer.AddQuad(Texture2D.whiteTexture, x, -y - 1f, 1f, 1f, 1.5f, 0f, 0f, 1f, 1f, mBL, mTL, mTR, mBR);
+                        }
+                        continue;
+                    }
 
                     Texture2D tex = getWallTex(wType);
                     if (tex == null) continue;
@@ -339,6 +402,7 @@ namespace TerrariaMod.World
                                     {
                                         int variant = Mathf.Clamp((fy - 198) / 22, 0, Mathf.Max(0, topsTex.width / 82 - 1));
                                         _canopyLayer.AddQuad(topsTex, x - 2f, -y - 1f, 5f, 5f, -0.02f, variant * 82f, 0f, 80f, 80f, cBL, cTL, cTR, cBR);
+                                        _canopyLayer.RegisterLastQuadWind(x, y, 0.18f, world.GetWallType(x, y) > 0);
                                     }
                                 }
                                 else if ((fx == 44 || fx == 66) && fy >= 198 && getSpecialTex != null)
@@ -350,6 +414,7 @@ namespace TerrariaMod.World
                                         float bx = fx == 44 ? x - 1.5f : x;
                                         float uX = fx == 44 ? 0f : 42f;
                                         _canopyLayer.AddQuad(brTex, bx, -y - 1.75f, 2.5f, 2.5f, -0.01f, uX, row * 42f, 40f, 40f, cBL, cTL, cTR, cBR);
+                                        _canopyLayer.RegisterLastQuadWind(x, y, 0.14f, world.GetWallType(x, y) > 0);
                                     }
                                 }
                                 else
@@ -366,6 +431,7 @@ namespace TerrariaMod.World
                             {
                                 float ch = Mathf.Min(20f, tex.height);
                                 _tileLayer.AddQuad(tex, x, -y - 1f, 1f, ch / 16f, 0f, fx, fy, 16f, ch, cBL, cTL, cTR, cBR);
+                                _tileLayer.RegisterLastQuadWind(x, y, 0.13f, world.GetWallType(x, y) > 0);
                             }
                             else
                             {
@@ -422,6 +488,13 @@ namespace TerrariaMod.World
             gameObject.SetActive(any);
         }
 
+        public void UpdateWind(WindGrid windGrid, float time)
+        {
+            if (!_initialized || !gameObject.activeSelf) return;
+            _tileLayer.ApplyWind(windGrid, time);
+            _canopyLayer.ApplyWind(windGrid, time);
+        }
+
         private static Texture2D GetLiquidTexture(byte liquidType, Func<string, Texture2D> getSpecialTex)
         {
             if (getSpecialTex == null) return null;
@@ -471,6 +544,12 @@ namespace TerrariaMod.World
                 cTR = TintLiquid(cTR, 0.85f, 0.92f, 1.0f, 175);
                 cBR = TintLiquid(cBR, 0.85f, 0.92f, 1.0f, 175);
             }
+        }
+
+        private static Color32 DarknessMask(Color32 light)
+        {
+            byte lum = Math.Max(light.r, Math.Max(light.g, light.b));
+            return new Color32(0, 0, 0, (byte)(255 - lum));
         }
 
         private static Color32 TintLiquid(Color32 c, float r, float g, float b, byte a)

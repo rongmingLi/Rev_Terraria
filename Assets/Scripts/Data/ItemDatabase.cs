@@ -44,6 +44,10 @@ namespace TerrariaMod.Data
         public int headSlot = -1;
         public int bodySlot = -1;
         public int legSlot = -1;
+        public int wingSlot;
+        public int shieldSlot;
+        public int shoeSlot;
+        public int mountType = -1;
 
         public int rare;
         public int shoot;

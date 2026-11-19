@@ -1,0 +1,3633 @@
+{
+  "count": 25,
+  "totalItems": 567,
+  "shops": [
+    {
+      "shopId": 1,
+      "npcId": 17,
+      "internalName": "Merchant",
+      "nameZh": "商人",
+      "itemCount": 31,
+      "items": [
+        {
+          "itemId": 88,
+          "nameZh": "挖矿头盔",
+          "nameEn": "Mining Helmet",
+          "price": 40000
+        },
+        {
+          "itemId": 87,
+          "nameZh": "猪猪存钱罐",
+          "nameEn": "Piggy Bank",
+          "price": 10000
+        },
+        {
+          "itemId": 35,
+          "nameZh": "铁砧",
+          "nameEn": "Iron Anvil",
+          "price": 5000
+        },
+        {
+          "itemId": 1991,
+          "nameZh": "虫网",
+          "nameEn": "Bug Net",
+          "price": 2500
+        },
+        {
+          "itemId": 3509,
+          "nameZh": "铜镐",
+          "nameEn": "Copper Pickaxe",
+          "price": 500
+        },
+        {
+          "itemId": 3506,
+          "nameZh": "铜斧",
+          "nameEn": "Copper Axe",
+          "price": 400
+        },
+        {
+          "itemId": 8,
+          "nameZh": "火把",
+          "nameEn": "Torch",
+          "price": 50
+        },
+        {
+          "itemId": 4388,
+          "nameZh": "丛林火把",
+          "nameEn": "Jungle Torch",
+          "price": 100
+        },
+        {
+          "itemId": 28,
+          "nameZh": "弱效治疗药水",
+          "nameEn": "Lesser Healing Potion",
+          "price": 300
+        },
+        {
+          "itemId": 188,
+          "nameZh": "治疗药水",
+          "nameEn": "Healing Potion",
+          "price": 1000
+        },
+        {
+          "itemId": 110,
+          "nameZh": "弱效魔力药水",
+          "nameEn": "Lesser Mana Potion",
+          "price": 100
+        },
+        {
+          "itemId": 189,
+          "nameZh": "魔力药水",
+          "nameEn": "Mana Potion",
+          "price": 250
+        },
+        {
+          "itemId": 40,
+          "nameZh": "木箭",
+          "nameEn": "Wooden Arrow",
+          "price": 5
+        },
+        {
+          "itemId": 42,
+          "nameZh": "手里剑",
+          "nameEn": "Shuriken",
+          "price": 15
+        },
+        {
+          "itemId": 965,
+          "nameZh": "绳",
+          "nameEn": "Rope",
+          "price": 10
+        },
+        {
+          "itemId": 967,
+          "nameZh": "棉花糖",
+          "nameEn": "Marshmallow",
+          "price": 100
+        },
+        {
+          "itemId": 33,
+          "nameZh": "熔炉",
+          "nameEn": "Furnace",
+          "price": 300
+        },
+        {
+          "itemId": 4074,
+          "nameZh": "风车",
+          "nameEn": "Pin Wheel",
+          "price": 2000
+        },
+        {
+          "itemId": 279,
+          "nameZh": "投刀",
+          "nameEn": "Throwing Knife",
+          "price": 50
+        },
+        {
+          "itemId": 282,
+          "nameZh": "荧光棒",
+          "nameEn": "Glowstick",
+          "price": 10
+        },
+        {
+          "itemId": 5643,
+          "nameZh": "彩虹荧光棒",
+          "nameEn": "Rainbow Glowstick",
+          "price": 20
+        },
+        {
+          "itemId": 346,
+          "nameZh": "保险箱",
+          "nameEn": "Safe",
+          "price": 200000
+        },
+        {
+          "itemId": 488,
+          "nameZh": "迪斯科球",
+          "nameEn": "Disco Ball",
+          "price": 10000
+        },
+        {
+          "itemId": 931,
+          "nameZh": "照明弹",
+          "nameEn": "Flare",
+          "price": 7
+        },
+        {
+          "itemId": 1614,
+          "nameZh": "蓝照明弹",
+          "nameEn": "Blue Flare",
+          "price": 7
+        },
+        {
+          "itemId": 1786,
+          "nameZh": "镰刀",
+          "nameEn": "Sickle",
+          "price": 6000
+        },
+        {
+          "itemId": 1348,
+          "nameZh": "金尘",
+          "nameEn": "Gold Dust",
+          "price": 1700
+        },
+        {
+          "itemId": 3198,
+          "nameZh": "利器站",
+          "nameEn": "Sharpening Station",
+          "price": 300
+        },
+        {
+          "itemId": 4063,
+          "nameZh": "鼓组",
+          "nameEn": "Drum Set",
+          "price": 100000
+        },
+        {
+          "itemId": 4673,
+          "nameZh": "鼓槌",
+          "nameEn": "Drumstick",
+          "price": 5000
+        },
+        {
+          "itemId": 3108,
+          "nameZh": "钉子",
+          "nameEn": "Nail",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "shopId": 2,
+      "npcId": 19,
+      "internalName": "ArmsDealer",
+      "nameZh": "军火商",
+      "itemCount": 17,
+      "items": [
+        {
+          "itemId": 97,
+          "nameZh": "火枪子弹",
+          "nameEn": "Musket Ball",
+          "price": 7
+        },
+        {
+          "itemId": 47,
+          "nameZh": "邪箭",
+          "nameEn": "Unholy Arrow",
+          "price": 40
+        },
+        {
+          "itemId": 95,
+          "nameZh": "燧发枪",
+          "nameEn": "Flintlock Pistol",
+          "price": 50000
+        },
+        {
+          "itemId": 98,
+          "nameZh": "迷你鲨",
+          "nameEn": "Minishark",
+          "price": 350000
+        },
+        {
+          "itemId": 4703,
+          "nameZh": "四管霰弹枪",
+          "nameEn": "Quad-Barrel Shotgun",
+          "price": 350000
+        },
+        {
+          "itemId": 324,
+          "nameZh": "非法枪械部件",
+          "nameEn": "Illegal Gun Parts",
+          "price": 200000
+        },
+        {
+          "itemId": 534,
+          "nameZh": "霰弹枪",
+          "nameEn": "Shotgun",
+          "price": 250000
+        },
+        {
+          "itemId": 1432,
+          "nameZh": "空心子弹",
+          "nameEn": "Empty Bullet",
+          "price": 5
+        },
+        {
+          "itemId": 2177,
+          "nameZh": "弹药箱",
+          "nameEn": "Ammo Box",
+          "price": 100000
+        },
+        {
+          "itemId": 1261,
+          "nameZh": "毒刺矢",
+          "nameEn": "Stynger Bolt",
+          "price": 75
+        },
+        {
+          "itemId": 1836,
+          "nameZh": "尖桩",
+          "nameEn": "Stake",
+          "price": 15
+        },
+        {
+          "itemId": 3108,
+          "nameZh": "钉子",
+          "nameEn": "Nail",
+          "price": 100
+        },
+        {
+          "itemId": 1783,
+          "nameZh": "玉米糖",
+          "nameEn": "Candy Corn",
+          "price": 5
+        },
+        {
+          "itemId": 1785,
+          "nameZh": "爆炸杰克南瓜灯",
+          "nameEn": "Explosive Jack 'O Lantern",
+          "price": 15
+        },
+        {
+          "itemId": 1736,
+          "nameZh": "护士帽",
+          "nameEn": "Nurse Hat",
+          "price": 30000
+        },
+        {
+          "itemId": 1737,
+          "nameZh": "护士衣",
+          "nameEn": "Nurse Shirt",
+          "price": 30000
+        },
+        {
+          "itemId": 1738,
+          "nameZh": "护士裤",
+          "nameEn": "Nurse Pants",
+          "price": 30000
+        }
+      ]
+    },
+    {
+      "shopId": 3,
+      "npcId": 20,
+      "internalName": "Dryad",
+      "nameZh": "树妖",
+      "itemCount": 45,
+      "items": [
+        {
+          "itemId": 66,
+          "nameZh": "净化粉",
+          "nameEn": "Purification Powder",
+          "price": 75
+        },
+        {
+          "itemId": 62,
+          "nameZh": "草种子",
+          "nameEn": "Grass Seeds",
+          "price": 20
+        },
+        {
+          "itemId": 63,
+          "nameZh": "向日葵",
+          "nameEn": "Sunflower",
+          "price": 5000
+        },
+        {
+          "itemId": 745,
+          "nameZh": "草墙",
+          "nameEn": "Grass Wall",
+          "price": 10
+        },
+        {
+          "itemId": 2886,
+          "nameZh": "毒粉",
+          "nameEn": "Vicious Powder",
+          "price": 100
+        },
+        {
+          "itemId": 2171,
+          "nameZh": "猩红种子",
+          "nameEn": "Crimson Seeds",
+          "price": 500
+        },
+        {
+          "itemId": 27,
+          "nameZh": "橡实",
+          "nameEn": "Acorn",
+          "price": 10
+        },
+        {
+          "itemId": 5309,
+          "nameZh": "环境保护指南",
+          "nameEn": "Guide to Environmental Preservation",
+          "price": 50000
+        },
+        {
+          "itemId": 114,
+          "nameZh": "土魔杖",
+          "nameEn": "Dirt Rod",
+          "price": 50000
+        },
+        {
+          "itemId": 1828,
+          "nameZh": "南瓜子",
+          "nameEn": "Pumpkin Seed",
+          "price": 250
+        },
+        {
+          "itemId": 747,
+          "nameZh": "花墙",
+          "nameEn": "Flower Wall",
+          "price": 10
+        },
+        {
+          "itemId": 746,
+          "nameZh": "丛林墙",
+          "nameEn": "Jungle Wall",
+          "price": 10
+        },
+        {
+          "itemId": 369,
+          "nameZh": "神圣种子",
+          "nameEn": "Hallowed Seeds",
+          "price": 2000
+        },
+        {
+          "itemId": 4505,
+          "nameZh": "神圣草墙",
+          "nameEn": "Hallowed Grass Wall",
+          "price": 250
+        },
+        {
+          "itemId": 67,
+          "nameZh": "魔粉",
+          "nameEn": "Vile Powder",
+          "price": 100
+        },
+        {
+          "itemId": 59,
+          "nameZh": "腐化种子",
+          "nameEn": "Corrupt Seeds",
+          "price": 500
+        },
+        {
+          "itemId": 4504,
+          "nameZh": "腐化草墙",
+          "nameEn": "Corrupt Grass Wall",
+          "price": 250
+        },
+        {
+          "itemId": 194,
+          "nameZh": "蘑菇草种子",
+          "nameEn": "Mushroom Grass Seeds",
+          "price": 150
+        },
+        {
+          "itemId": 1853,
+          "nameZh": "树妖遮体服",
+          "nameEn": "Dryad Coverings",
+          "price": 30000
+        },
+        {
+          "itemId": 1854,
+          "nameZh": "树妖腰布",
+          "nameEn": "Dryad Loincloth",
+          "price": 30000
+        },
+        {
+          "itemId": 3215,
+          "nameZh": "太阳花种植盆",
+          "nameEn": "Daybloom Planter Box",
+          "price": 100
+        },
+        {
+          "itemId": 3216,
+          "nameZh": "月光草种植盆",
+          "nameEn": "Moonglow Planter Box",
+          "price": 100
+        },
+        {
+          "itemId": 3219,
+          "nameZh": "闪耀根种植盆",
+          "nameEn": "Blinkroot Planter Box",
+          "price": 100
+        },
+        {
+          "itemId": 3220,
+          "nameZh": "水叶草种植盆",
+          "nameEn": "Waterleaf Planter Box",
+          "price": 100
+        },
+        {
+          "itemId": 3221,
+          "nameZh": "寒颤棘种植盆",
+          "nameEn": "Shiverthorn Planter Box",
+          "price": 100
+        },
+        {
+          "itemId": 3222,
+          "nameZh": "火焰花种植盆",
+          "nameEn": "Fireblossom Planter Box",
+          "price": 100
+        },
+        {
+          "itemId": 4047,
+          "nameZh": "白花种子",
+          "nameEn": "White Flower Seeds",
+          "price": 500
+        },
+        {
+          "itemId": 4045,
+          "nameZh": "黄花种子",
+          "nameEn": "Yellow Flower Seeds",
+          "price": 500
+        },
+        {
+          "itemId": 4044,
+          "nameZh": "红花种子",
+          "nameEn": "Red Flower Seeds",
+          "price": 500
+        },
+        {
+          "itemId": 4043,
+          "nameZh": "粉花种子",
+          "nameEn": "Pink Flower Seeds",
+          "price": 500
+        },
+        {
+          "itemId": 4042,
+          "nameZh": "洋红花种子",
+          "nameEn": "Magenta Flower Seeds",
+          "price": 500
+        },
+        {
+          "itemId": 4046,
+          "nameZh": "蓝紫花种子",
+          "nameEn": "Violet Flower Seeds",
+          "price": 500
+        },
+        {
+          "itemId": 4041,
+          "nameZh": "蓝花种子",
+          "nameEn": "Blue Flower Seeds",
+          "price": 500
+        },
+        {
+          "itemId": 4241,
+          "nameZh": "野花种子",
+          "nameEn": "Wild Flower Seeds",
+          "price": 500
+        },
+        {
+          "itemId": 4048,
+          "nameZh": "高茎草种子",
+          "nameEn": "Tall Grass Seeds",
+          "price": 500
+        },
+        {
+          "itemId": 4430,
+          "nameZh": "盆栽森林雪松",
+          "nameEn": "Potted Forest Cedar",
+          "price": 30000
+        },
+        {
+          "itemId": 4431,
+          "nameZh": "盆栽丛林雪松",
+          "nameEn": "Potted Jungle Cedar",
+          "price": 30000
+        },
+        {
+          "itemId": 4436,
+          "nameZh": "盆栽森林棕榈",
+          "nameEn": "Potted Forest Palm",
+          "price": 30000
+        },
+        {
+          "itemId": 4437,
+          "nameZh": "盆栽丛林棕榈",
+          "nameEn": "Potted Jungle Palm",
+          "price": 30000
+        },
+        {
+          "itemId": 4433,
+          "nameZh": "盆栽森林树",
+          "nameEn": "Potted Forest Tree",
+          "price": 30000
+        },
+        {
+          "itemId": 4434,
+          "nameZh": "盆栽丛林树",
+          "nameEn": "Potted Jungle Tree",
+          "price": 30000
+        },
+        {
+          "itemId": 4439,
+          "nameZh": "盆栽森林竹",
+          "nameEn": "Potted Forest Bamboo",
+          "price": 30000
+        },
+        {
+          "itemId": 4440,
+          "nameZh": "盆栽丛林竹",
+          "nameEn": "Potted Jungle Bamboo",
+          "price": 30000
+        },
+        {
+          "itemId": 4432,
+          "nameZh": "盆栽神圣雪松",
+          "nameEn": "Potted Hallow Cedar",
+          "price": 30000
+        },
+        {
+          "itemId": 8,
+          "nameZh": "火把",
+          "nameEn": "Torch",
+          "price": 50
+        }
+      ]
+    },
+    {
+      "shopId": 4,
+      "npcId": 38,
+      "internalName": "Demolitionist",
+      "nameZh": "爆破专家",
+      "itemCount": 13,
+      "items": [
+        {
+          "itemId": 168,
+          "nameZh": "手榴弹",
+          "nameEn": "Grenade",
+          "price": 75
+        },
+        {
+          "itemId": 166,
+          "nameZh": "炸弹",
+          "nameEn": "Bomb",
+          "price": 300
+        },
+        {
+          "itemId": 5542,
+          "nameZh": "冻结炸弹",
+          "nameEn": "Freeze Bomb",
+          "price": 1000
+        },
+        {
+          "itemId": 167,
+          "nameZh": "雷管",
+          "nameEn": "Dynamite",
+          "price": 2000
+        },
+        {
+          "itemId": 265,
+          "nameZh": "狱炎箭",
+          "nameEn": "Hellfire Arrow",
+          "price": 100
+        },
+        {
+          "itemId": 5481,
+          "nameZh": "便携式窑",
+          "nameEn": "Portable Kiln",
+          "price": 250000
+        },
+        {
+          "itemId": 5464,
+          "nameZh": "笋生-石出",
+          "nameEn": "Mitey-Titey",
+          "price": 250000
+        },
+        {
+          "itemId": 937,
+          "nameZh": "地雷",
+          "nameEn": "Land Mine",
+          "price": 50000
+        },
+        {
+          "itemId": 1347,
+          "nameZh": "爆炸粉",
+          "nameEn": "Explosive Powder",
+          "price": 1200
+        },
+        {
+          "itemId": 4827,
+          "nameZh": "干炸弹",
+          "nameEn": "Dry Bomb",
+          "price": 2500
+        },
+        {
+          "itemId": 4824,
+          "nameZh": "湿炸弹",
+          "nameEn": "Wet Bomb",
+          "price": 2500
+        },
+        {
+          "itemId": 4825,
+          "nameZh": "熔岩炸弹",
+          "nameEn": "Lava Bomb",
+          "price": 2500
+        },
+        {
+          "itemId": 4826,
+          "nameZh": "蜂蜜炸弹",
+          "nameEn": "Honey Bomb",
+          "price": 2500
+        }
+      ]
+    },
+    {
+      "shopId": 5,
+      "npcId": 54,
+      "internalName": "Clothier",
+      "nameZh": "服装商",
+      "itemCount": 55,
+      "items": [
+        {
+          "itemId": 254,
+          "nameZh": "黑线",
+          "nameEn": "Black Thread",
+          "price": 10000
+        },
+        {
+          "itemId": 981,
+          "nameZh": "粉线",
+          "nameEn": "Pink Thread",
+          "price": 10000
+        },
+        {
+          "itemId": 242,
+          "nameZh": "夏日草帽",
+          "nameEn": "Summer Hat",
+          "price": 10000
+        },
+        {
+          "itemId": 325,
+          "nameZh": "博士衣",
+          "nameEn": "The Doctor's Shirt",
+          "price": 200000
+        },
+        {
+          "itemId": 326,
+          "nameZh": "博士裤",
+          "nameEn": "The Doctor's Pants",
+          "price": 200000
+        },
+        {
+          "itemId": 245,
+          "nameZh": "管道工衣",
+          "nameEn": "Plumber's Shirt",
+          "price": 250000
+        },
+        {
+          "itemId": 246,
+          "nameZh": "管道工背带裤",
+          "nameEn": "Plumber's Pants",
+          "price": 250000
+        },
+        {
+          "itemId": 1288,
+          "nameZh": "白西装衣",
+          "nameEn": "White Tuxedo Shirt",
+          "price": 250000
+        },
+        {
+          "itemId": 1289,
+          "nameZh": "白西装裤",
+          "nameEn": "White Tuxedo Pants",
+          "price": 250000
+        },
+        {
+          "itemId": 269,
+          "nameZh": "便装衣",
+          "nameEn": "Familiar Shirt",
+          "price": 10000
+        },
+        {
+          "itemId": 270,
+          "nameZh": "便装裤",
+          "nameEn": "Familiar Pants",
+          "price": 10000
+        },
+        {
+          "itemId": 271,
+          "nameZh": "便装假发",
+          "nameEn": "Familiar Wig",
+          "price": 10000
+        },
+        {
+          "itemId": 503,
+          "nameZh": "小丑帽",
+          "nameEn": "Clown Hat",
+          "price": 20000
+        },
+        {
+          "itemId": 504,
+          "nameZh": "小丑衣",
+          "nameEn": "Clown Shirt",
+          "price": 10000
+        },
+        {
+          "itemId": 505,
+          "nameZh": "小丑裤",
+          "nameEn": "Clown Pants",
+          "price": 10000
+        },
+        {
+          "itemId": 322,
+          "nameZh": "丑角面具",
+          "nameEn": "Mime Mask",
+          "price": 20000
+        },
+        {
+          "itemId": 3362,
+          "nameZh": "堕落西装衣",
+          "nameEn": "Fallen Tuxedo Shirt",
+          "price": 250000
+        },
+        {
+          "itemId": 3363,
+          "nameZh": "堕落西装裤",
+          "nameEn": "Fallen Tuxedo Pants",
+          "price": 250000
+        },
+        {
+          "itemId": 2856,
+          "nameZh": "日耀邪教徒兜帽",
+          "nameEn": "Solar Cultist Hood",
+          "price": 100000
+        },
+        {
+          "itemId": 3242,
+          "nameZh": "税收官帽",
+          "nameEn": "Tax Collector's Hat",
+          "price": 30000
+        },
+        {
+          "itemId": 3243,
+          "nameZh": "税收官衣服",
+          "nameEn": "Tax Collector's Suit",
+          "price": 30000
+        },
+        {
+          "itemId": 3244,
+          "nameZh": "税收官裤",
+          "nameEn": "Tax Collector's Pants",
+          "price": 30000
+        },
+        {
+          "itemId": 4685,
+          "nameZh": "掘墓者帽",
+          "nameEn": "Gravedigger Hat",
+          "price": 100000
+        },
+        {
+          "itemId": 4686,
+          "nameZh": "掘墓者外套",
+          "nameEn": "Gravedigger Coat",
+          "price": 100000
+        },
+        {
+          "itemId": 4704,
+          "nameZh": "葬礼帽",
+          "nameEn": "Funeral Hat",
+          "price": 100000
+        },
+        {
+          "itemId": 4705,
+          "nameZh": "葬礼外套",
+          "nameEn": "Funeral Coat",
+          "price": 100000
+        },
+        {
+          "itemId": 4706,
+          "nameZh": "葬礼裤",
+          "nameEn": "Funeral Pants",
+          "price": 100000
+        },
+        {
+          "itemId": 4707,
+          "nameZh": "悲剧雨伞",
+          "nameEn": "Tragic Umbrella",
+          "price": 100000
+        },
+        {
+          "itemId": 4708,
+          "nameZh": "维多利亚哥特帽",
+          "nameEn": "Victorian Goth Hat",
+          "price": 100000
+        },
+        {
+          "itemId": 4709,
+          "nameZh": "维多利亚哥特裙",
+          "nameEn": "Victorian Goth Dress",
+          "price": 100000
+        },
+        {
+          "itemId": 1429,
+          "nameZh": "小便帽",
+          "nameEn": "Beanie",
+          "price": 10000
+        },
+        {
+          "itemId": 1740,
+          "nameZh": "盖伊·福克斯面具",
+          "nameEn": "Guy Fawkes Mask",
+          "price": 30000
+        },
+        {
+          "itemId": 869,
+          "nameZh": "苏格兰便帽",
+          "nameEn": "Tam O' Shanter",
+          "price": 25000
+        },
+        {
+          "itemId": 4994,
+          "nameZh": "蓝毕业帽",
+          "nameEn": "Blue Graduation Cap",
+          "price": 100000
+        },
+        {
+          "itemId": 4997,
+          "nameZh": "蓝毕业礼服",
+          "nameEn": "Blue Graduation Gown",
+          "price": 100000
+        },
+        {
+          "itemId": 864,
+          "nameZh": "头冠",
+          "nameEn": "Tiara",
+          "price": 250000
+        },
+        {
+          "itemId": 865,
+          "nameZh": "公主裙",
+          "nameEn": "Princess Dress",
+          "price": 100000
+        },
+        {
+          "itemId": 4995,
+          "nameZh": "褐红毕业帽",
+          "nameEn": "Maroon Graduation Cap",
+          "price": 100000
+        },
+        {
+          "itemId": 4998,
+          "nameZh": "褐红毕业礼服",
+          "nameEn": "Maroon Graduation Gown",
+          "price": 100000
+        },
+        {
+          "itemId": 873,
+          "nameZh": "牛仔帽",
+          "nameEn": "Cowboy Hat",
+          "price": 50000
+        },
+        {
+          "itemId": 874,
+          "nameZh": "牛仔夹克",
+          "nameEn": "Cowboy Jacket",
+          "price": 50000
+        },
+        {
+          "itemId": 875,
+          "nameZh": "牛仔裤",
+          "nameEn": "Cowboy Pants",
+          "price": 50000
+        },
+        {
+          "itemId": 4996,
+          "nameZh": "黑毕业帽",
+          "nameEn": "Black Graduation Cap",
+          "price": 100000
+        },
+        {
+          "itemId": 4999,
+          "nameZh": "黑毕业礼服",
+          "nameEn": "Black Graduation Gown",
+          "price": 100000
+        },
+        {
+          "itemId": 3246,
+          "nameZh": "服装商夹克",
+          "nameEn": "Clothier's Jacket",
+          "price": 30000
+        },
+        {
+          "itemId": 3247,
+          "nameZh": "服装商裤",
+          "nameEn": "Clothier's Pants",
+          "price": 30000
+        },
+        {
+          "itemId": 3730,
+          "nameZh": "派对气球束",
+          "nameEn": "Bundled Party Balloons",
+          "price": 20000
+        },
+        {
+          "itemId": 3731,
+          "nameZh": "气球兔兔",
+          "nameEn": "Balloon Animal",
+          "price": 20000
+        },
+        {
+          "itemId": 3733,
+          "nameZh": "呆萌向日葵花瓣头盔",
+          "nameEn": "Silly Sunflower Petals",
+          "price": 30000
+        },
+        {
+          "itemId": 3734,
+          "nameZh": "呆萌向日葵上衣",
+          "nameEn": "Silly Sunflower Tops",
+          "price": 30000
+        },
+        {
+          "itemId": 3735,
+          "nameZh": "呆萌向日葵裤装",
+          "nameEn": "Silly Sunflower Bottoms",
+          "price": 30000
+        },
+        {
+          "itemId": 4744,
+          "nameZh": "猎人斗篷",
+          "nameEn": "Hunter Cloak",
+          "price": 150000
+        },
+        {
+          "itemId": 5308,
+          "nameZh": "r/Terraria",
+          "nameEn": "r/Terraria",
+          "price": 10000
+        },
+        {
+          "itemId": 2857,
+          "nameZh": "月亮邪教徒兜帽",
+          "nameEn": "Lunar Cultist Hood",
+          "price": 100000
+        },
+        {
+          "itemId": 2859,
+          "nameZh": "月亮邪教徒长袍",
+          "nameEn": "Lunar Cultist Robe",
+          "price": 100000
+        }
+      ]
+    },
+    {
+      "shopId": 6,
+      "npcId": 107,
+      "internalName": "GoblinTinkerer",
+      "nameZh": "哥布林工匠",
+      "itemCount": 7,
+      "items": [
+        {
+          "itemId": 128,
+          "nameZh": "火箭靴",
+          "nameEn": "Rocket Boots",
+          "price": 50000
+        },
+        {
+          "itemId": 486,
+          "nameZh": "标尺",
+          "nameEn": "Ruler",
+          "price": 1000
+        },
+        {
+          "itemId": 398,
+          "nameZh": "工匠作坊",
+          "nameEn": "Tinkerer's Workshop",
+          "price": 100000
+        },
+        {
+          "itemId": 84,
+          "nameZh": "抓钩",
+          "nameEn": "Grappling Hook",
+          "price": 20000
+        },
+        {
+          "itemId": 407,
+          "nameZh": "工具腰带",
+          "nameEn": "Toolbelt",
+          "price": 100000
+        },
+        {
+          "itemId": 161,
+          "nameZh": "尖球",
+          "nameEn": "Spiky Ball",
+          "price": 80
+        },
+        {
+          "itemId": 5324,
+          "nameZh": "堆石器（小）",
+          "nameEn": "Rubblemaker (Small)",
+          "price": 250000
+        }
+      ]
+    },
+    {
+      "shopId": 7,
+      "npcId": 108,
+      "internalName": "Wizard",
+      "nameZh": "巫师",
+      "itemCount": 11,
+      "items": [
+        {
+          "itemId": 487,
+          "nameZh": "水晶球",
+          "nameEn": "Crystal Ball",
+          "price": 100000
+        },
+        {
+          "itemId": 496,
+          "nameZh": "冰雪魔杖",
+          "nameEn": "Ice Rod",
+          "price": 500000
+        },
+        {
+          "itemId": 500,
+          "nameZh": "强效魔力药水",
+          "nameEn": "Greater Mana Potion",
+          "price": 500
+        },
+        {
+          "itemId": 507,
+          "nameZh": "铃铛",
+          "nameEn": "Bell",
+          "price": 10000
+        },
+        {
+          "itemId": 508,
+          "nameZh": "竖琴",
+          "nameEn": "Harp",
+          "price": 10000
+        },
+        {
+          "itemId": 531,
+          "nameZh": "魔法书",
+          "nameEn": "Spell Tome",
+          "price": 50000
+        },
+        {
+          "itemId": 149,
+          "nameZh": "书",
+          "nameEn": "Book",
+          "price": 1500
+        },
+        {
+          "itemId": 576,
+          "nameZh": "八音盒",
+          "nameEn": "Music Box",
+          "price": 100000
+        },
+        {
+          "itemId": 3186,
+          "nameZh": "空滴管",
+          "nameEn": "Empty Dropper",
+          "price": 300
+        },
+        {
+          "itemId": 5461,
+          "nameZh": "击杀牌叠",
+          "nameEn": "Killing Deck",
+          "price": 200000
+        },
+        {
+          "itemId": 1739,
+          "nameZh": "巫师之帽",
+          "nameEn": "Wizard's Hat",
+          "price": 30000
+        }
+      ]
+    },
+    {
+      "shopId": 8,
+      "npcId": 124,
+      "internalName": "Mechanic",
+      "nameZh": "机械师",
+      "itemCount": 32,
+      "items": [
+        {
+          "itemId": 509,
+          "nameZh": "红扳手",
+          "nameEn": "Red Wrench",
+          "price": 20000
+        },
+        {
+          "itemId": 850,
+          "nameZh": "蓝扳手",
+          "nameEn": "Blue Wrench",
+          "price": 20000
+        },
+        {
+          "itemId": 851,
+          "nameZh": "绿扳手",
+          "nameEn": "Green Wrench",
+          "price": 20000
+        },
+        {
+          "itemId": 3612,
+          "nameZh": "黄扳手",
+          "nameEn": "Yellow Wrench",
+          "price": 20000
+        },
+        {
+          "itemId": 510,
+          "nameZh": "钢丝钳",
+          "nameEn": "Wire Cutter",
+          "price": 20000
+        },
+        {
+          "itemId": 530,
+          "nameZh": "电线",
+          "nameEn": "Wire",
+          "price": 500
+        },
+        {
+          "itemId": 513,
+          "nameZh": "控制杆",
+          "nameEn": "Lever",
+          "price": 3000
+        },
+        {
+          "itemId": 538,
+          "nameZh": "开关",
+          "nameEn": "Switch",
+          "price": 2000
+        },
+        {
+          "itemId": 529,
+          "nameZh": "红压力板",
+          "nameEn": "Red Pressure Plate",
+          "price": 5000
+        },
+        {
+          "itemId": 541,
+          "nameZh": "绿压力板",
+          "nameEn": "Green Pressure Plate",
+          "price": 5000
+        },
+        {
+          "itemId": 542,
+          "nameZh": "灰压力板",
+          "nameEn": "Gray Pressure Plate",
+          "price": 5000
+        },
+        {
+          "itemId": 543,
+          "nameZh": "棕压力板",
+          "nameEn": "Brown Pressure Plate",
+          "price": 5000
+        },
+        {
+          "itemId": 852,
+          "nameZh": "蓝压力板",
+          "nameEn": "Blue Pressure Plate",
+          "price": 5000
+        },
+        {
+          "itemId": 853,
+          "nameZh": "黄压力板",
+          "nameEn": "Yellow Pressure Plate",
+          "price": 5000
+        },
+        {
+          "itemId": 4261,
+          "nameZh": "橙压力板",
+          "nameEn": "Orange Pressure Plate",
+          "price": 5000
+        },
+        {
+          "itemId": 3707,
+          "nameZh": "青绿压力垫板",
+          "nameEn": "Teal Pressure Pad",
+          "price": 20000
+        },
+        {
+          "itemId": 2739,
+          "nameZh": "增速轨道",
+          "nameEn": "Booster Track",
+          "price": 5000
+        },
+        {
+          "itemId": 849,
+          "nameZh": "致动器",
+          "nameEn": "Actuator",
+          "price": 1000
+        },
+        {
+          "itemId": 1263,
+          "nameZh": "传送机",
+          "nameEn": "Teleporter",
+          "price": 25000
+        },
+        {
+          "itemId": 3616,
+          "nameZh": "分线盒",
+          "nameEn": "Junction Box",
+          "price": 200
+        },
+        {
+          "itemId": 3725,
+          "nameZh": "像素盒",
+          "nameEn": "Pixel Box",
+          "price": 200
+        },
+        {
+          "itemId": 2799,
+          "nameZh": "机械标尺",
+          "nameEn": "Mechanical Ruler",
+          "price": 10000
+        },
+        {
+          "itemId": 3619,
+          "nameZh": "机械透镜",
+          "nameEn": "Mechanical Lens",
+          "price": 10000
+        },
+        {
+          "itemId": 3627,
+          "nameZh": "工程头盔",
+          "nameEn": "Engineering Helmet",
+          "price": 10000
+        },
+        {
+          "itemId": 3629,
+          "nameZh": "彩线灯泡",
+          "nameEn": "Wire Bulb",
+          "price": 50000
+        },
+        {
+          "itemId": 585,
+          "nameZh": "5秒计时器",
+          "nameEn": "5 Second Timer",
+          "price": 10000
+        },
+        {
+          "itemId": 584,
+          "nameZh": "3秒计时器",
+          "nameEn": "3 Second Timer",
+          "price": 10000
+        },
+        {
+          "itemId": 583,
+          "nameZh": "1秒计时器",
+          "nameEn": "1 Second Timer",
+          "price": 10000
+        },
+        {
+          "itemId": 4484,
+          "nameZh": "1/2秒计时器",
+          "nameEn": "1/2 Second Timer",
+          "price": 20000
+        },
+        {
+          "itemId": 4485,
+          "nameZh": "1/4秒计时器",
+          "nameEn": "1/4 Second Timer",
+          "price": 20000
+        },
+        {
+          "itemId": 4409,
+          "nameZh": "幽灵护目镜",
+          "nameEn": "Spectre Goggles",
+          "price": 100000
+        },
+        {
+          "itemId": 2295,
+          "nameZh": "机械师钓竿",
+          "nameEn": "Mechanic's Rod",
+          "price": 300
+        }
+      ]
+    },
+    {
+      "shopId": 9,
+      "npcId": 142,
+      "internalName": "SantaClaus",
+      "nameZh": "圣诞老人",
+      "itemCount": 6,
+      "items": [
+        {
+          "itemId": 588,
+          "nameZh": "圣诞帽",
+          "nameEn": "Santa Hat",
+          "price": 150000
+        },
+        {
+          "itemId": 589,
+          "nameZh": "圣诞衣",
+          "nameEn": "Santa Shirt",
+          "price": 150000
+        },
+        {
+          "itemId": 590,
+          "nameZh": "圣诞裤",
+          "nameEn": "Santa Pants",
+          "price": 150000
+        },
+        {
+          "itemId": 597,
+          "nameZh": "红灯",
+          "nameEn": "Red Light",
+          "price": 500
+        },
+        {
+          "itemId": 598,
+          "nameZh": "绿灯",
+          "nameEn": "Green Light",
+          "price": 500
+        },
+        {
+          "itemId": 596,
+          "nameZh": "蓝灯",
+          "nameEn": "Blue Light",
+          "price": 500
+        }
+      ]
+    },
+    {
+      "shopId": 10,
+      "npcId": 160,
+      "internalName": "Truffle",
+      "nameZh": "松露人",
+      "itemCount": 6,
+      "items": [
+        {
+          "itemId": 756,
+          "nameZh": "蘑菇长矛",
+          "nameEn": "Mushroom Spear",
+          "price": 700000
+        },
+        {
+          "itemId": 787,
+          "nameZh": "蘑菇锤",
+          "nameEn": "Hammush",
+          "price": 400000
+        },
+        {
+          "itemId": 868,
+          "nameZh": "蘑菇帽",
+          "nameEn": "Mushroom Cap",
+          "price": 20000
+        },
+        {
+          "itemId": 1551,
+          "nameZh": "自动锤炼机",
+          "nameEn": "Autohammer",
+          "price": 1000000
+        },
+        {
+          "itemId": 1181,
+          "nameZh": "奇异发光蘑菇",
+          "nameEn": "Strange Glowing Mushroom",
+          "price": 450000
+        },
+        {
+          "itemId": 5231,
+          "nameZh": "我的儿子",
+          "nameEn": "My Son",
+          "price": 10000
+        }
+      ]
+    },
+    {
+      "shopId": 11,
+      "npcId": 178,
+      "internalName": "Steampunker",
+      "nameZh": "蒸汽朋克人",
+      "itemCount": 30,
+      "items": [
+        {
+          "itemId": 779,
+          "nameZh": "环境改造枪",
+          "nameEn": "Clentaminator",
+          "price": 2000000
+        },
+        {
+          "itemId": 839,
+          "nameZh": "蒸汽朋克帽",
+          "nameEn": "Steampunk Hat",
+          "price": 15000
+        },
+        {
+          "itemId": 840,
+          "nameZh": "蒸汽朋克衣",
+          "nameEn": "Steampunk Shirt",
+          "price": 15000
+        },
+        {
+          "itemId": 841,
+          "nameZh": "蒸汽朋克裤",
+          "nameEn": "Steampunk Pants",
+          "price": 15000
+        },
+        {
+          "itemId": 948,
+          "nameZh": "蒸汽朋克之翼",
+          "nameEn": "Steampunk Wings",
+          "price": 3000000
+        },
+        {
+          "itemId": 3623,
+          "nameZh": "静止钩",
+          "nameEn": "Static Hook",
+          "price": 500000
+        },
+        {
+          "itemId": 3603,
+          "nameZh": "逻辑门（与）",
+          "nameEn": "Logic Gate (AND)",
+          "price": 20000
+        },
+        {
+          "itemId": 3604,
+          "nameZh": "逻辑门（或）",
+          "nameEn": "Logic Gate (OR)",
+          "price": 20000
+        },
+        {
+          "itemId": 3607,
+          "nameZh": "逻辑门（异或）",
+          "nameEn": "Logic Gate (XOR)",
+          "price": 20000
+        },
+        {
+          "itemId": 3605,
+          "nameZh": "逻辑门（与非）",
+          "nameEn": "Logic Gate (NAND)",
+          "price": 20000
+        },
+        {
+          "itemId": 3606,
+          "nameZh": "逻辑门（或非）",
+          "nameEn": "Logic Gate (NOR)",
+          "price": 20000
+        },
+        {
+          "itemId": 3608,
+          "nameZh": "逻辑门（同或）",
+          "nameEn": "Logic Gate (XNOR)",
+          "price": 20000
+        },
+        {
+          "itemId": 3618,
+          "nameZh": "逻辑门灯（开）",
+          "nameEn": "Logic Gate Lamp (On)",
+          "price": 1000
+        },
+        {
+          "itemId": 3602,
+          "nameZh": "逻辑门灯（关）",
+          "nameEn": "Logic Gate Lamp (Off)",
+          "price": 1000
+        },
+        {
+          "itemId": 3663,
+          "nameZh": "逻辑门灯（故障）",
+          "nameEn": "Logic Gate Lamp (Faulty)",
+          "price": 20000
+        },
+        {
+          "itemId": 3609,
+          "nameZh": "传送带（顺时针）",
+          "nameEn": "Conveyor Belt (Clockwise)",
+          "price": 500
+        },
+        {
+          "itemId": 3610,
+          "nameZh": "传送带（逆时针）",
+          "nameEn": "Conveyor Belt (Counter Clockwise)",
+          "price": 500
+        },
+        {
+          "itemId": 995,
+          "nameZh": "搅拌机",
+          "nameEn": "Blend-O-Matic",
+          "price": 100
+        },
+        {
+          "itemId": 2203,
+          "nameZh": "蒸汽朋克锅炉",
+          "nameEn": "Steampunk Boiler",
+          "price": 27000
+        },
+        {
+          "itemId": 2192,
+          "nameZh": "骨头焊机",
+          "nameEn": "Bone Welder",
+          "price": 100
+        },
+        {
+          "itemId": 2204,
+          "nameZh": "蜂蜜分配机",
+          "nameEn": "Honey Dispenser",
+          "price": 27000
+        },
+        {
+          "itemId": 2195,
+          "nameZh": "丛林蜥蜴熔炉",
+          "nameEn": "Lihzahrd Furnace",
+          "price": 100
+        },
+        {
+          "itemId": 2198,
+          "nameZh": "冰雪机",
+          "nameEn": "Ice Machine",
+          "price": 100
+        },
+        {
+          "itemId": 2197,
+          "nameZh": "天磨",
+          "nameEn": "Sky Mill",
+          "price": 100
+        },
+        {
+          "itemId": 1344,
+          "nameZh": "齿轮",
+          "nameEn": "Cog",
+          "price": 700
+        },
+        {
+          "itemId": 4472,
+          "nameZh": "蒸汽朋克矿车",
+          "nameEn": "Steampunk Minecart",
+          "price": 100000
+        },
+        {
+          "itemId": 784,
+          "nameZh": "红溶液",
+          "nameEn": "Red Solution",
+          "price": 1500
+        },
+        {
+          "itemId": 5392,
+          "nameZh": "黄溶液",
+          "nameEn": "Yellow Solution",
+          "price": 100
+        },
+        {
+          "itemId": 5393,
+          "nameZh": "白溶液",
+          "nameEn": "White Solution",
+          "price": 100
+        },
+        {
+          "itemId": 5394,
+          "nameZh": "棕溶液",
+          "nameEn": "Brown Solution",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "shopId": 12,
+      "npcId": 207,
+      "internalName": "DyeTrader",
+      "nameZh": "染料商",
+      "itemCount": 10,
+      "items": [
+        {
+          "itemId": 1120,
+          "nameZh": "染缸",
+          "nameEn": "Dye Vat",
+          "price": 50000
+        },
+        {
+          "itemId": 5920,
+          "nameZh": "复活节物块",
+          "nameEn": "Easter Block",
+          "price": 50
+        },
+        {
+          "itemId": 3248,
+          "nameZh": "染料商头巾",
+          "nameEn": "Dye Trader's Turban",
+          "price": 30000
+        },
+        {
+          "itemId": 1741,
+          "nameZh": "染料商长袍",
+          "nameEn": "Dye Trader Robe",
+          "price": 30000
+        },
+        {
+          "itemId": 1037,
+          "nameZh": "银染料",
+          "nameEn": "Silver Dye",
+          "price": 10000
+        },
+        {
+          "itemId": 2874,
+          "nameZh": "棕染料",
+          "nameEn": "Brown Dye",
+          "price": 10000
+        },
+        {
+          "itemId": 1969,
+          "nameZh": "团队染料",
+          "nameEn": "Team Dye",
+          "price": 10000
+        },
+        {
+          "itemId": 2871,
+          "nameZh": "暗影染料",
+          "nameEn": "Shadow Dye",
+          "price": 37500
+        },
+        {
+          "itemId": 2872,
+          "nameZh": "阴暗染料",
+          "nameEn": "Negative Dye",
+          "price": 37500
+        },
+        {
+          "itemId": 4663,
+          "nameZh": "大屠杀染料",
+          "nameEn": "Bloodbath Dye",
+          "price": 75000
+        }
+      ]
+    },
+    {
+      "shopId": 13,
+      "npcId": 208,
+      "internalName": "PartyGirl",
+      "nameZh": "派对女孩",
+      "itemCount": 37,
+      "items": [
+        {
+          "itemId": 859,
+          "nameZh": "沙滩球",
+          "nameEn": "Beach Ball",
+          "price": 20
+        },
+        {
+          "itemId": 4743,
+          "nameZh": "橄榄球",
+          "nameEn": "Football",
+          "price": 20
+        },
+        {
+          "itemId": 1000,
+          "nameZh": "彩纸枪",
+          "nameEn": "Confetti Gun",
+          "price": 100
+        },
+        {
+          "itemId": 1168,
+          "nameZh": "烟雾弹",
+          "nameEn": "Smoke Bomb",
+          "price": 20
+        },
+        {
+          "itemId": 1345,
+          "nameZh": "彩纸",
+          "nameEn": "Confetti",
+          "price": 200
+        },
+        {
+          "itemId": 1450,
+          "nameZh": "泡泡魔棒",
+          "nameEn": "Bubble Wand",
+          "price": 50000
+        },
+        {
+          "itemId": 3253,
+          "nameZh": "熔岩灯",
+          "nameEn": "Lava Lamp",
+          "price": 20000
+        },
+        {
+          "itemId": 4553,
+          "nameZh": "等离子灯",
+          "nameEn": "Plasma Lamp",
+          "price": 20000
+        },
+        {
+          "itemId": 2700,
+          "nameZh": "烟花盒",
+          "nameEn": "Fireworks Box",
+          "price": 50000
+        },
+        {
+          "itemId": 2738,
+          "nameZh": "烟花喷泉",
+          "nameEn": "Firework Fountain",
+          "price": 30000
+        },
+        {
+          "itemId": 4470,
+          "nameZh": "派对矿车",
+          "nameEn": "Party Wagon",
+          "price": 100000
+        },
+        {
+          "itemId": 4681,
+          "nameZh": "光谱风筝",
+          "nameEn": "Spectrum Kite",
+          "price": 20000
+        },
+        {
+          "itemId": 4682,
+          "nameZh": "放飞鸽子",
+          "nameEn": "Release Doves",
+          "price": 100
+        },
+        {
+          "itemId": 4702,
+          "nameZh": "放飞灯笼",
+          "nameEn": "Release Lantern",
+          "price": 100
+        },
+        {
+          "itemId": 3548,
+          "nameZh": "快乐手榴弹",
+          "nameEn": "Happy Grenade",
+          "price": 250
+        },
+        {
+          "itemId": 3369,
+          "nameZh": "彩纸炮",
+          "nameEn": "Confetti Cannon",
+          "price": 250000
+        },
+        {
+          "itemId": 3546,
+          "nameZh": "喜庆弹射器",
+          "nameEn": "Celebration",
+          "price": 800000
+        },
+        {
+          "itemId": 3214,
+          "nameZh": "泡泡",
+          "nameEn": "Bubble",
+          "price": 200
+        },
+        {
+          "itemId": 2868,
+          "nameZh": "烟雾块",
+          "nameEn": "Smoke Block",
+          "price": 100
+        },
+        {
+          "itemId": 970,
+          "nameZh": "红火箭",
+          "nameEn": "Red Rocket",
+          "price": 1500
+        },
+        {
+          "itemId": 971,
+          "nameZh": "绿火箭",
+          "nameEn": "Green Rocket",
+          "price": 1500
+        },
+        {
+          "itemId": 972,
+          "nameZh": "蓝火箭",
+          "nameEn": "Blue Rocket",
+          "price": 1500
+        },
+        {
+          "itemId": 973,
+          "nameZh": "黄火箭",
+          "nameEn": "Yellow Rocket",
+          "price": 1500
+        },
+        {
+          "itemId": 4791,
+          "nameZh": "蹦蹦跷",
+          "nameEn": "Pogo Stick",
+          "price": 250000
+        },
+        {
+          "itemId": 3747,
+          "nameZh": "派对中心",
+          "nameEn": "Party Center",
+          "price": 200000
+        },
+        {
+          "itemId": 3732,
+          "nameZh": "派对帽",
+          "nameEn": "Party Hat",
+          "price": 10000
+        },
+        {
+          "itemId": 3742,
+          "nameZh": "呆萌气球机",
+          "nameEn": "Silly Balloon Machine",
+          "price": 50000
+        },
+        {
+          "itemId": 3749,
+          "nameZh": "派对礼物",
+          "nameEn": "Party Present",
+          "price": 2000
+        },
+        {
+          "itemId": 3746,
+          "nameZh": "猪龙彩罐",
+          "nameEn": "Pigronata",
+          "price": 10000
+        },
+        {
+          "itemId": 3739,
+          "nameZh": "蓝饰带",
+          "nameEn": "Blue Streamer",
+          "price": 50
+        },
+        {
+          "itemId": 3740,
+          "nameZh": "绿饰带",
+          "nameEn": "Green Streamer",
+          "price": 50
+        },
+        {
+          "itemId": 3741,
+          "nameZh": "粉饰带",
+          "nameEn": "Pink Streamer",
+          "price": 50
+        },
+        {
+          "itemId": 3737,
+          "nameZh": "呆萌紫气球",
+          "nameEn": "Silly Purple Balloon",
+          "price": 100
+        },
+        {
+          "itemId": 3738,
+          "nameZh": "呆萌绿气球",
+          "nameEn": "Silly Green Balloon",
+          "price": 100
+        },
+        {
+          "itemId": 3736,
+          "nameZh": "呆萌粉气球",
+          "nameEn": "Silly Pink Balloon",
+          "price": 100
+        },
+        {
+          "itemId": 3745,
+          "nameZh": "呆萌丝带气球（绿）",
+          "nameEn": "Silly Tied Balloon (Green)",
+          "price": 1000
+        },
+        {
+          "itemId": 3744,
+          "nameZh": "呆萌丝带气球（紫）",
+          "nameEn": "Silly Tied Balloon (Purple)",
+          "price": 1000
+        }
+      ]
+    },
+    {
+      "shopId": 14,
+      "npcId": 209,
+      "internalName": "Cyborg",
+      "nameZh": "机器侠",
+      "itemCount": 23,
+      "items": [
+        {
+          "itemId": 771,
+          "nameZh": "火箭一型",
+          "nameEn": "Rocket I",
+          "price": 50
+        },
+        {
+          "itemId": 772,
+          "nameZh": "火箭二型",
+          "nameEn": "Rocket II",
+          "price": 250
+        },
+        {
+          "itemId": 773,
+          "nameZh": "火箭三型",
+          "nameEn": "Rocket III",
+          "price": 100
+        },
+        {
+          "itemId": 774,
+          "nameZh": "火箭四型",
+          "nameEn": "Rocket IV",
+          "price": 500
+        },
+        {
+          "itemId": 4445,
+          "nameZh": "集束火箭一型",
+          "nameEn": "Cluster Rocket I",
+          "price": 750
+        },
+        {
+          "itemId": 4446,
+          "nameZh": "集束火箭二型",
+          "nameEn": "Cluster Rocket II",
+          "price": 1500
+        },
+        {
+          "itemId": 4459,
+          "nameZh": "干火箭",
+          "nameEn": "Dry Rocket",
+          "price": 5000
+        },
+        {
+          "itemId": 760,
+          "nameZh": "感应雷发射器",
+          "nameEn": "Proximity Mine Launcher",
+          "price": 350000
+        },
+        {
+          "itemId": 1346,
+          "nameZh": "纳米机器人",
+          "nameEn": "Nanites",
+          "price": 1500
+        },
+        {
+          "itemId": 5452,
+          "nameZh": "FPV飞行眼镜",
+          "nameEn": "FPV Goggles",
+          "price": 100000
+        },
+        {
+          "itemId": 5451,
+          "nameZh": "四轴竞速无人机",
+          "nameEn": "Kwad Racer Drone",
+          "price": 100000
+        },
+        {
+          "itemId": 5738,
+          "nameZh": "墙上飞车",
+          "nameEn": "Wall Racer Car",
+          "price": 100000
+        },
+        {
+          "itemId": 5598,
+          "nameZh": "CRT巨石",
+          "nameEn": "CRT Monolith",
+          "price": 250000
+        },
+        {
+          "itemId": 5599,
+          "nameZh": "复古巨石",
+          "nameEn": "Retro Monolith",
+          "price": 250000
+        },
+        {
+          "itemId": 4409,
+          "nameZh": "幽灵护目镜",
+          "nameEn": "Spectre Goggles",
+          "price": 100000
+        },
+        {
+          "itemId": 4392,
+          "nameZh": "回声块",
+          "nameEn": "Echo Block",
+          "price": 1000
+        },
+        {
+          "itemId": 1743,
+          "nameZh": "机器侠头盔",
+          "nameEn": "Cyborg Helmet",
+          "price": 30000
+        },
+        {
+          "itemId": 1744,
+          "nameZh": "机器侠衣",
+          "nameEn": "Cyborg Shirt",
+          "price": 30000
+        },
+        {
+          "itemId": 1745,
+          "nameZh": "机器侠裤",
+          "nameEn": "Cyborg Pants",
+          "price": 30000
+        },
+        {
+          "itemId": 2862,
+          "nameZh": "高科技墨镜",
+          "nameEn": "HiTek Sunglasses",
+          "price": 50000
+        },
+        {
+          "itemId": 3109,
+          "nameZh": "夜视头盔",
+          "nameEn": "Night Vision Helmet",
+          "price": 50000
+        },
+        {
+          "itemId": 3664,
+          "nameZh": "传送枪站",
+          "nameEn": "Portal Gun Station",
+          "price": 100000
+        },
+        {
+          "itemId": 5928,
+          "nameZh": "玩具毁灭者砖",
+          "nameEn": "Toybreaker Brick",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "shopId": 15,
+      "npcId": 227,
+      "internalName": "Painter",
+      "nameZh": "油漆工",
+      "itemCount": 11,
+      "items": [
+        {
+          "itemId": 1071,
+          "nameZh": "漆刷",
+          "nameEn": "Paintbrush",
+          "price": 10000
+        },
+        {
+          "itemId": 1072,
+          "nameZh": "涂漆滚刷",
+          "nameEn": "Paint Roller",
+          "price": 10000
+        },
+        {
+          "itemId": 1100,
+          "nameZh": "漆铲",
+          "nameEn": "Paint Scraper",
+          "price": 10000
+        },
+        {
+          "itemId": 1097,
+          "nameZh": "黑漆",
+          "nameEn": "Black Paint",
+          "price": 25
+        },
+        {
+          "itemId": 1099,
+          "nameZh": "灰漆",
+          "nameEn": "Gray Paint",
+          "price": 25
+        },
+        {
+          "itemId": 1098,
+          "nameZh": "白漆",
+          "nameEn": "White Paint",
+          "price": 25
+        },
+        {
+          "itemId": 1966,
+          "nameZh": "棕漆",
+          "nameEn": "Brown Paint",
+          "price": 25
+        },
+        {
+          "itemId": 1967,
+          "nameZh": "暗影漆",
+          "nameEn": "Shadow Paint",
+          "price": 50
+        },
+        {
+          "itemId": 1968,
+          "nameZh": "反色漆",
+          "nameEn": "Negative Paint",
+          "price": 75
+        },
+        {
+          "itemId": 4668,
+          "nameZh": "夜明涂料",
+          "nameEn": "Illuminant Coating",
+          "price": 200
+        },
+        {
+          "itemId": 5344,
+          "nameZh": "回声涂料",
+          "nameEn": "Echo Coating",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "shopId": 16,
+      "npcId": 228,
+      "internalName": "WitchDoctor",
+      "nameZh": "巫医",
+      "itemCount": 23,
+      "items": [
+        {
+          "itemId": 1430,
+          "nameZh": "灌注站",
+          "nameEn": "Imbuing Station",
+          "price": 70000
+        },
+        {
+          "itemId": 986,
+          "nameZh": "吹箭筒",
+          "nameEn": "Blowgun",
+          "price": 50000
+        },
+        {
+          "itemId": 2999,
+          "nameZh": "施法桌",
+          "nameEn": "Bewitching Table",
+          "price": 100
+        },
+        {
+          "itemId": 1158,
+          "nameZh": "矮人项链",
+          "nameEn": "Pygmy Necklace",
+          "price": 200000
+        },
+        {
+          "itemId": 1159,
+          "nameZh": "提基面具",
+          "nameEn": "Tiki Mask",
+          "price": 500000
+        },
+        {
+          "itemId": 1160,
+          "nameZh": "提基衣",
+          "nameEn": "Tiki Shirt",
+          "price": 500000
+        },
+        {
+          "itemId": 1161,
+          "nameZh": "提基裤",
+          "nameEn": "Tiki Pants",
+          "price": 500000
+        },
+        {
+          "itemId": 1167,
+          "nameZh": "大力士甲虫",
+          "nameEn": "Hercules Beetle",
+          "price": 400000
+        },
+        {
+          "itemId": 1339,
+          "nameZh": "小瓶毒液",
+          "nameEn": "Vial of Venom",
+          "price": 1500
+        },
+        {
+          "itemId": 1171,
+          "nameZh": "提基图腾",
+          "nameEn": "Tiki Totem",
+          "price": 2000000
+        },
+        {
+          "itemId": 1162,
+          "nameZh": "叶之翼",
+          "nameEn": "Leaf Wings",
+          "price": 1500000
+        },
+        {
+          "itemId": 909,
+          "nameZh": "纯净喷泉",
+          "nameEn": "Pure Water Fountain",
+          "price": 40000
+        },
+        {
+          "itemId": 910,
+          "nameZh": "沙漠喷泉",
+          "nameEn": "Desert Water Fountain",
+          "price": 40000
+        },
+        {
+          "itemId": 940,
+          "nameZh": "丛林喷泉",
+          "nameEn": "Jungle Water Fountain",
+          "price": 40000
+        },
+        {
+          "itemId": 941,
+          "nameZh": "冰雪喷泉",
+          "nameEn": "Icy Water Fountain",
+          "price": 40000
+        },
+        {
+          "itemId": 942,
+          "nameZh": "腐化喷泉",
+          "nameEn": "Corrupt Water Fountain",
+          "price": 40000
+        },
+        {
+          "itemId": 943,
+          "nameZh": "猩红喷泉",
+          "nameEn": "Crimson Water Fountain",
+          "price": 40000
+        },
+        {
+          "itemId": 944,
+          "nameZh": "神圣喷泉",
+          "nameEn": "Hallowed Water Fountain",
+          "price": 40000
+        },
+        {
+          "itemId": 945,
+          "nameZh": "血水喷泉",
+          "nameEn": "Blood Water Fountain",
+          "price": 40000
+        },
+        {
+          "itemId": 4922,
+          "nameZh": "洞穴喷泉",
+          "nameEn": "Cavern Water Fountain",
+          "price": 40000
+        },
+        {
+          "itemId": 4417,
+          "nameZh": "绿洲喷泉",
+          "nameEn": "Oasis Water Fountain",
+          "price": 40000
+        },
+        {
+          "itemId": 1836,
+          "nameZh": "尖桩",
+          "nameEn": "Stake",
+          "price": 15
+        },
+        {
+          "itemId": 1261,
+          "nameZh": "毒刺矢",
+          "nameEn": "Stynger Bolt",
+          "price": 75
+        }
+      ]
+    },
+    {
+      "shopId": 17,
+      "npcId": 229,
+      "internalName": "Pirate",
+      "nameZh": "海盗",
+      "itemCount": 9,
+      "items": [
+        {
+          "itemId": 928,
+          "nameZh": "大炮",
+          "nameEn": "Cannon",
+          "price": 250000
+        },
+        {
+          "itemId": 929,
+          "nameZh": "炮弹",
+          "nameEn": "Cannonball",
+          "price": 200
+        },
+        {
+          "itemId": 876,
+          "nameZh": "海盗帽",
+          "nameEn": "Pirate Hat",
+          "price": 50000
+        },
+        {
+          "itemId": 877,
+          "nameZh": "海盗衣",
+          "nameEn": "Pirate Shirt",
+          "price": 50000
+        },
+        {
+          "itemId": 878,
+          "nameZh": "海盗裤",
+          "nameEn": "Pirate Pants",
+          "price": 50000
+        },
+        {
+          "itemId": 2434,
+          "nameZh": "船帆",
+          "nameEn": "Sail",
+          "price": 50
+        },
+        {
+          "itemId": 5926,
+          "nameZh": "水母物块",
+          "nameEn": "Jellyfish Block",
+          "price": 50
+        },
+        {
+          "itemId": 1180,
+          "nameZh": "鹦鹉饼干",
+          "nameEn": "Parrot Cracker",
+          "price": 3750000
+        },
+        {
+          "itemId": 1337,
+          "nameZh": "兔兔炮",
+          "nameEn": "Bunny Cannon",
+          "price": 500000
+        }
+      ]
+    },
+    {
+      "shopId": 18,
+      "npcId": 353,
+      "internalName": "Stylist",
+      "nameZh": "发型师",
+      "itemCount": 14,
+      "items": [
+        {
+          "itemId": 1990,
+          "nameZh": "染发剂清除剂",
+          "nameEn": "Hair Dye Remover",
+          "price": 20000
+        },
+        {
+          "itemId": 1979,
+          "nameZh": "深度染发剂",
+          "nameEn": "Depth Hair Dye",
+          "price": 100000
+        },
+        {
+          "itemId": 1977,
+          "nameZh": "生命染发剂",
+          "nameEn": "Life Hair Dye",
+          "price": 100000
+        },
+        {
+          "itemId": 1978,
+          "nameZh": "魔力染发剂",
+          "nameEn": "Mana Hair Dye",
+          "price": 100000
+        },
+        {
+          "itemId": 1980,
+          "nameZh": "钱币染发剂",
+          "nameEn": "Money Hair Dye",
+          "price": 100000
+        },
+        {
+          "itemId": 1981,
+          "nameZh": "时间染发剂",
+          "nameEn": "Time Hair Dye",
+          "price": 100000
+        },
+        {
+          "itemId": 1982,
+          "nameZh": "团队染发剂",
+          "nameEn": "Team Hair Dye",
+          "price": 100000
+        },
+        {
+          "itemId": 1983,
+          "nameZh": "生物群系染发剂",
+          "nameEn": "Biome Hair Dye",
+          "price": 100000
+        },
+        {
+          "itemId": 1984,
+          "nameZh": "派对染发剂",
+          "nameEn": "Party Hair Dye",
+          "price": 100000
+        },
+        {
+          "itemId": 1985,
+          "nameZh": "彩虹染发剂",
+          "nameEn": "Rainbow Hair Dye",
+          "price": 100000
+        },
+        {
+          "itemId": 1986,
+          "nameZh": "速度染发剂",
+          "nameEn": "Speed Hair Dye",
+          "price": 100000
+        },
+        {
+          "itemId": 2863,
+          "nameZh": "火星染发剂",
+          "nameEn": "Martian Hair Dye",
+          "price": 300000
+        },
+        {
+          "itemId": 3259,
+          "nameZh": "暮光染发剂",
+          "nameEn": "Twilight Hair Dye",
+          "price": 300000
+        },
+        {
+          "itemId": 5104,
+          "nameZh": "绅士胡子",
+          "nameEn": "Gentleman's Beard",
+          "price": 50000
+        }
+      ]
+    },
+    {
+      "shopId": 19,
+      "npcId": 368,
+      "internalName": "TravellingMerchant",
+      "nameZh": "旅商",
+      "itemCount": 2,
+      "items": [
+        {
+          "itemId": 5735,
+          "nameZh": "帕鲁金属胸甲",
+          "nameEn": "Pal Metal Chestplate",
+          "price": 50000
+        },
+        {
+          "itemId": 5736,
+          "nameZh": "帕鲁金属护腿",
+          "nameEn": "Pal Metal Leggings",
+          "price": 50000
+        }
+      ]
+    },
+    {
+      "shopId": 20,
+      "npcId": 453,
+      "internalName": "SkeletonMerchant",
+      "nameZh": "骷髅商人",
+      "itemCount": 25,
+      "items": [
+        {
+          "itemId": 284,
+          "nameZh": "木回旋镖",
+          "nameEn": "Wooden Boomerang",
+          "price": 10000
+        },
+        {
+          "itemId": 946,
+          "nameZh": "伞",
+          "nameEn": "Umbrella",
+          "price": 10000
+        },
+        {
+          "itemId": 3069,
+          "nameZh": "火花魔棒",
+          "nameEn": "Wand of Sparking",
+          "price": 250000
+        },
+        {
+          "itemId": 517,
+          "nameZh": "魔法飞刀",
+          "nameEn": "Magic Dagger",
+          "price": 5000
+        },
+        {
+          "itemId": 4341,
+          "nameZh": "梯凳",
+          "nameEn": "Step Stool",
+          "price": 25000
+        },
+        {
+          "itemId": 285,
+          "nameZh": "鞋带束头",
+          "nameEn": "Aglet",
+          "price": 25000
+        },
+        {
+          "itemId": 953,
+          "nameZh": "攀爬爪",
+          "nameEn": "Climbing Claws",
+          "price": 25000
+        },
+        {
+          "itemId": 3068,
+          "nameZh": "植物纤维绳索宝典",
+          "nameEn": "Guide to Plant Fiber Cordage",
+          "price": 25000
+        },
+        {
+          "itemId": 3084,
+          "nameZh": "雷达",
+          "nameEn": "Radar",
+          "price": 25000
+        },
+        {
+          "itemId": 3001,
+          "nameZh": "诡药",
+          "nameEn": "Strange Brew",
+          "price": 500
+        },
+        {
+          "itemId": 28,
+          "nameZh": "弱效治疗药水",
+          "nameEn": "Lesser Healing Potion",
+          "price": 300
+        },
+        {
+          "itemId": 188,
+          "nameZh": "治疗药水",
+          "nameEn": "Healing Potion",
+          "price": 1000
+        },
+        {
+          "itemId": 282,
+          "nameZh": "荧光棒",
+          "nameEn": "Glowstick",
+          "price": 10
+        },
+        {
+          "itemId": 3002,
+          "nameZh": "洞穴探险荧光棒",
+          "nameEn": "Spelunker Glowstick",
+          "price": 150
+        },
+        {
+          "itemId": 5377,
+          "nameZh": "洞穴探险照明弹",
+          "nameEn": "Spelunker Flare",
+          "price": 150
+        },
+        {
+          "itemId": 3003,
+          "nameZh": "骨箭",
+          "nameEn": "Bone Arrow",
+          "price": 15
+        },
+        {
+          "itemId": 3313,
+          "nameZh": "红平衡锤",
+          "nameEn": "Red Counterweight",
+          "price": 50000
+        },
+        {
+          "itemId": 5640,
+          "nameZh": "绿溜冰鞋",
+          "nameEn": "Green Roller Skates",
+          "price": 100000
+        },
+        {
+          "itemId": 166,
+          "nameZh": "炸弹",
+          "nameEn": "Bomb",
+          "price": 300
+        },
+        {
+          "itemId": 965,
+          "nameZh": "绳",
+          "nameEn": "Rope",
+          "price": 10
+        },
+        {
+          "itemId": 3334,
+          "nameZh": "悠悠球手套",
+          "nameEn": "Yoyo Glove",
+          "price": 500000
+        },
+        {
+          "itemId": 5540,
+          "nameZh": "魔法绳",
+          "nameEn": "Magic String",
+          "price": 1000000
+        },
+        {
+          "itemId": 3258,
+          "nameZh": "拍拍手",
+          "nameEn": "Slap Hand",
+          "price": 250000
+        },
+        {
+          "itemId": 3043,
+          "nameZh": "魔法灯笼",
+          "nameEn": "Magic Lantern",
+          "price": 100000
+        },
+        {
+          "itemId": 5326,
+          "nameZh": "工匠面包",
+          "nameEn": "Artisan Loaf",
+          "price": 100000
+        }
+      ]
+    },
+    {
+      "shopId": 21,
+      "npcId": 550,
+      "internalName": "DD2Bartender",
+      "nameZh": "酒馆老板",
+      "itemCount": 40,
+      "items": [
+        {
+          "itemId": 353,
+          "nameZh": "麦芽酒",
+          "nameEn": "Ale",
+          "price": 10500
+        },
+        {
+          "itemId": 3828,
+          "nameZh": "永恒水晶",
+          "nameEn": "Eternia Crystal",
+          "price": 2500
+        },
+        {
+          "itemId": 3816,
+          "nameZh": "永恒水晶座",
+          "nameEn": "Eternia Crystal Stand",
+          "price": 10000
+        },
+        {
+          "itemId": 3813,
+          "nameZh": "护卫熔炉",
+          "nameEn": "Defender's Forge",
+          "price": 100
+        },
+        {
+          "itemId": 3818,
+          "nameZh": "爆炸烈焰魔杖",
+          "nameEn": "Flameburst Rod",
+          "price": 250000
+        },
+        {
+          "itemId": 3824,
+          "nameZh": "弩车魔杖",
+          "nameEn": "Ballista Rod",
+          "price": 250000
+        },
+        {
+          "itemId": 3832,
+          "nameZh": "爆炸机关魔杖",
+          "nameEn": "Explosive Trap Rod",
+          "price": 250000
+        },
+        {
+          "itemId": 3829,
+          "nameZh": "闪电光环魔杖",
+          "nameEn": "Lightning Aura Rod",
+          "price": 250000
+        },
+        {
+          "itemId": 3819,
+          "nameZh": "爆炸烈焰手杖",
+          "nameEn": "Flameburst Cane",
+          "price": 250000
+        },
+        {
+          "itemId": 3825,
+          "nameZh": "弩车手杖",
+          "nameEn": "Ballista Cane",
+          "price": 250000
+        },
+        {
+          "itemId": 3833,
+          "nameZh": "爆炸机关手杖",
+          "nameEn": "Explosive Trap Cane",
+          "price": 250000
+        },
+        {
+          "itemId": 3830,
+          "nameZh": "闪电光环手杖",
+          "nameEn": "Lightning Aura Cane",
+          "price": 250000
+        },
+        {
+          "itemId": 3820,
+          "nameZh": "爆炸烈焰法杖",
+          "nameEn": "Flameburst Staff",
+          "price": 250000
+        },
+        {
+          "itemId": 3826,
+          "nameZh": "弩车法杖",
+          "nameEn": "Ballista Staff",
+          "price": 250000
+        },
+        {
+          "itemId": 3834,
+          "nameZh": "爆炸机关法杖",
+          "nameEn": "Explosive Trap Staff",
+          "price": 250000
+        },
+        {
+          "itemId": 3831,
+          "nameZh": "闪电光环法杖",
+          "nameEn": "Lightning Aura Staff",
+          "price": 250000
+        },
+        {
+          "itemId": 3800,
+          "nameZh": "侍卫大头盔",
+          "nameEn": "Squire's Great Helm",
+          "price": 150000
+        },
+        {
+          "itemId": 3801,
+          "nameZh": "侍卫板甲",
+          "nameEn": "Squire's Plating",
+          "price": 150000
+        },
+        {
+          "itemId": 3802,
+          "nameZh": "侍卫护胫",
+          "nameEn": "Squire's Greaves",
+          "price": 150000
+        },
+        {
+          "itemId": 3797,
+          "nameZh": "学徒帽",
+          "nameEn": "Apprentice's Hat",
+          "price": 150000
+        },
+        {
+          "itemId": 3798,
+          "nameZh": "学徒长袍",
+          "nameEn": "Apprentice's Robe",
+          "price": 150000
+        },
+        {
+          "itemId": 3799,
+          "nameZh": "学徒裤",
+          "nameEn": "Apprentice's Trousers",
+          "price": 150000
+        },
+        {
+          "itemId": 3803,
+          "nameZh": "女猎人假发",
+          "nameEn": "Huntress's Wig",
+          "price": 150000
+        },
+        {
+          "itemId": 3804,
+          "nameZh": "女猎人上衣",
+          "nameEn": "Huntress's Jerkin",
+          "price": 150000
+        },
+        {
+          "itemId": 3805,
+          "nameZh": "女猎人裤",
+          "nameEn": "Huntress's Pants",
+          "price": 150000
+        },
+        {
+          "itemId": 3806,
+          "nameZh": "武僧浓眉秃头帽",
+          "nameEn": "Monk's Bushy Brow Bald Cap",
+          "price": 150000
+        },
+        {
+          "itemId": 3807,
+          "nameZh": "武僧衣",
+          "nameEn": "Monk's Shirt",
+          "price": 150000
+        },
+        {
+          "itemId": 3808,
+          "nameZh": "武僧裤",
+          "nameEn": "Monk's Pants",
+          "price": 150000
+        },
+        {
+          "itemId": 3871,
+          "nameZh": "英灵殿骑士头盔",
+          "nameEn": "Valhalla Knight's Helm",
+          "price": 150000
+        },
+        {
+          "itemId": 3872,
+          "nameZh": "英灵殿骑士胸甲",
+          "nameEn": "Valhalla Knight's Breastplate",
+          "price": 150000
+        },
+        {
+          "itemId": 3873,
+          "nameZh": "英灵殿骑士护胫",
+          "nameEn": "Valhalla Knight's Greaves",
+          "price": 150000
+        },
+        {
+          "itemId": 3874,
+          "nameZh": "暗黑艺术家帽子",
+          "nameEn": "Dark Artist's Hat",
+          "price": 150000
+        },
+        {
+          "itemId": 3875,
+          "nameZh": "暗黑艺术家长袍",
+          "nameEn": "Dark Artist's Robes",
+          "price": 150000
+        },
+        {
+          "itemId": 3876,
+          "nameZh": "暗黑艺术家护腿",
+          "nameEn": "Dark Artist's Leggings",
+          "price": 150000
+        },
+        {
+          "itemId": 3877,
+          "nameZh": "红色骑术兜帽",
+          "nameEn": "Red Riding Hood",
+          "price": 150000
+        },
+        {
+          "itemId": 3878,
+          "nameZh": "红色骑术服",
+          "nameEn": "Red Riding Dress",
+          "price": 150000
+        },
+        {
+          "itemId": 3879,
+          "nameZh": "红色骑术护腿",
+          "nameEn": "Red Riding Leggings",
+          "price": 150000
+        },
+        {
+          "itemId": 3880,
+          "nameZh": "渗透忍者头盔",
+          "nameEn": "Shinobi Infiltrator's Helmet",
+          "price": 150000
+        },
+        {
+          "itemId": 3881,
+          "nameZh": "渗透忍者上衣",
+          "nameEn": "Shinobi Infiltrator's Torso",
+          "price": 150000
+        },
+        {
+          "itemId": 3882,
+          "nameZh": "渗透忍者裤装",
+          "nameEn": "Shinobi Infiltrator's Pants",
+          "price": 150000
+        }
+      ]
+    },
+    {
+      "shopId": 22,
+      "npcId": 588,
+      "internalName": "Golfer",
+      "nameZh": "高尔夫球手",
+      "itemCount": 39,
+      "items": [
+        {
+          "itemId": 4587,
+          "nameZh": "破旧高尔夫球杆（铁杆）",
+          "nameEn": "Worn Golf Club (Iron)",
+          "price": 1000
+        },
+        {
+          "itemId": 4590,
+          "nameZh": "破旧高尔夫球杆（木杆）",
+          "nameEn": "Worn Golf Club (Driver)",
+          "price": 1000
+        },
+        {
+          "itemId": 4589,
+          "nameZh": "破旧高尔夫球杆（挖起杆）",
+          "nameEn": "Worn Golf Club (Wedge)",
+          "price": 1000
+        },
+        {
+          "itemId": 4588,
+          "nameZh": "破旧高尔夫球杆（推杆）",
+          "nameEn": "Worn Golf Club (Putter)",
+          "price": 1000
+        },
+        {
+          "itemId": 4083,
+          "nameZh": "白三角旗",
+          "nameEn": "White Pin Flag",
+          "price": 2000
+        },
+        {
+          "itemId": 4084,
+          "nameZh": "红三角旗",
+          "nameEn": "Red Pin Flag",
+          "price": 2000
+        },
+        {
+          "itemId": 4085,
+          "nameZh": "绿三角旗",
+          "nameEn": "Green Pin Flag",
+          "price": 2000
+        },
+        {
+          "itemId": 4086,
+          "nameZh": "蓝三角旗",
+          "nameEn": "Blue Pin Flag",
+          "price": 2000
+        },
+        {
+          "itemId": 4087,
+          "nameZh": "黄三角旗",
+          "nameEn": "Yellow Pin Flag",
+          "price": 2000
+        },
+        {
+          "itemId": 4088,
+          "nameZh": "紫三角旗",
+          "nameEn": "Purple Pin Flag",
+          "price": 2000
+        },
+        {
+          "itemId": 4039,
+          "nameZh": "高尔夫球杆（铁杆）",
+          "nameEn": "Golf Club (Iron)",
+          "price": 10000
+        },
+        {
+          "itemId": 4094,
+          "nameZh": "高尔夫球杆（木杆）",
+          "nameEn": "Golf Club (Driver)",
+          "price": 10000
+        },
+        {
+          "itemId": 4093,
+          "nameZh": "高尔夫球杆（挖起杆）",
+          "nameEn": "Golf Club (Wedge)",
+          "price": 10000
+        },
+        {
+          "itemId": 4092,
+          "nameZh": "高尔夫球杆（推杆）",
+          "nameEn": "Golf Club (Putter)",
+          "price": 10000
+        },
+        {
+          "itemId": 4089,
+          "nameZh": "高尔夫球座",
+          "nameEn": "Golf Tee",
+          "price": 10000
+        },
+        {
+          "itemId": 3989,
+          "nameZh": "高尔夫球",
+          "nameEn": "Golf Ball",
+          "price": 100
+        },
+        {
+          "itemId": 4095,
+          "nameZh": "高尔夫口哨",
+          "nameEn": "Golf Whistle",
+          "price": 100000
+        },
+        {
+          "itemId": 4040,
+          "nameZh": "高尔夫球洞",
+          "nameEn": "Golf Cup",
+          "price": 10000
+        },
+        {
+          "itemId": 4319,
+          "nameZh": "箭头标牌",
+          "nameEn": "Arrow Sign",
+          "price": 2000
+        },
+        {
+          "itemId": 4320,
+          "nameZh": "彩色箭头标牌",
+          "nameEn": "Painted Arrow Sign",
+          "price": 2000
+        },
+        {
+          "itemId": 4591,
+          "nameZh": "精致高尔夫球杆（铁杆）",
+          "nameEn": "Fancy Golf Club (Iron)",
+          "price": 100000
+        },
+        {
+          "itemId": 4594,
+          "nameZh": "精致高尔夫球杆（木杆）",
+          "nameEn": "Fancy Golf Club (Driver)",
+          "price": 100000
+        },
+        {
+          "itemId": 4593,
+          "nameZh": "精致高尔夫球杆（挖起杆）",
+          "nameEn": "Fancy Golf Club (Wedge)",
+          "price": 100000
+        },
+        {
+          "itemId": 4592,
+          "nameZh": "精致高尔夫球杆（推杆）",
+          "nameEn": "Fancy Golf Club (Putter)",
+          "price": 100000
+        },
+        {
+          "itemId": 4135,
+          "nameZh": "乡村俱乐部帽",
+          "nameEn": "Country Club Cap",
+          "price": 25000
+        },
+        {
+          "itemId": 4138,
+          "nameZh": "乡村俱乐部帽舌",
+          "nameEn": "Country Club Visor",
+          "price": 25000
+        },
+        {
+          "itemId": 4136,
+          "nameZh": "乡村俱乐部背心",
+          "nameEn": "Country Club Vest",
+          "price": 25000
+        },
+        {
+          "itemId": 4137,
+          "nameZh": "乡村俱乐部长裤",
+          "nameEn": "Country Club Trousers",
+          "price": 25000
+        },
+        {
+          "itemId": 4049,
+          "nameZh": "割草机",
+          "nameEn": "Lawn Mower",
+          "price": 10000
+        },
+        {
+          "itemId": 4265,
+          "nameZh": "高尔夫箱",
+          "nameEn": "Golf Chest",
+          "price": 30000
+        },
+        {
+          "itemId": 4595,
+          "nameZh": "高级高尔夫球杆（铁杆）",
+          "nameEn": "Premium Golf Club (Iron)",
+          "price": 250000
+        },
+        {
+          "itemId": 4598,
+          "nameZh": "高级高尔夫球杆（木杆）",
+          "nameEn": "Premium Golf Club (Driver)",
+          "price": 250000
+        },
+        {
+          "itemId": 4597,
+          "nameZh": "高级高尔夫球杆（挖起杆）",
+          "nameEn": "Premium Golf Club (Wedge)",
+          "price": 250000
+        },
+        {
+          "itemId": 4596,
+          "nameZh": "高级高尔夫球杆（推杆）",
+          "nameEn": "Premium Golf Club (Putter)",
+          "price": 250000
+        },
+        {
+          "itemId": 4264,
+          "nameZh": "高尔夫球车钥匙",
+          "nameEn": "Golf Cart Keys",
+          "price": 500000
+        },
+        {
+          "itemId": 4599,
+          "nameZh": "高尔夫铜奖杯",
+          "nameEn": "Bronze Golf Trophy",
+          "price": 10000
+        },
+        {
+          "itemId": 4600,
+          "nameZh": "高尔夫银奖杯",
+          "nameEn": "Silver Golf Trophy",
+          "price": 10000
+        },
+        {
+          "itemId": 4601,
+          "nameZh": "高尔夫金奖杯",
+          "nameEn": "Gold Golf Trophy",
+          "price": 10000
+        },
+        {
+          "itemId": 4658,
+          "nameZh": "起伏的果岭",
+          "nameEn": "The Rolling Greens",
+          "price": 10000
+        }
+      ]
+    },
+    {
+      "shopId": 23,
+      "npcId": 633,
+      "internalName": "BestiaryGirl",
+      "nameZh": "动物学家",
+      "itemCount": 30,
+      "items": [
+        {
+          "itemId": 4776,
+          "nameZh": "仙灵荧光棒",
+          "nameEn": "Fairy Glowstick",
+          "price": 75
+        },
+        {
+          "itemId": 4767,
+          "nameZh": "小动物友谊指南",
+          "nameEn": "Guide to Critter Companionship",
+          "price": 50000
+        },
+        {
+          "itemId": 5253,
+          "nameZh": "狼人",
+          "nameEn": "The Werewolf",
+          "price": 10000
+        },
+        {
+          "itemId": 5635,
+          "nameZh": "辉夜姬",
+          "nameEn": "Kaguya",
+          "price": 10000
+        },
+        {
+          "itemId": 4759,
+          "nameZh": "松鼠钩",
+          "nameEn": "Squirrel Hook",
+          "price": 20000
+        },
+        {
+          "itemId": 4672,
+          "nameZh": "皮鞭",
+          "nameEn": "Leather Whip",
+          "price": 100000
+        },
+        {
+          "itemId": 4829,
+          "nameZh": "猫咪许可证",
+          "nameEn": "Cat License",
+          "price": 50000
+        },
+        {
+          "itemId": 4830,
+          "nameZh": "狗狗许可证",
+          "nameEn": "Dog License",
+          "price": 50000
+        },
+        {
+          "itemId": 4910,
+          "nameZh": "兔兔许可证",
+          "nameEn": "Bunny License",
+          "price": 50000
+        },
+        {
+          "itemId": 4871,
+          "nameZh": "樱花树苗",
+          "nameEn": "Sakura Sapling",
+          "price": 10000
+        },
+        {
+          "itemId": 4907,
+          "nameZh": "黄柳树苗",
+          "nameEn": "Yellow Willow Sapling",
+          "price": 10000
+        },
+        {
+          "itemId": 4677,
+          "nameZh": "千足蜈蚣风筝",
+          "nameEn": "Crawltipede Kite",
+          "price": 100
+        },
+        {
+          "itemId": 4676,
+          "nameZh": "锦鲤风筝",
+          "nameEn": "Koi Kite",
+          "price": 20000
+        },
+        {
+          "itemId": 4762,
+          "nameZh": "小动物香波",
+          "nameEn": "Critter Shampoo",
+          "price": 100000
+        },
+        {
+          "itemId": 4716,
+          "nameZh": "贝壳哨",
+          "nameEn": "Mollusk Whistle",
+          "price": 200000
+        },
+        {
+          "itemId": 4785,
+          "nameZh": "蒙尘牛皮鞍",
+          "nameEn": "Dusty Rawhide Saddle",
+          "price": 250000
+        },
+        {
+          "itemId": 4786,
+          "nameZh": "皇家鎏金鞍",
+          "nameEn": "Royal Gilded Saddle",
+          "price": 250000
+        },
+        {
+          "itemId": 4787,
+          "nameZh": "黑铆钉鞍",
+          "nameEn": "Black Studded Saddle",
+          "price": 250000
+        },
+        {
+          "itemId": 4788,
+          "nameZh": "骑枪",
+          "nameEn": "Jousting Lance",
+          "price": 60000
+        },
+        {
+          "itemId": 4763,
+          "nameZh": "挖掘鼹鼠矿车",
+          "nameEn": "Digging Molecart",
+          "price": 500000
+        },
+        {
+          "itemId": 4955,
+          "nameZh": "兔子头盔",
+          "nameEn": "Rabbit Perch",
+          "price": 150000
+        },
+        {
+          "itemId": 4736,
+          "nameZh": "满月尖叫玩具",
+          "nameEn": "Full Moon Squeaky Toy",
+          "price": 300000
+        },
+        {
+          "itemId": 4701,
+          "nameZh": "泥芽",
+          "nameEn": "Mud Bud",
+          "price": 500000
+        },
+        {
+          "itemId": 4765,
+          "nameZh": "树球",
+          "nameEn": "Tree Globe",
+          "price": 30000
+        },
+        {
+          "itemId": 4766,
+          "nameZh": "世界球",
+          "nameEn": "World Globe",
+          "price": 30000
+        },
+        {
+          "itemId": 5285,
+          "nameZh": "月亮球",
+          "nameEn": "Moon Globe",
+          "price": 30000
+        },
+        {
+          "itemId": 4777,
+          "nameZh": "闪电胡萝卜",
+          "nameEn": "Lightning Carrot",
+          "price": 500000
+        },
+        {
+          "itemId": 4735,
+          "nameZh": "保险丝球",
+          "nameEn": "Ball O' Fuse Wire",
+          "price": 500000
+        },
+        {
+          "itemId": 4951,
+          "nameZh": "万能晶塔",
+          "nameEn": "Universal Pylon",
+          "price": 1000000
+        },
+        {
+          "itemId": 5466,
+          "nameZh": "虫群手榴弹",
+          "nameEn": "Swarm Grenade",
+          "price": 50000
+        }
+      ]
+    },
+    {
+      "shopId": 24,
+      "npcId": 663,
+      "internalName": "Princess",
+      "nameZh": "公主",
+      "itemCount": 29,
+      "items": [
+        {
+          "itemId": 5071,
+          "nameZh": "皇家头冠",
+          "nameEn": "Royal Tiara",
+          "price": 500000
+        },
+        {
+          "itemId": 5072,
+          "nameZh": "皇家女衫",
+          "nameEn": "Royal Blouse",
+          "price": 500000
+        },
+        {
+          "itemId": 5073,
+          "nameZh": "皇家礼服裙",
+          "nameEn": "Royal Dress",
+          "price": 500000
+        },
+        {
+          "itemId": 5076,
+          "nameZh": "皇家权杖",
+          "nameEn": "Royal Scepter",
+          "price": 1000000
+        },
+        {
+          "itemId": 5077,
+          "nameZh": "水晶鞋",
+          "nameEn": "Glass Slipper",
+          "price": 1000000
+        },
+        {
+          "itemId": 5078,
+          "nameZh": "王子制服",
+          "nameEn": "Prince Uniform",
+          "price": 500000
+        },
+        {
+          "itemId": 5079,
+          "nameZh": "王子裤",
+          "nameEn": "Prince Pants",
+          "price": 500000
+        },
+        {
+          "itemId": 5080,
+          "nameZh": "王子披风",
+          "nameEn": "Prince Cape",
+          "price": 500000
+        },
+        {
+          "itemId": 5081,
+          "nameZh": "盆栽水晶蕨",
+          "nameEn": "Potted Crystal Fern",
+          "price": 100000
+        },
+        {
+          "itemId": 5082,
+          "nameZh": "盆栽水晶螺旋",
+          "nameEn": "Potted Crystal Spiral",
+          "price": 100000
+        },
+        {
+          "itemId": 5083,
+          "nameZh": "盆栽水晶泪滴",
+          "nameEn": "Potted Crystal Teardrop",
+          "price": 100000
+        },
+        {
+          "itemId": 5084,
+          "nameZh": "盆栽水晶树",
+          "nameEn": "Potted Crystal Tree",
+          "price": 100000
+        },
+        {
+          "itemId": 5085,
+          "nameZh": "公主64",
+          "nameEn": "Princess 64",
+          "price": 100000
+        },
+        {
+          "itemId": 5086,
+          "nameZh": "少女画像",
+          "nameEn": "Painting of a Lass",
+          "price": 100000
+        },
+        {
+          "itemId": 5087,
+          "nameZh": "神圣之地的黑暗面",
+          "nameEn": "Dark Side of the Hallow",
+          "price": 100000
+        },
+        {
+          "itemId": 5310,
+          "nameZh": "公主风",
+          "nameEn": "Princess Style",
+          "price": 100000
+        },
+        {
+          "itemId": 5222,
+          "nameZh": "可疑闪光",
+          "nameEn": "Suspiciously Sparkly",
+          "price": 10000
+        },
+        {
+          "itemId": 5228,
+          "nameZh": "泰拉刃纪事",
+          "nameEn": "Terra Blade Chronicles",
+          "price": 10000
+        },
+        {
+          "itemId": 5266,
+          "nameZh": "皇家浪漫",
+          "nameEn": "Royal Romance",
+          "price": 5000
+        },
+        {
+          "itemId": 5044,
+          "nameZh": "八音盒（旅程结束）",
+          "nameEn": "Music Box (Journey's End)",
+          "price": 100
+        },
+        {
+          "itemId": 1309,
+          "nameZh": "史莱姆法杖",
+          "nameEn": "Slime Staff",
+          "price": 100000
+        },
+        {
+          "itemId": 1859,
+          "nameZh": "红心灯笼",
+          "nameEn": "Heart Lantern",
+          "price": 72000
+        },
+        {
+          "itemId": 1358,
+          "nameZh": "派对药剂",
+          "nameEn": "Flask of Party",
+          "price": 1500
+        },
+        {
+          "itemId": 857,
+          "nameZh": "沙暴瓶",
+          "nameEn": "Sandstorm in a Bottle",
+          "price": 50000
+        },
+        {
+          "itemId": 4144,
+          "nameZh": "泰拉魔刃",
+          "nameEn": "Terragrim",
+          "price": 250000
+        },
+        {
+          "itemId": 2584,
+          "nameZh": "海盗法杖",
+          "nameEn": "Pirate Staff",
+          "price": 50000
+        },
+        {
+          "itemId": 854,
+          "nameZh": "优惠卡",
+          "nameEn": "Discount Card",
+          "price": 50000
+        },
+        {
+          "itemId": 855,
+          "nameZh": "幸运币",
+          "nameEn": "Lucky Coin",
+          "price": 50000
+        },
+        {
+          "itemId": 905,
+          "nameZh": "钱币枪",
+          "nameEn": "Coin Gun",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "shopId": 25,
+      "npcId": 227,
+      "internalName": "PainterDecor",
+      "nameZh": "油漆工（装饰）",
+      "itemCount": 22,
+      "items": [
+        {
+          "itemId": 1490,
+          "nameZh": "天光",
+          "nameEn": "Daylight",
+          "price": 100
+        },
+        {
+          "itemId": 5245,
+          "nameZh": "纯净",
+          "nameEn": "Purity",
+          "price": 30000
+        },
+        {
+          "itemId": 1492,
+          "nameZh": "死地复生",
+          "nameEn": "Deadland Comes Alive",
+          "price": 100
+        },
+        {
+          "itemId": 1488,
+          "nameZh": "阴暗幽谷",
+          "nameEn": "Lightless Chasms",
+          "price": 100
+        },
+        {
+          "itemId": 1489,
+          "nameZh": "浮华假象的大地",
+          "nameEn": "The Land of Deceiving Looks",
+          "price": 100
+        },
+        {
+          "itemId": 1486,
+          "nameZh": "请勿践踏草坪",
+          "nameEn": "Do Not Step on the Grass",
+          "price": 100
+        },
+        {
+          "itemId": 5491,
+          "nameZh": "瓦林斯科伦之冬",
+          "nameEn": "Winter At Varingskollen",
+          "price": 50000
+        },
+        {
+          "itemId": 1487,
+          "nameZh": "冰雪寒溪",
+          "nameEn": "Cold Waters in the White Land",
+          "price": 100
+        },
+        {
+          "itemId": 1491,
+          "nameZh": "沙的秘密",
+          "nameEn": "Secret of the Sands",
+          "price": 100
+        },
+        {
+          "itemId": 1493,
+          "nameZh": "恶灵现世",
+          "nameEn": "Evil Presence",
+          "price": 100
+        },
+        {
+          "itemId": 1483,
+          "nameZh": "地下馈赠",
+          "nameEn": "Underground Reward",
+          "price": 100
+        },
+        {
+          "itemId": 1485,
+          "nameZh": "云之上",
+          "nameEn": "Place Above the Clouds",
+          "price": 100
+        },
+        {
+          "itemId": 5251,
+          "nameZh": "雷电",
+          "nameEn": "Thunderbolt",
+          "price": 10000
+        },
+        {
+          "itemId": 4723,
+          "nameZh": "永不复焉",
+          "nameEn": "Nevermore",
+          "price": 10000
+        },
+        {
+          "itemId": 4724,
+          "nameZh": "重生",
+          "nameEn": "Reborn",
+          "price": 10000
+        },
+        {
+          "itemId": 4725,
+          "nameZh": "墓地",
+          "nameEn": "Graveyard",
+          "price": 10000
+        },
+        {
+          "itemId": 4726,
+          "nameZh": "鬼魂显现",
+          "nameEn": "Ghost Manifestation",
+          "price": 10000
+        },
+        {
+          "itemId": 4727,
+          "nameZh": "邪恶亡灵",
+          "nameEn": "Wicked Undead",
+          "price": 10000
+        },
+        {
+          "itemId": 5257,
+          "nameZh": "国王万岁",
+          "nameEn": "Hail to the King",
+          "price": 10000
+        },
+        {
+          "itemId": 4728,
+          "nameZh": "血腥酒杯",
+          "nameEn": "Bloody Goblet",
+          "price": 10000
+        },
+        {
+          "itemId": 4729,
+          "nameZh": "静物",
+          "nameEn": "Still Life",
+          "price": 10000
+        },
+        {
+          "itemId": 1494,
+          "nameZh": "天空守卫",
+          "nameEn": "Sky Guardian",
+          "price": 100
+        }
+      ]
+    }
+  ]
+}

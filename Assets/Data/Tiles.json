@@ -1,0 +1,6354 @@
+{
+  "count": 753,
+  "tiles": [
+    {
+      "id": 0,
+      "internalName": "Dirt",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 1,
+      "internalName": "Stone",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 2,
+      "internalName": "Grass",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 3,
+      "internalName": "Plants",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 4,
+      "internalName": "Torches",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lighted": true,
+      "waterDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 5,
+      "internalName": "Trees",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true,
+      "axe": true
+    },
+    {
+      "id": 6,
+      "internalName": "Iron",
+      "nameZh": "铁",
+      "nameEn": "Iron",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "spelunker": true
+    },
+    {
+      "id": 7,
+      "internalName": "Copper",
+      "nameZh": "铜",
+      "nameEn": "Copper",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "spelunker": true
+    },
+    {
+      "id": 8,
+      "internalName": "Gold",
+      "nameZh": "金",
+      "nameEn": "Gold",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "spelunker": true
+    },
+    {
+      "id": 9,
+      "internalName": "Silver",
+      "nameZh": "银",
+      "nameEn": "Silver",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "spelunker": true
+    },
+    {
+      "id": 10,
+      "internalName": "ClosedDoor",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "frameImportant": true,
+      "noAttach": true,
+      "blockLight": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 11,
+      "internalName": "OpenDoor",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 12,
+      "internalName": "Heart",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true,
+      "spelunker": true,
+      "shine": 300
+    },
+    {
+      "id": 13,
+      "internalName": "Bottles",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 14,
+      "internalName": "Tables",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "noAttach": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 15,
+      "internalName": "Chairs",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 16,
+      "internalName": "Anvils",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "noAttach": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 17,
+      "internalName": "Furnaces",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 18,
+      "internalName": "WorkBenches",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "noAttach": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 19,
+      "internalName": "Platforms",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "solidTop": true,
+      "frameImportant": true,
+      "noAttach": true,
+      "table": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 20,
+      "internalName": "Saplings",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lighted": true
+    },
+    {
+      "id": 21,
+      "internalName": "Containers",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "spelunker": true
+    },
+    {
+      "id": 22,
+      "internalName": "Demonite",
+      "nameZh": "魔矿",
+      "nameEn": "Demonite",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 23,
+      "internalName": "CorruptGrass",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 24,
+      "internalName": "CorruptPlants",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 25,
+      "internalName": "Ebonstone",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 26,
+      "internalName": "DemonAltar",
+      "nameZh": "恶魔祭坛",
+      "nameEn": "Demon Altar",
+      "frameImportant": true,
+      "lighted": true,
+      "hammer": true
+    },
+    {
+      "id": 27,
+      "internalName": "Sunflower",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 28,
+      "internalName": "Pots",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "cut": true,
+      "lavaDeath": true,
+      "spelunker": true
+    },
+    {
+      "id": 29,
+      "internalName": "PiggyBank",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 30,
+      "internalName": "WoodBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 31,
+      "internalName": "ShadowOrbs",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "hammer": true
+    },
+    {
+      "id": 32,
+      "internalName": "CorruptThorns",
+      "nameZh": "",
+      "nameEn": "",
+      "blockLight": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 33,
+      "internalName": "Candles",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 34,
+      "internalName": "Chandeliers",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 35,
+      "internalName": "Jackolanterns",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 36,
+      "internalName": "Presents",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 37,
+      "internalName": "Meteorite",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true,
+      "mergeDirt": true,
+      "spelunker": true
+    },
+    {
+      "id": 38,
+      "internalName": "GrayBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 39,
+      "internalName": "RedBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 40,
+      "internalName": "ClayBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 41,
+      "internalName": "BlueDungeonBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 42,
+      "internalName": "HangingLanterns",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 43,
+      "internalName": "GreenDungeonBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 44,
+      "internalName": "PinkDungeonBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 45,
+      "internalName": "GoldBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 46,
+      "internalName": "SilverBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 47,
+      "internalName": "CopperBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "shine": 2100
+    },
+    {
+      "id": 48,
+      "internalName": "Spikes",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true
+    },
+    {
+      "id": 49,
+      "internalName": "WaterCandle",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 50,
+      "internalName": "Books",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 51,
+      "internalName": "Cobweb",
+      "nameZh": "",
+      "nameEn": "",
+      "blockLight": true,
+      "cut": true,
+      "lavaDeath": true,
+      "waterDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 52,
+      "internalName": "Vines",
+      "nameZh": "",
+      "nameEn": "",
+      "blockLight": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 53,
+      "internalName": "Sand",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 54,
+      "internalName": "Glass",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true
+    },
+    {
+      "id": 55,
+      "internalName": "Signs",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 56,
+      "internalName": "Obsidian",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 57,
+      "internalName": "Ash",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 58,
+      "internalName": "Hellstone",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 59,
+      "internalName": "Mud",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 60,
+      "internalName": "JungleGrass",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 61,
+      "internalName": "JunglePlants",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 62,
+      "internalName": "JungleVines",
+      "nameZh": "",
+      "nameEn": "",
+      "blockLight": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 63,
+      "internalName": "Sapphire",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "spelunker": true
+    },
+    {
+      "id": 64,
+      "internalName": "Ruby",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "spelunker": true
+    },
+    {
+      "id": 65,
+      "internalName": "Emerald",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "spelunker": true
+    },
+    {
+      "id": 66,
+      "internalName": "Topaz",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "spelunker": true
+    },
+    {
+      "id": 67,
+      "internalName": "Amethyst",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "spelunker": true,
+      "shine": 900
+    },
+    {
+      "id": 68,
+      "internalName": "Diamond",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "spelunker": true
+    },
+    {
+      "id": 69,
+      "internalName": "JungleThorns",
+      "nameZh": "",
+      "nameEn": "",
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 70,
+      "internalName": "MushroomGrass",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 71,
+      "internalName": "MushroomPlants",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "cut": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 72,
+      "internalName": "MushroomTrees",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true,
+      "axe": true
+    },
+    {
+      "id": 73,
+      "internalName": "Plants2",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 74,
+      "internalName": "JunglePlants2",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 75,
+      "internalName": "ObsidianBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 76,
+      "internalName": "HellstoneBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 77,
+      "internalName": "Hellforge",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true
+    },
+    {
+      "id": 78,
+      "internalName": "ClayPot",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 79,
+      "internalName": "Beds",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 80,
+      "internalName": "Cactus",
+      "nameZh": "",
+      "nameEn": "",
+      "lavaDeath": true,
+      "axe": true
+    },
+    {
+      "id": 81,
+      "internalName": "Coral",
+      "nameZh": "",
+      "nameEn": "",
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 82,
+      "internalName": "ImmatureHerbs",
+      "nameZh": "",
+      "nameEn": "",
+      "cut": true,
+      "noFail": true
+    },
+    {
+      "id": 83,
+      "internalName": "MatureHerbs",
+      "nameZh": "",
+      "nameEn": "",
+      "lighted": true,
+      "cut": true,
+      "noFail": true,
+      "spelunker": true
+    },
+    {
+      "id": 84,
+      "internalName": "BloomingHerbs",
+      "nameZh": "",
+      "nameEn": "",
+      "lighted": true,
+      "cut": true,
+      "noFail": true,
+      "spelunker": true
+    },
+    {
+      "id": 85,
+      "internalName": "Tombstones",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 86,
+      "internalName": "Loom",
+      "nameZh": "",
+      "nameEn": "",
+      "noAttach": true
+    },
+    {
+      "id": 87,
+      "internalName": "Pianos",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "noAttach": true,
+      "table": true
+    },
+    {
+      "id": 88,
+      "internalName": "Dressers",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "noAttach": true,
+      "table": true
+    },
+    {
+      "id": 89,
+      "internalName": "Benches",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true
+    },
+    {
+      "id": 90,
+      "internalName": "Bathtubs",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true
+    },
+    {
+      "id": 91,
+      "internalName": "Banners",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true
+    },
+    {
+      "id": 92,
+      "internalName": "Lampposts",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lighted": true
+    },
+    {
+      "id": 93,
+      "internalName": "Lamps",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lighted": true,
+      "waterDeath": true
+    },
+    {
+      "id": 94,
+      "internalName": "Kegs",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 95,
+      "internalName": "ChineseLanterns",
+      "nameZh": "",
+      "nameEn": "",
+      "noAttach": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 96,
+      "internalName": "CookingPots",
+      "nameZh": "",
+      "nameEn": "",
+      "noAttach": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 97,
+      "internalName": "Safes",
+      "nameZh": "",
+      "nameEn": "",
+      "noAttach": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 98,
+      "internalName": "SkullLanterns",
+      "nameZh": "",
+      "nameEn": "",
+      "noAttach": true,
+      "lighted": true,
+      "lavaDeath": true,
+      "waterDeath": true
+    },
+    {
+      "id": 99,
+      "internalName": "TrashCan",
+      "nameZh": "",
+      "nameEn": "",
+      "noAttach": true
+    },
+    {
+      "id": 100,
+      "internalName": "Candelabras",
+      "nameZh": "",
+      "nameEn": "",
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 101,
+      "internalName": "Bookcases",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "noAttach": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 102,
+      "internalName": "Thrones",
+      "nameZh": "",
+      "nameEn": "",
+      "noAttach": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 103,
+      "internalName": "Bowls",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 104,
+      "internalName": "GrandfatherClocks",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 105,
+      "internalName": "Statues",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "spelunker": true
+    },
+    {
+      "id": 106,
+      "internalName": "Sawmill",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 107,
+      "internalName": "Cobalt",
+      "nameZh": "钴",
+      "nameEn": "Cobalt",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "spelunker": true
+    },
+    {
+      "id": 108,
+      "internalName": "Mythril",
+      "nameZh": "秘银",
+      "nameEn": "Mythril",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "spelunker": true
+    },
+    {
+      "id": 109,
+      "internalName": "HallowedGrass",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 110,
+      "internalName": "HallowedPlants",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 111,
+      "internalName": "Adamantite",
+      "nameZh": "精金",
+      "nameEn": "Adamantite",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "spelunker": true,
+      "shine": 850
+    },
+    {
+      "id": 112,
+      "internalName": "Ebonsand",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 113,
+      "internalName": "HallowedPlants2",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 114,
+      "internalName": "TinkerersWorkbench",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "noAttach": true,
+      "table": true
+    },
+    {
+      "id": 115,
+      "internalName": "HallowedVines",
+      "nameZh": "",
+      "nameEn": "",
+      "blockLight": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 116,
+      "internalName": "Pearlsand",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 117,
+      "internalName": "Pearlstone",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 118,
+      "internalName": "PearlstoneBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "shine": 8000
+    },
+    {
+      "id": 119,
+      "internalName": "IridescentBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 120,
+      "internalName": "Mudstone",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 121,
+      "internalName": "CobaltBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 122,
+      "internalName": "MythrilBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 123,
+      "internalName": "Silt",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 124,
+      "internalName": "WoodenBeam",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 125,
+      "internalName": "CrystalBall",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true,
+      "shine": 600
+    },
+    {
+      "id": 126,
+      "internalName": "DiscoBall",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 127,
+      "internalName": "MagicalIceBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true
+    },
+    {
+      "id": 128,
+      "internalName": "Mannequin",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 129,
+      "internalName": "Crystals",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "noFail": true,
+      "shine": 300
+    },
+    {
+      "id": 130,
+      "internalName": "ActiveStoneBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 131,
+      "internalName": "InactiveStoneBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "blockLight": true
+    },
+    {
+      "id": 132,
+      "internalName": "Lever",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 133,
+      "internalName": "AdamantiteForge",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true
+    },
+    {
+      "id": 134,
+      "internalName": "MythrilAnvil",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "noAttach": true
+    },
+    {
+      "id": 135,
+      "internalName": "PressurePlates",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 136,
+      "internalName": "Switches",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 137,
+      "internalName": "Traps",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "frameImportant": true,
+      "blockLight": true
+    },
+    {
+      "id": 138,
+      "internalName": "Boulder",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "frameImportant": true
+    },
+    {
+      "id": 139,
+      "internalName": "MusicBoxes",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 140,
+      "internalName": "DemoniteBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 141,
+      "internalName": "Explosives",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 142,
+      "internalName": "InletPump",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 143,
+      "internalName": "OutletPump",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 144,
+      "internalName": "Timers",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 145,
+      "internalName": "CandyCaneBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 146,
+      "internalName": "GreenCandyCaneBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 147,
+      "internalName": "SnowBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 148,
+      "internalName": "SnowBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 149,
+      "internalName": "HolidayLights",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 150,
+      "internalName": "AdamantiteBeam",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 151,
+      "internalName": "SandstoneBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 152,
+      "internalName": "EbonstoneBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 153,
+      "internalName": "RedStucco",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 154,
+      "internalName": "YellowStucco",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 155,
+      "internalName": "GreenStucco",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 156,
+      "internalName": "GrayStucco",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 157,
+      "internalName": "Ebonwood",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 158,
+      "internalName": "RichMahogany",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 159,
+      "internalName": "Pearlwood",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 160,
+      "internalName": "RainbowBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 161,
+      "internalName": "IceBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 162,
+      "internalName": "BreakableIce",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "noFail": true
+    },
+    {
+      "id": 163,
+      "internalName": "CorruptIce",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 164,
+      "internalName": "HallowedIce",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 165,
+      "internalName": "Stalactite",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "blockLight": true,
+      "noFail": true
+    },
+    {
+      "id": 166,
+      "internalName": "Tin",
+      "nameZh": "锡",
+      "nameEn": "Tin",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "spelunker": true
+    },
+    {
+      "id": 167,
+      "internalName": "Lead",
+      "nameZh": "铅",
+      "nameEn": "Lead",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "spelunker": true
+    },
+    {
+      "id": 168,
+      "internalName": "Tungsten",
+      "nameZh": "钨",
+      "nameEn": "Tungsten",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "spelunker": true
+    },
+    {
+      "id": 169,
+      "internalName": "Platinum",
+      "nameZh": "铂金",
+      "nameEn": "Platinum",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "spelunker": true
+    },
+    {
+      "id": 170,
+      "internalName": "PineTree",
+      "nameZh": "松树",
+      "nameEn": "Pine Tree",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 171,
+      "internalName": "ChristmasTree",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true
+    },
+    {
+      "id": 172,
+      "internalName": "Sinks",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 173,
+      "internalName": "PlatinumCandelabra",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 174,
+      "internalName": "PlatinumCandle",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 175,
+      "internalName": "TinBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 176,
+      "internalName": "TungstenBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 177,
+      "internalName": "PlatinumBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 178,
+      "internalName": "ExposedGems",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "spelunker": true,
+      "shine": 500
+    },
+    {
+      "id": 179,
+      "internalName": "GreenMoss",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 180,
+      "internalName": "BrownMoss",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 181,
+      "internalName": "RedMoss",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 182,
+      "internalName": "BlueMoss",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 183,
+      "internalName": "PurpleMoss",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 184,
+      "internalName": "LongMoss",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 185,
+      "internalName": "SmallPiles",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noFail": true
+    },
+    {
+      "id": 186,
+      "internalName": "LargePiles",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noFail": true
+    },
+    {
+      "id": 187,
+      "internalName": "LargePiles2",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noFail": true
+    },
+    {
+      "id": 188,
+      "internalName": "CactusBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 189,
+      "internalName": "Cloud",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true
+    },
+    {
+      "id": 190,
+      "internalName": "MushroomBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 191,
+      "internalName": "LivingWood",
+      "nameZh": "生命木",
+      "nameEn": "Living Wood",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 192,
+      "internalName": "LeafBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "noFail": true
+    },
+    {
+      "id": 193,
+      "internalName": "SlimeBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 194,
+      "internalName": "BoneBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 195,
+      "internalName": "FleshBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 196,
+      "internalName": "RainCloud",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true
+    },
+    {
+      "id": 197,
+      "internalName": "FrozenSlimeBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 198,
+      "internalName": "Asphalt",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 199,
+      "internalName": "CrimsonGrass",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 200,
+      "internalName": "FleshIce",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 201,
+      "internalName": "CrimsonPlants",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 202,
+      "internalName": "Sunplate",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 203,
+      "internalName": "Crimstone",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 204,
+      "internalName": "Crimtane",
+      "nameZh": "猩红矿",
+      "nameEn": "Crimtane",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true,
+      "mergeDirt": true,
+      "shine": 1150
+    },
+    {
+      "id": 205,
+      "internalName": "CrimsonVines",
+      "nameZh": "",
+      "nameEn": "",
+      "blockLight": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 206,
+      "internalName": "IceBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 207,
+      "internalName": "WaterFountain",
+      "nameZh": "喷泉",
+      "nameEn": "Water Fountain",
+      "frameImportant": true
+    },
+    {
+      "id": 208,
+      "internalName": "Shadewood",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 209,
+      "internalName": "Cannon",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 210,
+      "internalName": "LandMine",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 211,
+      "internalName": "Chlorophyte",
+      "nameZh": "叶绿",
+      "nameEn": "Chlorophyte",
+      "solid": true,
+      "blockLight": true,
+      "spelunker": true,
+      "shine": 500
+    },
+    {
+      "id": 212,
+      "internalName": "SnowballLauncher",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 213,
+      "internalName": "Rope",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 214,
+      "internalName": "Chain",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 215,
+      "internalName": "Campfire",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "waterDeath": true
+    },
+    {
+      "id": 216,
+      "internalName": "Firework",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 217,
+      "internalName": "Blendomatic",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 218,
+      "internalName": "MeatGrinder",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 219,
+      "internalName": "Extractinator",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 220,
+      "internalName": "Solidifier",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 221,
+      "internalName": "Palladium",
+      "nameZh": "钯金",
+      "nameEn": "Palladium",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "spelunker": true
+    },
+    {
+      "id": 222,
+      "internalName": "Orichalcum",
+      "nameZh": "山铜",
+      "nameEn": "Orichalcum",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "spelunker": true
+    },
+    {
+      "id": 223,
+      "internalName": "Titanium",
+      "nameZh": "钛金",
+      "nameEn": "Titanium",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "spelunker": true,
+      "shine": 825
+    },
+    {
+      "id": 224,
+      "internalName": "Slush",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 225,
+      "internalName": "Hive",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 226,
+      "internalName": "LihzahrdBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 227,
+      "internalName": "DyePlants",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true,
+      "noFail": true,
+      "spelunker": true
+    },
+    {
+      "id": 228,
+      "internalName": "DyeVat",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 229,
+      "internalName": "HoneyBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 230,
+      "internalName": "CrispyHoneyBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 231,
+      "internalName": "Larva",
+      "nameZh": "幼虫",
+      "nameEn": "Larva",
+      "frameImportant": true,
+      "cut": true
+    },
+    {
+      "id": 232,
+      "internalName": "WoodenSpikes",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true
+    },
+    {
+      "id": 233,
+      "internalName": "PlantDetritus",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 234,
+      "internalName": "Crimsand",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 235,
+      "internalName": "Teleporter",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "frameImportant": true,
+      "blockLight": true
+    },
+    {
+      "id": 236,
+      "internalName": "LifeFruit",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "cut": true,
+      "lavaDeath": true,
+      "spelunker": true
+    },
+    {
+      "id": 237,
+      "internalName": "LihzahrdAltar",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true
+    },
+    {
+      "id": 238,
+      "internalName": "PlanteraBulb",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 239,
+      "internalName": "MetalBars",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "solidTop": true,
+      "shine": 1100
+    },
+    {
+      "id": 240,
+      "internalName": "Painting3X3",
+      "nameZh": "",
+      "nameEn": "",
+      "spelunker": true
+    },
+    {
+      "id": 241,
+      "internalName": "Painting4X3",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 242,
+      "internalName": "Painting6X4",
+      "nameZh": "",
+      "nameEn": "",
+      "spelunker": true
+    },
+    {
+      "id": 243,
+      "internalName": "ImbuingStation",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 244,
+      "internalName": "BubbleMachine",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 245,
+      "internalName": "Painting2X3",
+      "nameZh": "",
+      "nameEn": "",
+      "spelunker": true
+    },
+    {
+      "id": 246,
+      "internalName": "Painting3X2",
+      "nameZh": "",
+      "nameEn": "",
+      "spelunker": true
+    },
+    {
+      "id": 247,
+      "internalName": "Autohammer",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 248,
+      "internalName": "PalladiumColumn",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 249,
+      "internalName": "BubblegumBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 250,
+      "internalName": "Titanstone",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 251,
+      "internalName": "PumpkinBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 252,
+      "internalName": "HayBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 253,
+      "internalName": "SpookyWood",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 254,
+      "internalName": "Pumpkins",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 255,
+      "internalName": "AmethystGemsparkOff",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 256,
+      "internalName": "TopazGemsparkOff",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 257,
+      "internalName": "SapphireGemsparkOff",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 258,
+      "internalName": "EmeraldGemsparkOff",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 259,
+      "internalName": "RubyGemsparkOff",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 260,
+      "internalName": "DiamondGemsparkOff",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 261,
+      "internalName": "AmberGemsparkOff",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 262,
+      "internalName": "AmethystGemspark",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 263,
+      "internalName": "TopazGemspark",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 264,
+      "internalName": "SapphireGemspark",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 265,
+      "internalName": "EmeraldGemspark",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 266,
+      "internalName": "RubyGemspark",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 267,
+      "internalName": "DiamondGemspark",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 268,
+      "internalName": "AmberGemspark",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 269,
+      "internalName": "Womannequin",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 270,
+      "internalName": "FireflyinaBottle",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 271,
+      "internalName": "LightningBuginaBottle",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 272,
+      "internalName": "Cog",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 273,
+      "internalName": "StoneSlab",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 274,
+      "internalName": "SandStoneSlab",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 275,
+      "internalName": "BunnyCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "table": true
+    },
+    {
+      "id": 276,
+      "internalName": "SquirrelCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "table": true
+    },
+    {
+      "id": 277,
+      "internalName": "MallardDuckCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "table": true
+    },
+    {
+      "id": 278,
+      "internalName": "DuckCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "table": true
+    },
+    {
+      "id": 279,
+      "internalName": "BirdCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "table": true
+    },
+    {
+      "id": 280,
+      "internalName": "BlueJay",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "table": true
+    },
+    {
+      "id": 281,
+      "internalName": "CardinalCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "table": true
+    },
+    {
+      "id": 282,
+      "internalName": "FishBowl",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 283,
+      "internalName": "HeavyWorkBench",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 284,
+      "internalName": "CopperPlating",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 285,
+      "internalName": "SnailCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 286,
+      "internalName": "GlowingSnailCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 287,
+      "internalName": "AmmoBox",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 288,
+      "internalName": "MonarchButterflyJar",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 289,
+      "internalName": "PurpleEmperorButterflyJar",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 290,
+      "internalName": "RedAdmiralButterflyJar",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 291,
+      "internalName": "UlyssesButterflyJar",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 292,
+      "internalName": "SulphurButterflyJar",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 293,
+      "internalName": "TreeNymphButterflyJar",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 294,
+      "internalName": "ZebraSwallowtailButterflyJar",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 295,
+      "internalName": "JuliaButterflyJar",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 296,
+      "internalName": "ScorpionCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true
+    },
+    {
+      "id": 297,
+      "internalName": "BlackScorpionCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true
+    },
+    {
+      "id": 298,
+      "internalName": "FrogCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true
+    },
+    {
+      "id": 299,
+      "internalName": "MouseCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true
+    },
+    {
+      "id": 300,
+      "internalName": "BoneWelder",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 301,
+      "internalName": "FleshCloningVat",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 302,
+      "internalName": "GlassKiln",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true
+    },
+    {
+      "id": 303,
+      "internalName": "LihzahrdFurnace",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 304,
+      "internalName": "LivingLoom",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 305,
+      "internalName": "SkyMill",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 306,
+      "internalName": "IceMachine",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 307,
+      "internalName": "SteampunkBoiler",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 308,
+      "internalName": "HoneyDispenser",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 309,
+      "internalName": "PenguinCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 310,
+      "internalName": "WormCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 311,
+      "internalName": "DynastyWood",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 312,
+      "internalName": "RedDynastyShingles",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 313,
+      "internalName": "BlueDynastyShingles",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 314,
+      "internalName": "MinecartTrack",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 315,
+      "internalName": "Coralstone",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 316,
+      "internalName": "BlueJellyfishBowl",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 317,
+      "internalName": "GreenJellyfishBowl",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 318,
+      "internalName": "PinkJellyfishBowl",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 319,
+      "internalName": "ShipInABottle",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 320,
+      "internalName": "SeaweedPlanter",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 321,
+      "internalName": "BorealWood",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 322,
+      "internalName": "PalmWood",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 323,
+      "internalName": "PalmTree",
+      "nameZh": "棕榈树",
+      "nameEn": "Palm Tree",
+      "frameImportant": true,
+      "lavaDeath": true,
+      "axe": true
+    },
+    {
+      "id": 324,
+      "internalName": "BeachPiles",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 325,
+      "internalName": "TinPlating",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 326,
+      "internalName": "Waterfall",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 327,
+      "internalName": "Lavafall",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 328,
+      "internalName": "Confetti",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true
+    },
+    {
+      "id": 329,
+      "internalName": "ConfettiBlack",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 330,
+      "internalName": "CopperCoinPile",
+      "nameZh": "",
+      "nameEn": "",
+      "noFail": true
+    },
+    {
+      "id": 331,
+      "internalName": "SilverCoinPile",
+      "nameZh": "",
+      "nameEn": "",
+      "noFail": true
+    },
+    {
+      "id": 332,
+      "internalName": "GoldCoinPile",
+      "nameZh": "",
+      "nameEn": "",
+      "noFail": true
+    },
+    {
+      "id": 333,
+      "internalName": "PlatinumCoinPile",
+      "nameZh": "",
+      "nameEn": "",
+      "noFail": true
+    },
+    {
+      "id": 334,
+      "internalName": "WeaponsRack",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 335,
+      "internalName": "FireworksBox",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 336,
+      "internalName": "LivingFire",
+      "nameZh": "",
+      "nameEn": "",
+      "lighted": true
+    },
+    {
+      "id": 337,
+      "internalName": "AlphabetStatues",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "spelunker": true
+    },
+    {
+      "id": 338,
+      "internalName": "FireworkFountain",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 339,
+      "internalName": "GrasshopperCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 340,
+      "internalName": "LivingCursedFire",
+      "nameZh": "",
+      "nameEn": "",
+      "lighted": true
+    },
+    {
+      "id": 341,
+      "internalName": "LivingDemonFire",
+      "nameZh": "",
+      "nameEn": "",
+      "lighted": true
+    },
+    {
+      "id": 342,
+      "internalName": "LivingFrostFire",
+      "nameZh": "",
+      "nameEn": "",
+      "lighted": true
+    },
+    {
+      "id": 343,
+      "internalName": "LivingIchor",
+      "nameZh": "",
+      "nameEn": "",
+      "lighted": true
+    },
+    {
+      "id": 344,
+      "internalName": "LivingUltrabrightFire",
+      "nameZh": "",
+      "nameEn": "",
+      "lighted": true
+    },
+    {
+      "id": 345,
+      "internalName": "Honeyfall",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 346,
+      "internalName": "ChlorophyteBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true,
+      "mergeDirt": true,
+      "shine": 2000
+    },
+    {
+      "id": 347,
+      "internalName": "CrimtaneBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 348,
+      "internalName": "ShroomitePlating",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 349,
+      "internalName": "MushroomStatue",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "spelunker": true
+    },
+    {
+      "id": 350,
+      "internalName": "MartianConduitPlating",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 351,
+      "internalName": "ChimneySmoke",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 352,
+      "internalName": "CrimsonThorns",
+      "nameZh": "",
+      "nameEn": "",
+      "blockLight": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 353,
+      "internalName": "VineRope",
+      "nameZh": "",
+      "nameEn": "",
+      "lavaDeath": true
+    },
+    {
+      "id": 354,
+      "internalName": "BewitchingTable",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 355,
+      "internalName": "AlchemyTable",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 356,
+      "internalName": "Sundial",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true
+    },
+    {
+      "id": 357,
+      "internalName": "MarbleBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 358,
+      "internalName": "GoldBirdCage",
+      "nameZh": "金鸟笼",
+      "nameEn": "Gold Bird Cage",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true
+    },
+    {
+      "id": 359,
+      "internalName": "GoldBunnyCage",
+      "nameZh": "金兔笼",
+      "nameEn": "Gold Bunny Cage",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true
+    },
+    {
+      "id": 360,
+      "internalName": "GoldButterflyCage",
+      "nameZh": "金蝴蝶罐",
+      "nameEn": "Gold Butterfly Jar",
+      "frameImportant": true
+    },
+    {
+      "id": 361,
+      "internalName": "GoldFrogCage",
+      "nameZh": "金蛙笼",
+      "nameEn": "Gold Frog Cage",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true
+    },
+    {
+      "id": 362,
+      "internalName": "GoldGrasshopperCage",
+      "nameZh": "金蚱蜢笼",
+      "nameEn": "Gold Grasshopper Cage",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true
+    },
+    {
+      "id": 363,
+      "internalName": "GoldMouseCage",
+      "nameZh": "金老鼠笼",
+      "nameEn": "Gold Mouse Cage",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true
+    },
+    {
+      "id": 364,
+      "internalName": "GoldWormCage",
+      "nameZh": "金蠕虫笼",
+      "nameEn": "Gold Worm Cage",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true
+    },
+    {
+      "id": 365,
+      "internalName": "SilkRope",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 366,
+      "internalName": "WebRope",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 367,
+      "internalName": "Marble",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 368,
+      "internalName": "Granite",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 369,
+      "internalName": "GraniteBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 370,
+      "internalName": "MeteoriteBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true,
+      "mergeDirt": true,
+      "shine": 1900
+    },
+    {
+      "id": 371,
+      "internalName": "PinkSlimeBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 372,
+      "internalName": "PeaceCandle",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true,
+      "waterDeath": true
+    },
+    {
+      "id": 373,
+      "internalName": "WaterDrip",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noFail": true
+    },
+    {
+      "id": 374,
+      "internalName": "LavaDrip",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noFail": true
+    },
+    {
+      "id": 375,
+      "internalName": "HoneyDrip",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noFail": true
+    },
+    {
+      "id": 376,
+      "internalName": "FishingCrate",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true
+    },
+    {
+      "id": 377,
+      "internalName": "SharpeningStation",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 378,
+      "internalName": "TargetDummy",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 379,
+      "internalName": "Bubble",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true
+    },
+    {
+      "id": 380,
+      "internalName": "PlanterBox",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true
+    },
+    {
+      "id": 381,
+      "internalName": "LavaMoss",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 382,
+      "internalName": "VineFlowers",
+      "nameZh": "",
+      "nameEn": "",
+      "blockLight": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 383,
+      "internalName": "LivingMahogany",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 384,
+      "internalName": "LivingMahoganyLeaves",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "noFail": true
+    },
+    {
+      "id": 385,
+      "internalName": "CrystalBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 386,
+      "internalName": "TrapdoorOpen",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 387,
+      "internalName": "TrapdoorClosed",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "frameImportant": true,
+      "noAttach": true,
+      "blockLight": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 388,
+      "internalName": "TallGateClosed",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "frameImportant": true,
+      "noAttach": true,
+      "blockLight": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 389,
+      "internalName": "TallGateOpen",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 390,
+      "internalName": "LavaLamp",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 391,
+      "internalName": "CageEnchantedNightcrawler",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lighted": true
+    },
+    {
+      "id": 392,
+      "internalName": "CageBuggy",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true
+    },
+    {
+      "id": 393,
+      "internalName": "CageGrubby",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true
+    },
+    {
+      "id": 394,
+      "internalName": "CageSluggy",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true
+    },
+    {
+      "id": 395,
+      "internalName": "ItemFrame",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 396,
+      "internalName": "Sandstone",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 397,
+      "internalName": "HardenedSand",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 398,
+      "internalName": "CorruptHardenedSand",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 399,
+      "internalName": "CrimsonHardenedSand",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 400,
+      "internalName": "CorruptSandstone",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 401,
+      "internalName": "CrimsonSandstone",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 402,
+      "internalName": "HallowHardenedSand",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 403,
+      "internalName": "HallowSandstone",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 404,
+      "internalName": "DesertFossil",
+      "nameZh": "化石",
+      "nameEn": "Fossil",
+      "solid": true,
+      "blockLight": true,
+      "spelunker": true
+    },
+    {
+      "id": 405,
+      "internalName": "Fireplace",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lighted": true,
+      "lavaDeath": true,
+      "waterDeath": true
+    },
+    {
+      "id": 406,
+      "internalName": "Chimney",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 407,
+      "internalName": "FossilOre",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "spelunker": true,
+      "shine": 1000
+    },
+    {
+      "id": 408,
+      "internalName": "LunarOre",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 409,
+      "internalName": "LunarBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 410,
+      "internalName": "LunarMonolith",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 411,
+      "internalName": "Detonator",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 412,
+      "internalName": "LunarCraftingStation",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 413,
+      "internalName": "SquirrelOrangeCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 414,
+      "internalName": "SquirrelGoldCage",
+      "nameZh": "金松鼠笼",
+      "nameEn": "Gold Squirrel Cage",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true
+    },
+    {
+      "id": 415,
+      "internalName": "LunarBlockSolar",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 416,
+      "internalName": "LunarBlockVortex",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 417,
+      "internalName": "LunarBlockNebula",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 418,
+      "internalName": "LunarBlockStardust",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 419,
+      "internalName": "LogicGateLamp",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 420,
+      "internalName": "LogicGate",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 421,
+      "internalName": "ConveyorBeltLeft",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 422,
+      "internalName": "ConveyorBeltRight",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 423,
+      "internalName": "LogicSensor",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 424,
+      "internalName": "WirePipe",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 425,
+      "internalName": "AnnouncementBox",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 426,
+      "internalName": "TeamBlockRed",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 427,
+      "internalName": "TeamBlockRedPlatform",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "noAttach": true,
+      "table": true,
+      "blockLight": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 428,
+      "internalName": "WeightedPressurePlate",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 429,
+      "internalName": "WireBulb",
+      "nameZh": "彩线灯泡",
+      "nameEn": "Wire Bulb",
+      "frameImportant": true,
+      "lighted": true
+    },
+    {
+      "id": 430,
+      "internalName": "TeamBlockGreen",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 431,
+      "internalName": "TeamBlockBlue",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 432,
+      "internalName": "TeamBlockYellow",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 433,
+      "internalName": "TeamBlockPink",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 434,
+      "internalName": "TeamBlockWhite",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 435,
+      "internalName": "TeamBlockGreenPlatform",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 436,
+      "internalName": "TeamBlockBluePlatform",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 437,
+      "internalName": "TeamBlockYellowPlatform",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 438,
+      "internalName": "TeamBlockPinkPlatform",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 439,
+      "internalName": "TeamBlockWhitePlatform",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 440,
+      "internalName": "GemLocks",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 441,
+      "internalName": "FakeContainers",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "spelunker": true,
+      "shine": 1200
+    },
+    {
+      "id": 442,
+      "internalName": "ProjectilePressurePad",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 443,
+      "internalName": "GeyserTrap",
+      "nameZh": "热喷泉",
+      "nameEn": "Geyser",
+      "frameImportant": true
+    },
+    {
+      "id": 444,
+      "internalName": "BeeHive",
+      "nameZh": "蜂巢",
+      "nameEn": "Bee Hive",
+      "frameImportant": true,
+      "cut": true
+    },
+    {
+      "id": 445,
+      "internalName": "PixelBox",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 446,
+      "internalName": "SillyBalloonPink",
+      "nameZh": "",
+      "nameEn": "",
+      "blockLight": true
+    },
+    {
+      "id": 447,
+      "internalName": "SillyBalloonPurple",
+      "nameZh": "",
+      "nameEn": "",
+      "blockLight": true
+    },
+    {
+      "id": 448,
+      "internalName": "SillyBalloonGreen",
+      "nameZh": "",
+      "nameEn": "",
+      "blockLight": true
+    },
+    {
+      "id": 449,
+      "internalName": "SillyStreamerBlue",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 450,
+      "internalName": "SillyStreamerGreen",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 451,
+      "internalName": "SillyStreamerPink",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 452,
+      "internalName": "SillyBalloonMachine",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 453,
+      "internalName": "SillyBalloonTile",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 454,
+      "internalName": "Pigronata",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "cut": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 455,
+      "internalName": "PartyMonolith",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 456,
+      "internalName": "PartyBundleOfBalloonTile",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 457,
+      "internalName": "PartyPresent",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 458,
+      "internalName": "SandFallBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 459,
+      "internalName": "SnowFallBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true
+    },
+    {
+      "id": 460,
+      "internalName": "SnowCloud",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true
+    },
+    {
+      "id": 461,
+      "internalName": "SandDrip",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noFail": true
+    },
+    {
+      "id": 462,
+      "internalName": "DjinnLamp",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 463,
+      "internalName": "DefendersForge",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 464,
+      "internalName": "WarTable",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 465,
+      "internalName": "WarTableBanner",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 466,
+      "internalName": "ElderCrystalStand",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 467,
+      "internalName": "Containers2",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "spelunker": true
+    },
+    {
+      "id": 468,
+      "internalName": "FakeContainers2",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "spelunker": true
+    },
+    {
+      "id": 469,
+      "internalName": "Tables2",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "noAttach": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 470,
+      "internalName": "DisplayDoll",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 471,
+      "internalName": "WeaponsRack2",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 472,
+      "internalName": "IronBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 473,
+      "internalName": "LeadBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 474,
+      "internalName": "LesionBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 475,
+      "internalName": "HatRack",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 476,
+      "internalName": "GolfHole",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "blockLight": true
+    },
+    {
+      "id": 477,
+      "internalName": "GolfGrass",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 478,
+      "internalName": "CrimstoneBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 479,
+      "internalName": "SmoothSandstone",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 480,
+      "internalName": "BloodMoonMonolith",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 481,
+      "internalName": "CrackedBlueDungeonBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "noFail": true
+    },
+    {
+      "id": 482,
+      "internalName": "CrackedGreenDungeonBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "noFail": true
+    },
+    {
+      "id": 483,
+      "internalName": "CrackedPinkDungeonBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "noFail": true
+    },
+    {
+      "id": 484,
+      "internalName": "RollingCactus",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "frameImportant": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 485,
+      "internalName": "AntlionLarva",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 486,
+      "internalName": "DrumSet",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 487,
+      "internalName": "PicnicTable",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 488,
+      "internalName": "FallenLog",
+      "nameZh": "倒木",
+      "nameEn": "Fallen Log",
+      "frameImportant": true,
+      "noAttach": true,
+      "lavaDeath": true,
+      "axe": true
+    },
+    {
+      "id": 489,
+      "internalName": "PinWheel",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 490,
+      "internalName": "WeatherVane",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 491,
+      "internalName": "VoidVault",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true
+    },
+    {
+      "id": 492,
+      "internalName": "GolfGrassHallowed",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 493,
+      "internalName": "GolfCupFlag",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 494,
+      "internalName": "GolfTee",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 495,
+      "internalName": "ShellPile",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 496,
+      "internalName": "AntiPortalBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 497,
+      "internalName": "Toilets",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 498,
+      "internalName": "Spider",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 499,
+      "internalName": "LesionStation",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 500,
+      "internalName": "SolarBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 501,
+      "internalName": "VortexBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 502,
+      "internalName": "NebulaBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 503,
+      "internalName": "StardustBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 504,
+      "internalName": "MysticSnakeRope",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 505,
+      "internalName": "GoldGoldfishBowl",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 506,
+      "internalName": "CatBast",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "spelunker": true
+    },
+    {
+      "id": 507,
+      "internalName": "GoldStarryGlassBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 508,
+      "internalName": "BlueStarryGlassBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 509,
+      "internalName": "VoidMonolith",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 510,
+      "internalName": "ArrowSign",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 511,
+      "internalName": "PaintedArrowSign",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 512,
+      "internalName": "GreenMossBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 513,
+      "internalName": "BrownMossBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 514,
+      "internalName": "RedMossBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 515,
+      "internalName": "BlueMossBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 516,
+      "internalName": "PurpleMossBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 517,
+      "internalName": "LavaMossBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 518,
+      "internalName": "LilyPad",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "cut": true,
+      "noFail": true
+    },
+    {
+      "id": 519,
+      "internalName": "Cattail",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "cut": true,
+      "noFail": true
+    },
+    {
+      "id": 520,
+      "internalName": "FoodPlatter",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 521,
+      "internalName": "BlackDragonflyJar",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 522,
+      "internalName": "BlueDragonflyJar",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 523,
+      "internalName": "GreenDragonflyJar",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 524,
+      "internalName": "OrangeDragonflyJar",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 525,
+      "internalName": "RedDragonflyJar",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 526,
+      "internalName": "YellowDragonflyJar",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 527,
+      "internalName": "GoldDragonflyJar",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 528,
+      "internalName": "MushroomVines",
+      "nameZh": "",
+      "nameEn": "",
+      "lighted": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 529,
+      "internalName": "SeaOats",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 530,
+      "internalName": "OasisPlants",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 531,
+      "internalName": "BoulderStatue",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "spelunker": true
+    },
+    {
+      "id": 532,
+      "internalName": "MaggotCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 533,
+      "internalName": "RatCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 534,
+      "internalName": "KryptonMoss",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 535,
+      "internalName": "KryptonMossBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 536,
+      "internalName": "XenonMoss",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 537,
+      "internalName": "XenonMossBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 538,
+      "internalName": "LadybugCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 539,
+      "internalName": "ArgonMoss",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 540,
+      "internalName": "ArgonMossBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 541,
+      "internalName": "EchoBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true
+    },
+    {
+      "id": 542,
+      "internalName": "OwlCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true
+    },
+    {
+      "id": 543,
+      "internalName": "PupfishBowl",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 544,
+      "internalName": "GoldLadybugCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 545,
+      "internalName": "LawnFlamingo",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 546,
+      "internalName": "Grate",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true
+    },
+    {
+      "id": 547,
+      "internalName": "PottedPlants1",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 548,
+      "internalName": "PottedPlants2",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 549,
+      "internalName": "Seaweed",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "blockLight": true,
+      "cut": true,
+      "noFail": true
+    },
+    {
+      "id": 550,
+      "internalName": "TurtleCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 551,
+      "internalName": "TurtleJungleCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 552,
+      "internalName": "Sandcastles",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true,
+      "waterDeath": true
+    },
+    {
+      "id": 553,
+      "internalName": "GrebeCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 554,
+      "internalName": "SeagullCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 555,
+      "internalName": "WaterStriderCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 556,
+      "internalName": "GoldWaterStriderCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 557,
+      "internalName": "GrateClosed",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 558,
+      "internalName": "SeahorseCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 559,
+      "internalName": "GoldSeahorseCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 560,
+      "internalName": "GolfTrophies",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 561,
+      "internalName": "MarbleColumn",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 562,
+      "internalName": "BambooBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 563,
+      "internalName": "LargeBambooBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 564,
+      "internalName": "PlasmaLamp",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 565,
+      "internalName": "FogMachine",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 566,
+      "internalName": "AmberStoneBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "spelunker": true,
+      "shine": 900
+    },
+    {
+      "id": 567,
+      "internalName": "GardenGnome",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 568,
+      "internalName": "PinkFairyJar",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 569,
+      "internalName": "GreenFairyJar",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 570,
+      "internalName": "BlueFairyJar",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 571,
+      "internalName": "Bamboo",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 572,
+      "internalName": "SoulBottles",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 573,
+      "internalName": "TatteredWoodSign",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 574,
+      "internalName": "BorealBeam",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 575,
+      "internalName": "RichMahoganyBeam",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 576,
+      "internalName": "GraniteColumn",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 577,
+      "internalName": "SandstoneColumn",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 578,
+      "internalName": "MushroomBeam",
+      "nameZh": "",
+      "nameEn": "",
+      "lighted": true
+    },
+    {
+      "id": 579,
+      "internalName": "RockGolemHead",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 580,
+      "internalName": "HellButterflyJar",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 581,
+      "internalName": "LavaflyinaBottle",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 582,
+      "internalName": "MagmaSnailCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 583,
+      "internalName": "TreeTopaz",
+      "nameZh": "",
+      "nameEn": "",
+      "axe": true
+    },
+    {
+      "id": 584,
+      "internalName": "TreeAmethyst",
+      "nameZh": "",
+      "nameEn": "",
+      "axe": true
+    },
+    {
+      "id": 585,
+      "internalName": "TreeSapphire",
+      "nameZh": "",
+      "nameEn": "",
+      "axe": true
+    },
+    {
+      "id": 586,
+      "internalName": "TreeEmerald",
+      "nameZh": "",
+      "nameEn": "",
+      "axe": true
+    },
+    {
+      "id": 587,
+      "internalName": "TreeRuby",
+      "nameZh": "",
+      "nameEn": "",
+      "axe": true
+    },
+    {
+      "id": 588,
+      "internalName": "TreeDiamond",
+      "nameZh": "",
+      "nameEn": "",
+      "axe": true
+    },
+    {
+      "id": 589,
+      "internalName": "TreeAmber",
+      "nameZh": "",
+      "nameEn": "",
+      "axe": true
+    },
+    {
+      "id": 590,
+      "internalName": "GemSaplings",
+      "nameZh": "",
+      "nameEn": "",
+      "noAttach": true
+    },
+    {
+      "id": 591,
+      "internalName": "PotsSuspended",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 592,
+      "internalName": "BrazierSuspended",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true
+    },
+    {
+      "id": 593,
+      "internalName": "VolcanoSmall",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lighted": true
+    },
+    {
+      "id": 594,
+      "internalName": "VolcanoLarge",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lighted": true
+    },
+    {
+      "id": 595,
+      "internalName": "VanityTreeSakuraSaplings",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true
+    },
+    {
+      "id": 596,
+      "internalName": "VanityTreeSakura",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "axe": true
+    },
+    {
+      "id": 597,
+      "internalName": "TeleportationPylon",
+      "nameZh": "传送晶塔",
+      "nameEn": "Teleportation Pylon",
+      "frameImportant": true,
+      "lighted": true
+    },
+    {
+      "id": 598,
+      "internalName": "LavafishBowl",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true
+    },
+    {
+      "id": 599,
+      "internalName": "AmethystBunnyCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 600,
+      "internalName": "TopazBunnyCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 601,
+      "internalName": "SapphireBunnyCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 602,
+      "internalName": "EmeraldBunnyCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 603,
+      "internalName": "RubyBunnyCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 604,
+      "internalName": "DiamondBunnyCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 605,
+      "internalName": "AmberBunnyCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 606,
+      "internalName": "AmethystSquirrelCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 607,
+      "internalName": "TopazSquirrelCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 608,
+      "internalName": "SapphireSquirrelCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 609,
+      "internalName": "EmeraldSquirrelCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 610,
+      "internalName": "RubySquirrelCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 611,
+      "internalName": "DiamondSquirrelCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 612,
+      "internalName": "AmberSquirrelCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 613,
+      "internalName": "PottedLavaPlants",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true
+    },
+    {
+      "id": 614,
+      "internalName": "PottedLavaPlantTendrils",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true
+    },
+    {
+      "id": 615,
+      "internalName": "VanityTreeWillowSaplings",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true
+    },
+    {
+      "id": 616,
+      "internalName": "VanityTreeYellowWillow",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "axe": true
+    },
+    {
+      "id": 617,
+      "internalName": "MasterTrophyBase",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "shine": 400
+    },
+    {
+      "id": 618,
+      "internalName": "AccentSlab",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 619,
+      "internalName": "TruffleWormCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 620,
+      "internalName": "EmpressButterflyJar",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 621,
+      "internalName": "SliceOfCake",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 622,
+      "internalName": "TeaKettle",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 623,
+      "internalName": "PottedCrystalPlants",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 624,
+      "internalName": "AbigailsFlower",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 625,
+      "internalName": "VioletMoss",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 626,
+      "internalName": "VioletMossBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 627,
+      "internalName": "RainbowMoss",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 628,
+      "internalName": "RainbowMossBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 629,
+      "internalName": "StinkbugCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 630,
+      "internalName": "StinkbugHousingBlocker",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 631,
+      "internalName": "StinkbugHousingBlockerEcho",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 632,
+      "internalName": "ScarletMacawCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 633,
+      "internalName": "AshGrass",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 634,
+      "internalName": "TreeAsh",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "axe": true
+    },
+    {
+      "id": 635,
+      "internalName": "AshWood",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 636,
+      "internalName": "CorruptVines",
+      "nameZh": "",
+      "nameEn": "",
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 637,
+      "internalName": "AshPlants",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "cut": true,
+      "noFail": true
+    },
+    {
+      "id": 638,
+      "internalName": "AshVines",
+      "nameZh": "",
+      "nameEn": "",
+      "lighted": true,
+      "cut": true,
+      "noFail": true
+    },
+    {
+      "id": 639,
+      "internalName": "ManaCrystal",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true,
+      "spelunker": true,
+      "shine": 300
+    },
+    {
+      "id": 640,
+      "internalName": "BlueMacawCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 641,
+      "internalName": "ReefBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 642,
+      "internalName": "ChlorophyteExtractinator",
+      "nameZh": "叶绿提炼机",
+      "nameEn": "Chlorophyte Extractinator",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 643,
+      "internalName": "ToucanCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 644,
+      "internalName": "YellowCockatielCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 645,
+      "internalName": "GrayCockatielCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 646,
+      "internalName": "ShadowCandle",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true,
+      "waterDeath": true
+    },
+    {
+      "id": 647,
+      "internalName": "LargePilesEcho",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 648,
+      "internalName": "LargePiles2Echo",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 649,
+      "internalName": "SmallPiles2x1Echo",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 650,
+      "internalName": "SmallPiles1x1Echo",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 651,
+      "internalName": "PlantDetritus3x2Echo",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 652,
+      "internalName": "PlantDetritus2x2Echo",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 653,
+      "internalName": "PotsEcho",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 654,
+      "internalName": "TNTBarrel",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 655,
+      "internalName": "PlanteraThorns",
+      "nameZh": "",
+      "nameEn": "",
+      "cut": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 656,
+      "internalName": "GlowTulip",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 657,
+      "internalName": "EchoMonolith",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 658,
+      "internalName": "ShimmerMonolith",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true
+    },
+    {
+      "id": 659,
+      "internalName": "ShimmerBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 660,
+      "internalName": "ShimmerflyinaBottle",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 661,
+      "internalName": "CorruptJungleGrass",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 662,
+      "internalName": "CrimsonJungleGrass",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 663,
+      "internalName": "Moondial",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true
+    },
+    {
+      "id": 664,
+      "internalName": "BouncyBoulder",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "frameImportant": true
+    },
+    {
+      "id": 665,
+      "internalName": "LifeCrystalBoulder",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 666,
+      "internalName": "PoopBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "noFail": true
+    },
+    {
+      "id": 667,
+      "internalName": "ShimmerBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 668,
+      "internalName": "DirtiestBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 669,
+      "internalName": "LunarRustBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 670,
+      "internalName": "DarkCelestialBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 671,
+      "internalName": "AstraBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 672,
+      "internalName": "CosmicEmberBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 673,
+      "internalName": "CryocoreBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 674,
+      "internalName": "MercuryBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 675,
+      "internalName": "StarRoyaleBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 676,
+      "internalName": "HeavenforgeBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 677,
+      "internalName": "AncientBlueBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 678,
+      "internalName": "AncientGreenBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 679,
+      "internalName": "AncientPinkBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 680,
+      "internalName": "AncientGoldBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 681,
+      "internalName": "AncientSilverBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 682,
+      "internalName": "AncientCopperBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "shine": 2100
+    },
+    {
+      "id": 683,
+      "internalName": "AncientObsidianBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 684,
+      "internalName": "AncientHellstoneBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 685,
+      "internalName": "AncientCobaltBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "shine": 1850
+    },
+    {
+      "id": 686,
+      "internalName": "AncientMythrilBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true,
+      "shine": 1800
+    },
+    {
+      "id": 687,
+      "internalName": "LavaMossBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 688,
+      "internalName": "ArgonMossBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 689,
+      "internalName": "KryptonMossBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 690,
+      "internalName": "XenonMossBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 691,
+      "internalName": "VioletMossBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 692,
+      "internalName": "RainbowMossBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 693,
+      "internalName": "Stalactite1x1Echo",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 694,
+      "internalName": "Stalactite1x2Echo",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 695,
+      "internalName": "DemonAltarReplica",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "hammer": true
+    },
+    {
+      "id": 696,
+      "internalName": "ShadowOrbsReplica",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "hammer": true
+    },
+    {
+      "id": 697,
+      "internalName": "CobwebReplica",
+      "nameZh": "",
+      "nameEn": "",
+      "blockLight": true,
+      "lavaDeath": true,
+      "waterDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 698,
+      "internalName": "DeadCellsDisplayJar",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 699,
+      "internalName": "DeadCellsPotionStation",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 700,
+      "internalName": "AbigailsFlowerReplica",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 701,
+      "internalName": "GlowTulipReplica",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 702,
+      "internalName": "LifeFruitReplica",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true,
+      "spelunker": true
+    },
+    {
+      "id": 703,
+      "internalName": "JunglePlantsEcho",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lighted": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 704,
+      "internalName": "FallenLogEcho",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lavaDeath": true,
+      "axe": true
+    },
+    {
+      "id": 705,
+      "internalName": "OasisPlantsEcho",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "lavaDeath": true,
+      "noFail": true
+    },
+    {
+      "id": 706,
+      "internalName": "TerragrimShrineEcho",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 707,
+      "internalName": "BooksEcho",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noAttach": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 708,
+      "internalName": "Shimmerfall",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 709,
+      "internalName": "ShimmerDrip",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "noFail": true
+    },
+    {
+      "id": 710,
+      "internalName": "PufferfishCage",
+      "nameZh": "",
+      "nameEn": "",
+      "solidTop": true,
+      "frameImportant": true,
+      "table": true,
+      "lavaDeath": true
+    },
+    {
+      "id": 711,
+      "internalName": "RainbowBoulder",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "frameImportant": true,
+      "lighted": true,
+      "cut": true
+    },
+    {
+      "id": 712,
+      "internalName": "Poulder",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "frameImportant": true
+    },
+    {
+      "id": 713,
+      "internalName": "LavaBoulder",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "frameImportant": true
+    },
+    {
+      "id": 714,
+      "internalName": "SpiderBoulder",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "frameImportant": true
+    },
+    {
+      "id": 715,
+      "internalName": "Ghoulder",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "frameImportant": true
+    },
+    {
+      "id": 716,
+      "internalName": "BoulderThatSpawnsPet",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "frameImportant": true
+    },
+    {
+      "id": 717,
+      "internalName": "LavaCloud",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "lighted": true
+    },
+    {
+      "id": 718,
+      "internalName": "StarCloud",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "lighted": true
+    },
+    {
+      "id": 719,
+      "internalName": "RainbowCloud",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "lighted": true
+    },
+    {
+      "id": 720,
+      "internalName": "CRTMonolith",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 721,
+      "internalName": "RetroMonolith",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 722,
+      "internalName": "FallenStarBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 723,
+      "internalName": "KiteAnchor",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 724,
+      "internalName": "CritterAnchor",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 725,
+      "internalName": "NoirMonolith",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 726,
+      "internalName": "CannonBall",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "frameImportant": true,
+      "blockLight": true
+    },
+    {
+      "id": 727,
+      "internalName": "TeamBlockRedVariant",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 728,
+      "internalName": "TeamBlockGreenVariant",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 729,
+      "internalName": "TeamBlockBlueVariant",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 730,
+      "internalName": "TeamBlockYellowVariant",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 731,
+      "internalName": "TeamBlockPinkVariant",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 732,
+      "internalName": "TeamBlockWhiteVariant",
+      "nameZh": "",
+      "nameEn": ""
+    },
+    {
+      "id": 733,
+      "internalName": "RadioThingMonolith",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true
+    },
+    {
+      "id": 734,
+      "internalName": "Feywood",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 735,
+      "internalName": "HallowedBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 736,
+      "internalName": "EasterBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 737,
+      "internalName": "GothicBrick",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 738,
+      "internalName": "FlinxFurBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 739,
+      "internalName": "JellyfishBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "lighted": true
+    },
+    {
+      "id": 740,
+      "internalName": "ToyBreakerBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 741,
+      "internalName": "PineWoodBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 742,
+      "internalName": "HarpyBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 743,
+      "internalName": "MoonplateBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 744,
+      "internalName": "LibrarianBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 745,
+      "internalName": "SpikeBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 746,
+      "internalName": "OfficeBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 747,
+      "internalName": "ForbiddenBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 748,
+      "internalName": "WaterBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true
+    },
+    {
+      "id": 749,
+      "internalName": "BoulderBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true
+    },
+    {
+      "id": 750,
+      "internalName": "DamagingSpikeBlock",
+      "nameZh": "",
+      "nameEn": "",
+      "solid": true,
+      "blockLight": true,
+      "mergeDirt": true
+    },
+    {
+      "id": 751,
+      "internalName": "PalworldDigtoiseSleeping",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "spelunker": true
+    },
+    {
+      "id": 752,
+      "internalName": "PalworldChilletEgg",
+      "nameZh": "",
+      "nameEn": "",
+      "frameImportant": true,
+      "spelunker": true
+    }
+  ]
+}

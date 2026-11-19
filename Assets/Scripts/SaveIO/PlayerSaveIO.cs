@@ -29,7 +29,9 @@ namespace TerrariaMod.SaveIO
     public class PlayerSaveData : PlayerSummary
     {
         public const int InventorySlotCount = 58;
+        public const int EquipSlotCount = 8;
         public SavedItemSlot[] Inventory = new SavedItemSlot[InventorySlotCount];
+        public SavedItemSlot[] Armor = new SavedItemSlot[EquipSlotCount];
         public byte[] RawDecryptedTemplate;
     }
 

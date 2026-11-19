@@ -11,7 +11,7 @@ namespace TerrariaMod.World
     /// </summary>
     public static class LiquidSim
     {
-        public static bool StepRegion(WorldMap world, int minX, int maxX, int minY, int maxY)
+        public static bool StepRegion(WorldMap world, int minX, int maxX, int minY, int maxY, Action<int, int, ushort> onTileWashed = null)
         {
             if (world == null) return false;
 
@@ -36,6 +36,8 @@ namespace TerrariaMod.World
                         continue;
 
                     byte lType = world.LiquidType[idx];
+                    if (amt >= 32 && CheckLiquidWashTile(world, x, y, lType, onTileWashed))
+                        anyVisibleChange = true;
 
                     // 1. Try pouring downward
                     int downIdx = world.Index(x, y + 1);
@@ -61,6 +63,9 @@ namespace TerrariaMod.World
                                 world.LiquidType[downIdx] = lType;
                                 if (world.Liquid[idx] == 0) world.LiquidType[idx] = 0;
 
+                                if (world.Liquid[downIdx] >= 32 && CheckLiquidWashTile(world, x, y + 1, lType, onTileWashed))
+                                    anyVisibleChange = true;
+
                                 if (transfer >= 6 || world.Liquid[idx] == 0)
                                 {
                                     world.MarkTileAndNeighborsDirty(x, y);
@@ -76,9 +81,9 @@ namespace TerrariaMod.World
                     // 2. Horizontal equalization
                     if (amt <= 1) continue;
                     int dir = ((x + y) & 1) == 0 ? 1 : -1;
-                    if (TryFlowSide(world, x, y, x + dir, y, idx, lType))
+                    if (TryFlowSide(world, x, y, x + dir, y, idx, lType, onTileWashed))
                         anyVisibleChange = true;
-                    if (world.Liquid[idx] > 1 && TryFlowSide(world, x, y, x - dir, y, idx, lType))
+                    if (world.Liquid[idx] > 1 && TryFlowSide(world, x, y, x - dir, y, idx, lType, onTileWashed))
                         anyVisibleChange = true;
                 }
             }
@@ -86,7 +91,7 @@ namespace TerrariaMod.World
             return anyVisibleChange;
         }
 
-        private static bool TryFlowSide(WorldMap world, int sx, int sy, int nx, int ny, int sIdx, byte lType)
+        private static bool TryFlowSide(WorldMap world, int sx, int sy, int nx, int ny, int sIdx, byte lType, Action<int, int, ushort> onTileWashed)
         {
             if (TileRules.IsSolid(world, nx, ny)) return false;
 
@@ -109,13 +114,30 @@ namespace TerrariaMod.World
             world.LiquidType[nIdx] = lType;
             if (world.Liquid[sIdx] == 0) world.LiquidType[sIdx] = 0;
 
-            if (flow >= 6 || nAmt == 0 || world.Liquid[sIdx] == 0)
+            bool washed = world.Liquid[nIdx] >= 32 && CheckLiquidWashTile(world, nx, ny, lType, onTileWashed);
+            if (washed || flow >= 6 || nAmt == 0 || world.Liquid[sIdx] == 0)
             {
                 world.MarkTileAndNeighborsDirty(sx, sy);
                 world.MarkTileAndNeighborsDirty(nx, ny);
                 return true;
             }
             return false;
+        }
+
+        private static bool CheckLiquidWashTile(WorldMap world, int tx, int ty, byte liquidType, Action<int, int, ushort> onTileWashed)
+        {
+            if (!world.InBounds(tx, ty) || !world.IsActive(tx, ty)) return false;
+            ushort tileType = world.GetTileType(tx, ty);
+            short frameY = world.FrameY[world.Index(tx, ty)];
+            bool shouldWash = liquidType == 1
+                ? TileRules.IsLavaDeathTile(tileType, frameY)
+                : TileRules.IsWaterDeathTile(tileType, frameY);
+            if (!shouldWash) return false;
+
+            world.ClearTile(tx, ty);
+            TileFraming.FrameNeighborhood(world, tx, ty);
+            onTileWashed?.Invoke(tx, ty, tileType);
+            return true;
         }
 
         private static bool TryMergeLiquids(WorldMap world, int sx, int sy, int tx, int ty, byte typeA, byte typeB)

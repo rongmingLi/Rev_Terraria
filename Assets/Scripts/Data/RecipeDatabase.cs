@@ -252,7 +252,8 @@ namespace TerrariaMod.Data
                     inventory.ConsumeItem(ing.id, ing.stack);
             }
 
-            int leftover = inventory.AddItem(recipe.result, recipe.stack);
+            byte rolledPrefix = PrefixUtility.RollRandomPrefix(inventory.GetItemDef(recipe.result));
+            int leftover = inventory.AddItem(recipe.result, recipe.stack, rolledPrefix);
             return leftover == 0;
         }
 

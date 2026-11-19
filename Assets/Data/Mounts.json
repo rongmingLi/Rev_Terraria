@@ -1,0 +1,626 @@
+{
+  "count": 64,
+  "mounts": [
+    {
+      "id": 0,
+      "internalName": "Rudolph",
+      "heightBoost": 20,
+      "buff": 90,
+      "flightTimeMax": 160,
+      "runSpeed": 5.5,
+      "dashSpeed": 12.0,
+      "jumpHeight": 17,
+      "acceleration": 0.09,
+      "jumpSpeed": 5.31,
+      "totalFrames": 12,
+      "nameZh": "鲁道夫",
+      "nameEn": "Rudolph"
+    },
+    {
+      "id": 1,
+      "internalName": "Bunny",
+      "flightTimeMax": 0,
+      "heightBoost": 20,
+      "buff": 128,
+      "runSpeed": 4.0,
+      "dashSpeed": 7.8,
+      "jumpHeight": 15,
+      "acceleration": 0.13,
+      "jumpSpeed": 5.01,
+      "totalFrames": 7,
+      "nameZh": "兔兔坐骑",
+      "nameEn": "Bunny Mount"
+    },
+    {
+      "id": 2,
+      "internalName": "Pigron",
+      "heightBoost": 20,
+      "buff": 129,
+      "flightTimeMax": 160,
+      "runSpeed": 5.0,
+      "dashSpeed": 9.0,
+      "jumpHeight": 10,
+      "acceleration": 0.08,
+      "jumpSpeed": 6.01,
+      "totalFrames": 16,
+      "nameZh": "猪龙坐骑",
+      "nameEn": "Pigron Mount"
+    },
+    {
+      "id": 3,
+      "internalName": "Slime",
+      "extraFall": 10,
+      "jumpHeight": 12,
+      "heightBoost": 20,
+      "buff": 130,
+      "constantJump": true,
+      "flightTimeMax": 0,
+      "acceleration": 0.18,
+      "jumpSpeed": 8.25,
+      "totalFrames": 4,
+      "nameZh": "史莱姆坐骑",
+      "nameEn": "Slime Mount"
+    },
+    {
+      "id": 4,
+      "internalName": "Turtle",
+      "fallDamage": 1.0,
+      "heightBoost": 26,
+      "buff": 131,
+      "jumpSpeed": 3.7,
+      "flightTimeMax": 0,
+      "totalFrames": 12,
+      "nameZh": "海龟坐骑",
+      "nameEn": "Turtle Mount"
+    },
+    {
+      "id": 5,
+      "internalName": "Bee",
+      "flightTimeMax": 320,
+      "fatigueMax": 320,
+      "jumpHeight": 10,
+      "heightBoost": 16,
+      "buff": 132,
+      "usesHover": true,
+      "blockExtraJumps": true,
+      "acceleration": 0.16,
+      "jumpSpeed": 4.0,
+      "totalFrames": 12,
+      "nameZh": "蜜蜂坐骑",
+      "nameEn": "Bee Mount"
+    },
+    {
+      "id": 6,
+      "internalName": "Minecart",
+      "minecart": true,
+      "jumpHeight": 15,
+      "flightTimeMax": 0,
+      "heightBoost": 10,
+      "buff": 118,
+      "blockExtraJumps": true,
+      "acceleration": 0.04,
+      "jumpSpeed": 5.15,
+      "totalFrames": 3,
+      "nameZh": "矿车",
+      "nameEn": "Minecart"
+    },
+    {
+      "id": 7,
+      "internalName": "UFO",
+      "flightTimeMax": 320,
+      "fatigueMax": 320,
+      "jumpHeight": 10,
+      "acceleration": 0.16,
+      "jumpSpeed": 4.0,
+      "usesHover": true,
+      "blockExtraJumps": true,
+      "heightBoost": 16,
+      "buff": 141,
+      "totalFrames": 8,
+      "nameZh": "UFO坐骑",
+      "nameEn": "UFO Mount"
+    },
+    {
+      "id": 8,
+      "internalName": "Drill",
+      "flightTimeMax": 320,
+      "fatigueMax": 320,
+      "heightBoost": 16,
+      "buff": 142,
+      "jumpSpeed": 4.0,
+      "fallDamage": 1.0,
+      "usesHover": true,
+      "blockExtraJumps": true,
+      "emitsLight": true,
+      "totalFrames": 1,
+      "nameZh": "钻头坐骑",
+      "nameEn": "Drill Mount"
+    },
+    {
+      "id": 9,
+      "internalName": "Scutlix",
+      "abilityCooldown": 20,
+      "heightBoost": 16,
+      "buff": 143,
+      "jumpHeight": 22,
+      "flightTimeMax": 0,
+      "fatigueMax": 0,
+      "blockExtraJumps": false,
+      "abilityChargeMax": 40,
+      "abilityDuration": 0,
+      "acceleration": 0.4,
+      "jumpSpeed": 10.01,
+      "totalFrames": 12,
+      "nameZh": "鳞甲怪坐骑",
+      "nameEn": "Scutlix Mount"
+    },
+    {
+      "id": 10,
+      "internalName": "Unicorn",
+      "jumpHeight": 10,
+      "flightTimeMax": 0,
+      "heightBoost": 34,
+      "buff": 162,
+      "runSpeed": 4.0,
+      "dashSpeed": 12.0,
+      "acceleration": 0.3,
+      "jumpSpeed": 8.01,
+      "totalFrames": 16,
+      "nameZh": "独角兽坐骑",
+      "nameEn": "Unicorn Mount"
+    },
+    {
+      "id": 11,
+      "internalName": "MinecartMech",
+      "minecart": true,
+      "jumpHeight": 15,
+      "flightTimeMax": 0,
+      "acceleration": 0.04,
+      "jumpSpeed": 5.15,
+      "blockExtraJumps": true,
+      "heightBoost": 12,
+      "buff": 166,
+      "totalFrames": 3,
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}"
+    },
+    {
+      "id": 12,
+      "internalName": "CuteFishron",
+      "flightTimeMax": 320,
+      "fatigueMax": 320,
+      "jumpSpeed": 3.0,
+      "heightBoost": 14,
+      "buff": 168,
+      "fallDamage": 0.0,
+      "usesHover": true,
+      "blockExtraJumps": true,
+      "totalFrames": 23,
+      "nameZh": "可爱猪龙鱼坐骑",
+      "nameEn": "Cute Fishron Mount"
+    },
+    {
+      "id": 13,
+      "internalName": "MinecartWood",
+      "minecart": true,
+      "heightBoost": 10,
+      "buff": 184,
+      "jumpHeight": 12,
+      "flightTimeMax": 0,
+      "blockExtraJumps": true,
+      "acceleration": 0.03,
+      "jumpSpeed": 5.15,
+      "totalFrames": 3,
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}"
+    },
+    {
+      "id": 14,
+      "internalName": "Basilisk",
+      "runSpeed": 8.0,
+      "jumpHeight": 20,
+      "flightTimeMax": 0,
+      "heightBoost": 8,
+      "buff": 193,
+      "acceleration": 0.25,
+      "jumpSpeed": 8.01,
+      "totalFrames": 8,
+      "nameZh": "蛇蜥怪坐骑",
+      "nameEn": "Basilisk Mount"
+    },
+    {
+      "id": 15,
+      "internalName": "DesertMinecart"
+    },
+    {
+      "id": 16,
+      "internalName": "FishMinecart",
+      "minecart": true,
+      "jumpHeight": 15,
+      "flightTimeMax": 0,
+      "acceleration": 0.04,
+      "jumpSpeed": 5.15,
+      "blockExtraJumps": true,
+      "heightBoost": 10,
+      "buff": 210,
+      "totalFrames": 3,
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}"
+    },
+    {
+      "id": 17,
+      "internalName": "GolfCartSomebodySaveMe",
+      "flightTimeMax": 0,
+      "acceleration": 0.25,
+      "jumpSpeed": 8.01,
+      "runSpeed": 8.0,
+      "jumpHeight": 20,
+      "heightBoost": 16,
+      "buff": 212,
+      "totalFrames": 4,
+      "nameZh": "高尔夫球车",
+      "nameEn": "Golf Cart"
+    },
+    {
+      "id": 18,
+      "internalName": "BeeMinecart"
+    },
+    {
+      "id": 19,
+      "internalName": "LadybugMinecart"
+    },
+    {
+      "id": 20,
+      "internalName": "PigronMinecart"
+    },
+    {
+      "id": 21,
+      "internalName": "SunflowerMinecart"
+    },
+    {
+      "id": 22,
+      "internalName": "HellMinecart"
+    },
+    {
+      "id": 23,
+      "internalName": "WitchBroom",
+      "flightTimeMax": 320,
+      "fatigueMax": 320,
+      "jumpHeight": 10,
+      "acceleration": 0.16,
+      "jumpSpeed": 4.0,
+      "usesHover": true,
+      "blockExtraJumps": true,
+      "heightBoost": 0,
+      "buff": 230,
+      "totalFrames": 6,
+      "nameZh": "女巫扫帚",
+      "nameEn": "Witch's Broom"
+    },
+    {
+      "id": 24,
+      "internalName": "ShroomMinecart"
+    },
+    {
+      "id": 25,
+      "internalName": "AmethystMinecart"
+    },
+    {
+      "id": 26,
+      "internalName": "TopazMinecart"
+    },
+    {
+      "id": 27,
+      "internalName": "SapphireMinecart"
+    },
+    {
+      "id": 28,
+      "internalName": "EmeraldMinecart"
+    },
+    {
+      "id": 29,
+      "internalName": "RubyMinecart"
+    },
+    {
+      "id": 30,
+      "internalName": "DiamondMinecart"
+    },
+    {
+      "id": 31,
+      "internalName": "AmberMinecart"
+    },
+    {
+      "id": 32,
+      "internalName": "BeetleMinecart"
+    },
+    {
+      "id": 33,
+      "internalName": "MeowmereMinecart"
+    },
+    {
+      "id": 34,
+      "internalName": "PartyMinecart"
+    },
+    {
+      "id": 35,
+      "internalName": "PirateMinecart"
+    },
+    {
+      "id": 36,
+      "internalName": "SteampunkMinecart"
+    },
+    {
+      "id": 37,
+      "internalName": "Flamingo",
+      "runSpeed": 6.0,
+      "jumpHeight": 14,
+      "flightTimeMax": 0,
+      "heightBoost": 12,
+      "buff": 265,
+      "acceleration": 0.15,
+      "jumpSpeed": 6.01,
+      "totalFrames": 10,
+      "nameZh": "火烈鸟",
+      "nameEn": "Flamingo"
+    },
+    {
+      "id": 38,
+      "internalName": "CoffinMinecart"
+    },
+    {
+      "id": 39,
+      "internalName": "DiggingMoleMinecart",
+      "acceleration": 0.02
+    },
+    {
+      "id": 40,
+      "internalName": "PaintedHorse"
+    },
+    {
+      "id": 41,
+      "internalName": "MajesticHorse"
+    },
+    {
+      "id": 42,
+      "internalName": "DarkHorse"
+    },
+    {
+      "id": 43,
+      "internalName": "PogoStick",
+      "extraFall": 20,
+      "runSpeed": 5.0,
+      "jumpHeight": 8,
+      "heightBoost": 12,
+      "buff": 278,
+      "constantJump": true,
+      "flightTimeMax": 0,
+      "acceleration": 0.1,
+      "jumpSpeed": 8.0,
+      "totalFrames": 4,
+      "nameZh": "蹦蹦跷坐骑",
+      "nameEn": "Pogo Stick Mount"
+    },
+    {
+      "id": 44,
+      "internalName": "PirateShip",
+      "flightTimeMax": 320,
+      "fatigueMax": 320,
+      "heightBoost": 24,
+      "buff": 279,
+      "jumpHeight": 3,
+      "runSpeed": 3.0,
+      "dashSpeed": 6.0,
+      "swimSpeed": 3.0,
+      "usesHover": true,
+      "blockExtraJumps": true,
+      "acceleration": 0.12,
+      "jumpSpeed": 1.0,
+      "totalFrames": 10,
+      "nameZh": "海盗船坐骑",
+      "nameEn": "Pirate Ship Mount"
+    },
+    {
+      "id": 45,
+      "internalName": "SpookyWood",
+      "heightBoost": 25,
+      "buff": 280,
+      "runSpeed": 12.0,
+      "dashSpeed": 16.0,
+      "jumpHeight": 14,
+      "emitsLight": true,
+      "acceleration": 0.5,
+      "jumpSpeed": 7.0,
+      "flightTimeMax": 0,
+      "totalFrames": 8,
+      "nameZh": "阴森树坐骑",
+      "nameEn": "Tree Mount"
+    },
+    {
+      "id": 46,
+      "internalName": "Santank",
+      "abilityChargeMax": 40,
+      "abilityDuration": 0,
+      "abilityCooldown": 40,
+      "runSpeed": 0.0,
+      "dashSpeed": 0.0,
+      "jumpHeight": 8,
+      "flightTimeMax": 0,
+      "fatigueMax": 0,
+      "blockExtraJumps": false,
+      "heightBoost": 0,
+      "buff": 281,
+      "acceleration": 0.4,
+      "jumpSpeed": 9.01,
+      "totalFrames": 27,
+      "nameZh": "圣诞老人坦克坐骑",
+      "nameEn": "Santank Mount"
+    },
+    {
+      "id": 47,
+      "internalName": "WallOfFleshGoat",
+      "flightTimeMax": 0,
+      "runSpeed": 4.0,
+      "dashSpeed": 12.0,
+      "acceleration": 0.3,
+      "jumpSpeed": 8.01,
+      "jumpHeight": 10,
+      "heightBoost": 34,
+      "buff": 282,
+      "totalFrames": 16,
+      "nameZh": "山羊坐骑",
+      "nameEn": "Goat Mount"
+    },
+    {
+      "id": 48,
+      "internalName": "DarkMageBook",
+      "flightTimeMax": 320,
+      "usesHover": true,
+      "jumpHeight": 5,
+      "heightBoost": 14,
+      "buff": 283,
+      "swimSpeed": 8.0,
+      "acceleration": 0.2,
+      "jumpSpeed": 6.0,
+      "totalFrames": 6,
+      "nameZh": "书坐骑",
+      "nameEn": "Book Mount"
+    },
+    {
+      "id": 49,
+      "internalName": "LavaShark",
+      "heightBoost": 8,
+      "buff": 305,
+      "jumpSpeed": 3.0,
+      "blockExtraJumps": true,
+      "fatigueMax": 320,
+      "usesHover": true,
+      "emitsLight": true,
+      "flightTimeMax": 0,
+      "totalFrames": 8,
+      "nameZh": "熔岩鲨坐骑",
+      "nameEn": "Lava Shark Mount"
+    },
+    {
+      "id": 50,
+      "internalName": "QueenSlime",
+      "flightTimeMax": 80,
+      "jumpHeight": 10,
+      "heightBoost": 20,
+      "buff": 318,
+      "constantJump": true,
+      "acceleration": 0.2,
+      "jumpSpeed": 7.25,
+      "totalFrames": 8,
+      "nameZh": "羽翼史莱姆坐骑",
+      "nameEn": "Winged Slime Mount"
+    },
+    {
+      "id": 51,
+      "internalName": "FartMinecart"
+    },
+    {
+      "id": 52,
+      "internalName": "Wolf",
+      "buff": 342,
+      "flightTimeMax": 0,
+      "runSpeed": 9.5,
+      "jumpHeight": 18,
+      "acceleration": 0.18,
+      "jumpSpeed": 9.01,
+      "totalFrames": 15,
+      "nameZh": "月亮祝福",
+      "nameEn": "Blessing of the Moon"
+    },
+    {
+      "id": 53,
+      "internalName": "TerraFartMinecart"
+    },
+    {
+      "id": 54,
+      "internalName": "Velociraptor",
+      "acceleration": 0.15,
+      "jumpSpeed": 6.01,
+      "jumpHeight": 15,
+      "buff": 370,
+      "flightTimeMax": 0,
+      "runSpeed": 4.5,
+      "dashSpeed": 7.5,
+      "totalFrames": 21,
+      "nameZh": "猛禽本能",
+      "nameEn": "Instinct of the Raptor"
+    },
+    {
+      "id": 55,
+      "internalName": "Rat",
+      "runSpeed": 4.5,
+      "dashSpeed": 7.5,
+      "acceleration": 0.15,
+      "jumpSpeed": 6.01,
+      "dismountsOnItemUse": true,
+      "jumpHeight": 15,
+      "buff": 374,
+      "flightTimeMax": 0,
+      "totalFrames": 16,
+      "nameZh": "大鼠本性",
+      "nameEn": "Nature of the Rat"
+    },
+    {
+      "id": 56,
+      "internalName": "Bat",
+      "usesHover": true,
+      "dismountsOnItemUse": true,
+      "blockExtraJumps": true,
+      "fatigueMax": 320,
+      "runSpeed": 4.5,
+      "buff": 377,
+      "flightTimeMax": 320,
+      "jumpHeight": 8,
+      "acceleration": 0.2,
+      "jumpSpeed": 5.0,
+      "totalFrames": 16,
+      "nameZh": "蝙蝠诅咒",
+      "nameEn": "Curse of the Bat"
+    },
+    {
+      "id": 57,
+      "internalName": "RollerSkates"
+    },
+    {
+      "id": 58,
+      "internalName": "RollerSkatesGreen"
+    },
+    {
+      "id": 59,
+      "internalName": "RollerSkatesWhite"
+    },
+    {
+      "id": 60,
+      "internalName": "RollerSkatesPink"
+    },
+    {
+      "id": 61,
+      "internalName": "Pixie",
+      "fatigueMax": 320,
+      "usesHover": true,
+      "dismountsOnItemUse": true,
+      "blockExtraJumps": true,
+      "runSpeed": 4.5,
+      "acceleration": 0.2,
+      "jumpSpeed": 5.0,
+      "jumpHeight": 8,
+      "buff": 384,
+      "flightTimeMax": 320,
+      "totalFrames": 4,
+      "nameZh": "法埃的形态",
+      "nameEn": "Form of the Fae"
+    },
+    {
+      "id": 62,
+      "internalName": "Chillet"
+    },
+    {
+      "id": 63,
+      "internalName": "ChilletIgnis"
+    }
+  ]
+}

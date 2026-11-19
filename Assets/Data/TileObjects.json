@@ -1,0 +1,3845 @@
+{
+  "count": 384,
+  "tileObjects": [
+    {
+      "tileId": 3,
+      "internalName": "Plants",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 4,
+      "internalName": "Torches",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 10,
+      "internalName": "ClosedDoor",
+      "width": 1,
+      "height": 3,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 36
+    },
+    {
+      "tileId": 11,
+      "internalName": "OpenDoor",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 36
+    },
+    {
+      "tileId": 12,
+      "internalName": "Heart",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 13,
+      "internalName": "Bottles",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 14,
+      "internalName": "Tables",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 15,
+      "internalName": "Chairs",
+      "width": 1,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 2
+    },
+    {
+      "tileId": 16,
+      "internalName": "Anvils",
+      "width": 2,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 17,
+      "internalName": "Furnaces",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 18,
+      "internalName": "WorkBenches",
+      "width": 2,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 19,
+      "internalName": "Platforms",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 27
+    },
+    {
+      "tileId": 20,
+      "internalName": "Saplings",
+      "width": 1,
+      "height": 2,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 21,
+      "internalName": "Containers",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 24,
+      "internalName": "CorruptPlants",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 26,
+      "internalName": "DemonAltar",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 27,
+      "internalName": "Sunflower",
+      "width": 2,
+      "height": 4,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 28,
+      "internalName": "Pots",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 3
+    },
+    {
+      "tileId": 29,
+      "internalName": "PiggyBank",
+      "width": 2,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 31,
+      "internalName": "ShadowOrbs",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 33,
+      "internalName": "Candles",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 34,
+      "internalName": "Chandeliers",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 37
+    },
+    {
+      "tileId": 35,
+      "internalName": "Jackolanterns",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 36,
+      "internalName": "Presents",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 42,
+      "internalName": "HangingLanterns",
+      "width": 1,
+      "height": 2,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 49,
+      "internalName": "WaterCandle",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 50,
+      "internalName": "Books",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 55,
+      "internalName": "Signs",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 61,
+      "internalName": "JunglePlants",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 71,
+      "internalName": "MushroomPlants",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 73,
+      "internalName": "Plants2",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 74,
+      "internalName": "JunglePlants2",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 77,
+      "internalName": "Hellforge",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 78,
+      "internalName": "ClayPot",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 79,
+      "internalName": "Beds",
+      "width": 4,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 81,
+      "internalName": "Coral",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 82,
+      "internalName": "ImmatureHerbs",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 83,
+      "internalName": "MatureHerbs",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 84,
+      "internalName": "BloomingHerbs",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 85,
+      "internalName": "Tombstones",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 86,
+      "internalName": "Loom",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 87,
+      "internalName": "Pianos",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 88,
+      "internalName": "Dressers",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 89,
+      "internalName": "Benches",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 90,
+      "internalName": "Bathtubs",
+      "width": 4,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 91,
+      "internalName": "Banners",
+      "width": 1,
+      "height": 3,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 111
+    },
+    {
+      "tileId": 92,
+      "internalName": "Lampposts",
+      "width": 1,
+      "height": 6,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 93,
+      "internalName": "Lamps",
+      "width": 1,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 94,
+      "internalName": "Kegs",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 95,
+      "internalName": "ChineseLanterns",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 96,
+      "internalName": "CookingPots",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 97,
+      "internalName": "Safes",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 98,
+      "internalName": "SkullLanterns",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 99,
+      "internalName": "TrashCan",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 100,
+      "internalName": "Candelabras",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 101,
+      "internalName": "Bookcases",
+      "width": 3,
+      "height": 4,
+      "originX": 1,
+      "originY": 3,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 102,
+      "internalName": "Thrones",
+      "width": 3,
+      "height": 4,
+      "originX": 1,
+      "originY": 3,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 103,
+      "internalName": "Bowls",
+      "width": 2,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 104,
+      "internalName": "GrandfatherClocks",
+      "width": 2,
+      "height": 5,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 105,
+      "internalName": "Statues",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 55
+    },
+    {
+      "tileId": 106,
+      "internalName": "Sawmill",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 110,
+      "internalName": "HallowedPlants",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 113,
+      "internalName": "HallowedPlants2",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 114,
+      "internalName": "TinkerersWorkbench",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 125,
+      "internalName": "CrystalBall",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 126,
+      "internalName": "DiscoBall",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 128,
+      "internalName": "Mannequin",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 132,
+      "internalName": "Lever",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 133,
+      "internalName": "AdamantiteForge",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 134,
+      "internalName": "MythrilAnvil",
+      "width": 2,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 135,
+      "internalName": "PressurePlates",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 136,
+      "internalName": "Switches",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 138,
+      "internalName": "Boulder",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 139,
+      "internalName": "MusicBoxes",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 141,
+      "internalName": "Explosives",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 142,
+      "internalName": "InletPump",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 143,
+      "internalName": "OutletPump",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 144,
+      "internalName": "Timers",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 149,
+      "internalName": "HolidayLights",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 6
+    },
+    {
+      "tileId": 165,
+      "internalName": "Stalactite",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 171,
+      "internalName": "ChristmasTree",
+      "width": 4,
+      "height": 8,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 172,
+      "internalName": "Sinks",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 173,
+      "internalName": "PlatinumCandelabra",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 174,
+      "internalName": "PlatinumCandle",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 178,
+      "internalName": "ExposedGems",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 7
+    },
+    {
+      "tileId": 184,
+      "internalName": "LongMoss",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 11
+    },
+    {
+      "tileId": 185,
+      "internalName": "SmallPiles",
+      "width": 2,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 53
+    },
+    {
+      "tileId": 186,
+      "internalName": "LargePiles",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 187,
+      "internalName": "LargePiles2",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 35
+    },
+    {
+      "tileId": 201,
+      "internalName": "CrimsonPlants",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 207,
+      "internalName": "WaterFountain",
+      "width": 2,
+      "height": 4,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 209,
+      "internalName": "Cannon",
+      "width": 4,
+      "height": 3,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 210,
+      "internalName": "LandMine",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 212,
+      "internalName": "SnowballLauncher",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 215,
+      "internalName": "Campfire",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 16
+    },
+    {
+      "tileId": 216,
+      "internalName": "Firework",
+      "width": 1,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 217,
+      "internalName": "Blendomatic",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 218,
+      "internalName": "MeatGrinder",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 219,
+      "internalName": "Extractinator",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 220,
+      "internalName": "Solidifier",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 227,
+      "internalName": "DyePlants",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 228,
+      "internalName": "DyeVat",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 231,
+      "internalName": "Larva",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 233,
+      "internalName": "PlantDetritus",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 235,
+      "internalName": "Teleporter",
+      "width": 3,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 236,
+      "internalName": "LifeFruit",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 237,
+      "internalName": "LihzahrdAltar",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 238,
+      "internalName": "PlanteraBulb",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 239,
+      "internalName": "MetalBars",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 240,
+      "internalName": "Painting3X3",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 36
+    },
+    {
+      "tileId": 241,
+      "internalName": "Painting4X3",
+      "width": 4,
+      "height": 3,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 242,
+      "internalName": "Painting6X4",
+      "width": 6,
+      "height": 4,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 27
+    },
+    {
+      "tileId": 243,
+      "internalName": "ImbuingStation",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 244,
+      "internalName": "BubbleMachine",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 245,
+      "internalName": "Painting2X3",
+      "width": 2,
+      "height": 3,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 246,
+      "internalName": "Painting3X2",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 247,
+      "internalName": "Autohammer",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 254,
+      "internalName": "Pumpkins",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 6
+    },
+    {
+      "tileId": 269,
+      "internalName": "Womannequin",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 270,
+      "internalName": "FireflyinaBottle",
+      "width": 1,
+      "height": 2,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 271,
+      "internalName": "LightningBuginaBottle",
+      "width": 1,
+      "height": 2,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 275,
+      "internalName": "BunnyCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 276,
+      "internalName": "SquirrelCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 277,
+      "internalName": "MallardDuckCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 278,
+      "internalName": "DuckCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 279,
+      "internalName": "BirdCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 280,
+      "internalName": "BlueJay",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 281,
+      "internalName": "CardinalCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 282,
+      "internalName": "FishBowl",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 283,
+      "internalName": "HeavyWorkBench",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 285,
+      "internalName": "SnailCage",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 286,
+      "internalName": "GlowingSnailCage",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 287,
+      "internalName": "AmmoBox",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 288,
+      "internalName": "MonarchButterflyJar",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 289,
+      "internalName": "PurpleEmperorButterflyJar",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 290,
+      "internalName": "RedAdmiralButterflyJar",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 291,
+      "internalName": "UlyssesButterflyJar",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 292,
+      "internalName": "SulphurButterflyJar",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 293,
+      "internalName": "TreeNymphButterflyJar",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 294,
+      "internalName": "ZebraSwallowtailButterflyJar",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 295,
+      "internalName": "JuliaButterflyJar",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 296,
+      "internalName": "ScorpionCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 297,
+      "internalName": "BlackScorpionCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 298,
+      "internalName": "FrogCage",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 299,
+      "internalName": "MouseCage",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 300,
+      "internalName": "BoneWelder",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 301,
+      "internalName": "FleshCloningVat",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 302,
+      "internalName": "GlassKiln",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 303,
+      "internalName": "LihzahrdFurnace",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 304,
+      "internalName": "LivingLoom",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 305,
+      "internalName": "SkyMill",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 306,
+      "internalName": "IceMachine",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 307,
+      "internalName": "SteampunkBoiler",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 308,
+      "internalName": "HoneyDispenser",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 309,
+      "internalName": "PenguinCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 310,
+      "internalName": "WormCage",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 316,
+      "internalName": "BlueJellyfishBowl",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 317,
+      "internalName": "GreenJellyfishBowl",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 318,
+      "internalName": "PinkJellyfishBowl",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 319,
+      "internalName": "ShipInABottle",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 320,
+      "internalName": "SeaweedPlanter",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 324,
+      "internalName": "BeachPiles",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 3
+    },
+    {
+      "tileId": 334,
+      "internalName": "WeaponsRack",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 335,
+      "internalName": "FireworksBox",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 337,
+      "internalName": "AlphabetStatues",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 338,
+      "internalName": "FireworkFountain",
+      "width": 1,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 339,
+      "internalName": "GrasshopperCage",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 349,
+      "internalName": "MushroomStatue",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 7
+    },
+    {
+      "tileId": 354,
+      "internalName": "BewitchingTable",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 355,
+      "internalName": "AlchemyTable",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 356,
+      "internalName": "Sundial",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 358,
+      "internalName": "GoldBirdCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 359,
+      "internalName": "GoldBunnyCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 360,
+      "internalName": "GoldButterflyCage",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 361,
+      "internalName": "GoldFrogCage",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 362,
+      "internalName": "GoldGrasshopperCage",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 363,
+      "internalName": "GoldMouseCage",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 364,
+      "internalName": "GoldWormCage",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 372,
+      "internalName": "PeaceCandle",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 373,
+      "internalName": "WaterDrip",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 374,
+      "internalName": "LavaDrip",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 375,
+      "internalName": "HoneyDrip",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 376,
+      "internalName": "FishingCrate",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 377,
+      "internalName": "SharpeningStation",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 378,
+      "internalName": "TargetDummy",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 2
+    },
+    {
+      "tileId": 386,
+      "internalName": "TrapdoorOpen",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 387,
+      "internalName": "TrapdoorClosed",
+      "width": 2,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 388,
+      "internalName": "TallGateClosed",
+      "width": 1,
+      "height": 5,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 2
+    },
+    {
+      "tileId": 389,
+      "internalName": "TallGateOpen",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 390,
+      "internalName": "LavaLamp",
+      "width": 1,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 391,
+      "internalName": "CageEnchantedNightcrawler",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 392,
+      "internalName": "CageBuggy",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 393,
+      "internalName": "CageGrubby",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 394,
+      "internalName": "CageSluggy",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 395,
+      "internalName": "ItemFrame",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 405,
+      "internalName": "Fireplace",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 406,
+      "internalName": "Chimney",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 410,
+      "internalName": "LunarMonolith",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 411,
+      "internalName": "Detonator",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 412,
+      "internalName": "LunarCraftingStation",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 413,
+      "internalName": "SquirrelOrangeCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 414,
+      "internalName": "SquirrelGoldCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 419,
+      "internalName": "LogicGateLamp",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 420,
+      "internalName": "LogicGate",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 423,
+      "internalName": "LogicSensor",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 424,
+      "internalName": "WirePipe",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 425,
+      "internalName": "AnnouncementBox",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 427,
+      "internalName": "TeamBlockRedPlatform",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 27
+    },
+    {
+      "tileId": 428,
+      "internalName": "WeightedPressurePlate",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 429,
+      "internalName": "WireBulb",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 435,
+      "internalName": "TeamBlockGreenPlatform",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 27
+    },
+    {
+      "tileId": 440,
+      "internalName": "GemLocks",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 36
+    },
+    {
+      "tileId": 441,
+      "internalName": "FakeContainers",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 442,
+      "internalName": "ProjectilePressurePad",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 4
+    },
+    {
+      "tileId": 443,
+      "internalName": "GeyserTrap",
+      "width": 2,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 444,
+      "internalName": "BeeHive",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 445,
+      "internalName": "PixelBox",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 452,
+      "internalName": "SillyBalloonMachine",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 453,
+      "internalName": "SillyBalloonTile",
+      "width": 1,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 454,
+      "internalName": "Pigronata",
+      "width": 4,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 455,
+      "internalName": "PartyMonolith",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 456,
+      "internalName": "PartyBundleOfBalloonTile",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 457,
+      "internalName": "PartyPresent",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 461,
+      "internalName": "SandDrip",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 462,
+      "internalName": "DjinnLamp",
+      "width": 2,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 463,
+      "internalName": "DefendersForge",
+      "width": 3,
+      "height": 4,
+      "originX": 1,
+      "originY": 3,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 464,
+      "internalName": "WarTable",
+      "width": 5,
+      "height": 4,
+      "originX": 2,
+      "originY": 3,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 465,
+      "internalName": "WarTableBanner",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 466,
+      "internalName": "ElderCrystalStand",
+      "width": 5,
+      "height": 4,
+      "originX": 2,
+      "originY": 3,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 467,
+      "internalName": "Containers2",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 468,
+      "internalName": "FakeContainers2",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 469,
+      "internalName": "Tables2",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 470,
+      "internalName": "DisplayDoll",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 471,
+      "internalName": "WeaponsRack2",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 475,
+      "internalName": "HatRack",
+      "width": 3,
+      "height": 4,
+      "originX": 1,
+      "originY": 3,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 476,
+      "internalName": "GolfHole",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 480,
+      "internalName": "BloodMoonMonolith",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 484,
+      "internalName": "RollingCactus",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 485,
+      "internalName": "AntlionLarva",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 4
+    },
+    {
+      "tileId": 486,
+      "internalName": "DrumSet",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 487,
+      "internalName": "PicnicTable",
+      "width": 4,
+      "height": 2,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 488,
+      "internalName": "FallenLog",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 489,
+      "internalName": "PinWheel",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 490,
+      "internalName": "WeatherVane",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 491,
+      "internalName": "VoidVault",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 493,
+      "internalName": "GolfCupFlag",
+      "width": 1,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 6
+    },
+    {
+      "tileId": 494,
+      "internalName": "GolfTee",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 497,
+      "internalName": "Toilets",
+      "width": 1,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 2
+    },
+    {
+      "tileId": 499,
+      "internalName": "LesionStation",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 505,
+      "internalName": "GoldGoldfishBowl",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 506,
+      "internalName": "CatBast",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 509,
+      "internalName": "VoidMonolith",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 510,
+      "internalName": "ArrowSign",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 511,
+      "internalName": "PaintedArrowSign",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 520,
+      "internalName": "FoodPlatter",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 521,
+      "internalName": "BlackDragonflyJar",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 522,
+      "internalName": "BlueDragonflyJar",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 523,
+      "internalName": "GreenDragonflyJar",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 524,
+      "internalName": "OrangeDragonflyJar",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 525,
+      "internalName": "RedDragonflyJar",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 526,
+      "internalName": "YellowDragonflyJar",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 527,
+      "internalName": "GoldDragonflyJar",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 530,
+      "internalName": "OasisPlants",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 9
+    },
+    {
+      "tileId": 531,
+      "internalName": "BoulderStatue",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 532,
+      "internalName": "MaggotCage",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 533,
+      "internalName": "RatCage",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 538,
+      "internalName": "LadybugCage",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 542,
+      "internalName": "OwlCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 543,
+      "internalName": "PupfishBowl",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 544,
+      "internalName": "GoldLadybugCage",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 545,
+      "internalName": "LawnFlamingo",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": true,
+      "styleWrapLimit": 2
+    },
+    {
+      "tileId": 547,
+      "internalName": "PottedPlants1",
+      "width": 2,
+      "height": 5,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 548,
+      "internalName": "PottedPlants2",
+      "width": 3,
+      "height": 6,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 550,
+      "internalName": "TurtleCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 551,
+      "internalName": "TurtleJungleCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 552,
+      "internalName": "Sandcastles",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 553,
+      "internalName": "GrebeCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 554,
+      "internalName": "SeagullCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 555,
+      "internalName": "WaterStriderCage",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 556,
+      "internalName": "GoldWaterStriderCage",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 558,
+      "internalName": "SeahorseCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 559,
+      "internalName": "GoldSeahorseCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 560,
+      "internalName": "GolfTrophies",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 564,
+      "internalName": "PlasmaLamp",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 565,
+      "internalName": "FogMachine",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 567,
+      "internalName": "GardenGnome",
+      "width": 1,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 568,
+      "internalName": "PinkFairyJar",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 569,
+      "internalName": "GreenFairyJar",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 570,
+      "internalName": "BlueFairyJar",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 572,
+      "internalName": "SoulBottles",
+      "width": 1,
+      "height": 2,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 6
+    },
+    {
+      "tileId": 573,
+      "internalName": "TatteredWoodSign",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 579,
+      "internalName": "RockGolemHead",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 580,
+      "internalName": "HellButterflyJar",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 581,
+      "internalName": "LavaflyinaBottle",
+      "width": 1,
+      "height": 2,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 582,
+      "internalName": "MagmaSnailCage",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 590,
+      "internalName": "GemSaplings",
+      "width": 1,
+      "height": 2,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 591,
+      "internalName": "PotsSuspended",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 592,
+      "internalName": "BrazierSuspended",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 593,
+      "internalName": "VolcanoSmall",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 594,
+      "internalName": "VolcanoLarge",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 595,
+      "internalName": "VanityTreeSakuraSaplings",
+      "width": 1,
+      "height": 2,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 597,
+      "internalName": "TeleportationPylon",
+      "width": 3,
+      "height": 4,
+      "originX": 1,
+      "originY": 3,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 598,
+      "internalName": "LavafishBowl",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 599,
+      "internalName": "AmethystBunnyCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 600,
+      "internalName": "TopazBunnyCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 601,
+      "internalName": "SapphireBunnyCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 602,
+      "internalName": "EmeraldBunnyCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 603,
+      "internalName": "RubyBunnyCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 604,
+      "internalName": "DiamondBunnyCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 605,
+      "internalName": "AmberBunnyCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 606,
+      "internalName": "AmethystSquirrelCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 607,
+      "internalName": "TopazSquirrelCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 608,
+      "internalName": "SapphireSquirrelCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 609,
+      "internalName": "EmeraldSquirrelCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 610,
+      "internalName": "RubySquirrelCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 611,
+      "internalName": "DiamondSquirrelCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 612,
+      "internalName": "AmberSquirrelCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 613,
+      "internalName": "PottedLavaPlants",
+      "width": 3,
+      "height": 5,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 614,
+      "internalName": "PottedLavaPlantTendrils",
+      "width": 3,
+      "height": 6,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 615,
+      "internalName": "VanityTreeWillowSaplings",
+      "width": 1,
+      "height": 2,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 617,
+      "internalName": "MasterTrophyBase",
+      "width": 3,
+      "height": 4,
+      "originX": 1,
+      "originY": 3,
+      "styleHorizontal": false,
+      "styleWrapLimit": 2
+    },
+    {
+      "tileId": 619,
+      "internalName": "TruffleWormCage",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 620,
+      "internalName": "EmpressButterflyJar",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 621,
+      "internalName": "SliceOfCake",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 622,
+      "internalName": "TeaKettle",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 623,
+      "internalName": "PottedCrystalPlants",
+      "width": 2,
+      "height": 5,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 624,
+      "internalName": "AbigailsFlower",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 629,
+      "internalName": "StinkbugCage",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 630,
+      "internalName": "StinkbugHousingBlocker",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 631,
+      "internalName": "StinkbugHousingBlockerEcho",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 632,
+      "internalName": "ScarletMacawCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 637,
+      "internalName": "AshPlants",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 639,
+      "internalName": "ManaCrystal",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 640,
+      "internalName": "BlueMacawCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 642,
+      "internalName": "ChlorophyteExtractinator",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 643,
+      "internalName": "ToucanCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 644,
+      "internalName": "YellowCockatielCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 645,
+      "internalName": "GrayCockatielCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 646,
+      "internalName": "ShadowCandle",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 647,
+      "internalName": "LargePilesEcho",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 648,
+      "internalName": "LargePiles2Echo",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 35
+    },
+    {
+      "tileId": 649,
+      "internalName": "SmallPiles2x1Echo",
+      "width": 2,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 53
+    },
+    {
+      "tileId": 650,
+      "internalName": "SmallPiles1x1Echo",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 651,
+      "internalName": "PlantDetritus3x2Echo",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 652,
+      "internalName": "PlantDetritus2x2Echo",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 653,
+      "internalName": "PotsEcho",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 3
+    },
+    {
+      "tileId": 654,
+      "internalName": "TNTBarrel",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 656,
+      "internalName": "GlowTulip",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 657,
+      "internalName": "EchoMonolith",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 658,
+      "internalName": "ShimmerMonolith",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 660,
+      "internalName": "ShimmerflyinaBottle",
+      "width": 1,
+      "height": 2,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 663,
+      "internalName": "Moondial",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 664,
+      "internalName": "BouncyBoulder",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 665,
+      "internalName": "LifeCrystalBoulder",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 693,
+      "internalName": "Stalactite1x1Echo",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 39
+    },
+    {
+      "tileId": 694,
+      "internalName": "Stalactite1x2Echo",
+      "width": 1,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 39
+    },
+    {
+      "tileId": 695,
+      "internalName": "DemonAltarReplica",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 696,
+      "internalName": "ShadowOrbsReplica",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 698,
+      "internalName": "DeadCellsDisplayJar",
+      "width": 1,
+      "height": 2,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 699,
+      "internalName": "DeadCellsPotionStation",
+      "width": 4,
+      "height": 4,
+      "originX": 1,
+      "originY": 3,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 700,
+      "internalName": "AbigailsFlowerReplica",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 701,
+      "internalName": "GlowTulipReplica",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 702,
+      "internalName": "LifeFruitReplica",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 703,
+      "internalName": "JunglePlantsEcho",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 704,
+      "internalName": "FallenLogEcho",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 705,
+      "internalName": "OasisPlantsEcho",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": true,
+      "styleWrapLimit": 9
+    },
+    {
+      "tileId": 706,
+      "internalName": "TerragrimShrineEcho",
+      "width": 3,
+      "height": 2,
+      "originX": 1,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 707,
+      "internalName": "BooksEcho",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 709,
+      "internalName": "ShimmerDrip",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 710,
+      "internalName": "PufferfishCage",
+      "width": 6,
+      "height": 3,
+      "originX": 2,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 711,
+      "internalName": "RainbowBoulder",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 712,
+      "internalName": "Poulder",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 713,
+      "internalName": "LavaBoulder",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 714,
+      "internalName": "SpiderBoulder",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 715,
+      "internalName": "Ghoulder",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 716,
+      "internalName": "BoulderThatSpawnsPet",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 720,
+      "internalName": "CRTMonolith",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 721,
+      "internalName": "RetroMonolith",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 723,
+      "internalName": "KiteAnchor",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 724,
+      "internalName": "CritterAnchor",
+      "width": 1,
+      "height": 1,
+      "originX": 0,
+      "originY": 0,
+      "styleHorizontal": true,
+      "styleWrapLimit": 5
+    },
+    {
+      "tileId": 725,
+      "internalName": "NoirMonolith",
+      "width": 2,
+      "height": 3,
+      "originX": 0,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 733,
+      "internalName": "RadioThingMonolith",
+      "width": 3,
+      "height": 3,
+      "originX": 1,
+      "originY": 2,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 751,
+      "internalName": "PalworldDigtoiseSleeping",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    },
+    {
+      "tileId": 752,
+      "internalName": "PalworldChilletEgg",
+      "width": 2,
+      "height": 2,
+      "originX": 0,
+      "originY": 1,
+      "styleHorizontal": false,
+      "styleWrapLimit": 0
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 using System.IO;
+using TerrariaMod.Combat;
 using TerrariaMod.Data;
 using TerrariaMod.Player;
 using TerrariaMod.SaveIO;
@@ -34,10 +35,15 @@ namespace TerrariaMod.Core
         private TerrariaParallaxBackground _parallaxBg;
         private PlayerController2D _player;
         private PlayerInteraction _interaction;
+        private EnemyManager _enemyMgr;
+        private TownNpcEntity _guideNpc;
+        private TownNpcEntity _merchantNpc;
+        private float _npcCheckTimer;
         private GameHUD _hud;
 
         public WorldMap ActiveWorld => _world;
         public PlayerSaveData ActivePlayerSave => _playerSave;
+        public PlayerInteraction ActiveInteraction => _interaction;
 
         private string SaveRoot => Path.Combine(Application.persistentDataPath, "TerrariaModSaves");
         private string WorldSavePath => Path.Combine(SaveRoot, "ActiveWorld.wld");
@@ -65,6 +71,22 @@ namespace TerrariaMod.Core
         private void LateUpdate()
         {
             if (mainCamera == null || _player == null) return;
+
+            if (_merchantNpc == null && _world != null && _inventory != null)
+            {
+                _npcCheckTimer -= Time.deltaTime;
+                if (_npcCheckTimer <= 0f)
+                {
+                    _npcCheckTimer = 1.5f;
+                    if (_inventory.GetTotalCopper() >= 5000)
+                    {
+                        var merchGo = new GameObject("MerchantNPC");
+                        _merchantNpc = merchGo.AddComponent<TownNpcEntity>();
+                        _merchantNpc.Initialize(_world, catalog, TownNpcKind.Merchant, spawnOffsetX: -5);
+                        _hud?.ShowToast($"商人 {_merchantNpc.NpcName} 已到达世界！", 3f);
+                    }
+                }
+            }
 
             // Mouse wheel zooms view cleanly unless Shift is held to scroll hotbar
             float scroll = Input.mouseScrollDelta.y;
@@ -126,6 +148,9 @@ namespace TerrariaMod.Core
                 _worldCtrl.Lighting.TimeStepDirty = true;
             _hud?.ShowToast(_world.DayTime ? "已切换至白天 (12:00)" : "已切换至夜晚 (21:45)");
         }
+
+        private void OnPlayerDied(string message) => _hud?.ShowToast(message, 3f);
+        private void OnChestOpened(WorldChest chest) => _hud?.OpenChest(chest);
 
         public void BuildTestWaterPoolNearPlayer()
         {
@@ -221,6 +246,8 @@ namespace TerrariaMod.Core
                     _recipeDb.LoadFromFile(recipeFallback);
             }
 
+            GameDataRegistry.Initialize(_itemDb, _recipeDb, catalog);
+
             _inventory = new InventoryModel(_itemDb);
         }
 
@@ -236,8 +263,20 @@ namespace TerrariaMod.Core
             _player = playerGo.AddComponent<PlayerController2D>();
             _interaction = playerGo.AddComponent<PlayerInteraction>();
 
+            var enemyGo = new GameObject("EnemyManager");
+            _enemyMgr = enemyGo.AddComponent<EnemyManager>();
+
+            var guideGo = new GameObject("GuideNPC");
+            _guideNpc = guideGo.AddComponent<TownNpcEntity>();
+
             var hudGo = new GameObject("HUD");
             _hud = hudGo.AddComponent<GameHUD>();
+
+            var sfxGo = new GameObject("SoundManager");
+            sfxGo.AddComponent<SoundManager>();
+
+            var dustGo = new GameObject("DustManager");
+            dustGo.AddComponent<DustManager>();
         }
 
         private void LoadOrCreateSession(bool preferPersistentSave)
@@ -283,8 +322,15 @@ namespace TerrariaMod.Core
 
             _worldCtrl.Initialize(_world, catalog, _itemDb, mainCamera);
             _player.Initialize(_world, _inventory, catalog);
+            _player.BindSaveData(_playerSave);
+            _player.Died -= OnPlayerDied;
+            _player.Died += OnPlayerDied;
             _worldCtrl.SetPlayerLightSource(_player.transform, _inventory);
-            _interaction.Initialize(_world, _worldCtrl, _inventory, _player, mainCamera, catalog);
+            _enemyMgr.Initialize(_world, _worldCtrl, _player, catalog);
+            _guideNpc.Initialize(_world, catalog);
+            _interaction.Initialize(_world, _worldCtrl, _inventory, _player, mainCamera, catalog, _enemyMgr);
+            _interaction.ChestOpened -= OnChestOpened;
+            _interaction.ChestOpened += OnChestOpened;
             _hud.Initialize(this, _inventory, _itemDb, _recipeDb, catalog, _player, _world);
 
             if (mainCamera != null)

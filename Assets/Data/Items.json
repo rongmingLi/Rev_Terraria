@@ -639,7 +639,8 @@
       "tooltipZh": "穿戴者可飞速奔跑",
       "accessory": true,
       "rare": 1,
-      "value": 50000
+      "value": 50000,
+      "shoeSlot": 6
     },
     {
       "id": 55,
@@ -1557,7 +1558,8 @@
       "tooltipZh": "可飞行",
       "accessory": true,
       "rare": 3,
-      "value": 50000
+      "value": 50000,
+      "shoeSlot": 12
     },
     {
       "id": 129,
@@ -1853,6 +1855,7 @@
       "rare": 2,
       "accessory": true,
       "defense": 1,
+      "shieldSlot": 1,
       "value": 2
     },
     {
@@ -2253,7 +2256,8 @@
       "tooltipZh": "给予游泳能力",
       "rare": 1,
       "value": 10000,
-      "accessory": true
+      "accessory": true,
+      "shoeSlot": 1
     },
     {
       "id": 188,
@@ -4694,7 +4698,8 @@
       "rare": 4,
       "value": 100000,
       "accessory": true,
-      "defense": 2
+      "defense": 2,
+      "shieldSlot": 3
     },
     {
       "id": 398,
@@ -4774,7 +4779,8 @@
       "tooltipZh": "可飞行\n穿戴者可飞速奔跑",
       "accessory": true,
       "rare": 4,
-      "value": 100000
+      "value": 100000,
+      "shoeSlot": 13
     },
     {
       "id": 406,
@@ -5818,7 +5824,8 @@
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
       "value": 400000,
-      "rare": 5
+      "rare": 5,
+      "wingSlot": 1
     },
     {
       "id": 493,
@@ -5828,7 +5835,8 @@
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
       "value": 400000,
-      "rare": 5
+      "rare": 5,
+      "wingSlot": 2
     },
     {
       "id": 494,
@@ -7781,6 +7789,7 @@
       "tooltipZh": "{$CommonItemTooltip.DevItem}\n{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
       "rare": 9,
+      "wingSlot": 3,
       "value": 400000
     },
     {
@@ -8763,7 +8772,8 @@
       "nameEn": "Jetpack",
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}\n{$CommonItemTooltip.PressUpToBooster}",
       "accessory": true,
-      "rare": 5
+      "rare": 5,
+      "wingSlot": 4
     },
     {
       "id": 749,
@@ -8772,7 +8782,8 @@
       "nameEn": "Butterfly Wings",
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
-      "rare": 5
+      "rare": 5,
+      "wingSlot": 5
     },
     {
       "id": 750,
@@ -8935,7 +8946,8 @@
       "nameEn": "Fairy Wings",
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
-      "rare": 5
+      "rare": 5,
+      "wingSlot": 6
     },
     {
       "id": 762,
@@ -9221,7 +9233,8 @@
       "nameEn": "Harpy Wings",
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
-      "rare": 5
+      "rare": 5,
+      "wingSlot": 7
     },
     {
       "id": 786,
@@ -9230,7 +9243,8 @@
       "nameEn": "Bone Wings",
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
-      "rare": 5
+      "rare": 5,
+      "wingSlot": 8
     },
     {
       "id": 787,
@@ -9682,7 +9696,8 @@
       "nameEn": "Flame Wings",
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
-      "rare": 5
+      "rare": 5,
+      "wingSlot": 9
     },
     {
       "id": 822,
@@ -9691,7 +9706,8 @@
       "nameEn": "Frozen Wings",
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
-      "rare": 5
+      "rare": 5,
+      "wingSlot": 10
     },
     {
       "id": 823,
@@ -9700,7 +9716,8 @@
       "nameEn": "Spectre Wings",
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
-      "rare": 8
+      "rare": 8,
+      "wingSlot": 11
     },
     {
       "id": 824,
@@ -10144,7 +10161,8 @@
       "nameEn": "Water Walking Boots",
       "tooltipZh": "可让人在水和蜂蜜上行走",
       "accessory": true,
-      "rare": 4
+      "rare": 4,
+      "shoeSlot": 2
     },
     {
       "id": 864,
@@ -10503,7 +10521,8 @@
       "nameEn": "Lightning Boots",
       "tooltipZh": "可飞行、可飞速奔跑\n移动速度提高8%",
       "accessory": true,
-      "rare": 5
+      "rare": 5,
+      "shoeSlot": 10
     },
     {
       "id": 899,
@@ -10594,7 +10613,8 @@
       "tooltipZh": "可让人在水和蜂蜜上行走\n对火块免疫",
       "accessory": true,
       "rare": 4,
-      "value": 300000
+      "value": 300000,
+      "shoeSlot": 11
     },
     {
       "id": 908,
@@ -10603,7 +10623,8 @@
       "nameEn": "Lava Waders",
       "tooltipZh": "可让人在水、蜂蜜和熔岩上行走\n对火块免疫并在7秒内对熔岩免疫\n减少因触碰熔岩而受到的伤害",
       "accessory": true,
-      "rare": 7
+      "rare": 7,
+      "shoeSlot": 8
     },
     {
       "id": 909,
@@ -10956,7 +10977,8 @@
       "tooltipZh": "当生命值高于25%时，吸收团队中其他玩家所受伤害的25%\n对击退免疫",
       "accessory": true,
       "rare": 8,
-      "defense": 6
+      "defense": 6,
+      "shieldSlot": 2
     },
     {
       "id": 939,
@@ -11084,6 +11106,7 @@
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
       "rare": 8,
+      "wingSlot": 12,
       "value": 3000000
     },
     {
@@ -11109,7 +11132,8 @@
       "tooltipZh": "提供额外冰面行动力\n落到冰上时冰不会碎",
       "accessory": true,
       "rare": 1,
-      "value": 50000
+      "value": 50000,
+      "shoeSlot": 7
     },
     {
       "id": 951,
@@ -11372,7 +11396,8 @@
       "tooltipZh": "可沿墙滑下\n结合攀爬爪使用时能力还会有所提升",
       "accessory": true,
       "rare": 1,
-      "value": 50000
+      "value": 50000,
+      "shoeSlot": 4
     },
     {
       "id": 976,
@@ -11382,7 +11407,8 @@
       "tooltipZh": "可爬墙",
       "accessory": true,
       "rare": 2,
-      "value": 50000
+      "value": 50000,
+      "shoeSlot": 4
     },
     {
       "id": 977,
@@ -11392,7 +11418,8 @@
       "tooltipZh": "可猛冲\n双击一个方向",
       "accessory": true,
       "rare": 7,
-      "value": 150000
+      "value": 150000,
+      "shoeSlot": 3
     },
     {
       "id": 978,
@@ -13268,6 +13295,7 @@
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
       "value": 1500000,
+      "wingSlot": 13,
       "rare": 5
     },
     {
@@ -13298,7 +13326,8 @@
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
       "value": 400000,
-      "rare": 5
+      "rare": 5,
+      "wingSlot": 14
     },
     {
       "id": 1166,
@@ -17615,7 +17644,8 @@
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
       "value": 400000,
-      "rare": 5
+      "rare": 5,
+      "wingSlot": 15
     },
     {
       "id": 1516,
@@ -18291,7 +18321,8 @@
       "tooltipZh": "穿戴者可飞速奔跑",
       "accessory": true,
       "rare": 1,
-      "value": 50000
+      "value": 50000,
+      "shoeSlot": 5
     },
     {
       "id": 1580,
@@ -18333,7 +18364,8 @@
       "nameEn": "D-Town's Wings",
       "tooltipZh": "{$CommonItemTooltip.DevItem}\n{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
-      "rare": 9
+      "rare": 9,
+      "wingSlot": 16
     },
     {
       "id": 1584,
@@ -18342,7 +18374,8 @@
       "nameEn": "Will's Wings",
       "tooltipZh": "{$CommonItemTooltip.DevItem}\n{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
-      "rare": 9
+      "rare": 9,
+      "wingSlot": 17
     },
     {
       "id": 1585,
@@ -18351,7 +18384,8 @@
       "nameEn": "Crowno's Wings",
       "tooltipZh": "{$CommonItemTooltip.DevItem}\n{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
-      "rare": 9
+      "rare": 9,
+      "wingSlot": 18
     },
     {
       "id": 1586,
@@ -18360,7 +18394,8 @@
       "nameEn": "Cenx's Wings",
       "tooltipZh": "{$CommonItemTooltip.DevItem}\n{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
-      "rare": 9
+      "rare": 9,
+      "wingSlot": 19
     },
     {
       "id": 1587,
@@ -18586,7 +18621,8 @@
       "rare": 7,
       "value": 250000,
       "accessory": true,
-      "defense": 4
+      "defense": 4,
+      "shieldSlot": 4
     },
     {
       "id": 1614,
@@ -20663,7 +20699,8 @@
       "nameEn": "Tattered Fairy Wings",
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
-      "rare": 7
+      "rare": 7,
+      "wingSlot": 20
     },
     {
       "id": 1798,
@@ -21051,7 +21088,8 @@
       "nameEn": "Spooky Wings",
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
-      "rare": 7
+      "rare": 7,
+      "wingSlot": 21
     },
     {
       "id": 1831,
@@ -21407,7 +21445,8 @@
       "tooltipZh": "可飞行、飞速奔跑、并提供额外冰面行动力\n移动速度提高8%",
       "accessory": true,
       "rare": 7,
-      "value": 350000
+      "value": 350000,
+      "shoeSlot": 9
     },
     {
       "id": 1863,
@@ -21444,7 +21483,8 @@
       "nameEn": "Hoverboard",
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}\n{$CommonItemTooltip.PressDownToHover}",
       "accessory": true,
-      "rare": 5
+      "rare": 5,
+      "wingSlot": 22
     },
     {
       "id": 1867,
@@ -21497,7 +21537,8 @@
       "nameEn": "Festive Wings",
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
-      "rare": 5
+      "rare": 5,
+      "wingSlot": 23
     },
     {
       "id": 1872,
@@ -21983,6 +22024,7 @@
       "useStyle": 1,
       "rare": 8,
       "noMelee": true,
+      "mountType": 0,
       "value": 250000
     },
     {
@@ -25836,7 +25878,8 @@
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
       "value": 400000,
-      "rare": 7
+      "rare": 7,
+      "wingSlot": 24
     },
     {
       "id": 2281,
@@ -27405,7 +27448,8 @@
       "tooltipZh": "提高跳跃速度并可自动跳跃\n提高掉落抗性",
       "accessory": true,
       "rare": 1,
-      "value": 50000
+      "value": 50000,
+      "shoeSlot": 15
     },
     {
       "id": 2424,
@@ -27466,6 +27510,7 @@
       "useStyle": 1,
       "rare": 8,
       "noMelee": true,
+      "mountType": 1,
       "value": 250000
     },
     {
@@ -27477,6 +27522,7 @@
       "useStyle": 1,
       "rare": 8,
       "noMelee": true,
+      "mountType": 2,
       "value": 250000
     },
     {
@@ -27488,6 +27534,7 @@
       "useStyle": 1,
       "rare": 8,
       "noMelee": true,
+      "mountType": 3,
       "value": 250000
     },
     {
@@ -28001,6 +28048,7 @@
       "useStyle": 1,
       "rare": 8,
       "noMelee": true,
+      "mountType": 4,
       "value": 250000
     },
     {
@@ -28033,7 +28081,8 @@
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
       "value": 400000,
-      "rare": 4
+      "rare": 4,
+      "wingSlot": 25
     },
     {
       "id": 2495,
@@ -28121,6 +28170,7 @@
       "useStyle": 1,
       "rare": 8,
       "noMelee": true,
+      "mountType": 5,
       "value": 250000
     },
     {
@@ -29390,7 +29440,8 @@
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}\n允许在水中快速行进",
       "accessory": true,
       "value": 400000,
-      "rare": 8
+      "rare": 8,
+      "wingSlot": 26
     },
     {
       "id": 2610,
@@ -31105,6 +31156,7 @@
       "useStyle": 1,
       "rare": 8,
       "noMelee": true,
+      "mountType": 8,
       "value": 250000
     },
     {
@@ -31116,6 +31168,7 @@
       "useStyle": 1,
       "rare": 8,
       "noMelee": true,
+      "mountType": 7,
       "value": 250000
     },
     {
@@ -31126,6 +31179,7 @@
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
       "rare": 8,
+      "wingSlot": 27,
       "value": 1
     },
     {
@@ -31136,6 +31190,7 @@
       "tooltipZh": "召唤可骑乘的鳞甲怪坐骑",
       "rare": 8,
       "noMelee": true,
+      "mountType": 9,
       "value": 250000
     },
     {
@@ -33997,7 +34052,8 @@
       "tooltipZh": "你走过的草地上会长出花朵",
       "accessory": true,
       "rare": 7,
-      "value": 300000
+      "value": 300000,
+      "shoeSlot": 16
     },
     {
       "id": 3018,
@@ -34929,6 +34985,7 @@
       "value": 100000,
       "accessory": true,
       "defense": 2,
+      "shieldSlot": 5,
       "knockBack": 9.0
     },
     {
@@ -36472,6 +36529,7 @@
       "tooltipZh": "{$CommonItemTooltip.DevItem}\n{$CommonItemTooltip.FlightAndSlowfall}\n女武神卫星屏障台是完全安全的。大多数时候是。",
       "accessory": true,
       "rare": 9,
+      "wingSlot": 28,
       "value": 400000
     },
     {
@@ -36802,6 +36860,7 @@
       "tooltipZh": "召唤可骑乘的独角兽坐骑",
       "rare": 8,
       "noMelee": true,
+      "mountType": 10,
       "value": 250000
     },
     {
@@ -37998,6 +38057,7 @@
       "tooltipZh": "吸引一种在水中和战斗中都十分活跃的传奇生物",
       "rare": 8,
       "noMelee": true,
+      "mountType": 12,
       "value": 250000
     },
     {
@@ -40440,6 +40500,7 @@
       "nameZh": "Yoraiz0r的魔法",
       "nameEn": "Yoraiz0r's Spell",
       "tooltipZh": "{$CommonItemTooltip.DevItem}\n{$CommonItemTooltip.FlightAndSlowfall}\n无论此配饰对你产生什么作用都不是Bug！",
+      "wingSlot": 33,
       "rare": 9,
       "accessory": true
     },
@@ -40461,7 +40522,8 @@
       "nameEn": "Jim's Wings",
       "tooltipZh": "{$CommonItemTooltip.DevItem}\n{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
-      "rare": 9
+      "rare": 9,
+      "wingSlot": 34
     },
     {
       "id": 3583,
@@ -40524,7 +40586,8 @@
       "nameEn": "Skiphs' Paws",
       "tooltipZh": "{$CommonItemTooltip.DevItem}\n{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
-      "rare": 9
+      "rare": 9,
+      "wingSlot": 35
     },
     {
       "id": 3589,
@@ -40566,7 +40629,8 @@
       "nameEn": "Loki's Wings",
       "tooltipZh": "{$CommonItemTooltip.DevItem}\n{$CommonItemTooltip.FlightAndSlowfall}\n难知如阴，动如雷震。",
       "accessory": true,
-      "rare": 9
+      "rare": 9,
+      "wingSlot": 36
     },
     {
       "id": 3593,
@@ -42566,6 +42630,7 @@
       "tooltipZh": "召唤可骑乘的蛇蜥怪坐骑",
       "rare": 8,
       "noMelee": true,
+      "mountType": 14,
       "value": 250000
     },
     {
@@ -43006,7 +43071,8 @@
       "tooltipZh": "{$ItemTooltip.HuntressBuckler}",
       "accessory": true,
       "rare": 5,
-      "value": 150000
+      "value": 150000,
+      "shieldSlot": 6
     },
     {
       "id": 3811,
@@ -43893,7 +43959,8 @@
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}\n{$CommonItemTooltip.PressDownToHover}",
       "accessory": true,
       "value": 400000,
-      "rare": 8
+      "rare": 8,
+      "wingSlot": 37
     },
     {
       "id": 3884,
@@ -44357,7 +44424,8 @@
       "nameEn": "Arkhalis' Lightwings",
       "tooltipZh": "{$ItemTooltip.ArkhalisHat}\n{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
-      "rare": 9
+      "rare": 9,
+      "wingSlot": 38
     },
     {
       "id": 3925,
@@ -44399,7 +44467,8 @@
       "nameEn": "Leinfors' Prehensile Cloak",
       "tooltipZh": "{$CommonItemTooltip.DevItem}\n{$CommonItemTooltip.FlightAndSlowfall}\n“它已全开！啥意思啊？！”",
       "accessory": true,
-      "rare": 9
+      "rare": 9,
+      "wingSlot": 39
     },
     {
       "id": 3929,
@@ -45117,6 +45186,7 @@
       "nameEn": "Amphibian Boots",
       "tooltipZh": "穿戴者可飞速奔跑\n提高跳跃速度，并可自动跳跃\n提高掉落抗性",
       "accessory": true,
+      "shoeSlot": 18,
       "value": 100000,
       "rare": 5
     },
@@ -45148,6 +45218,7 @@
       "nameEn": "Fairy Boots",
       "tooltipZh": "可飞行\n穿戴者可飞速奔跑\n你走过的草地上会长出花朵",
       "accessory": true,
+      "shoeSlot": 19,
       "value": 400000,
       "rare": 5
     },
@@ -45158,6 +45229,7 @@
       "nameEn": "Frog Flipper",
       "tooltipZh": "给予游泳能力\n提高跳跃速度，并可自动跳跃\n提高掉落抗性",
       "accessory": true,
+      "shoeSlot": 20,
       "value": 100000,
       "rare": 5
     },
@@ -45168,6 +45240,7 @@
       "nameEn": "Frog Gear",
       "tooltipZh": "给予游泳能力\n可爬墙\n提高跳跃速度，并可自动跳跃\n提高掉落抗性\n“身为绿皮生物可太难了”",
       "accessory": true,
+      "shoeSlot": 20,
       "value": 250000,
       "rare": 5
     },
@@ -45189,6 +45262,7 @@
       "tooltipZh": "对击退免疫\n生命值低于50%时，在所有者周围放置可减少25%伤害的护罩\n当生命值高于25%时，吸收团队中其他玩家所受伤害的25%",
       "defense": 6,
       "accessory": true,
+      "shieldSlot": 7,
       "value": 400000,
       "rare": 5
     },
@@ -45200,6 +45274,7 @@
       "tooltipZh": "对击退免疫\n当生命值高于25%时，吸收团队中其他玩家所受伤害的25%\n敌人更有可能以你为目标",
       "defense": 10,
       "accessory": true,
+      "shieldSlot": 8,
       "value": 500000,
       "rare": 5
     },
@@ -45710,6 +45785,7 @@
       "nameEn": "Dunerider Boots",
       "tooltipZh": "穿戴者可飞速奔跑，在沙地上还能跑得更快\n“无节律行走就不会引来蠕虫”",
       "accessory": true,
+      "shoeSlot": 21,
       "value": 50000,
       "rare": 1
     },
@@ -47978,6 +48054,7 @@
       "tooltipZh": "召唤可骑乘的高尔夫球车坐骑",
       "rare": 8,
       "noMelee": true,
+      "mountType": 17,
       "value": 500000
     },
     {
@@ -49820,6 +49897,7 @@
       "tooltipZh": "“给人灵感的火花！”",
       "rare": 8,
       "noMelee": true,
+      "mountType": 23,
       "value": 250000
     },
     {
@@ -52580,6 +52658,7 @@
       "tooltipZh": "召唤可骑乘的火烈鸟坐骑",
       "rare": 8,
       "noMelee": true,
+      "mountType": 37,
       "value": 200000
     },
     {
@@ -52739,6 +52818,7 @@
       "tooltipZh": "{$CommonItemTooltip.DevItem}\n{$CommonItemTooltip.FlightAndSlowfall}\n“我就在这里”",
       "accessory": true,
       "rare": 9,
+      "wingSlot": 40,
       "value": 400000
     },
     {
@@ -52914,6 +52994,7 @@
       "tooltipZh": "{$CommonItemTooltip.DevItem}\n{$CommonItemTooltip.FlightAndSlowfall}\n“你能帮我把这个系上吗？”",
       "accessory": true,
       "rare": 9,
+      "wingSlot": 41,
       "value": 400000
     },
     {
@@ -52957,6 +53038,7 @@
       "tooltipZh": "{$CommonItemTooltip.DevItem}\n{$CommonItemTooltip.FlightAndSlowfall}\n“这些洞能减轻重量。”",
       "accessory": true,
       "rare": 9,
+      "wingSlot": 42,
       "value": 400000
     },
     {
@@ -53000,6 +53082,7 @@
       "tooltipZh": "{$CommonItemTooltip.DevItem}\n{$CommonItemTooltip.FlightAndSlowfall}",
       "accessory": true,
       "rare": 9,
+      "wingSlot": 43,
       "value": 400000
     },
     {
@@ -53357,6 +53440,7 @@
       "tooltipZh": "召唤可骑乘的花马坐骑",
       "rare": 8,
       "noMelee": true,
+      "mountType": -4745,
       "value": 250000
     },
     {
@@ -53367,6 +53451,7 @@
       "tooltipZh": "召唤可骑乘的白马坐骑",
       "rare": 8,
       "noMelee": true,
+      "mountType": -4745,
       "value": 250000
     },
     {
@@ -53377,6 +53462,7 @@
       "tooltipZh": "召唤可骑乘的黑马坐骑",
       "rare": 8,
       "noMelee": true,
+      "mountType": -4745,
       "value": 250000
     },
     {
@@ -53416,6 +53502,7 @@
       "nameEn": "Pogo Stick",
       "tooltipZh": "召唤可骑乘的蹦蹦跷坐骑\n在空中再按一次“跳跃”可做特技！",
       "rare": 8,
+      "mountType": 43,
       "value": 250000
     },
     {
@@ -53425,6 +53512,7 @@
       "nameEn": "The Black Spot",
       "tooltipZh": "召唤黑斑坐骑\n“啊！这是叛变！”",
       "rare": -13,
+      "mountType": -4748,
       "value": 250000
     },
     {
@@ -53434,6 +53522,7 @@
       "nameEn": "Hexxed Branch",
       "tooltipZh": "召唤可骑乘的阴森树坐骑\n“用受诅咒树的树枝制成的魔棒。”",
       "rare": -13,
+      "mountType": -4748,
       "value": 250000
     },
     {
@@ -53443,6 +53532,7 @@
       "nameEn": "Toy Tank",
       "tooltipZh": "召唤可骑乘的圣诞老人坦克坐骑\n“给熊孩子。”",
       "rare": -13,
+      "mountType": -4748,
       "value": 250000
     },
     {
@@ -53452,6 +53542,7 @@
       "nameEn": "Goat Skull",
       "tooltipZh": "召唤可骑乘的死亡山羊坐骑\n“野蛮！”",
       "rare": -13,
+      "mountType": -4748,
       "value": 250000
     },
     {
@@ -53461,6 +53552,7 @@
       "nameEn": "Dark Mage's Tome",
       "tooltipZh": "召唤魔法巨著坐骑\n“据说是一本会听命于其持有者的书。”",
       "rare": -13,
+      "mountType": -4748,
       "value": 250000
     },
     {
@@ -53734,6 +53826,7 @@
       "nameEn": "Flame Waker Boots",
       "tooltipZh": "在身后留下一道火焰痕迹\n“脚再也不冷了”",
       "accessory": true,
+      "shoeSlot": 22,
       "value": 100000,
       "rare": 3,
       "vanity": true
@@ -53746,6 +53839,7 @@
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}\n{$CommonItemTooltip.PressUpToBooster}",
       "accessory": true,
       "rare": 9,
+      "wingSlot": 44,
       "value": 400000
     },
     {
@@ -53807,6 +53901,7 @@
       "nameEn": "Superheated Blood",
       "tooltipZh": "召唤可骑乘的熔岩鲨坐骑\n“血腥地狱！”",
       "rare": 8,
+      "mountType": 49,
       "value": 250000
     },
     {
@@ -54250,6 +54345,7 @@
       "nameEn": "Hellfire Treads",
       "tooltipZh": "可飞行\n穿戴者可飞速奔跑\n在你身后留下一道火舌痕迹",
       "accessory": true,
+      "shoeSlot": 23,
       "value": 200000,
       "rare": 7
     },
@@ -55146,6 +55242,7 @@
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}\n{$CommonItemTooltip.PressDownToHover}\n{$CommonItemTooltip.PressUpToBooster}\n“你懂得越多”",
       "accessory": true,
       "rare": 9,
+      "wingSlot": 45,
       "value": 500000
     },
     {
@@ -55437,6 +55534,7 @@
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}",
       "rare": 0,
       "accessory": true,
+      "wingSlot": 46,
       "value": 2000
     },
     {
@@ -55469,6 +55567,7 @@
       "nameEn": "Gelatinous Pillion",
       "tooltipZh": "召唤可骑乘的羽翼史莱姆坐骑",
       "rare": 8,
+      "mountType": 50,
       "value": 250000
     },
     {
@@ -55658,6 +55757,7 @@
       "nameEn": "Terraspark Boots",
       "tooltipZh": "可飞行、飞速奔跑，并提供额外冰面行动力\n移动速度提高8%\n可让人在水、蜂蜜和熔岩上行走\n对火块免疫并在7秒内对熔岩免疫\n减少因触碰熔岩而受到的伤害",
       "accessory": true,
+      "shoeSlot": 24,
       "value": 750000,
       "rare": 7
     },
@@ -56407,6 +56507,7 @@
       "tooltipZh": "",
       "accessory": true,
       "vanity": true,
+      "shoeSlot": 25,
       "value": 1000000,
       "rare": 5
     },
@@ -57036,6 +57137,7 @@
       "nameEn": "Lilith's Necklace",
       "tooltipZh": "赋予穿戴者狼的力量",
       "rare": 8,
+      "mountType": 52,
       "value": 250000
     },
     {
@@ -61322,6 +61424,7 @@
       "nameZh": "砍杀者的神秘骷髅头",
       "nameEn": "Slasher's Mysterious Skull",
       "tooltipZh": "“释放你内心的迅猛龙——獠牙凶狠，巨齿森然！”",
+      "mountType": 54,
       "value": 75000,
       "rare": 8
     },
@@ -61489,6 +61592,7 @@
       "nameZh": "被诅咒的长笛",
       "nameEn": "Cursed Piper Flute",
       "tooltipZh": "对携带者施加大鼠本性",
+      "mountType": 55,
       "value": 75000,
       "rare": 8
     },
@@ -62162,6 +62266,7 @@
       "tooltipZh": "{$CommonItemTooltip.DevItem}\n{$CommonItemTooltip.FlightAndSlowfall}",
       "value": 400000,
       "rare": 9,
+      "wingSlot": 47,
       "accessory": true
     },
     {
@@ -62282,6 +62387,7 @@
       "nameZh": "暗夜护符",
       "nameEn": "Amulet of the Night",
       "tooltipZh": "对携带者施加蝙蝠诅咒",
+      "mountType": 56,
       "value": 250000,
       "rare": 8
     },
@@ -62309,6 +62415,7 @@
       "nameZh": "蓝色溜冰鞋",
       "nameEn": "Blue Roller Skates",
       "tooltipZh": "{$CommonItemTooltip.RollerSkate}",
+      "mountType": 57,
       "value": 150000,
       "rare": 3
     },
@@ -62623,6 +62730,7 @@
       "tooltipZh": "{$CommonItemTooltip.TerrariaEnthusiasts}\n{$CommonItemTooltip.FlightAndSlowfall}",
       "value": 400000,
       "rare": 9,
+      "wingSlot": 48,
       "accessory": true
     },
     {
@@ -62764,6 +62872,7 @@
       "nameZh": "绿溜冰鞋",
       "nameEn": "Green Roller Skates",
       "tooltipZh": "{$CommonItemTooltip.RollerSkate}",
+      "mountType": 58,
       "value": 100000,
       "rare": 3
     },
@@ -62773,6 +62882,7 @@
       "nameZh": "经典溜冰鞋",
       "nameEn": "Classic Roller Skates",
       "tooltipZh": "{$CommonItemTooltip.RollerSkate}",
+      "mountType": 59,
       "value": 100000,
       "rare": 3
     },
@@ -62782,6 +62892,7 @@
       "nameZh": "派对溜冰鞋",
       "nameEn": "Party Roller Skates",
       "tooltipZh": "{$CommonItemTooltip.RollerSkate}",
+      "mountType": 60,
       "value": 100000,
       "rare": 3
     },
@@ -62964,6 +63075,7 @@
       "tooltipZh": "{$CommonItemTooltip.FlightAndSlowfall}\n“每遇挫折，便重新开始...且变得更明智。”",
       "value": 400000,
       "rare": 9,
+      "wingSlot": 49,
       "accessory": true
     },
     {
@@ -62992,6 +63104,7 @@
       "nameZh": "附魔精灵尘",
       "nameEn": "Enchanted Pixie Dust",
       "tooltipZh": "赋予使用者妖精般的气质\n好主意，小精灵！可惜太糟糕了",
+      "mountType": 61,
       "value": 250000,
       "rare": 8
     },
@@ -63041,7 +63154,8 @@
       "tooltipZh": "召唤疾旋鼬带你兜风！\n骑乘时可为你的攻击提供附魔加成。\n双击方向键即可使用火箭冲撞！\n<interact> 来摸摸它！",
       "value": 500,
       "rare": 1,
-      "useStyle": 1
+      "useStyle": 1,
+      "mountType": 62
     },
     {
       "id": 5666,
@@ -63051,7 +63165,8 @@
       "tooltipZh": "召唤桃旋鼬带你兜风！\n骑乘时可为你的攻击提供附魔加成。\n双击方向键即可使用火箭冲撞！\n<interact> 来摸摸它！",
       "value": 500,
       "rare": 5,
-      "useStyle": 1
+      "useStyle": 1,
+      "mountType": 63
     },
     {
       "id": 5667,
@@ -63276,6 +63391,7 @@
       "tooltipZh": "{$CommonItemTooltip.DevItem}\n{$CommonItemTooltip.FlightAndSlowfall}",
       "value": 400000,
       "rare": 9,
+      "wingSlot": 50,
       "accessory": true
     },
     {
@@ -68611,6 +68727,7 @@
       "tooltipZh": "{$CommonItemTooltip.DevItem}\n{$CommonItemTooltip.FlightAndSlowfall}",
       "value": 400000,
       "rare": 9,
+      "wingSlot": 51,
       "accessory": true
     },
     {

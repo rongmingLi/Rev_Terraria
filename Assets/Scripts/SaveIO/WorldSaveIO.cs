@@ -136,6 +136,9 @@ namespace TerrariaMod.SaveIO
                         int sec2 = summary.SectionOffsets[2];
                         if (sec2 >= 0 && sec2 < wldBytes.Length)
                         {
+                            ms.Position = sec2;
+                            LoadWorldChests(reader, world);
+
                             // Store full trailing blob from section 2 onward AND preserve section 0 header
                             int headerLen = summary.SectionOffsets[1] - summary.SectionOffsets[0];
                             int tailLen = wldBytes.Length - sec2;
@@ -201,24 +204,27 @@ namespace TerrariaMod.SaveIO
                 SaveWorldTiles(writer, world, version);
 
                 newSections[2] = (int)ms.Position;
-                if (preservedTail != null && preservedTail.Length > 0 && oldSections != null && oldSections.Length == sectionCount)
+                SaveWorldChests(writer, world);
+
+                if (preservedTail != null && preservedTail.Length > 0 && oldSections != null && oldSections.Length == sectionCount && sectionCount >= 4)
                 {
-                    int delta = newSections[2] - oldSections[2];
-                    for (int i = 3; i < sectionCount; i++)
-                        newSections[i] = oldSections[i] + delta;
-                    writer.Write(preservedTail);
+                    int oldSec3Rel = oldSections[3] - oldSections[2];
+                    if (oldSec3Rel >= 0 && oldSec3Rel < preservedTail.Length)
+                    {
+                        newSections[3] = (int)ms.Position;
+                        int delta = newSections[3] - oldSections[3];
+                        for (int i = 4; i < sectionCount; i++)
+                            newSections[i] = oldSections[i] + delta;
+                        writer.Write(preservedTail, oldSec3Rel, preservedTail.Length - oldSec3Rel);
+                    }
+                    else
+                    {
+                        WriteEmptyPostChestSections(writer, ms, world, newSections, sectionCount);
+                    }
                 }
                 else
                 {
-                    // Empty valid chests/signs/NPCs/tileEntities/footer sections
-                    writer.Write((short)0); // chests
-                    writer.Write((short)0); // signs
-                    for (int i = 3; i < sectionCount - 1; i++)
-                        newSections[i] = (int)ms.Position;
-                    newSections[sectionCount - 1] = (int)ms.Position;
-                    writer.Write(true);
-                    writer.Write(world.WorldName ?? "World");
-                    writer.Write(world.WorldId);
+                    WriteEmptyPostChestSections(writer, ms, world, newSections, sectionCount);
                 }
 
                 writer.Flush();
@@ -227,6 +233,75 @@ namespace TerrariaMod.SaveIO
                     writer.Write(newSections[i]);
                 writer.Flush();
                 return ms.ToArray();
+            }
+        }
+
+        private static void WriteEmptyPostChestSections(BinaryWriter writer, MemoryStream ms, WorldMap world, int[] newSections, short sectionCount)
+        {
+            if (sectionCount > 3) newSections[3] = (int)ms.Position;
+            writer.Write((short)0); // signs
+            for (int i = 4; i < sectionCount - 1; i++)
+                newSections[i] = (int)ms.Position;
+            if (sectionCount > 0)
+                newSections[sectionCount - 1] = (int)ms.Position;
+            writer.Write(true);
+            writer.Write(world.WorldName ?? "World");
+            writer.Write(world.WorldId);
+        }
+
+        private static void LoadWorldChests(BinaryReader reader, WorldMap world)
+        {
+            world.Chests.Clear();
+            short count = reader.ReadInt16();
+            short maxItems = reader.ReadInt16();
+            for (int i = 0; i < count; i++)
+            {
+                var chest = new WorldChest
+                {
+                    X = reader.ReadInt32(),
+                    Y = reader.ReadInt32(),
+                    Name = reader.ReadString() ?? string.Empty
+                };
+                for (int slot = 0; slot < maxItems; slot++)
+                {
+                    short stack = reader.ReadInt16();
+                    if (stack > 0)
+                    {
+                        int netId = reader.ReadInt32();
+                        byte prefix = reader.ReadByte();
+                        if (slot < WorldChest.MaxSlots)
+                            chest.Items[slot] = new TerrariaMod.Player.InventorySlot { itemId = netId, stack = stack, prefix = prefix };
+                    }
+                }
+                world.Chests.Add(chest);
+            }
+        }
+
+        private static void SaveWorldChests(BinaryWriter writer, WorldMap world)
+        {
+            var chests = world.Chests;
+            writer.Write((short)chests.Count);
+            writer.Write((short)WorldChest.MaxSlots);
+            for (int i = 0; i < chests.Count; i++)
+            {
+                var c = chests[i];
+                writer.Write(c.X);
+                writer.Write(c.Y);
+                writer.Write(c.Name ?? string.Empty);
+                for (int slot = 0; slot < WorldChest.MaxSlots; slot++)
+                {
+                    var item = c.Items[slot];
+                    if (item.IsEmpty)
+                    {
+                        writer.Write((short)0);
+                    }
+                    else
+                    {
+                        writer.Write((short)item.stack);
+                        writer.Write(item.itemId);
+                        writer.Write(item.prefix);
+                    }
+                }
             }
         }
 

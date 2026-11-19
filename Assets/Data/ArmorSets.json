@@ -1,0 +1,1499 @@
+{
+  "count": 100,
+  "armorSets": [
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Shroomite()",
+      "descriptionKey": "ArmorSetBonus.Shroomite",
+      "descriptionZh": "静止不动时进入隐形状态，\n提高远程能力并降低敌人以你为目标的几率",
+      "descriptionEn": "Not moving puts you in stealth,\nincreasing ranged ability and reducing chance for enemies to target you",
+      "headIds": [
+        1548
+      ],
+      "bodyIds": [
+        1549
+      ],
+      "legIds": [
+        1550
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Shroomite()",
+      "descriptionKey": "ArmorSetBonus.Shroomite",
+      "descriptionZh": "静止不动时进入隐形状态，\n提高远程能力并降低敌人以你为目标的几率",
+      "descriptionEn": "Not moving puts you in stealth,\nincreasing ranged ability and reducing chance for enemies to target you",
+      "headIds": [
+        1546
+      ],
+      "bodyIds": [
+        1549
+      ],
+      "legIds": [
+        1550
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Shroomite()",
+      "descriptionKey": "ArmorSetBonus.Shroomite",
+      "descriptionZh": "静止不动时进入隐形状态，\n提高远程能力并降低敌人以你为目标的几率",
+      "descriptionEn": "Not moving puts you in stealth,\nincreasing ranged ability and reducing chance for enemies to target you",
+      "headIds": [
+        1547
+      ],
+      "bodyIds": [
+        1549
+      ],
+      "legIds": [
+        1550
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Wood()",
+      "descriptionKey": "ArmorSetBonus.Wood",
+      "descriptionZh": "1点防御力",
+      "descriptionEn": "1 defense",
+      "headIds": [
+        727
+      ],
+      "bodyIds": [
+        728
+      ],
+      "legIds": [
+        729
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Wood()",
+      "descriptionKey": "ArmorSetBonus.Wood",
+      "descriptionZh": "1点防御力",
+      "descriptionEn": "1 defense",
+      "headIds": [
+        733
+      ],
+      "bodyIds": [
+        734
+      ],
+      "legIds": [
+        735
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Wood()",
+      "descriptionKey": "ArmorSetBonus.Wood",
+      "descriptionZh": "1点防御力",
+      "descriptionEn": "1 defense",
+      "headIds": [
+        730
+      ],
+      "bodyIds": [
+        731
+      ],
+      "legIds": [
+        732
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Wood()",
+      "descriptionKey": "ArmorSetBonus.Wood",
+      "descriptionZh": "1点防御力",
+      "descriptionEn": "1 defense",
+      "headIds": [
+        736
+      ],
+      "bodyIds": [
+        737
+      ],
+      "legIds": [
+        738
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Wood()",
+      "descriptionKey": "ArmorSetBonus.Wood",
+      "descriptionZh": "1点防御力",
+      "descriptionEn": "1 defense",
+      "headIds": [
+        924
+      ],
+      "bodyIds": [
+        925
+      ],
+      "legIds": [
+        926
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Wood()",
+      "descriptionKey": "ArmorSetBonus.Wood",
+      "descriptionZh": "1点防御力",
+      "descriptionEn": "1 defense",
+      "headIds": [
+        2509
+      ],
+      "bodyIds": [
+        2510
+      ],
+      "legIds": [
+        2511
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Wood()",
+      "descriptionKey": "ArmorSetBonus.Wood",
+      "descriptionZh": "1点防御力",
+      "descriptionEn": "1 defense",
+      "headIds": [
+        2512
+      ],
+      "bodyIds": [
+        2513
+      ],
+      "legIds": [
+        2514
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.AshWood()",
+      "descriptionKey": "ArmorSetBonus.AshWood",
+      "descriptionZh": "降低因触碰熔岩而受到的伤害",
+      "descriptionEn": "Reduces damage from touching lava",
+      "headIds": [
+        5279
+      ],
+      "bodyIds": [
+        5280
+      ],
+      "legIds": [
+        5281
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MetalTier1()",
+      "descriptionKey": "ArmorSetBonus.MetalTier1",
+      "descriptionZh": "2点防御力",
+      "descriptionEn": "2 defense",
+      "headIds": [
+        89
+      ],
+      "bodyIds": [
+        80
+      ],
+      "legIds": [
+        76
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MetalTier1()",
+      "descriptionKey": "ArmorSetBonus.MetalTier1",
+      "descriptionZh": "2点防御力",
+      "descriptionEn": "2 defense",
+      "headIds": [
+        687
+      ],
+      "bodyIds": [
+        688
+      ],
+      "legIds": [
+        689
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MetalTier1()",
+      "descriptionKey": "ArmorSetBonus.MetalTier1",
+      "descriptionZh": "2点防御力",
+      "descriptionEn": "2 defense",
+      "headIds": [
+        90
+      ],
+      "bodyIds": [
+        81
+      ],
+      "legIds": [
+        77
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MetalTier1()",
+      "descriptionKey": "ArmorSetBonus.MetalTier1",
+      "descriptionZh": "2点防御力",
+      "descriptionEn": "2 defense",
+      "headIds": [
+        954
+      ],
+      "bodyIds": [
+        81
+      ],
+      "legIds": [
+        77
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MetalTier2()",
+      "descriptionKey": "ArmorSetBonus.MetalTier2",
+      "descriptionZh": "3点防御力",
+      "descriptionEn": "3 defense",
+      "headIds": [
+        91
+      ],
+      "bodyIds": [
+        82
+      ],
+      "legIds": [
+        78
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MetalTier2()",
+      "descriptionKey": "ArmorSetBonus.MetalTier2",
+      "descriptionZh": "3点防御力",
+      "descriptionEn": "3 defense",
+      "headIds": [
+        92
+      ],
+      "bodyIds": [
+        83
+      ],
+      "legIds": [
+        79
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MetalTier2()",
+      "descriptionKey": "ArmorSetBonus.MetalTier2",
+      "descriptionZh": "3点防御力",
+      "descriptionEn": "3 defense",
+      "headIds": [
+        955
+      ],
+      "bodyIds": [
+        83
+      ],
+      "legIds": [
+        79
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MetalTier2()",
+      "descriptionKey": "ArmorSetBonus.MetalTier2",
+      "descriptionZh": "3点防御力",
+      "descriptionEn": "3 defense",
+      "headIds": [
+        690
+      ],
+      "bodyIds": [
+        691
+      ],
+      "legIds": [
+        692
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MetalTier2()",
+      "descriptionKey": "ArmorSetBonus.MetalTier2",
+      "descriptionZh": "3点防御力",
+      "descriptionEn": "3 defense",
+      "headIds": [
+        693
+      ],
+      "bodyIds": [
+        694
+      ],
+      "legIds": [
+        695
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Platinum()",
+      "descriptionKey": "ArmorSetBonus.Platinum",
+      "descriptionZh": "4点防御力",
+      "descriptionEn": "4 defense",
+      "headIds": [
+        696
+      ],
+      "bodyIds": [
+        697
+      ],
+      "legIds": [
+        698
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Pumpkin()",
+      "descriptionKey": "ArmorSetBonus.Pumpkin",
+      "descriptionZh": "伤害提高10%",
+      "descriptionEn": "10% increased damage",
+      "headIds": [
+        1731
+      ],
+      "bodyIds": [
+        1732
+      ],
+      "legIds": [
+        1733
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Gladiator()",
+      "descriptionKey": "ArmorSetBonus.Gladiator",
+      "descriptionZh": "对击退免疫",
+      "descriptionEn": "Grants immunity to knockback",
+      "headIds": [
+        3187
+      ],
+      "bodyIds": [
+        3188
+      ],
+      "legIds": [
+        3189
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Ninja()",
+      "descriptionKey": "ArmorSetBonus.Ninja",
+      "descriptionZh": "移动速度提高20%",
+      "descriptionEn": "20% increased movement speed",
+      "headIds": [
+        256
+      ],
+      "bodyIds": [
+        257
+      ],
+      "legIds": [
+        258
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Fossil()",
+      "descriptionKey": "ArmorSetBonus.Fossil",
+      "descriptionZh": "20%几率省下弹药",
+      "descriptionEn": "20% chance to save ammo",
+      "headIds": [
+        3374
+      ],
+      "bodyIds": [
+        3375
+      ],
+      "legIds": [
+        3376
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Necro()",
+      "descriptionKey": "ArmorSetBonus.Bone",
+      "descriptionZh": "远程暴击率提高10%",
+      "descriptionEn": "10% increased ranged critical strike chance",
+      "headIds": [
+        151
+      ],
+      "bodyIds": [
+        152
+      ],
+      "legIds": [
+        153
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Necro()",
+      "descriptionKey": "ArmorSetBonus.Bone",
+      "descriptionZh": "远程暴击率提高10%",
+      "descriptionEn": "10% increased ranged critical strike chance",
+      "headIds": [
+        959
+      ],
+      "bodyIds": [
+        152
+      ],
+      "legIds": [
+        153
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.BeetleDamage()",
+      "descriptionKey": "ArmorSetBonus.BeetleDamage",
+      "descriptionZh": "甲虫增加你的近战伤害和速度",
+      "descriptionEn": "Beetles increase your melee damage and speed",
+      "headIds": [
+        2
+      ],
+      "bodyIds": [
+        2199
+      ],
+      "legIds": [
+        2200
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.BeetleDefense()",
+      "descriptionKey": "ArmorSetBonus.BeetleDefense",
+      "descriptionZh": "甲虫保护你不受伤害",
+      "descriptionEn": "Beetles protect you from damage",
+      "headIds": [
+        2
+      ],
+      "bodyIds": [
+        2199
+      ],
+      "legIds": [
+        2201
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Wizard()",
+      "descriptionKey": "ArmorSetBonus.Wizard",
+      "descriptionZh": "魔法暴击率提高10%",
+      "descriptionEn": "10% increased magic critical strike chance",
+      "headIds": [
+        238
+      ],
+      "bodyIds": [
+        1282
+      ],
+      "legIds": []
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Wizard()",
+      "descriptionKey": "ArmorSetBonus.Wizard",
+      "descriptionZh": "魔法暴击率提高10%",
+      "descriptionEn": "10% increased magic critical strike chance",
+      "headIds": [
+        238
+      ],
+      "bodyIds": [
+        1283
+      ],
+      "legIds": []
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Wizard()",
+      "descriptionKey": "ArmorSetBonus.Wizard",
+      "descriptionZh": "魔法暴击率提高10%",
+      "descriptionEn": "10% increased magic critical strike chance",
+      "headIds": [
+        238
+      ],
+      "bodyIds": [
+        1284
+      ],
+      "legIds": []
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Wizard()",
+      "descriptionKey": "ArmorSetBonus.Wizard",
+      "descriptionZh": "魔法暴击率提高10%",
+      "descriptionEn": "10% increased magic critical strike chance",
+      "headIds": [
+        238
+      ],
+      "bodyIds": [
+        1285
+      ],
+      "legIds": []
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Wizard()",
+      "descriptionKey": "ArmorSetBonus.Wizard",
+      "descriptionZh": "魔法暴击率提高10%",
+      "descriptionEn": "10% increased magic critical strike chance",
+      "headIds": [
+        238
+      ],
+      "bodyIds": [
+        1286
+      ],
+      "legIds": []
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Wizard()",
+      "descriptionKey": "ArmorSetBonus.Wizard",
+      "descriptionZh": "魔法暴击率提高10%",
+      "descriptionEn": "10% increased magic critical strike chance",
+      "headIds": [
+        238
+      ],
+      "bodyIds": [
+        1287
+      ],
+      "legIds": []
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Wizard()",
+      "descriptionKey": "ArmorSetBonus.Wizard",
+      "descriptionZh": "魔法暴击率提高10%",
+      "descriptionEn": "10% increased magic critical strike chance",
+      "headIds": [
+        238
+      ],
+      "bodyIds": [
+        2279
+      ],
+      "legIds": []
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Wizard()",
+      "descriptionKey": "ArmorSetBonus.Wizard",
+      "descriptionZh": "魔法暴击率提高10%",
+      "descriptionEn": "10% increased magic critical strike chance",
+      "headIds": [
+        238
+      ],
+      "bodyIds": [
+        4256
+      ],
+      "legIds": []
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MagicHat()",
+      "descriptionKey": "ArmorSetBonus.MagicHat",
+      "descriptionZh": "最大魔力增加60",
+      "descriptionEn": "Increases maximum mana by 60",
+      "headIds": [
+        2275
+      ],
+      "bodyIds": [
+        1282
+      ],
+      "legIds": []
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MagicHat()",
+      "descriptionKey": "ArmorSetBonus.MagicHat",
+      "descriptionZh": "最大魔力增加60",
+      "descriptionEn": "Increases maximum mana by 60",
+      "headIds": [
+        2275
+      ],
+      "bodyIds": [
+        1283
+      ],
+      "legIds": []
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MagicHat()",
+      "descriptionKey": "ArmorSetBonus.MagicHat",
+      "descriptionZh": "最大魔力增加60",
+      "descriptionEn": "Increases maximum mana by 60",
+      "headIds": [
+        2275
+      ],
+      "bodyIds": [
+        1284
+      ],
+      "legIds": []
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MagicHat()",
+      "descriptionKey": "ArmorSetBonus.MagicHat",
+      "descriptionZh": "最大魔力增加60",
+      "descriptionEn": "Increases maximum mana by 60",
+      "headIds": [
+        2275
+      ],
+      "bodyIds": [
+        1285
+      ],
+      "legIds": []
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MagicHat()",
+      "descriptionKey": "ArmorSetBonus.MagicHat",
+      "descriptionZh": "最大魔力增加60",
+      "descriptionEn": "Increases maximum mana by 60",
+      "headIds": [
+        2275
+      ],
+      "bodyIds": [
+        1286
+      ],
+      "legIds": []
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MagicHat()",
+      "descriptionKey": "ArmorSetBonus.MagicHat",
+      "descriptionZh": "最大魔力增加60",
+      "descriptionEn": "Increases maximum mana by 60",
+      "headIds": [
+        2275
+      ],
+      "bodyIds": [
+        1287
+      ],
+      "legIds": []
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MagicHat()",
+      "descriptionKey": "ArmorSetBonus.MagicHat",
+      "descriptionZh": "最大魔力增加60",
+      "descriptionEn": "Increases maximum mana by 60",
+      "headIds": [
+        2275
+      ],
+      "bodyIds": [
+        2279
+      ],
+      "legIds": []
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MagicHat()",
+      "descriptionKey": "ArmorSetBonus.MagicHat",
+      "descriptionZh": "最大魔力增加60",
+      "descriptionEn": "Increases maximum mana by 60",
+      "headIds": [
+        2275
+      ],
+      "bodyIds": [
+        4256
+      ],
+      "legIds": []
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.ShadowScale()",
+      "descriptionKey": "ArmorSetBonus.ShadowScale",
+      "descriptionZh": "提高移动速度和加速度",
+      "descriptionEn": "Increased movement speed and acceleration",
+      "headIds": [
+        102,
+        956
+      ],
+      "bodyIds": [
+        101,
+        957
+      ],
+      "legIds": [
+        100,
+        958
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Crimson()",
+      "descriptionKey": "ArmorSetBonus.Crimson",
+      "descriptionZh": "大大提高生命再生速度",
+      "descriptionEn": "Greatly increased life regen",
+      "headIds": [
+        792
+      ],
+      "bodyIds": [
+        793
+      ],
+      "legIds": [
+        794
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.SpectreHealing()",
+      "descriptionKey": "ArmorSetBonus.SpectreHealing",
+      "descriptionZh": "魔法伤害降低40%并将其转化为治愈力\n对敌人造成的魔法伤害将治疗生命值最低的玩家",
+      "descriptionEn": "Reduces Magic damage by 40% and converts it to healing force\nMagic damage done to enemies heals the player with lowest health",
+      "headIds": [
+        1
+      ],
+      "bodyIds": [
+        1503
+      ],
+      "legIds": [
+        1504
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.SpectreDamage()",
+      "descriptionKey": "ArmorSetBonus.SpectreDamage",
+      "descriptionZh": "所造成的魔法伤害还能伤及附近的其他敌人",
+      "descriptionEn": "Magic damage done will hurt extra nearby enemies",
+      "headIds": [
+        1
+      ],
+      "bodyIds": [
+        2189
+      ],
+      "legIds": [
+        1504
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Meteor()",
+      "descriptionKey": "ArmorSetBonus.Meteor",
+      "descriptionZh": "太空枪不消耗魔力",
+      "descriptionEn": "Space Gun costs 0 mana",
+      "headIds": [
+        123
+      ],
+      "bodyIds": [
+        124
+      ],
+      "legIds": [
+        125
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Frost()",
+      "descriptionKey": "ArmorSetBonus.Frost",
+      "descriptionZh": "近战和远程攻击会造成霜冻\n近战和远程伤害各提高10%",
+      "descriptionEn": "Melee and ranged attacks cause frostburn\nIncreases melee and ranged damage by 10%",
+      "headIds": [
+        684
+      ],
+      "bodyIds": [
+        685
+      ],
+      "legIds": [
+        686
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Jungle()",
+      "descriptionKey": "ArmorSetBonus.Jungle",
+      "descriptionZh": "魔力值消耗降低16%",
+      "descriptionEn": "16% reduced mana costs",
+      "headIds": [
+        228,
+        960
+      ],
+      "bodyIds": [
+        229,
+        961
+      ],
+      "legIds": [
+        230,
+        962
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Molten()",
+      "descriptionKey": "ArmorSetBonus.Molten",
+      "descriptionZh": "10%额外近战伤害\n对火块免疫\n不会着火",
+      "descriptionEn": "10% extra melee damage\nGrants immunity to fire blocks\nCannot be set on fire",
+      "headIds": [
+        231
+      ],
+      "bodyIds": [
+        232
+      ],
+      "legIds": [
+        233
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Snow()",
+      "descriptionKey": "ArmorSetBonus.Snow",
+      "descriptionZh": "不会被冷冻或冰冻",
+      "descriptionEn": "Cannot be frozen or chilled",
+      "headIds": [
+        803,
+        978
+      ],
+      "bodyIds": [
+        804,
+        979
+      ],
+      "legIds": [
+        805,
+        980
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Mining()",
+      "descriptionKey": "ArmorSetBonus.Mining",
+      "descriptionZh": "不会被冷冻或冰冻",
+      "descriptionEn": "10% increased mining speed",
+      "headIds": [
+        88,
+        5588,
+        4008
+      ],
+      "bodyIds": [
+        410,
+        5589
+      ],
+      "legIds": [
+        411,
+        5590
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.ChlorophyteMelee()",
+      "descriptionKey": "ArmorSetBonus.ChlorophyteMelee",
+      "descriptionZh": "召唤强大的叶状水晶射向附近的敌人\n所受伤害降低5%",
+      "descriptionEn": "Summons a powerful leaf crystal to shoot at nearby enemies\nReduces damage taken by 5%",
+      "headIds": [
+        1
+      ],
+      "bodyIds": [
+        1001
+      ],
+      "legIds": [
+        1004
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.ChlorophyteSummon()",
+      "descriptionKey": "ArmorSetBonus.ChlorophyteSummon",
+      "descriptionZh": "召唤强大的叶状水晶来射击附近的敌人\n仆从数量上限增加2个",
+      "descriptionEn": "Summons a powerful leaf crystal to shoot at nearby enemies\nIncreases your max number of minions by 2",
+      "headIds": [
+        1
+      ],
+      "bodyIds": [
+        5524
+      ],
+      "legIds": [
+        1004
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Chlorophyte()",
+      "descriptionKey": "ArmorSetBonus.Chlorophyte",
+      "descriptionZh": "召唤强大的水晶叶瓣来射击附近的敌人",
+      "descriptionEn": "Summons a powerful leaf crystal to shoot at nearby enemies",
+      "headIds": [
+        1003
+      ],
+      "bodyIds": [
+        1004
+      ],
+      "legIds": [
+        1005
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Chlorophyte()",
+      "descriptionKey": "ArmorSetBonus.Chlorophyte",
+      "descriptionZh": "召唤强大的水晶叶瓣来射击附近的敌人",
+      "descriptionEn": "Summons a powerful leaf crystal to shoot at nearby enemies",
+      "headIds": [
+        1002
+      ],
+      "bodyIds": [
+        1004
+      ],
+      "legIds": [
+        1005
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Angler()",
+      "descriptionKey": "ArmorSetBonus.Angler",
+      "descriptionZh": "敌人生成速度降低",
+      "descriptionEn": "Decreased enemy spawn rate",
+      "headIds": [
+        2367,
+        5591
+      ],
+      "bodyIds": [
+        2368,
+        5592
+      ],
+      "legIds": [
+        2369,
+        5593
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Cactus()",
+      "descriptionKey": "ArmorSetBonus.Cactus",
+      "descriptionZh": "攻击者因为仙人掌尖刺受到伤害",
+      "descriptionEn": "Attackers take damage from the cactus spines",
+      "headIds": [
+        894
+      ],
+      "bodyIds": [
+        895
+      ],
+      "legIds": [
+        896
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Turtle()",
+      "descriptionKey": "ArmorSetBonus.Turtle",
+      "descriptionZh": "攻击者也会承受双倍伤害\n所受伤害降低15%",
+      "descriptionEn": "Attackers also take double damage\nReduces damage taken by 15%",
+      "headIds": [
+        1316
+      ],
+      "bodyIds": [
+        1317
+      ],
+      "legIds": [
+        1318
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.CobaltCaster()",
+      "descriptionKey": "ArmorSetBonus.CobaltCaster",
+      "descriptionZh": "魔力值消耗降低14%",
+      "descriptionEn": "14% reduced mana costs",
+      "headIds": [
+        1
+      ],
+      "bodyIds": [
+        371
+      ],
+      "legIds": [
+        374
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.CobaltMelee()",
+      "descriptionKey": "ArmorSetBonus.CobaltMelee",
+      "descriptionZh": "近战速度提高15%",
+      "descriptionEn": "15% increased melee speed",
+      "headIds": [
+        1
+      ],
+      "bodyIds": [
+        372
+      ],
+      "legIds": [
+        374
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.CobaltRanged()",
+      "descriptionKey": "ArmorSetBonus.CobaltRanged",
+      "descriptionZh": "20%几率省下弹药",
+      "descriptionEn": "20% chance to save ammo",
+      "headIds": [
+        1
+      ],
+      "bodyIds": [
+        373
+      ],
+      "legIds": [
+        374
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MythrilCaster()",
+      "descriptionKey": "ArmorSetBonus.MythrilCaster",
+      "descriptionZh": "魔力值消耗降低17%",
+      "descriptionEn": "17% reduced mana costs",
+      "headIds": [
+        1
+      ],
+      "bodyIds": [
+        376
+      ],
+      "legIds": [
+        379
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MythrilMelee()",
+      "descriptionKey": "ArmorSetBonus.MythrilMelee",
+      "descriptionZh": "近战暴击率提高10%",
+      "descriptionEn": "10% increased melee critical strike chance",
+      "headIds": [
+        1
+      ],
+      "bodyIds": [
+        377
+      ],
+      "legIds": [
+        379
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MythrilRanged()",
+      "descriptionKey": "ArmorSetBonus.MythrilRanged",
+      "descriptionZh": "20%几率省下弹药",
+      "descriptionEn": "20% chance to save ammo",
+      "headIds": [
+        1
+      ],
+      "bodyIds": [
+        378
+      ],
+      "legIds": [
+        379
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.AdamantiteCaster()",
+      "descriptionKey": "ArmorSetBonus.AdamantiteCaster",
+      "descriptionZh": "魔力值消耗降低19%",
+      "descriptionEn": "19% reduced mana costs",
+      "headIds": [
+        1
+      ],
+      "bodyIds": [
+        400
+      ],
+      "legIds": [
+        403
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.AdamantiteMelee()",
+      "descriptionKey": "ArmorSetBonus.AdamantiteMelee",
+      "descriptionZh": "近战速度和移动速度各提高20%",
+      "descriptionEn": "20% increased melee and movement speed",
+      "headIds": [
+        1
+      ],
+      "bodyIds": [
+        401
+      ],
+      "legIds": [
+        403
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.AdamantiteRanged()",
+      "descriptionKey": "ArmorSetBonus.AdamantiteRanged",
+      "descriptionZh": "25%几率省下弹药",
+      "descriptionEn": "25% chance to save ammo",
+      "headIds": [
+        1
+      ],
+      "bodyIds": [
+        402
+      ],
+      "legIds": [
+        403
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Palladium()",
+      "descriptionKey": "ArmorSetBonus.Palladium",
+      "descriptionZh": "攻击敌人后大大提高生命再生速度",
+      "descriptionEn": "Greatly increases life regeneration after striking an enemy",
+      "headIds": [
+        1205
+      ],
+      "bodyIds": [
+        1208
+      ],
+      "legIds": [
+        1209
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Palladium()",
+      "descriptionKey": "ArmorSetBonus.Palladium",
+      "descriptionZh": "攻击敌人后大大提高生命再生速度",
+      "descriptionEn": "Greatly increases life regeneration after striking an enemy",
+      "headIds": [
+        1206
+      ],
+      "bodyIds": [
+        1208
+      ],
+      "legIds": [
+        1209
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Palladium()",
+      "descriptionKey": "ArmorSetBonus.Palladium",
+      "descriptionZh": "攻击敌人后大大提高生命再生速度",
+      "descriptionEn": "Greatly increases life regeneration after striking an enemy",
+      "headIds": [
+        1207
+      ],
+      "bodyIds": [
+        1208
+      ],
+      "legIds": [
+        1209
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Orichalcum()",
+      "descriptionKey": "ArmorSetBonus.Orichalcum",
+      "descriptionZh": "花瓣将落到目标身上造成额外伤害",
+      "descriptionEn": "Flower petals will fall on your target for extra damage",
+      "headIds": [
+        1210
+      ],
+      "bodyIds": [
+        1213
+      ],
+      "legIds": [
+        1214
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Orichalcum()",
+      "descriptionKey": "ArmorSetBonus.Orichalcum",
+      "descriptionZh": "花瓣将落到目标身上造成额外伤害",
+      "descriptionEn": "Flower petals will fall on your target for extra damage",
+      "headIds": [
+        1211
+      ],
+      "bodyIds": [
+        1213
+      ],
+      "legIds": [
+        1214
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Orichalcum()",
+      "descriptionKey": "ArmorSetBonus.Orichalcum",
+      "descriptionZh": "花瓣将落到目标身上造成额外伤害",
+      "descriptionEn": "Flower petals will fall on your target for extra damage",
+      "headIds": [
+        1212
+      ],
+      "bodyIds": [
+        1213
+      ],
+      "legIds": [
+        1214
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Titanium()",
+      "descriptionKey": "ArmorSetBonus.Titanium",
+      "descriptionZh": "攻击生成钛金碎片防御屏障",
+      "descriptionEn": "Attacking generates a defensive barrier of titanium shards",
+      "headIds": [
+        1215
+      ],
+      "bodyIds": [
+        1218
+      ],
+      "legIds": [
+        1219
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Titanium()",
+      "descriptionKey": "ArmorSetBonus.Titanium",
+      "descriptionZh": "攻击生成钛金碎片防御屏障",
+      "descriptionEn": "Attacking generates a defensive barrier of titanium shards",
+      "headIds": [
+        1216
+      ],
+      "bodyIds": [
+        1218
+      ],
+      "legIds": [
+        1219
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Titanium()",
+      "descriptionKey": "ArmorSetBonus.Titanium",
+      "descriptionZh": "攻击生成钛金碎片防御屏障",
+      "descriptionEn": "Attacking generates a defensive barrier of titanium shards",
+      "headIds": [
+        1217
+      ],
+      "bodyIds": [
+        1218
+      ],
+      "legIds": [
+        1219
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.HallowedSummoner()",
+      "descriptionKey": "ArmorSetBonus.HallowedSummoner",
+      "descriptionZh": "攻击敌人后进入免疫状态，\n仆从数量上限增加2",
+      "descriptionEn": "Become immune after striking an enemy\nIncreases your max number of minions by 2",
+      "headIds": [
+        4873,
+        4899
+      ],
+      "bodyIds": [
+        551,
+        4900
+      ],
+      "legIds": [
+        552,
+        4901
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Hallowed()",
+      "descriptionKey": "ArmorSetBonus.Hallowed",
+      "descriptionZh": "攻击敌人后进入免疫状态",
+      "descriptionEn": "Become immune after striking an enemy",
+      "headIds": [
+        558,
+        553,
+        559,
+        4898,
+        4897,
+        4896
+      ],
+      "bodyIds": [
+        551,
+        4900
+      ],
+      "legIds": [
+        552,
+        4901
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.CrystalAssassin()",
+      "descriptionKey": "ArmorSetBonus.CrystalNinja",
+      "descriptionZh": "可猛冲\n伤害和暴击率各提高10%",
+      "descriptionEn": "Allows the ability to dash\n10% increased damage and critical strike chance",
+      "headIds": [
+        4982
+      ],
+      "bodyIds": [
+        4983
+      ],
+      "legIds": [
+        4984
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Tiki()",
+      "descriptionKey": "ArmorSetBonus.Tiki",
+      "descriptionZh": "仆从数量上限增加1\n鞭子攻击范围扩大20%",
+      "descriptionEn": "Increases your max number of minions by 1\nIncreases whip range by 20%",
+      "headIds": [
+        1159
+      ],
+      "bodyIds": [
+        1160
+      ],
+      "legIds": [
+        1161
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Spooky()",
+      "descriptionKey": "ArmorSetBonus.Spooky",
+      "descriptionZh": "召唤伤害提高25%",
+      "descriptionEn": "Increases summon damage by 25%",
+      "headIds": [
+        1832
+      ],
+      "bodyIds": [
+        1833
+      ],
+      "legIds": [
+        1834
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Bee()",
+      "descriptionKey": "ArmorSetBonus.Bee",
+      "descriptionZh": "召唤伤害提高10%",
+      "descriptionEn": "Increases summon damage by 10%",
+      "headIds": [
+        2361
+      ],
+      "bodyIds": [
+        2362
+      ],
+      "legIds": [
+        2363
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Spider()",
+      "descriptionKey": "ArmorSetBonus.Spider",
+      "descriptionZh": "召唤伤害提高12%",
+      "descriptionEn": "Increases summon damage by 12%",
+      "headIds": [
+        2370
+      ],
+      "bodyIds": [
+        2371
+      ],
+      "legIds": [
+        2372
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Solar()",
+      "descriptionKey": "ArmorSetBonus.Solar",
+      "descriptionZh": "所受伤害减少12%\n日耀护盾可以随着时间推移补充能量，保护你，让你能猛冲\n能量可以用来伤害你触碰到的敌人\n消耗的能量会爆炸并伤害敌人",
+      "descriptionEn": "Reduces damage taken by 12%\nSolar shields charge over time to protect you & let you dash\nA charge is used to damage enemies you touch\nConsumed charges explode & damage enemies",
+      "headIds": [
+        2763
+      ],
+      "bodyIds": [
+        2764
+      ],
+      "legIds": [
+        2765
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Vortex()",
+      "descriptionKey": "ArmorSetBonus.Vortex",
+      "descriptionZh": "双击{ToggleArmorSetBonusKey}切换隐形，\n提高远程能力并降低敌人以你为目标的几率，但会减慢移动速度",
+      "descriptionEn": "Double tap {0} to toggle stealth,\nincreasing ranged ability and reducing chance for enemies to target you but slowing movement speed",
+      "headIds": [
+        2757
+      ],
+      "bodyIds": [
+        2758
+      ],
+      "legIds": [
+        2759
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Nebula()",
+      "descriptionKey": "ArmorSetBonus.Nebula",
+      "descriptionZh": "魔法伤害有几率生成增益强化道具\n拾取强化道具可获得堆叠增益",
+      "descriptionEn": "Magic damage has a chance to spawn buff boosters\nPick boosters up to get stacking buffs",
+      "headIds": [
+        2760
+      ],
+      "bodyIds": [
+        2761
+      ],
+      "legIds": [
+        2762
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Stardust()",
+      "descriptionKey": "ArmorSetBonus.Stardust",
+      "descriptionZh": "星尘守卫将保护你不受附近敌人的伤害",
+      "descriptionEn": "A stardust guardian will protect you from nearby enemies",
+      "headIds": [
+        3381
+      ],
+      "bodyIds": [
+        3382
+      ],
+      "legIds": [
+        3383
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Forbidden()",
+      "descriptionKey": "ArmorSetBonus.Forbidden",
+      "descriptionZh": "双击{0}可在光标位置召唤远古风暴",
+      "descriptionEn": "Double tap {0} to call an ancient storm to the cursor location",
+      "headIds": [
+        3776
+      ],
+      "bodyIds": [
+        3777
+      ],
+      "legIds": [
+        3778
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.SquireTier2()",
+      "descriptionKey": "ArmorSetBonus.SquireTier2",
+      "descriptionZh": "哨兵数量上限增加1\n弩车可以刺穿更多目标，你受到伤害时会得到弩车恐慌增益",
+      "descriptionEn": "Increases your max number of sentries by 1\nBallista pierces more targets and panics when you take damage",
+      "headIds": [
+        3800
+      ],
+      "bodyIds": [
+        3801
+      ],
+      "legIds": [
+        3802
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.ApprenticeTier2()",
+      "descriptionKey": "ArmorSetBonus.ApprenticeTier2",
+      "descriptionZh": "哨兵数量上限增加1\n焰爆的视野和范围大幅增加",
+      "descriptionEn": "Increases your max number of sentries by 1\nFlameburst field of view and range are dramatically increased",
+      "headIds": [
+        3797
+      ],
+      "bodyIds": [
+        3798
+      ],
+      "legIds": [
+        3799
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.HuntressTier2()",
+      "descriptionKey": "ArmorSetBonus.HuntressTier2",
+      "descriptionZh": "哨兵数量上限增加1\n爆炸机关充能更快，并会给敌人涂油\n点燃涂油的敌人可造成额外伤害",
+      "descriptionEn": "Increases your max number of sentries by 1\nExplosive Traps recharge faster and oil enemies\nSet oiled enemies on fire for extra damage",
+      "headIds": [
+        3803
+      ],
+      "bodyIds": [
+        3804
+      ],
+      "legIds": [
+        3805
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MonkTier2()",
+      "descriptionKey": "ArmorSetBonus.MonkTier2",
+      "descriptionZh": "哨兵数量上限增加1\n闪电光环现在可以暴击，并且打击得更快",
+      "descriptionEn": "Increases your max number of sentries by 1\nLightning Aura can now crit and strikes faster",
+      "headIds": [
+        3806
+      ],
+      "bodyIds": [
+        3807
+      ],
+      "legIds": [
+        3808
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.SquireTier3()",
+      "descriptionKey": "ArmorSetBonus.SquireTier3",
+      "descriptionZh": "哨兵数量上限增加1\n大幅提升弩车效力",
+      "descriptionEn": "Increases your max number of sentries by 1\nGreatly enhances Ballista effectiveness",
+      "headIds": [
+        3871
+      ],
+      "bodyIds": [
+        3872
+      ],
+      "legIds": [
+        3873
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.ApprenticeTier3()",
+      "descriptionKey": "ArmorSetBonus.ApprenticeTier3",
+      "descriptionZh": "哨兵数量上限增加1\n极大提升焰爆效力",
+      "descriptionEn": "Increases your max number of sentries by 1\nGreatly enhances Flameburst effectiveness",
+      "headIds": [
+        3874
+      ],
+      "bodyIds": [
+        3875
+      ],
+      "legIds": [
+        3876
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.HuntressTier3()",
+      "descriptionKey": "ArmorSetBonus.HuntressTier3",
+      "descriptionZh": "哨兵数量上限增加1\n极大提升爆炸机关效力",
+      "descriptionEn": "Increases your max number of sentries by 1\nGreatly enhances Explosive Traps effectiveness",
+      "headIds": [
+        3877
+      ],
+      "bodyIds": [
+        3878
+      ],
+      "legIds": [
+        3879
+      ]
+    },
+    {
+      "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MonkTier3()",
+      "descriptionKey": "ArmorSetBonus.MonkTier3",
+      "descriptionZh": "哨兵数量上限增加1\n极大提升闪电光环效力",
+      "descriptionEn": "Increases your max number of sentries by 1\nGreatly enhances Lightning Aura effectiveness",
+      "headIds": [
+        3880
+      ],
+      "bodyIds": [
+        3881
+      ],
+      "legIds": [
+        3882
+      ]
+    }
+  ]
+}

@@ -110,6 +110,21 @@ namespace TerrariaMod.World
             return $"{(world.DayTime ? "昼" : "夜")} {hh:00}:{mm:00}";
         }
 
+        public static string FormatVanillaClock(WorldMap world)
+        {
+            if (world == null) return "上午 12:00";
+            double totalMinutes = world.DayTime
+                ? 270.0 + (world.Time / DayLength) * 900.0
+                : 1170.0 + (world.Time / NightLength) * 540.0;
+            int mins = ((int)totalMinutes) % 1440;
+            int hh24 = mins / 60;
+            int mm = mins % 60;
+            string ampm = hh24 < 12 ? "上午" : "下午";
+            int hh12 = hh24 % 12;
+            if (hh12 == 0) hh12 = 12;
+            return $"{ampm} {hh12}:{mm:00}";
+        }
+
         public void ComputeRegion(WorldMap world, int minX, int maxX, int minY, int maxY, Vector2? playerLightPos, bool playerHoldingLight)
         {
             if (world == null) return;
@@ -177,6 +192,19 @@ namespace TerrariaMod.World
                             g = Math.Max(g, 0.35f);
                             b = Math.Max(b, 0.85f);
                         }
+                        else if (TileRules.IsLightedTile(tType))
+                        {
+                            r = Math.Max(r, 0.85f);
+                            g = Math.Max(g, 0.78f);
+                            b = Math.Max(b, 0.65f);
+                        }
+                    }
+
+                    if (wType > 0 && TileRules.IsLightedWall(wType))
+                    {
+                        r = Math.Max(r, 0.55f);
+                        g = Math.Max(g, 0.55f);
+                        b = Math.Max(b, 0.65f);
                     }
 
                     if (world.Liquid[wi] > 0 && world.LiquidType[wi] == 1) // Lava glow
@@ -244,8 +272,8 @@ namespace TerrariaMod.World
 
             int wi = world.Index(wx, wy);
             bool active = (world.Flags[wi] & 1) != 0;
-            bool solid = active && TileRules.IsSolidForFraming(world.TileType[wi]);
-            float decay = solid ? 0.62f : 0.91f;
+            bool blocksLight = active && TileRules.BlocksLight(world.TileType[wi]);
+            float decay = blocksLight ? 0.62f : 0.91f;
 
             cr *= decay;
             cg *= decay;

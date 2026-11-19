@@ -35,6 +35,18 @@ namespace TerrariaMod.Data
     {
         public TextAsset itemsJson;
         public TextAsset recipesJson;
+        public TextAsset npcsJson;
+        public TextAsset projectilesJson;
+        public TextAsset buffsJson;
+        public TextAsset prefixesJson;
+        public TextAsset tilesJson;
+        public TextAsset wallsJson;
+        public TextAsset mountsJson;
+        public TextAsset npcDropsJson;
+        public TextAsset wingsJson;
+        public TextAsset armorSetsJson;
+        public TextAsset shopsJson;
+        public TextAsset tileObjectsJson;
         public TextAsset tutorialWorldBytes;
         public TextAsset tutorialPlayerBytes;
 

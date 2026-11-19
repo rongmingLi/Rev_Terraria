@@ -103,21 +103,78 @@ namespace TerrariaMod.World
             _catalogIndexed = true;
         }
 
+        private static TileDefinition GetTileDef(ushort type) =>
+            GameDataRegistry.IsInitialized ? GameDataRegistry.Tiles.GetById(type) : null;
+
+        private static WallDefinition GetWallDef(ushort wallType) =>
+            GameDataRegistry.IsInitialized ? GameDataRegistry.Walls.GetById(wallType) : null;
+
         public static bool IsSolid(WorldMap world, int tx, int ty)
         {
             if (world == null || !world.InBounds(tx, ty)) return true; // world border acts solid
             if (!world.IsActive(tx, ty)) return false;
-            ushort type = world.GetTileType(tx, ty);
-            return !NonSolidTiles.Contains(type);
+            return IsSolidForFraming(world.GetTileType(tx, ty));
         }
 
         public static bool IsSolidTop(WorldMap world, int tx, int ty)
         {
             if (world == null || !world.InBounds(tx, ty) || !world.IsActive(tx, ty)) return false;
-            return SolidTopTiles.Contains(world.GetTileType(tx, ty));
+            ushort type = world.GetTileType(tx, ty);
+            var def = GetTileDef(type);
+            return def != null ? def.solidTop : SolidTopTiles.Contains(type);
         }
 
-        public static bool IsSolidForFraming(ushort type) => !NonSolidTiles.Contains(type);
+        public static bool IsSolidForFraming(ushort type)
+        {
+            var def = GetTileDef(type);
+            if (def != null)
+                return def.solid && !def.solidTop;
+            return !NonSolidTiles.Contains(type);
+        }
+
+        public static bool BlocksLight(ushort type)
+        {
+            var def = GetTileDef(type);
+            return def != null ? def.blockLight : IsSolidForFraming(type);
+        }
+
+        public static bool IsLightedTile(ushort type)
+        {
+            var def = GetTileDef(type);
+            return def != null && def.lighted;
+        }
+
+        public static bool IsTableTile(ushort type)
+        {
+            var def = GetTileDef(type);
+            return def != null && def.table;
+        }
+
+        public static bool IsAxeTile(ushort type)
+        {
+            var def = GetTileDef(type);
+            return def != null ? def.axe : (type == TileID.Trees || type == TileID.PalmTree || type == TileID.Cactus);
+        }
+
+        public static bool IsHammerTile(ushort type)
+        {
+            var def = GetTileDef(type);
+            return def != null ? def.hammer : (type == TileID.DemonAltar || type == TileID.ShadowOrbs);
+        }
+
+        public static bool IsValidHouseWall(ushort wallType)
+        {
+            if (wallType == 0) return false;
+            var def = GetWallDef(wallType);
+            return def != null ? def.house : true;
+        }
+
+        public static bool IsLightedWall(ushort wallType)
+        {
+            if (wallType == 0) return false;
+            var def = GetWallDef(wallType);
+            return def != null && def.light;
+        }
 
         public static bool IsDirtFamily(ushort type)
         {
@@ -128,6 +185,8 @@ namespace TerrariaMod.World
 
         public static bool IsMergeDirtTile(ushort type)
         {
+            var def = GetTileDef(type);
+            if (def != null) return def.mergeDirt;
             return type == TileID.Stone || type == TileID.Iron || type == TileID.Copper ||
                    type == TileID.Gold || type == TileID.Silver || type == TileID.Demonite ||
                    type == TileID.ClayBlock || type == TileID.Sand || type == TileID.Mud ||
@@ -145,6 +204,16 @@ namespace TerrariaMod.World
             ushort type = world.GetTileType(tx, ty);
             bool selfIsTree = type == TileID.Trees || type == TileID.PalmTree;
 
+            if (type == TileID.Containers || type == TileID.Containers2)
+            {
+                int idx = world.Index(tx, ty);
+                int dx = (world.FrameX[idx] / 18) % 2;
+                int dy = (world.FrameY[idx] / 18) % 2;
+                var chest = world.FindChest(tx - dx, ty - dy);
+                if (chest != null && !chest.IsEmpty())
+                    return false;
+            }
+
             // Vanilla WorldGen.CanKillTile: protect blocks directly beneath active containers/altars or living trees
             if (world.InBounds(tx, ty - 1) && world.IsActive(tx, ty - 1))
             {
@@ -160,6 +229,20 @@ namespace TerrariaMod.World
 
         public static bool GetMultiTileSize(ushort tileType, out int width, out int height, out int originX, out int originY)
         {
+            // 1:1 lookup from Assets/Data/TileObjects.json (384 vanilla multi-tile objects)
+            if (GameDataRegistry.IsInitialized)
+            {
+                var obj = GameDataRegistry.TileObjects.GetById(tileType);
+                if (obj != null && (obj.width > 1 || obj.height > 1))
+                {
+                    width = obj.width;
+                    height = obj.height;
+                    originX = obj.originX;
+                    originY = obj.originY;
+                    return true;
+                }
+            }
+
             switch (tileType)
             {
                 case TileID.WorkBenches:
@@ -184,7 +267,12 @@ namespace TerrariaMod.World
                     return true;
                 case TileID.Containers:
                 case TileID.Containers2:
+                case TileID.Pots:
                     width = 2; height = 2; originX = 0; originY = 1;
+                    return true;
+                case TileID.LargePiles:
+                case TileID.LargePiles2:
+                    width = 3; height = 2; originX = 1; originY = 1;
                     return true;
                 case TileID.Chairs:
                     width = 1; height = 2; originX = 0; originY = 1;
@@ -203,6 +291,8 @@ namespace TerrariaMod.World
 
         public static bool IsCuttablePlant(ushort type)
         {
+            var def = GetTileDef(type);
+            if (def != null) return def.cut;
             return type == TileID.Plants || type == TileID.Plants2 ||
                    type == TileID.CorruptPlants || type == TileID.JunglePlants ||
                    type == TileID.JunglePlants2 || type == TileID.MushroomPlants ||
@@ -221,17 +311,31 @@ namespace TerrariaMod.World
         {
             switch (tileType)
             {
+                case TileID.Meteorite:
+                    return 50;
                 case TileID.Demonite:
                 case TileID.Crimtane:
-                case TileID.Meteorite:
                     return 55;
                 case TileID.Ebonstone:
                 case TileID.Crimstone:
                 case TileID.Pearlstone:
                 case TileID.Obsidian:
-                    return 65;
                 case TileID.Hellstone:
+                case TileID.BlueDungeonBrick:
+                case TileID.GreenDungeonBrick:
+                case TileID.PinkDungeonBrick:
                     return 65;
+                case TileID.Cobalt:
+                case TileID.Palladium:
+                    return 100;
+                case TileID.Mythril:
+                case TileID.Orichalcum:
+                    return 110;
+                case TileID.Adamantite:
+                case TileID.Titanium:
+                    return 150;
+                case TileID.Chlorophyte:
+                    return 200;
                 case TileID.LihzahrdBrick:
                     return 210;
                 default:
@@ -241,6 +345,9 @@ namespace TerrariaMod.World
 
         public static int GetTileMaxDamage(ushort tileType)
         {
+            if (IsOneHitFrameImportantTile(tileType))
+                return 1;
+
             switch (tileType)
             {
                 case TileID.Dirt:
@@ -251,19 +358,97 @@ namespace TerrariaMod.World
                 case TileID.Ash:
                 case TileID.ClayBlock:
                     return 50;
-                case TileID.Torches:
-                case TileID.Plants:
-                case TileID.Platforms:
-                    return 10;
                 case TileID.Trees:
+                case TileID.PalmTree:
                 case TileID.WoodBlock:
+                case TileID.Cactus:
                     return 80;
                 case TileID.Stone:
                 case TileID.IceBlock:
                     return 100;
+                case TileID.Hellstone:
+                case TileID.BlueDungeonBrick:
+                case TileID.GreenDungeonBrick:
+                case TileID.PinkDungeonBrick:
+                case TileID.Cobalt:
+                case TileID.Palladium:
+                    return 200;
+                case TileID.Mythril:
+                case TileID.Orichalcum:
+                    return 300;
+                case TileID.Adamantite:
+                case TileID.Titanium:
+                case TileID.Chlorophyte:
+                case TileID.LihzahrdBrick:
+                    return 400;
                 default:
                     return 100;
             }
+        }
+
+        private static bool IsOneHitFrameImportantTile(ushort tileType)
+        {
+            if (tileType == TileID.ClosedDoor || tileType == TileID.OpenDoor)
+                return true;
+            var def = GetTileDef(tileType);
+            if (def != null)
+            {
+                if (def.noFail || def.cut) return true;
+                return def.frameImportant && !def.solid && !def.axe && !def.hammer;
+            }
+            if (!NonSolidTiles.Contains(tileType))
+                return false;
+            return tileType != TileID.Trees &&
+                   tileType != TileID.PalmTree &&
+                   tileType != TileID.Cactus &&
+                   tileType != TileID.TreeAmber &&
+                   tileType != TileID.TreeAmethyst &&
+                   tileType != TileID.TreeDiamond &&
+                   tileType != TileID.TreeEmerald &&
+                   tileType != TileID.TreeRuby &&
+                   tileType != TileID.TreeSapphire &&
+                   tileType != TileID.TreeTopaz &&
+                   tileType != TileID.TreeAsh &&
+                   tileType != TileID.VanityTreeSakura &&
+                   tileType != TileID.VanityTreeYellowWillow;
+        }
+
+        public static bool IsWaterSafeTorchStyle(int placeStyle)
+        {
+            // Vanilla TorchID water-safe styles: Cursed (8), Ichor (11), Coral (17), Shimmer (23)
+            return placeStyle == 8 || placeStyle == 11 || placeStyle == 17 || placeStyle == 23;
+        }
+
+        public static bool IsWaterDeathTile(ushort tileType, short frameY)
+        {
+            if (tileType == TileID.Torches)
+                return !IsWaterSafeTorchStyle(frameY / 22);
+
+            var def = GetTileDef(tileType);
+            if (def != null)
+                return def.waterDeath || def.cut;
+
+            return IsCuttablePlant(tileType) ||
+                   tileType == TileID.Vines ||
+                   tileType == TileID.CrimsonVines ||
+                   tileType == TileID.JungleVines ||
+                   tileType == TileID.VineFlowers ||
+                   tileType == TileID.Cobweb ||
+                   tileType == TileID.Banners ||
+                   tileType == TileID.Saplings;
+        }
+
+        public static bool IsLavaDeathTile(ushort tileType, short frameY)
+        {
+            var def = GetTileDef(tileType);
+            if (def != null)
+                return def.lavaDeath || IsWaterDeathTile(tileType, frameY);
+
+            return IsWaterDeathTile(tileType, frameY) ||
+                   tileType == TileID.Torches ||
+                   tileType == TileID.Platforms ||
+                   tileType == TileID.Bottles ||
+                   tileType == TileID.Pots;
         }
 
         public static int GetDropItemForTile(ushort tileType)

@@ -41,6 +41,8 @@ namespace TerrariaMod.World
         public readonly byte[] Liquid;
         public readonly byte[] LiquidType;
 
+        public readonly List<WorldChest> Chests = new List<WorldChest>();
+
         // Cached wall auto-frame coordinates (-1 = uncomputed)
         public readonly short[] WallFrameX;
         public readonly short[] WallFrameY;
@@ -127,6 +129,26 @@ namespace TerrariaMod.World
             SetTile(x, y, 0, active: false, frameX: 0, frameY: 0);
         }
 
+        // Bits: 0=Active, 1=HalfBrick, 2..4=Slope (0..4)
+        public bool IsHalfBrick(int x, int y) => InBounds(x, y) && (Flags[x * Height + y] & 2) != 0;
+        public byte GetSlope(int x, int y) => InBounds(x, y) ? (byte)((Flags[x * Height + y] >> 2) & 0x7) : (byte)0;
+
+        /// <summary>Cycles vanilla hammer shape: Full -> HalfBrick -> Slope 1..4 -> Full.</summary>
+        public void CycleTileShape(int x, int y)
+        {
+            if (!InBounds(x, y) || !IsActive(x, y)) return;
+            int idx = x * Height + y;
+            byte f = Flags[idx];
+            bool half = (f & 2) != 0;
+            int slope = (f >> 2) & 0x7;
+            int state = half ? 1 : (slope > 0 ? slope + 1 : 0);
+            state = (state + 1) % 6;
+            byte nextHalf = (byte)(state == 1 ? 2 : 0);
+            byte nextSlope = (byte)(state >= 2 ? ((state - 1) << 2) : 0);
+            Flags[idx] = (byte)((f & 1) | nextHalf | nextSlope);
+            MarkTileAndNeighborsDirty(x, y);
+        }
+
         public void SetWall(int x, int y, ushort wallType)
         {
             if (!InBounds(x, y)) return;
@@ -148,6 +170,38 @@ namespace TerrariaMod.World
                         WallFrameX[nx * Height + ny] = -1;
                 }
             }
+        }
+
+        public WorldChest FindChest(int topLeftX, int topLeftY)
+        {
+            for (int i = 0; i < Chests.Count; i++)
+            {
+                if (Chests[i].X == topLeftX && Chests[i].Y == topLeftY)
+                    return Chests[i];
+            }
+            return null;
+        }
+
+        public WorldChest GetOrCreateChest(int topLeftX, int topLeftY)
+        {
+            var existing = FindChest(topLeftX, topLeftY);
+            if (existing != null) return existing;
+            var created = new WorldChest { X = topLeftX, Y = topLeftY };
+            Chests.Add(created);
+            return created;
+        }
+
+        public bool RemoveChest(int topLeftX, int topLeftY)
+        {
+            for (int i = 0; i < Chests.Count; i++)
+            {
+                if (Chests[i].X == topLeftX && Chests[i].Y == topLeftY)
+                {
+                    Chests.RemoveAt(i);
+                    return true;
+                }
+            }
+            return false;
         }
 
         public void MarkTileAndNeighborsDirty(int x, int y)

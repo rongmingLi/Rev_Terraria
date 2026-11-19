@@ -1,0 +1,3442 @@
+{
+  "count": 388,
+  "buffs": [
+    {
+      "id": 1,
+      "internalName": "ObsidianSkin",
+      "nameZh": "黑曜石皮",
+      "nameEn": "Obsidian Skin",
+      "descriptionZh": "对熔岩免疫",
+      "descriptionEn": "Immune to lava"
+    },
+    {
+      "id": 2,
+      "internalName": "Regeneration",
+      "nameZh": "再生",
+      "nameEn": "Regeneration",
+      "descriptionZh": "提供生命再生",
+      "descriptionEn": "Provides life regeneration"
+    },
+    {
+      "id": 3,
+      "internalName": "Swiftness",
+      "nameZh": "敏捷",
+      "nameEn": "Swiftness",
+      "descriptionZh": "移动速度提高25%",
+      "descriptionEn": "25% increased movement speed"
+    },
+    {
+      "id": 4,
+      "internalName": "Gills",
+      "nameZh": "鱼鳃",
+      "nameEn": "Gills",
+      "descriptionZh": "允许你在液体中呼吸",
+      "descriptionEn": "Allows you to breathe in liquids"
+    },
+    {
+      "id": 5,
+      "internalName": "Ironskin",
+      "nameZh": "铁皮",
+      "nameEn": "Ironskin",
+      "descriptionZh": "防御力提高8点",
+      "descriptionEn": "Increase defense by 8"
+    },
+    {
+      "id": 6,
+      "internalName": "ManaRegeneration",
+      "nameZh": "魔力再生",
+      "nameEn": "Mana Regeneration",
+      "descriptionZh": "提高魔力再生速度",
+      "descriptionEn": "Increased mana regeneration"
+    },
+    {
+      "id": 7,
+      "internalName": "MagicPower",
+      "nameZh": "魔能",
+      "nameEn": "Magic Power",
+      "descriptionZh": "魔法伤害提高20%",
+      "descriptionEn": "20% increased magic damage"
+    },
+    {
+      "id": 8,
+      "internalName": "Featherfall",
+      "nameZh": "羽落",
+      "nameEn": "Featherfall",
+      "descriptionZh": "按向上键或向下键来控制下降速度",
+      "descriptionEn": "Press UP or DOWN to control speed of descent"
+    },
+    {
+      "id": 9,
+      "internalName": "Spelunker",
+      "nameZh": "洞穴探险",
+      "nameEn": "Spelunker",
+      "descriptionZh": "显示宝藏和矿石的位置",
+      "descriptionEn": "Shows the location of treasure and ore"
+    },
+    {
+      "id": 10,
+      "internalName": "Invisibility",
+      "nameZh": "隐身",
+      "nameEn": "Invisibility",
+      "descriptionZh": "隐身",
+      "descriptionEn": "Grants invisibility"
+    },
+    {
+      "id": 11,
+      "internalName": "Shine",
+      "nameZh": "光芒",
+      "nameEn": "Shine",
+      "descriptionZh": "发光",
+      "descriptionEn": "Emitting light"
+    },
+    {
+      "id": 12,
+      "internalName": "NightOwl",
+      "nameZh": "夜猫子",
+      "nameEn": "Night Owl",
+      "descriptionZh": "提升夜视能力",
+      "descriptionEn": "Increased night vision"
+    },
+    {
+      "id": 13,
+      "internalName": "Battle",
+      "nameZh": "战斗",
+      "nameEn": "Battle",
+      "descriptionZh": "提高敌人生成速度",
+      "descriptionEn": "Increased enemy spawn rate"
+    },
+    {
+      "id": 14,
+      "internalName": "Thorns",
+      "nameZh": "荆棘",
+      "nameEn": "Thorns",
+      "descriptionZh": "攻击者也会受到伤害",
+      "descriptionEn": "Attackers also take damage"
+    },
+    {
+      "id": 15,
+      "internalName": "WaterWalking",
+      "nameZh": "水上漂",
+      "nameEn": "Water Walking",
+      "descriptionZh": "按向下键进入水中",
+      "descriptionEn": "Press DOWN to enter water"
+    },
+    {
+      "id": 16,
+      "internalName": "Archery",
+      "nameZh": "箭术",
+      "nameEn": "Archery",
+      "descriptionZh": "弓伤害提高10%，箭速度提高20%",
+      "descriptionEn": "10% increased bow damage and 20% increased arrow speed"
+    },
+    {
+      "id": 17,
+      "internalName": "Hunter",
+      "nameZh": "猎人",
+      "nameEn": "Hunter",
+      "descriptionZh": "显示敌人位置",
+      "descriptionEn": "Shows the location of enemies"
+    },
+    {
+      "id": 18,
+      "internalName": "Gravitation",
+      "nameZh": "重力",
+      "nameEn": "Gravitation",
+      "descriptionZh": "按向上键可逆转重力",
+      "descriptionEn": "Press UP to reverse gravity"
+    },
+    {
+      "id": 19,
+      "internalName": "ShadowOrb",
+      "nameZh": "暗影珠",
+      "nameEn": "Shadow Orb",
+      "descriptionZh": "提供照明的魔法珠",
+      "descriptionEn": "A magical orb that provides light",
+      "noTimeDisplay": true,
+      "lightPet": true
+    },
+    {
+      "id": 20,
+      "internalName": "Poisoned",
+      "nameZh": "中毒",
+      "nameEn": "Poisoned",
+      "descriptionZh": "缓慢损失生命值",
+      "descriptionEn": "Slowly losing life",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 21,
+      "internalName": "PotionSickness",
+      "nameZh": "耐药性",
+      "nameEn": "Potion Sickness",
+      "descriptionZh": "不能再消耗治疗物品",
+      "descriptionEn": "Cannot consume anymore healing items",
+      "isDebuff": true
+    },
+    {
+      "id": 22,
+      "internalName": "Darkness",
+      "nameZh": "黑暗",
+      "nameEn": "Darkness",
+      "descriptionZh": "光视力下降",
+      "descriptionEn": "Decreased light vision",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 23,
+      "internalName": "Cursed",
+      "nameZh": "诅咒",
+      "nameEn": "Cursed",
+      "descriptionZh": "无法使用任何物品",
+      "descriptionEn": "Cannot use any items",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 24,
+      "internalName": "OnFire",
+      "nameZh": "着火了！",
+      "nameEn": "On Fire!",
+      "descriptionZh": "缓慢损失生命值",
+      "descriptionEn": "Slowly losing life",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 25,
+      "internalName": "Tipsy",
+      "nameZh": "踉跄",
+      "nameEn": "Tipsy",
+      "descriptionZh": "提高近战能力，降低防御力",
+      "descriptionEn": "Increased melee abilities, lowered defense",
+      "isDebuff": true
+    },
+    {
+      "id": 26,
+      "internalName": "WellFed",
+      "nameZh": "吃得好",
+      "nameEn": "Well Fed",
+      "descriptionZh": "所有属性小幅提升",
+      "descriptionEn": "Minor improvements to all stats"
+    },
+    {
+      "id": 27,
+      "internalName": "FairyBlue",
+      "nameZh": "仙灵",
+      "nameEn": "Fairy",
+      "descriptionZh": "仙灵正跟着你",
+      "descriptionEn": "A fairy is following you",
+      "noTimeDisplay": true,
+      "lightPet": true
+    },
+    {
+      "id": 28,
+      "internalName": "Werewolf",
+      "nameZh": "狼人",
+      "nameEn": "Werewolf",
+      "descriptionZh": "体能提高",
+      "descriptionEn": "Physical abilities are increased",
+      "isDebuff": true,
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 29,
+      "internalName": "Clairvoyance",
+      "nameZh": "灵视",
+      "nameEn": "Clairvoyance",
+      "descriptionZh": "提高魔能",
+      "descriptionEn": "Magic powers are increased",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 30,
+      "internalName": "Bleeding",
+      "nameZh": "流血",
+      "nameEn": "Bleeding",
+      "descriptionZh": "无法再生生命",
+      "descriptionEn": "Cannot regenerate life",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 31,
+      "internalName": "Confused",
+      "nameZh": "困惑",
+      "nameEn": "Confused",
+      "descriptionZh": "移动方向逆转",
+      "descriptionEn": "Movement is reversed",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 32,
+      "internalName": "Slow",
+      "nameZh": "缓慢",
+      "nameEn": "Slow",
+      "descriptionZh": "移动速度降低",
+      "descriptionEn": "Movement speed is reduced",
+      "isDebuff": true
+    },
+    {
+      "id": 33,
+      "internalName": "Weak",
+      "nameZh": "虚弱",
+      "nameEn": "Weak",
+      "descriptionZh": "体能降低",
+      "descriptionEn": "Physical abilities are decreased",
+      "isDebuff": true
+    },
+    {
+      "id": 34,
+      "internalName": "Merfolk",
+      "nameZh": "人鱼",
+      "nameEn": "Merfolk",
+      "descriptionZh": "可在水下顺畅呼吸和移动",
+      "descriptionEn": "Can breathe and move easily underwater",
+      "isDebuff": true,
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 35,
+      "internalName": "Silenced",
+      "nameZh": "沉默",
+      "nameEn": "Silenced",
+      "descriptionZh": "无法使用需要魔力的物品",
+      "descriptionEn": "Cannot use items that require mana",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 36,
+      "internalName": "BrokenArmor",
+      "nameZh": "破损盔甲",
+      "nameEn": "Broken Armor",
+      "descriptionZh": "防御力减半",
+      "descriptionEn": "Defense is cut in half",
+      "isDebuff": true
+    },
+    {
+      "id": 37,
+      "internalName": "Horrified",
+      "nameZh": "惊恐",
+      "nameEn": "Horrified",
+      "descriptionZh": "你已看到污秽之物，无可逃脱。",
+      "descriptionEn": "You have seen something nasty, there is no escape.",
+      "isDebuff": true,
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 38,
+      "internalName": "TheTongue",
+      "nameZh": "狂卷之舌",
+      "nameEn": "The Tongue",
+      "descriptionZh": "你被吸入嘴中",
+      "descriptionEn": "You are being sucked into the mouth",
+      "isDebuff": true,
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 39,
+      "internalName": "CursedInferno",
+      "nameZh": "诅咒狱火",
+      "nameEn": "Cursed Inferno",
+      "descriptionZh": "正在损失生命值",
+      "descriptionEn": "Losing life",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 40,
+      "internalName": "PetBunny",
+      "nameZh": "宠物兔兔",
+      "nameEn": "Pet Bunny",
+      "descriptionZh": "我想它想要你的胡萝卜",
+      "descriptionEn": "I think it wants your carrot",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 41,
+      "internalName": "BabyPenguin",
+      "nameZh": "企鹅宝宝",
+      "nameEn": "Baby Penguin",
+      "descriptionZh": "我想它想要你的鱼",
+      "descriptionEn": "I think it wants your fish",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 42,
+      "internalName": "PetTurtle",
+      "nameZh": "宠物海龟",
+      "nameEn": "Pet Turtle",
+      "descriptionZh": "欢乐乌龟时光！",
+      "descriptionEn": "Happy turtle time!",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 43,
+      "internalName": "PaladinsShield",
+      "nameZh": "圣骑士护盾",
+      "nameEn": "Paladin's Shield",
+      "descriptionZh": "所受伤害的25%将被转移到另一名玩家身上",
+      "descriptionEn": "25% of damage taken will be redirected to another player",
+      "isDebuff": true,
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 44,
+      "internalName": "Frostburn",
+      "nameZh": "霜冻",
+      "nameEn": "Frostburn",
+      "descriptionZh": "不是特别烫就是特别冻。反正都是特别特别痛",
+      "descriptionEn": "It's either really hot or really cold. Either way it REALLY hurts",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 45,
+      "internalName": "BabyEater",
+      "nameZh": "吞噬怪宝宝",
+      "nameEn": "Baby Eater",
+      "descriptionZh": "噬魂怪宝宝正跟着你",
+      "descriptionEn": "A baby Eater of Souls is following you",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 46,
+      "internalName": "Chilled",
+      "nameZh": "冷冻",
+      "nameEn": "Chilled",
+      "descriptionZh": "你的移动速度已降低",
+      "descriptionEn": "Your movement speed has been reduced",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 47,
+      "internalName": "Frozen",
+      "nameZh": "冰冻",
+      "nameEn": "Frozen",
+      "descriptionZh": "你不能动！",
+      "descriptionEn": "You can't move!",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 48,
+      "internalName": "Honey",
+      "nameZh": "蜂蜜",
+      "nameEn": "Honey",
+      "descriptionZh": "生命再生速度提高",
+      "descriptionEn": "Life regeneration is increased",
+      "noSave": true
+    },
+    {
+      "id": 49,
+      "internalName": "Pygmies",
+      "nameZh": "矮人",
+      "nameEn": "Pygmies",
+      "descriptionZh": "矮人将为你而战",
+      "descriptionEn": "The pygmies will fight for you",
+      "noTimeDisplay": true
+    },
+    {
+      "id": 50,
+      "internalName": "BabySkeletronHead",
+      "nameZh": "骷髅王头宝宝",
+      "nameEn": "Baby Skeletron Head",
+      "descriptionZh": "别问了……",
+      "descriptionEn": "Don't even ask...",
+      "vanityPet": true
+    },
+    {
+      "id": 51,
+      "internalName": "BabyHornet",
+      "nameZh": "黄蜂宝宝",
+      "nameEn": "Baby Hornet",
+      "descriptionZh": "它认为你是它的妈妈",
+      "descriptionEn": "It thinks you are its mother",
+      "vanityPet": true
+    },
+    {
+      "id": 52,
+      "internalName": "TikiSpirit",
+      "nameZh": "提基幽魂",
+      "nameEn": "Tiki Spirit",
+      "descriptionZh": "友好幽魂正跟着你",
+      "descriptionEn": "A friendly spirit is following you",
+      "vanityPet": true
+    },
+    {
+      "id": 53,
+      "internalName": "PetLizard",
+      "nameZh": "宠物蜥蜴",
+      "nameEn": "Pet Lizard",
+      "descriptionZh": "像爬行动物一样冰凉",
+      "descriptionEn": "Chillin' like a reptilian",
+      "vanityPet": true
+    },
+    {
+      "id": 54,
+      "internalName": "PetParrot",
+      "nameZh": "宠物鹦鹉",
+      "nameEn": "Pet Parrot",
+      "descriptionZh": "波利想要饼干",
+      "descriptionEn": "Polly wants the cracker",
+      "vanityPet": true
+    },
+    {
+      "id": 55,
+      "internalName": "BabyTruffle",
+      "nameZh": "松露人宝宝",
+      "nameEn": "Baby Truffle",
+      "descriptionZh": "这简直太太太可爱了！",
+      "descriptionEn": "Isn't this just soooo cute?",
+      "vanityPet": true
+    },
+    {
+      "id": 56,
+      "internalName": "PetSapling",
+      "nameZh": "宠物树苗",
+      "nameEn": "Pet Sapling",
+      "descriptionZh": "小树苗正跟着你",
+      "descriptionEn": "A little sapling is following you",
+      "vanityPet": true
+    },
+    {
+      "id": 57,
+      "internalName": "Wisp",
+      "nameZh": "妖灵",
+      "nameEn": "Wisp",
+      "descriptionZh": "妖灵正跟着你",
+      "descriptionEn": "A wisp is following you",
+      "lightPet": true
+    },
+    {
+      "id": 58,
+      "internalName": "RapidHealing",
+      "nameZh": "快速治疗",
+      "nameEn": "Rapid Healing",
+      "descriptionZh": "生命再生速度大幅提高",
+      "descriptionEn": "Life regeneration is greatly increased",
+      "noSave": true
+    },
+    {
+      "id": 59,
+      "internalName": "ShadowDodge",
+      "nameZh": "神圣防护",
+      "nameEn": "Holy Protection",
+      "descriptionZh": "你将闪避下一次攻击",
+      "descriptionEn": "You will dodge the next attack",
+      "noSave": true
+    },
+    {
+      "id": 60,
+      "internalName": "LeafCrystal",
+      "nameZh": "叶状水晶",
+      "nameEn": "Leaf Crystal",
+      "descriptionZh": "朝附近的敌人射出水晶叶",
+      "descriptionEn": "Shoots crystal leaves at nearby enemies",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 61,
+      "internalName": "BabyDinosaur",
+      "nameZh": "恐龙宝宝",
+      "nameEn": "Baby Dinosaur",
+      "descriptionZh": "恐龙宝宝正跟着你",
+      "descriptionEn": "A baby dinosaur is following you",
+      "vanityPet": true
+    },
+    {
+      "id": 62,
+      "internalName": "IceBarrier",
+      "nameZh": "冰障",
+      "nameEn": "Ice Barrier",
+      "descriptionZh": "所受伤害降低25%",
+      "descriptionEn": "Damage taken is reduced by 25%",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 63,
+      "internalName": "Panic",
+      "nameZh": "恐慌！",
+      "nameEn": "Panic!",
+      "descriptionZh": "移动速度提高",
+      "descriptionEn": "Movement speed is increased",
+      "noSave": true
+    },
+    {
+      "id": 64,
+      "internalName": "BabySlime",
+      "nameZh": "史莱姆宝宝",
+      "nameEn": "Baby Slime",
+      "descriptionZh": "史莱姆宝宝将为你而战",
+      "descriptionEn": "The baby slime will fight for you",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 65,
+      "internalName": "EyeballSpring",
+      "nameZh": "弹簧眼",
+      "nameEn": "Eyeball Spring",
+      "descriptionZh": "弹簧眼正跟着你",
+      "descriptionEn": "An eyeball spring is following you",
+      "vanityPet": true
+    },
+    {
+      "id": 66,
+      "internalName": "BabySnowman",
+      "nameZh": "雪人宝宝",
+      "nameEn": "Baby Snowman",
+      "descriptionZh": "雪人宝宝正跟着你",
+      "descriptionEn": "A baby snowman is following you",
+      "vanityPet": true
+    },
+    {
+      "id": 67,
+      "internalName": "Burning",
+      "nameZh": "燃烧",
+      "nameEn": "Burning",
+      "descriptionZh": "正在损失生命值且移动已放缓",
+      "descriptionEn": "Losing life and slowed movement",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 68,
+      "internalName": "Suffocation",
+      "nameZh": "窒息",
+      "nameEn": "Suffocation",
+      "descriptionZh": "正在损失生命值",
+      "descriptionEn": "Losing life",
+      "isDebuff": true,
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 69,
+      "internalName": "Ichor",
+      "nameZh": "灵液",
+      "nameEn": "Ichor",
+      "descriptionZh": "降低防御力",
+      "descriptionEn": "Reduced defense",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 70,
+      "internalName": "Venom",
+      "nameZh": "酸性毒液",
+      "nameEn": "Acid Venom",
+      "descriptionZh": "正在损失生命值",
+      "descriptionEn": "Losing life",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 71,
+      "internalName": "WeaponImbueVenom",
+      "nameZh": "武器灌注：酸性毒液",
+      "nameEn": "Weapon Imbue: Acid Venom",
+      "descriptionZh": "近战攻击会对你的目标施放酸性毒液",
+      "descriptionEn": "Melee attacks inflict acid venom on your targets"
+    },
+    {
+      "id": 72,
+      "internalName": "Midas",
+      "nameZh": "迈达斯",
+      "nameEn": "Midas",
+      "descriptionZh": "死亡时掉落更多钱",
+      "descriptionEn": "Drop more money on death",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 73,
+      "internalName": "WeaponImbueCursedFlames",
+      "nameZh": "武器灌注：诅咒焰",
+      "nameEn": "Weapon Imbue: Cursed Flames",
+      "descriptionZh": "近战攻击会对敌人施放诅咒焰",
+      "descriptionEn": "Melee attacks inflict enemies with cursed flames"
+    },
+    {
+      "id": 74,
+      "internalName": "WeaponImbueFire",
+      "nameZh": "武器灌注：火焰",
+      "nameEn": "Weapon Imbue: Fire",
+      "descriptionZh": "近战攻击会使敌人着火",
+      "descriptionEn": "Melee attacks set enemies on fire"
+    },
+    {
+      "id": 75,
+      "internalName": "WeaponImbueGold",
+      "nameZh": "武器灌注：金",
+      "nameEn": "Weapon Imbue: Gold",
+      "descriptionZh": "近战攻击会使敌人掉落更多金子",
+      "descriptionEn": "Melee attacks make enemies drop more gold"
+    },
+    {
+      "id": 76,
+      "internalName": "WeaponImbueIchor",
+      "nameZh": "武器灌注：灵液",
+      "nameEn": "Weapon Imbue: Ichor",
+      "descriptionZh": "近战攻击会降低敌人防御力",
+      "descriptionEn": "Melee attacks decrease enemies defense"
+    },
+    {
+      "id": 77,
+      "internalName": "WeaponImbueNanites",
+      "nameZh": "武器灌注：纳米机器人",
+      "nameEn": "Weapon Imbue: Nanites",
+      "descriptionZh": "近战攻击会使敌人困惑",
+      "descriptionEn": "Melee attacks confuse enemies"
+    },
+    {
+      "id": 78,
+      "internalName": "WeaponImbueConfetti",
+      "nameZh": "武器灌注：彩纸",
+      "nameEn": "Weapon Imbue: Confetti",
+      "descriptionZh": "近战攻击会喷撒彩纸",
+      "descriptionEn": "Melee attacks cause confetti to appear"
+    },
+    {
+      "id": 79,
+      "internalName": "WeaponImbuePoison",
+      "nameZh": "武器灌注：毒药",
+      "nameEn": "Weapon Imbue: Poison",
+      "descriptionZh": "近战攻击会使敌人中毒",
+      "descriptionEn": "Melee attacks poison enemies"
+    },
+    {
+      "id": 80,
+      "internalName": "Blackout",
+      "nameZh": "黑视",
+      "nameEn": "Blackout",
+      "descriptionZh": "光视能力严重下降",
+      "descriptionEn": "Light vision severely reduced",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 81,
+      "internalName": "PetSpider",
+      "nameZh": "宠物蜘蛛",
+      "nameEn": "Pet Spider",
+      "descriptionZh": "蜘蛛正跟着你",
+      "descriptionEn": "A spider is following you",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 82,
+      "internalName": "Squashling",
+      "nameZh": "南瓜娃娃",
+      "nameEn": "Squashling",
+      "descriptionZh": "南瓜娃娃正跟着你",
+      "descriptionEn": "A squashling is following you",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 83,
+      "internalName": "Ravens",
+      "nameZh": "乌鸦",
+      "nameEn": "Ravens",
+      "descriptionZh": "乌鸦将攻击你的敌人",
+      "descriptionEn": "The ravens will attack your enemies",
+      "noTimeDisplay": true
+    },
+    {
+      "id": 84,
+      "internalName": "BlackCat",
+      "nameZh": "黑猫",
+      "nameEn": "Black Cat",
+      "descriptionZh": "黑猫正跟着你",
+      "descriptionEn": "A black kitty is following you",
+      "vanityPet": true
+    },
+    {
+      "id": 85,
+      "internalName": "CursedSapling",
+      "nameZh": "诅咒树苗",
+      "nameEn": "Cursed Sapling",
+      "descriptionZh": "诅咒树苗正跟着你",
+      "descriptionEn": "A cursed sapling is following you",
+      "vanityPet": true
+    },
+    {
+      "id": 86,
+      "internalName": "WaterCandle",
+      "nameZh": "水蜡烛",
+      "nameEn": "Water Candle",
+      "descriptionZh": "提高怪物生成速度",
+      "descriptionEn": "Increased monster spawn rate",
+      "isDebuff": true
+    },
+    {
+      "id": 87,
+      "internalName": "Campfire",
+      "nameZh": "温馨之火",
+      "nameEn": "Cozy Fire",
+      "descriptionZh": "生命再生速度略有提高",
+      "descriptionEn": "Life regen is slightly increased",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 88,
+      "internalName": "ChaosState",
+      "nameZh": "混沌状态",
+      "nameEn": "Chaos State",
+      "descriptionZh": "使用混沌传送杖将消耗生命值",
+      "descriptionEn": "Using the Rod of Discord will take life",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 89,
+      "internalName": "HeartLamp",
+      "nameZh": "心灯",
+      "nameEn": "Heart Lamp",
+      "descriptionZh": "生命再生速度提高",
+      "descriptionEn": "Life regen is increased",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 90,
+      "internalName": "Rudolph",
+      "nameZh": "鲁道夫",
+      "nameEn": "Rudolph",
+      "descriptionZh": "骑上红鼻子驯鹿",
+      "descriptionEn": "Riding the red nosed reindeer"
+    },
+    {
+      "id": 91,
+      "internalName": "Puppy",
+      "nameZh": "小狗",
+      "nameEn": "Puppy",
+      "descriptionZh": "小狗正跟着你",
+      "descriptionEn": "A puppy is following you",
+      "vanityPet": true
+    },
+    {
+      "id": 92,
+      "internalName": "BabyGrinch",
+      "nameZh": "格林奇宝宝",
+      "nameEn": "Baby Grinch",
+      "descriptionZh": "格林奇宝宝正跟着你",
+      "descriptionEn": "A baby grinch is following you",
+      "vanityPet": true
+    },
+    {
+      "id": 93,
+      "internalName": "AmmoBox",
+      "nameZh": "弹药箱",
+      "nameEn": "Ammo Box",
+      "descriptionZh": "20%几率省下弹药",
+      "descriptionEn": "20% chance to save ammo",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 94,
+      "internalName": "ManaSickness",
+      "nameZh": "耐魔性",
+      "nameEn": "Mana Sickness",
+      "descriptionZh": "魔法伤害降低 ",
+      "descriptionEn": "Magic damage reduced by ",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 95,
+      "internalName": "BeetleEndurance1",
+      "nameZh": "甲虫耐力",
+      "nameEn": "Beetle Endurance",
+      "descriptionZh": "吸收15%所受伤害",
+      "descriptionEn": "Absorbs 15% of damage taken",
+      "noSave": true
+    },
+    {
+      "id": 96,
+      "internalName": "BeetleEndurance2",
+      "nameZh": "甲虫耐力",
+      "nameEn": "Beetle Endurance",
+      "descriptionZh": "吸收30%所受伤害",
+      "descriptionEn": "Absorbs 30% of damage taken",
+      "noSave": true
+    },
+    {
+      "id": 97,
+      "internalName": "BeetleEndurance3",
+      "nameZh": "甲虫耐力",
+      "nameEn": "Beetle Endurance",
+      "descriptionZh": "吸收45%所受伤害",
+      "descriptionEn": "Absorbs 45% of damage taken",
+      "noSave": true
+    },
+    {
+      "id": 98,
+      "internalName": "BeetleMight1",
+      "nameZh": "甲虫力量",
+      "nameEn": "Beetle Might",
+      "descriptionZh": "近战伤害和近战速度各提高10%",
+      "descriptionEn": "Melee damage and speed increase by 10%",
+      "noSave": true
+    },
+    {
+      "id": 99,
+      "internalName": "BeetleMight2",
+      "nameZh": "甲虫力量",
+      "nameEn": "Beetle Might",
+      "descriptionZh": "近战伤害和近战速度各提高20%",
+      "descriptionEn": "Melee damage and speed increase by 20%",
+      "noSave": true
+    },
+    {
+      "id": 100,
+      "internalName": "BeetleMight3",
+      "nameZh": "甲虫力量",
+      "nameEn": "Beetle Might",
+      "descriptionZh": "近战伤害和近战速度各提高30%",
+      "descriptionEn": "Melee damage and speed increase by 30%",
+      "noSave": true
+    },
+    {
+      "id": 101,
+      "internalName": "FairyRed",
+      "nameZh": "仙灵",
+      "nameEn": "Fairy",
+      "descriptionZh": "仙灵正跟着你",
+      "descriptionEn": "A fairy is following you",
+      "lightPet": true
+    },
+    {
+      "id": 102,
+      "internalName": "FairyGreen",
+      "nameZh": "仙灵",
+      "nameEn": "Fairy",
+      "descriptionZh": "仙灵正跟着你",
+      "descriptionEn": "A fairy is following you",
+      "lightPet": true
+    },
+    {
+      "id": 103,
+      "internalName": "Wet",
+      "nameZh": "潮湿",
+      "nameEn": "Wet",
+      "descriptionZh": "你在滴水",
+      "descriptionEn": "You are dripping water",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 104,
+      "internalName": "Mining",
+      "nameZh": "挖矿",
+      "nameEn": "Mining",
+      "descriptionZh": "挖矿速度提高25%",
+      "descriptionEn": "25% increased mining speed"
+    },
+    {
+      "id": 105,
+      "internalName": "Heartreach",
+      "nameZh": "拾心",
+      "nameEn": "Heartreach",
+      "descriptionZh": "扩大心的拾取范围",
+      "descriptionEn": "Increased heart pickup range"
+    },
+    {
+      "id": 106,
+      "internalName": "Calm",
+      "nameZh": "冷静",
+      "nameEn": "Calm",
+      "descriptionZh": "敌人生成速度降低",
+      "descriptionEn": "Decreased enemy spawn rate"
+    },
+    {
+      "id": 107,
+      "internalName": "Builder",
+      "nameZh": "建筑工",
+      "nameEn": "Builder",
+      "descriptionZh": "提高放置速度和范围",
+      "descriptionEn": "Increased placement speed and range"
+    },
+    {
+      "id": 108,
+      "internalName": "Titan",
+      "nameZh": "泰坦",
+      "nameEn": "Titan",
+      "descriptionZh": "提高击退力",
+      "descriptionEn": "Increased knockback"
+    },
+    {
+      "id": 109,
+      "internalName": "Flipper",
+      "nameZh": "脚蹼",
+      "nameEn": "Flipper",
+      "descriptionZh": "在水中移动如常",
+      "descriptionEn": "Move like normal in water"
+    },
+    {
+      "id": 110,
+      "internalName": "Summoning",
+      "nameZh": "召唤",
+      "nameEn": "Summoning",
+      "descriptionZh": "仆从数量上限增加1",
+      "descriptionEn": "Increased your max number of minions by 1"
+    },
+    {
+      "id": 111,
+      "internalName": "Dangersense",
+      "nameZh": "危险感",
+      "nameEn": "Dangersense",
+      "descriptionZh": "你可以看到附近的危险",
+      "descriptionEn": "You can see nearby hazards"
+    },
+    {
+      "id": 112,
+      "internalName": "AmmoReservation",
+      "nameZh": "弹药储备",
+      "nameEn": "Ammo Reservation",
+      "descriptionZh": "20%几率省下弹药",
+      "descriptionEn": "20% chance to save ammo"
+    },
+    {
+      "id": 113,
+      "internalName": "Lifeforce",
+      "nameZh": "生命力",
+      "nameEn": "Lifeforce",
+      "descriptionZh": "最大生命值提高20%",
+      "descriptionEn": "20% increased max life"
+    },
+    {
+      "id": 114,
+      "internalName": "Endurance",
+      "nameZh": "耐力",
+      "nameEn": "Endurance",
+      "descriptionZh": "伤害降低10%",
+      "descriptionEn": "10% reduced damage"
+    },
+    {
+      "id": 115,
+      "internalName": "Rage",
+      "nameZh": "暴怒",
+      "nameEn": "Rage",
+      "descriptionZh": "暴击率提高10%",
+      "descriptionEn": "10% increased critical chance"
+    },
+    {
+      "id": 116,
+      "internalName": "Inferno",
+      "nameZh": "狱火",
+      "nameEn": "Inferno",
+      "descriptionZh": "附近的敌人被点燃",
+      "descriptionEn": "Nearby enemies are ignited"
+    },
+    {
+      "id": 117,
+      "internalName": "Wrath",
+      "nameZh": "怒气",
+      "nameEn": "Wrath",
+      "descriptionZh": "伤害提高10%",
+      "descriptionEn": "10% increased damage"
+    },
+    {
+      "id": 118,
+      "internalName": "Minecart",
+      "nameZh": "矿车",
+      "nameEn": "Minecart",
+      "descriptionZh": "驾驶矿车",
+      "descriptionEn": "Riding in a minecart"
+    },
+    {
+      "id": 119,
+      "internalName": "Lovestruck",
+      "nameZh": "热恋",
+      "nameEn": "Lovestruck",
+      "descriptionZh": "你已坠入爱河！",
+      "descriptionEn": "You are in love!",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 120,
+      "internalName": "Stinky",
+      "nameZh": "恶臭",
+      "nameEn": "Stinky",
+      "descriptionZh": "你的味道真难闻",
+      "descriptionEn": "You smell terrible",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 121,
+      "internalName": "Fishing",
+      "nameZh": "钓鱼",
+      "nameEn": "Fishing",
+      "descriptionZh": "提高渔力",
+      "descriptionEn": "Increased fishing power"
+    },
+    {
+      "id": 122,
+      "internalName": "Sonar",
+      "nameZh": "声呐",
+      "nameEn": "Sonar",
+      "descriptionZh": "你能看到是什么在咬你的鱼钩",
+      "descriptionEn": "You can see what's biting your hook"
+    },
+    {
+      "id": 123,
+      "internalName": "Crate",
+      "nameZh": "宝匣",
+      "nameEn": "Crate",
+      "descriptionZh": "钓上宝匣的几率更大",
+      "descriptionEn": "Greater chance of fishing up a crate"
+    },
+    {
+      "id": 124,
+      "internalName": "Warmth",
+      "nameZh": "温暖",
+      "nameEn": "Warmth",
+      "descriptionZh": "降低所受冷系伤害",
+      "descriptionEn": "Reduced damage from cold sources"
+    },
+    {
+      "id": 125,
+      "internalName": "HornetMinion",
+      "nameZh": "黄蜂",
+      "nameEn": "Hornet",
+      "descriptionZh": "黄蜂将为你而战",
+      "descriptionEn": "The hornet will fight for you",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 126,
+      "internalName": "ImpMinion",
+      "nameZh": "小鬼",
+      "nameEn": "Imp",
+      "descriptionZh": "小鬼将为你而战",
+      "descriptionEn": "The imp will fight for you",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 127,
+      "internalName": "ZephyrFish",
+      "nameZh": "和风鱼",
+      "nameEn": "Zephyr Fish",
+      "descriptionZh": "它喜欢在你周围游泳",
+      "descriptionEn": "It likes swimming around you",
+      "vanityPet": true
+    },
+    {
+      "id": 128,
+      "internalName": "BunnyMount",
+      "nameZh": "兔兔坐骑",
+      "nameEn": "Bunny Mount",
+      "descriptionZh": "你渴望胡萝卜",
+      "descriptionEn": "You are craving carrots"
+    },
+    {
+      "id": 129,
+      "internalName": "PigronMount",
+      "nameZh": "猪龙坐骑",
+      "nameEn": "Pigron Mount",
+      "descriptionZh": "你现在看到我了……",
+      "descriptionEn": "Now you see me..."
+    },
+    {
+      "id": 130,
+      "internalName": "SlimeMount",
+      "nameZh": "史莱姆坐骑",
+      "nameEn": "Slime Mount",
+      "descriptionZh": "啵嘤！",
+      "descriptionEn": "BOOOIIINNNG!"
+    },
+    {
+      "id": 131,
+      "internalName": "TurtleMount",
+      "nameZh": "海龟坐骑",
+      "nameEn": "Turtle Mount",
+      "descriptionZh": "陆地上速度缓慢，海上则可急速疾行",
+      "descriptionEn": "Slow if by land, zoom if by sea"
+    },
+    {
+      "id": 132,
+      "internalName": "BeeMount",
+      "nameZh": "蜜蜂坐骑",
+      "nameEn": "Bee Mount",
+      "descriptionZh": "嗡嗡嗡嗡",
+      "descriptionEn": "BzzzBzzBZZZZBzzz"
+    },
+    {
+      "id": 133,
+      "internalName": "SpiderMinion",
+      "nameZh": "蜘蛛",
+      "nameEn": "Spider",
+      "descriptionZh": "蜘蛛将为你而战",
+      "descriptionEn": "The spider will fight for you",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 134,
+      "internalName": "TwinEyesMinion",
+      "nameZh": "双子魔眼",
+      "nameEn": "Twins",
+      "descriptionZh": "双子魔眼将为你而战",
+      "descriptionEn": "The twins will fight for you",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 135,
+      "internalName": "PirateMinion",
+      "nameZh": "海盗",
+      "nameEn": "Pirate",
+      "descriptionZh": "海盗将为你而战",
+      "descriptionEn": "The pirate will fight for you",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 136,
+      "internalName": "MiniMinotaur",
+      "nameZh": "福恩",
+      "nameEn": "Faun",
+      "descriptionZh": "他叫肖恩",
+      "descriptionEn": "His name is Shaun",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 137,
+      "internalName": "Slimed",
+      "nameZh": "黏液",
+      "nameEn": "Slime",
+      "descriptionZh": "你黏糊糊的",
+      "descriptionEn": "You are slimy and sticky",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 138,
+      "internalName": "MinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 139,
+      "internalName": "SharknadoMinion",
+      "nameZh": "鲨鱼旋风",
+      "nameEn": "Sharknado",
+      "descriptionZh": "鲨鱼旋风将为你而战",
+      "descriptionEn": "The sharknado will fight for you",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 140,
+      "internalName": "UFOMinion",
+      "nameZh": "UFO",
+      "nameEn": "UFO",
+      "descriptionZh": "UFO将为你而战",
+      "descriptionEn": "The UFO will fight for you",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 141,
+      "internalName": "UFOMount",
+      "nameZh": "UFO坐骑",
+      "nameEn": "UFO Mount",
+      "descriptionZh": "幸好你有MAC",
+      "descriptionEn": "It's a good thing you had a MAC"
+    },
+    {
+      "id": 142,
+      "internalName": "DrillMount",
+      "nameZh": "钻头坐骑",
+      "nameEn": "Drill Mount",
+      "descriptionZh": "骑上飞行钻头",
+      "descriptionEn": "Riding in a flying drill"
+    },
+    {
+      "id": 143,
+      "internalName": "ScutlixMount",
+      "nameZh": "鳞甲怪坐骑",
+      "nameEn": "Scutlix Mount",
+      "descriptionZh": "PIU PIU",
+      "descriptionEn": "Pew Pew"
+    },
+    {
+      "id": 144,
+      "internalName": "Electrified",
+      "nameZh": "带电",
+      "nameEn": "Electrified",
+      "descriptionZh": "一动就痛！",
+      "descriptionEn": "Moving hurts!",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 145,
+      "internalName": "MoonLeech",
+      "nameZh": "月噬",
+      "nameEn": "Moon Bite",
+      "descriptionZh": "你无法吸收治疗效果",
+      "descriptionEn": "You are unable to absorb healing effects",
+      "isDebuff": true
+    },
+    {
+      "id": 146,
+      "internalName": "Sunflower",
+      "nameZh": "快乐！",
+      "nameEn": "Happy!",
+      "descriptionZh": "移动速度提高，怪物生成减少",
+      "descriptionEn": "Movement speed increased and monster spawns reduced",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 147,
+      "internalName": "MonsterBanner",
+      "nameZh": "旗帜",
+      "nameEn": "Banner",
+      "descriptionZh": "提高对以下怪的伤害和防御力：",
+      "descriptionEn": "Increased damage and defense from the following:",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 148,
+      "internalName": "Rabies",
+      "nameZh": "野性咬噬",
+      "nameEn": "Feral Bite",
+      "descriptionZh": "提高伤害，降低生命再生速度，对状态造成影响",
+      "descriptionEn": "Increased damage, Decreased life regen, Causes status effects",
+      "isDebuff": true
+    },
+    {
+      "id": 149,
+      "internalName": "Webbed",
+      "nameZh": "被网住",
+      "nameEn": "Webbed",
+      "descriptionZh": "你动不了了",
+      "descriptionEn": "You are stuck",
+      "isDebuff": true
+    },
+    {
+      "id": 150,
+      "internalName": "Bewitched",
+      "nameZh": "着魔",
+      "nameEn": "Bewitched",
+      "descriptionZh": "仆从数量上限增加1",
+      "descriptionEn": "Increased your max number of minions by 1",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 151,
+      "internalName": "SoulDrain",
+      "nameZh": "夺命杖",
+      "nameEn": "Life Drain",
+      "descriptionZh": "提高生命再生速度",
+      "descriptionEn": "Increased life regeneration"
+    },
+    {
+      "id": 152,
+      "internalName": "MagicLantern",
+      "nameZh": "魔法灯笼",
+      "nameEn": "Magic Lantern",
+      "descriptionZh": "附魔灯笼照亮前路",
+      "descriptionEn": "An enchanted lantern is lighting your way",
+      "lightPet": true
+    },
+    {
+      "id": 153,
+      "internalName": "ShadowFlame",
+      "nameZh": "暗影焰",
+      "nameEn": "Shadowflame",
+      "descriptionZh": "正在损失生命值",
+      "descriptionEn": "Losing life",
+      "isDebuff": true
+    },
+    {
+      "id": 154,
+      "internalName": "BabyFaceMonster",
+      "nameZh": "脸怪宝宝",
+      "nameEn": "Baby Face Monster",
+      "descriptionZh": "脸怪宝宝正跟着你",
+      "descriptionEn": "A baby face monster is following you",
+      "vanityPet": true
+    },
+    {
+      "id": 155,
+      "internalName": "CrimsonHeart",
+      "nameZh": "猩红之心",
+      "nameEn": "Crimson Heart",
+      "descriptionZh": "提供照明的魔法心",
+      "descriptionEn": "A magical heart that provides light",
+      "lightPet": true
+    },
+    {
+      "id": 156,
+      "internalName": "Stoned",
+      "nameZh": "石化",
+      "nameEn": "Stoned",
+      "descriptionZh": "你彻底石化了！",
+      "descriptionEn": "You are completely petrified!",
+      "isDebuff": true
+    },
+    {
+      "id": 157,
+      "internalName": "PeaceCandle",
+      "nameZh": "和平蜡烛",
+      "nameEn": "Peace Candle",
+      "descriptionZh": "怪物生成速度降低",
+      "descriptionEn": "Decreased monster spawn rate",
+      "isDebuff": true
+    },
+    {
+      "id": 158,
+      "internalName": "StarInBottle",
+      "nameZh": "星星瓶",
+      "nameEn": "Star in a Bottle",
+      "descriptionZh": "提高魔力再生速度",
+      "descriptionEn": "Increased mana regeneration",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 159,
+      "internalName": "Sharpened",
+      "nameZh": "锋利",
+      "nameEn": "Sharpened",
+      "descriptionZh": "近战武器具有盔甲穿透力",
+      "descriptionEn": "Melee weapons have armor penetration",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 160,
+      "internalName": "Dazed",
+      "nameZh": "眩晕",
+      "nameEn": "Dazed",
+      "descriptionZh": "移动大大减慢",
+      "descriptionEn": "Movement is greatly slowed",
+      "isDebuff": true
+    },
+    {
+      "id": 161,
+      "internalName": "DeadlySphere",
+      "nameZh": "致命球",
+      "nameEn": "Deadly Sphere",
+      "descriptionZh": "致命球将为你而战",
+      "descriptionEn": "The Deadly Sphere will fight for you",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 162,
+      "internalName": "UnicornMount",
+      "nameZh": "独角兽坐骑",
+      "nameEn": "Unicorn Mount",
+      "descriptionZh": "向前冲……太棒了！",
+      "descriptionEn": "Charge ahead... fabulously!"
+    },
+    {
+      "id": 163,
+      "internalName": "Obstructed",
+      "nameZh": "遮挡",
+      "nameEn": "Obstructed",
+      "descriptionZh": "你看不见了！",
+      "descriptionEn": "You can't see!",
+      "isDebuff": true,
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 164,
+      "internalName": "VortexDebuff",
+      "nameZh": "扭曲",
+      "nameEn": "Distorted",
+      "descriptionZh": "你周围的重力是扭曲的",
+      "descriptionEn": "Gravity around you is distorted",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 165,
+      "internalName": "DryadsWard",
+      "nameZh": "树妖祝福",
+      "nameEn": "Dryad's Blessing",
+      "descriptionZh": "自然的力量保护你",
+      "descriptionEn": "The power of nature protects you",
+      "noTimeDisplay": true
+    },
+    {
+      "id": 166,
+      "internalName": "MinecartMech",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 167,
+      "internalName": "MinecartMechLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 168,
+      "internalName": "CuteFishronMount",
+      "nameZh": "可爱猪龙鱼坐骑",
+      "nameEn": "Cute Fishron Mount",
+      "descriptionZh": "不要让它爬行。",
+      "descriptionEn": "Just don't make it crawl."
+    },
+    {
+      "id": 169,
+      "internalName": "BoneJavelin",
+      "nameZh": "穿透",
+      "nameEn": "Penetrated",
+      "descriptionZh": "血流不止",
+      "descriptionEn": "Bleeding Out",
+      "isDebuff": true
+    },
+    {
+      "id": 170,
+      "internalName": "SolarShield1",
+      "nameZh": "日耀烈焰",
+      "nameEn": "Solar Blaze",
+      "descriptionZh": "吸收20%所受伤害，受到伤害时推开敌人",
+      "descriptionEn": "Absorbs 20% of damage taken, repel enemies when taking damage",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 171,
+      "internalName": "SolarShield2",
+      "nameZh": "日耀烈焰",
+      "nameEn": "Solar Blaze",
+      "descriptionZh": "吸收20%所受伤害，受到伤害时推开敌人",
+      "descriptionEn": "Absorbs 20% of damage taken, repel enemies when taking damage",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 172,
+      "internalName": "SolarShield3",
+      "nameZh": "日耀烈焰",
+      "nameEn": "Solar Blaze",
+      "descriptionZh": "吸收20%所受伤害，受到伤害时推开敌人",
+      "descriptionEn": "Absorbs 20% of damage taken, repel enemies when taking damage",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 173,
+      "internalName": "NebulaUpLife1",
+      "nameZh": "生命星云",
+      "nameEn": "Life Nebula",
+      "descriptionZh": "提高生命再生速度",
+      "descriptionEn": "Increased life regeneration"
+    },
+    {
+      "id": 174,
+      "internalName": "NebulaUpLife2",
+      "nameZh": "生命星云",
+      "nameEn": "Life Nebula",
+      "descriptionZh": "提高生命再生速度",
+      "descriptionEn": "Increased life regeneration"
+    },
+    {
+      "id": 175,
+      "internalName": "NebulaUpLife3",
+      "nameZh": "生命星云",
+      "nameEn": "Life Nebula",
+      "descriptionZh": "提高生命再生速度",
+      "descriptionEn": "Increased life regeneration"
+    },
+    {
+      "id": 176,
+      "internalName": "NebulaUpMana1",
+      "nameZh": "魔力星云",
+      "nameEn": "Mana Nebula",
+      "descriptionZh": "提高魔力再生速度",
+      "descriptionEn": "Increased mana regeneration"
+    },
+    {
+      "id": 177,
+      "internalName": "NebulaUpMana2",
+      "nameZh": "魔力星云",
+      "nameEn": "Mana Nebula",
+      "descriptionZh": "提高魔力再生速度",
+      "descriptionEn": "Increased mana regeneration"
+    },
+    {
+      "id": 178,
+      "internalName": "NebulaUpMana3",
+      "nameZh": "魔力星云",
+      "nameEn": "Mana Nebula",
+      "descriptionZh": "提高魔力再生速度",
+      "descriptionEn": "Increased mana regeneration"
+    },
+    {
+      "id": 179,
+      "internalName": "NebulaUpDmg1",
+      "nameZh": "伤害星云",
+      "nameEn": "Damage Nebula",
+      "descriptionZh": "伤害提高15%",
+      "descriptionEn": "15% increased damage"
+    },
+    {
+      "id": 180,
+      "internalName": "NebulaUpDmg2",
+      "nameZh": "伤害星云",
+      "nameEn": "Damage Nebula",
+      "descriptionZh": "伤害提高30%",
+      "descriptionEn": "30% increased damage"
+    },
+    {
+      "id": 181,
+      "internalName": "NebulaUpDmg3",
+      "nameZh": "伤害星云",
+      "nameEn": "Damage Nebula",
+      "descriptionZh": "伤害提高45%",
+      "descriptionEn": "45% increased damage"
+    },
+    {
+      "id": 182,
+      "internalName": "StardustMinion",
+      "nameZh": "星尘细胞",
+      "nameEn": "Stardust Cell",
+      "descriptionZh": "星尘细胞将为你而战",
+      "descriptionEn": "The stardust cell will fight for you",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 183,
+      "internalName": "StardustMinionBleed",
+      "nameZh": "细胞附着",
+      "nameEn": "Celled",
+      "descriptionZh": "被细胞吞噬",
+      "descriptionEn": "being eaten by cells",
+      "isDebuff": true
+    },
+    {
+      "id": 184,
+      "internalName": "MinecartWood",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 185,
+      "internalName": "MinecartWoodLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 186,
+      "internalName": "DryadsWardDebuff",
+      "nameZh": "树妖祸害",
+      "nameEn": "Dryad's Bane",
+      "descriptionZh": "自然的力量逼迫你",
+      "descriptionEn": "The power of nature compells you",
+      "isDebuff": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 187,
+      "internalName": "StardustGuardianMinion",
+      "nameZh": "星尘守卫",
+      "nameEn": "Stardust Guardian",
+      "descriptionZh": "星尘守卫会保护你",
+      "descriptionEn": "The stardust guardian will protect you",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 188,
+      "internalName": "StardustDragonMinion",
+      "nameZh": "星尘之龙",
+      "nameEn": "Stardust Dragon",
+      "descriptionZh": "星尘之龙会保护你",
+      "descriptionEn": "The stardust dragon will protect you",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 189,
+      "internalName": "Daybreak",
+      "nameZh": "破晓",
+      "nameEn": "Daybroken",
+      "descriptionZh": "被日耀射线焚烧",
+      "descriptionEn": "Incinerated by solar rays",
+      "isDebuff": true
+    },
+    {
+      "id": 190,
+      "internalName": "SuspiciousTentacle",
+      "nameZh": "可疑眼球",
+      "nameEn": "Suspicious Looking Eye",
+      "descriptionZh": "提供照明的可疑眼球",
+      "descriptionEn": "A suspicious looking eye that provides light",
+      "lightPet": true
+    },
+    {
+      "id": 191,
+      "internalName": "CompanionCube",
+      "nameZh": "同伴方块",
+      "nameEn": "Companion Cube",
+      "descriptionZh": "永远不会威胁要刺伤你，而且，其实，也不会说话",
+      "descriptionEn": "Will never threaten to stab you and, in fact, cannot speak",
+      "vanityPet": true
+    },
+    {
+      "id": 192,
+      "internalName": "SugarRush",
+      "nameZh": "糖果冲刺",
+      "nameEn": "Sugar Rush",
+      "descriptionZh": "移动和采矿速度各提高20%",
+      "descriptionEn": "20% increased movement and mining speed"
+    },
+    {
+      "id": 193,
+      "internalName": "BasiliskMount",
+      "nameZh": "蛇蜥怪坐骑",
+      "nameEn": "Basilisk Mount",
+      "descriptionZh": "谁都敢撞……谁都要撞！",
+      "descriptionEn": "Crash into anyone... and EVERYONE!"
+    },
+    {
+      "id": 194,
+      "internalName": "WindPushed",
+      "nameZh": "强风",
+      "nameEn": "Mighty Wind",
+      "descriptionZh": "风将你吹动！",
+      "descriptionEn": "The wind moves you around!",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 195,
+      "internalName": "WitheredArmor",
+      "nameZh": "枯萎盔甲",
+      "nameEn": "Withered Armor",
+      "descriptionZh": "你的盔甲降级了！",
+      "descriptionEn": "Your armor is lowered!",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 196,
+      "internalName": "WitheredWeapon",
+      "nameZh": "枯萎武器",
+      "nameEn": "Withered Weapon",
+      "descriptionZh": "你的攻击变弱了！",
+      "descriptionEn": "Your attacks are weaker!",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 197,
+      "internalName": "OgreSpit",
+      "nameZh": "分泌物",
+      "nameEn": "Oozed",
+      "descriptionZh": "移动速度显著降低",
+      "descriptionEn": "Movement is significantly reduced",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 198,
+      "internalName": "ParryDamageBuff",
+      "nameZh": "惊人一刻",
+      "nameEn": "Striking Moment",
+      "descriptionZh": "下次近战攻击伤害提高400%",
+      "descriptionEn": "400% increased damage for next melee strike",
+      "noSave": true
+    },
+    {
+      "id": 199,
+      "internalName": "NoBuilding",
+      "nameZh": "创意震撼",
+      "nameEn": "Creative Shock",
+      "descriptionZh": "你已失去创造能力！",
+      "descriptionEn": "You have lost the power of creation!",
+      "isDebuff": true,
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 200,
+      "internalName": "PetDD2Gato",
+      "nameZh": "飞翔Gato",
+      "nameEn": "Propeller Gato",
+      "descriptionZh": "飞翔Gato正跟着你",
+      "descriptionEn": "A propeller gato is following you",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 201,
+      "internalName": "PetDD2Ghost",
+      "nameZh": "闪烁灯芯",
+      "nameEn": "Flickerwick",
+      "descriptionZh": "闪烁灯芯正跟着你",
+      "descriptionEn": "A flickerwick is following you",
+      "noTimeDisplay": true,
+      "lightPet": true
+    },
+    {
+      "id": 202,
+      "internalName": "PetDD2Dragon",
+      "nameZh": "Hoardagron",
+      "nameEn": "Hoardagron",
+      "descriptionZh": "Hoardagron正跟着你",
+      "descriptionEn": "A hoardagron is following you",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 203,
+      "internalName": "BetsysCurse",
+      "nameZh": "双足翼龙诅咒",
+      "nameEn": "Betsy's Curse",
+      "descriptionZh": "防御力降低",
+      "descriptionEn": "Defense is lowered",
+      "isDebuff": true
+    },
+    {
+      "id": 204,
+      "internalName": "Oiled",
+      "nameZh": "涂油",
+      "nameEn": "Oiled",
+      "descriptionZh": "提高因着火而受到的伤害",
+      "descriptionEn": "Taking more damage from being on fire",
+      "isDebuff": true
+    },
+    {
+      "id": 205,
+      "internalName": "BallistaPanic",
+      "nameZh": "弩车恐慌！",
+      "nameEn": "Ballista Panic!",
+      "descriptionZh": "你的弩车在恐慌之中快速射击！",
+      "descriptionEn": "Your ballistas rapidly shoot in panic!",
+      "noSave": true
+    },
+    {
+      "id": 206,
+      "internalName": "WellFed2",
+      "nameZh": "很满意",
+      "nameEn": "Plenty Satisfied",
+      "descriptionZh": "所有属性中幅提升",
+      "descriptionEn": "Medium improvements to all stats"
+    },
+    {
+      "id": 207,
+      "internalName": "WellFed3",
+      "nameZh": "酒足饭饱",
+      "nameEn": "Exquisitely Stuffed",
+      "descriptionZh": "所有属性大幅提升",
+      "descriptionEn": "Major improvements to all stats"
+    },
+    {
+      "id": 208,
+      "internalName": "DesertMinecart",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 209,
+      "internalName": "DesertMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 210,
+      "internalName": "FishMinecart",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 211,
+      "internalName": "FishMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 212,
+      "internalName": "GolfCartMount",
+      "nameZh": "高尔夫球车",
+      "nameEn": "Golf Cart",
+      "descriptionZh": "穿过球道的好方法",
+      "descriptionEn": "A fair way to cross the fairway"
+    },
+    {
+      "id": 213,
+      "internalName": "BatOfLight",
+      "nameZh": "血红蝙蝠",
+      "nameEn": "Sanguine Bat",
+      "descriptionZh": "血红蝙蝠将为你而战",
+      "descriptionEn": "The sanguine bat will fight for you",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 214,
+      "internalName": "VampireFrog",
+      "nameZh": "吸血鬼青蛙",
+      "nameEn": "Vampire Frog",
+      "descriptionZh": "吸血鬼青蛙将为你而战",
+      "descriptionEn": "The vampire frog will fight for you",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 215,
+      "internalName": "CatBast",
+      "nameZh": "巴斯特防御",
+      "nameEn": "The Bast Defense",
+      "descriptionZh": "防御力增加5点",
+      "descriptionEn": "Defense is increased by 5",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 216,
+      "internalName": "BabyBird",
+      "nameZh": "雀宝宝",
+      "nameEn": "Baby Finch",
+      "descriptionZh": "雀宝宝将为你而战",
+      "descriptionEn": "The baby finch will fight for you",
+      "noTimeDisplay": true
+    },
+    {
+      "id": 217,
+      "internalName": "UpbeatStar",
+      "nameZh": "埃斯蒂",
+      "nameEn": "Estee",
+      "descriptionZh": "埃斯蒂正跟着你",
+      "descriptionEn": "Estee is following you",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 218,
+      "internalName": "SugarGlider",
+      "nameZh": "蜜袋鼯",
+      "nameEn": "Sugar Glider",
+      "descriptionZh": "蜜袋鼯正跟着你",
+      "descriptionEn": "A sugar glider is following you",
+      "vanityPet": true
+    },
+    {
+      "id": 219,
+      "internalName": "SharkPup",
+      "nameZh": "小鲨鱼",
+      "nameEn": "Shark Pup",
+      "descriptionZh": "嘟嘟嘟嘟嘟嘟",
+      "descriptionEn": "Doo doo doo doo doo doo",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 220,
+      "internalName": "BeeMinecart",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 221,
+      "internalName": "BeeMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 222,
+      "internalName": "LadybugMinecart",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 223,
+      "internalName": "LadybugMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 224,
+      "internalName": "PigronMinecart",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 225,
+      "internalName": "PigronMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 226,
+      "internalName": "SunflowerMinecart",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 227,
+      "internalName": "SunflowerMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 228,
+      "internalName": "HellMinecart",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 229,
+      "internalName": "HellMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 230,
+      "internalName": "WitchBroom",
+      "nameZh": "女巫扫帚",
+      "nameEn": "Witch's Broom",
+      "descriptionZh": "它飞起来了！这是巫术！",
+      "descriptionEn": "It flies! WITCHCRAFT!"
+    },
+    {
+      "id": 231,
+      "internalName": "ShroomMinecart",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 232,
+      "internalName": "ShroomMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 233,
+      "internalName": "AmethystMinecart",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 234,
+      "internalName": "AmethystMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 235,
+      "internalName": "TopazMinecart",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 236,
+      "internalName": "TopazMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 237,
+      "internalName": "SapphireMinecart",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 238,
+      "internalName": "SapphireMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 239,
+      "internalName": "EmeraldMinecart",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 240,
+      "internalName": "EmeraldMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 241,
+      "internalName": "RubyMinecart",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 242,
+      "internalName": "RubyMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 243,
+      "internalName": "DiamondMinecart",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 244,
+      "internalName": "DiamondMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 245,
+      "internalName": "AmberMinecart",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 246,
+      "internalName": "AmberMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 247,
+      "internalName": "BeetleMinecart",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 248,
+      "internalName": "BeetleMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 249,
+      "internalName": "MeowmereMinecart",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 250,
+      "internalName": "MeowmereMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 251,
+      "internalName": "PartyMinecart",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 252,
+      "internalName": "PartyMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 253,
+      "internalName": "PirateMinecart",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 254,
+      "internalName": "PirateMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 255,
+      "internalName": "SteampunkMinecart",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 256,
+      "internalName": "SteampunkMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 257,
+      "internalName": "Lucky",
+      "nameZh": "幸运",
+      "nameEn": "Lucky",
+      "descriptionZh": "你觉得自己很幸运",
+      "descriptionEn": "You are feeling pretty lucky"
+    },
+    {
+      "id": 258,
+      "internalName": "LilHarpy",
+      "nameZh": "小鸟妖",
+      "nameEn": "Lil' Harpy",
+      "descriptionZh": "从天而降的可爱",
+      "descriptionEn": "Cuteness from above",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 259,
+      "internalName": "FennecFox",
+      "nameZh": "耳廓狐",
+      "nameEn": "Fennec Fox",
+      "descriptionZh": "狐狸说了什么？不如说，狐狸听到了什么？！",
+      "descriptionEn": "What does the fox say? Better yet, what does the fox HEAR?!",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 260,
+      "internalName": "GlitteryButterfly",
+      "nameZh": "闪光蝴蝶",
+      "nameEn": "Glittery Butterfly",
+      "descriptionZh": "真的真的荒唐",
+      "descriptionEn": "Truly, truly outrageous",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 261,
+      "internalName": "BabyImp",
+      "nameZh": "小鬼宝宝",
+      "nameEn": "Baby Imp",
+      "descriptionZh": "等到他两岁的时候走着瞧吧！",
+      "descriptionEn": "Just wait till his terrible twos!",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 262,
+      "internalName": "BabyRedPanda",
+      "nameZh": "小熊猫宝宝",
+      "nameEn": "Baby Red Panda",
+      "descriptionZh": "小熊猫宝宝正跟着你",
+      "descriptionEn": "A baby red panda is following you",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 263,
+      "internalName": "StormTiger",
+      "nameZh": "沙漠虎",
+      "nameEn": "Desert Tiger",
+      "descriptionZh": "沙漠虎将与你并肩作战",
+      "descriptionEn": "The desert tiger will fight beside you",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 264,
+      "internalName": "Plantero",
+      "nameZh": "微型世纪之花",
+      "nameEn": "Plantero",
+      "descriptionZh": "小小世纪之花正跟着你",
+      "descriptionEn": "Little Plantero is following you",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 265,
+      "internalName": "Flamingo",
+      "nameZh": "火烈鸟",
+      "nameEn": "Flamingo",
+      "descriptionZh": "火烈鸟冲冲冲",
+      "descriptionEn": "Flamingogogo"
+    },
+    {
+      "id": 266,
+      "internalName": "DynamiteKitten",
+      "nameZh": "雷管小猫",
+      "nameEn": "Dynamite Kitten",
+      "descriptionZh": "不可用于大炮",
+      "descriptionEn": "Not for use in cannons",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 267,
+      "internalName": "BabyWerewolf",
+      "nameZh": "狼人宝宝",
+      "nameEn": "Baby Werewolf",
+      "descriptionZh": "狼人宝宝正跟着你",
+      "descriptionEn": "A baby werewolf is following you",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 268,
+      "internalName": "ShadowMimic",
+      "nameZh": "暗影宝箱怪",
+      "nameEn": "Shadow Mimic",
+      "descriptionZh": "暗影宝箱怪正跟着你",
+      "descriptionEn": "A shadow mimic is following you",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 269,
+      "internalName": "CoffinMinecart",
+      "nameZh": "{$BuffName.Minecart}",
+      "nameEn": "{$BuffName.Minecart}",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 270,
+      "internalName": "CoffinMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 271,
+      "internalName": "Smolstar",
+      "nameZh": "附魔飞刀",
+      "nameEn": "Enchanted Daggers",
+      "descriptionZh": "千刀万剐",
+      "descriptionEn": "Death by a thousand cuts",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 272,
+      "internalName": "DiggingMoleMinecart",
+      "nameZh": "挖掘鼹鼠矿车",
+      "nameEn": "Digging Molecart",
+      "descriptionZh": "鼹鼠矿车将为你挖掘",
+      "descriptionEn": "The Molecart will dig for you"
+    },
+    {
+      "id": 273,
+      "internalName": "DiggingMoleMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 274,
+      "internalName": "VoltBunny",
+      "nameZh": "伏特兔",
+      "nameEn": "Volt Bunny",
+      "descriptionZh": "伏特兔迷上你了",
+      "descriptionEn": "A volt bunny is ecstatic about you",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 275,
+      "internalName": "PaintedHorseMount",
+      "nameZh": "花马坐骑",
+      "nameEn": "Painted Horse Mount",
+      "descriptionZh": "骑上一匹花马",
+      "descriptionEn": "Riding a Painted Horse"
+    },
+    {
+      "id": 276,
+      "internalName": "MajesticHorseMount",
+      "nameZh": "骏马坐骑",
+      "nameEn": "Majestic Horse Mount",
+      "descriptionZh": "骑上一匹骏马",
+      "descriptionEn": "Riding a Majestic Horse"
+    },
+    {
+      "id": 277,
+      "internalName": "DarkHorseMount",
+      "nameZh": "黑马坐骑",
+      "nameEn": "Dark Horse Mount",
+      "descriptionZh": "骑上一匹黑马",
+      "descriptionEn": "Riding a Dark Horse"
+    },
+    {
+      "id": 278,
+      "internalName": "PogoStickMount",
+      "nameZh": "蹦蹦跷坐骑",
+      "nameEn": "Pogo Stick Mount",
+      "descriptionZh": "咔咝唏嗑！咔咝唏嗑！咔咝唏嗑！",
+      "descriptionEn": "Kss-shik! Kss-shik! Kss-shik!"
+    },
+    {
+      "id": 279,
+      "internalName": "PirateShipMount",
+      "nameZh": "海盗船坐骑",
+      "nameEn": "Pirate Ship Mount",
+      "descriptionZh": "你现在是船长了",
+      "descriptionEn": "You're the captain now"
+    },
+    {
+      "id": 280,
+      "internalName": "SpookyWoodMount",
+      "nameZh": "阴森树坐骑",
+      "nameEn": "Tree Mount",
+      "descriptionZh": "向前跑，小树林，别回头！",
+      "descriptionEn": "Run, forest, run!"
+    },
+    {
+      "id": 281,
+      "internalName": "SantankMount",
+      "nameZh": "圣诞老人坦克坐骑",
+      "nameEn": "Santank Mount",
+      "descriptionZh": "从淘气名单上划掉……",
+      "descriptionEn": "Crossing off the naughty list..."
+    },
+    {
+      "id": 282,
+      "internalName": "WallOfFleshGoatMount",
+      "nameZh": "山羊坐骑",
+      "nameEn": "Goat Mount",
+      "descriptionZh": "这完全是金属摇滚范儿！",
+      "descriptionEn": "This ride is totally metal!"
+    },
+    {
+      "id": 283,
+      "internalName": "DarkMageBookMount",
+      "nameZh": "书坐骑",
+      "nameEn": "Book Mount",
+      "descriptionZh": "这本书在你的指引下现在有点用了",
+      "descriptionEn": "The Book is now helping in your guidance"
+    },
+    {
+      "id": 284,
+      "internalName": "KingSlimePet",
+      "nameZh": "史莱姆王子",
+      "nameEn": "Slime Prince",
+      "descriptionZh": "他听命于上级",
+      "descriptionEn": "He answers to a higher authority"
+    },
+    {
+      "id": 285,
+      "internalName": "EyeOfCthulhuPet",
+      "nameZh": "可疑眼睛",
+      "nameEn": "Suspicious Eye",
+      "descriptionZh": "盯着点……",
+      "descriptionEn": "Just keepin' an eye out..."
+    },
+    {
+      "id": 286,
+      "internalName": "EaterOfWorldsPet",
+      "nameZh": "蠕虫吞噬怪",
+      "nameEn": "Eater of Worms",
+      "descriptionZh": "可能会毁掉几个后院",
+      "descriptionEn": "May ruin several backyards"
+    },
+    {
+      "id": 287,
+      "internalName": "BrainOfCthulhuPet",
+      "nameZh": "蜘蛛脑",
+      "nameEn": "Spider Brain",
+      "descriptionZh": "它爬来爬去的……真恶心",
+      "descriptionEn": "It's crawling around... icky"
+    },
+    {
+      "id": 288,
+      "internalName": "SkeletronPet",
+      "nameZh": "小骷髅王",
+      "nameEn": "Skeletron Jr.",
+      "descriptionZh": "小骷髅王正跟着你",
+      "descriptionEn": "Skeletron Jr. Is following you"
+    },
+    {
+      "id": 289,
+      "internalName": "QueenBeePet",
+      "nameZh": "宝贝蜜蜂",
+      "nameEn": "Honey Bee",
+      "descriptionZh": "蜜蜂正跟着你",
+      "descriptionEn": "A honey bee is following you"
+    },
+    {
+      "id": 290,
+      "internalName": "DestroyerPet",
+      "nameZh": "微型毁灭者",
+      "nameEn": "Destroyer-Lite",
+      "descriptionZh": "随时随地准备摧毁",
+      "descriptionEn": "For destruction on the go"
+    },
+    {
+      "id": 291,
+      "internalName": "TwinsPet",
+      "nameZh": "激光眼和魔焰眼",
+      "nameEn": "Rez and Spaz",
+      "descriptionZh": "你有一双特别的眼睛！",
+      "descriptionEn": "You have special eyes!"
+    },
+    {
+      "id": 292,
+      "internalName": "SkeletronPrimePet",
+      "nameZh": "小机械骷髅王",
+      "nameEn": "Mini Prime",
+      "descriptionZh": "每一种武器都致命",
+      "descriptionEn": "Each tool can commit murder",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 293,
+      "internalName": "PlanteraPet",
+      "nameZh": "世纪之花幼苗",
+      "nameEn": "Plantera Seedling",
+      "descriptionZh": "它到底吃什么呢？",
+      "descriptionEn": "What exactly does it eat, anyway?",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 294,
+      "internalName": "GolemPet",
+      "nameZh": "玩具石巨人",
+      "nameEn": "Toy Golem",
+      "descriptionZh": "给自己一个会哭、会说话、会睡觉、会走路的活神像！",
+      "descriptionEn": "Got myself a crying, talking, sleeping, walking, living idol!",
+      "noTimeDisplay": true,
+      "lightPet": true
+    },
+    {
+      "id": 295,
+      "internalName": "DukeFishronPet",
+      "nameZh": "小猪龙鱼",
+      "nameEn": "Tiny Fishron",
+      "descriptionZh": "海绿色的深渊侯爵",
+      "descriptionEn": "A sea-green marquess of the abyss",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 296,
+      "internalName": "LunaticCultistPet",
+      "nameZh": "小幻影龙",
+      "nameEn": "Phantasmal Dragon",
+      "descriptionZh": "它一直看着月亮",
+      "descriptionEn": "It keeps looking at the Moon",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 297,
+      "internalName": "MoonLordPet",
+      "nameZh": "月精灵",
+      "nameEn": "Moonling",
+      "descriptionZh": "有朋自远方来",
+      "descriptionEn": "A friend from beyond",
+      "vanityPet": true
+    },
+    {
+      "id": 298,
+      "internalName": "FairyQueenPet",
+      "nameZh": "仙灵公主",
+      "nameEn": "Fairy Princess",
+      "descriptionZh": "仙灵之光普照众生",
+      "descriptionEn": "The light of the fair folk illuminates all",
+      "lightPet": true
+    },
+    {
+      "id": 299,
+      "internalName": "PumpkingPet",
+      "nameZh": "杰克南瓜灯",
+      "nameEn": "Jack 'O Lantern",
+      "descriptionZh": "一盏小杰克南瓜灯狡黠地照亮道路",
+      "descriptionEn": "A small Jack 'O Lantern is fiendishly lighting the way",
+      "lightPet": true
+    },
+    {
+      "id": 300,
+      "internalName": "EverscreamPet",
+      "nameZh": "常绿尖叫怪树苗",
+      "nameEn": "Everscream Sapling",
+      "descriptionZh": "带着这棵树散步！",
+      "descriptionEn": "Taking the tree for a walk!",
+      "vanityPet": true
+    },
+    {
+      "id": 301,
+      "internalName": "IceQueenPet",
+      "nameZh": "冰雪女王",
+      "nameEn": "Ice Queen",
+      "descriptionZh": "冰雪女王已经重生为你的同伴",
+      "descriptionEn": "Ice Queen has been reborn as your companion",
+      "vanityPet": true
+    },
+    {
+      "id": 302,
+      "internalName": "MartianPet",
+      "nameZh": "异星滑板小子",
+      "nameEn": "Alien Skater",
+      "descriptionZh": "你们好，人类同胞们？",
+      "descriptionEn": "How do you do, fellow humans?",
+      "vanityPet": true
+    },
+    {
+      "id": 303,
+      "internalName": "DD2OgrePet",
+      "nameZh": "食人魔宝宝",
+      "nameEn": "Baby Ogre",
+      "descriptionZh": "他有一根大棒，但不知道怎么用它",
+      "descriptionEn": "He's got a big stick and he doesn't know how to use it",
+      "vanityPet": true
+    },
+    {
+      "id": 304,
+      "internalName": "DD2BetsyPet",
+      "nameZh": "小双足翼龙",
+      "nameEn": "Itsy Betsy",
+      "descriptionZh": "小双足翼龙正跟着你",
+      "descriptionEn": "Itsy Betsy is following you",
+      "vanityPet": true
+    },
+    {
+      "id": 305,
+      "internalName": "LavaSharkMount",
+      "nameZh": "熔岩鲨坐骑",
+      "nameEn": "Lava Shark Mount",
+      "descriptionZh": "在熔岩海中冲浪！",
+      "descriptionEn": "Surfing the molten seas!"
+    },
+    {
+      "id": 306,
+      "internalName": "TitaniumStorm",
+      "nameZh": "钛金屏障",
+      "nameEn": "Titanium Barrier",
+      "descriptionZh": "防御碎片环绕着你",
+      "descriptionEn": "Defensive shards surround you"
+    },
+    {
+      "id": 307,
+      "internalName": "BlandWhipEnemyDebuff",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 308,
+      "internalName": "SwordWhipPlayerBuff",
+      "nameZh": "迪朗达尔祝福",
+      "nameEn": "Durendal's Blessing",
+      "descriptionZh": "鞭的速度提高",
+      "descriptionEn": "Whip speed is increased"
+    },
+    {
+      "id": 309,
+      "internalName": "SwordWhipNPCDebuff",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 310,
+      "internalName": "ScytheWhipEnemyDebuff",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 311,
+      "internalName": "ScytheWhipPlayerBuff",
+      "nameZh": "收割时刻",
+      "nameEn": "Harvest Time",
+      "descriptionZh": "鞭的速度提高",
+      "descriptionEn": "Whip speed is increased"
+    },
+    {
+      "id": 312,
+      "internalName": "CoolWhipPlayerBuff",
+      "nameZh": "一种不错的增益",
+      "nameEn": "A Nice Buff",
+      "descriptionZh": "召唤雪花来为你战斗",
+      "descriptionEn": "Summons a snowflake to fight for you"
+    },
+    {
+      "id": 313,
+      "internalName": "FlameWhipEnemyDebuff",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 314,
+      "internalName": "ThornWhipPlayerBuff",
+      "nameZh": "丛林之怒",
+      "nameEn": "Jungle's Fury",
+      "descriptionZh": "鞭的速度提高",
+      "descriptionEn": "Whip speed is increased"
+    },
+    {
+      "id": 315,
+      "internalName": "ThornWhipNPCDebuff",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 316,
+      "internalName": "RainbowWhipNPCDebuff",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 317,
+      "internalName": "QueenSlimePet",
+      "nameZh": "史莱姆公主",
+      "nameEn": "Slime Princess",
+      "descriptionZh": "她就是上级",
+      "descriptionEn": "She is the higher authority",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 318,
+      "internalName": "QueenSlimeMount",
+      "nameZh": "羽翼史莱姆坐骑",
+      "nameEn": "Winged Slime Mount",
+      "descriptionZh": "啵嘤扑扑啵嘤！",
+      "descriptionEn": "BOING FLAP BOING!"
+    },
+    {
+      "id": 319,
+      "internalName": "MaceWhipNPCDebuff",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 320,
+      "internalName": "GelBalloonBuff",
+      "nameZh": "闪耀史莱姆",
+      "nameEn": "Sparkle Slime",
+      "descriptionZh": "你黏糊糊的，亮闪闪的",
+      "descriptionEn": "You are slimy and sparkly",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 321,
+      "internalName": "BrainOfConfusionBuff",
+      "nameZh": "控脑术",
+      "nameEn": "Cerebral Mindtrick",
+      "descriptionZh": "提高暴击率和仆从伤害",
+      "descriptionEn": "Increased critical chance and minion damage",
+      "isDebuff": true,
+      "noSave": true
+    },
+    {
+      "id": 322,
+      "internalName": "EmpressBlade",
+      "nameZh": "泰拉棱镜",
+      "nameEn": "Terraprisma",
+      "descriptionZh": "女皇之刃将为你而战",
+      "descriptionEn": "The Blades of the Empress will fight for you",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 323,
+      "internalName": "OnFire3",
+      "nameZh": "狱炎",
+      "nameEn": "Hellfire",
+      "descriptionZh": "缓慢损失生命值",
+      "descriptionEn": "Slowly losing life",
+      "isDebuff": true
+    },
+    {
+      "id": 324,
+      "internalName": "Frostburn2",
+      "nameZh": "冻伤",
+      "nameEn": "Frostbite",
+      "descriptionZh": "不是特别烫就是特别冻。反正都是特别特别痛",
+      "descriptionEn": "It's either really hot or really cold. Either way it REALLY hurts",
+      "isDebuff": true
+    },
+    {
+      "id": 325,
+      "internalName": "FlinxMinion",
+      "nameZh": "小雪怪",
+      "nameEn": "Flinx",
+      "descriptionZh": "小雪怪将为你而战",
+      "descriptionEn": "The snow flinx will fight for you",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 326,
+      "internalName": "BoneWhipNPCDebuff",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 327,
+      "internalName": "BerniePet",
+      "nameZh": "伯尼",
+      "nameEn": "Bernie",
+      "descriptionZh": "伯尼，你总是陪在我身边",
+      "descriptionEn": "You're always there for me, Bernie",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 328,
+      "internalName": "GlommerPet",
+      "nameZh": "咕噜咪",
+      "nameEn": "Glommer",
+      "descriptionZh": "毛茸茸！还黏糊糊……",
+      "descriptionEn": "It's fuzzy! And slimy...",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 329,
+      "internalName": "DeerclopsPet",
+      "nameZh": "小独眼巨鹿",
+      "nameEn": "Tiny Deerclops",
+      "descriptionZh": "我的天啊！",
+      "descriptionEn": "Holy crap!",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 330,
+      "internalName": "PigPet",
+      "nameZh": "猪",
+      "nameEn": "Pig",
+      "descriptionZh": "行走的培根！",
+      "descriptionEn": "Walking back bacon!",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 331,
+      "internalName": "ChesterPet",
+      "nameZh": "切斯特",
+      "nameEn": "Chester",
+      "descriptionZh": "奥特·冯·切斯特菲尔德先生",
+      "descriptionEn": "Otto von Chesterfield, Esquire",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 332,
+      "internalName": "NeutralHunger",
+      "nameZh": "稍饿",
+      "nameEn": "Peckish",
+      "descriptionZh": "你可以吃东西，但还没到非吃不可的地步。",
+      "descriptionEn": "You could eat, but it's not so bad.",
+      "isDebuff": true
+    },
+    {
+      "id": 333,
+      "internalName": "Hunger",
+      "nameZh": "饥饿",
+      "nameEn": "Hungry",
+      "descriptionZh": "你很饿，而且感觉很虚弱。",
+      "descriptionEn": "You are quite hungry and feeling weak.",
+      "isDebuff": true
+    },
+    {
+      "id": 334,
+      "internalName": "Starving",
+      "nameZh": "极饿",
+      "nameEn": "Starving",
+      "descriptionZh": "你快饿死了！马上吃点东西！",
+      "descriptionEn": "You are starving to death! Eat immediately!",
+      "isDebuff": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 335,
+      "internalName": "AbigailMinion",
+      "nameZh": "阿比盖尔",
+      "nameEn": "Abigail",
+      "descriptionZh": "阿比盖尔会为了保护你而战",
+      "descriptionEn": "Abigail will fight to protect you",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 336,
+      "internalName": "HeartyMeal",
+      "nameZh": "丰盛大餐",
+      "nameEn": "Hearty Meal",
+      "descriptionZh": "提高生命再生速度",
+      "descriptionEn": "Increased Life Regeneration"
+    },
+    {
+      "id": 337,
+      "internalName": "TentacleSpike",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 338,
+      "internalName": "FartMinecart",
+      "nameZh": "臭屁卡丁车",
+      "nameEn": "Fart Kart",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 339,
+      "internalName": "FartMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 340,
+      "internalName": "CoolWhipNPCDebuff",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 341,
+      "internalName": "DualSlimePet",
+      "nameZh": "皇家史莱姆",
+      "nameEn": "Slime Royals",
+      "descriptionZh": "最终权威，他们将统一王国！",
+      "descriptionEn": "The final authority, they will unite the kingdoms!",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 342,
+      "internalName": "WolfMount",
+      "nameZh": "月亮祝福",
+      "nameEn": "Blessing of the Moon",
+      "descriptionZh": "你变成了狼！",
+      "descriptionEn": "You turned into a wolf!"
+    },
+    {
+      "id": 343,
+      "internalName": "BiomeSight",
+      "nameZh": "生物群系视觉",
+      "nameEn": "Biome Sight",
+      "descriptionZh": "显示感染物块的位置",
+      "descriptionEn": "Shows the location of infected blocks"
+    },
+    {
+      "id": 344,
+      "internalName": "BloodButcherer",
+      "nameZh": "血腥屠宰",
+      "nameEn": "Blood Butchered",
+      "descriptionZh": "迅速出血",
+      "descriptionEn": "Bleeding out rapidly",
+      "isDebuff": true
+    },
+    {
+      "id": 345,
+      "internalName": "JunimoPet",
+      "nameZh": "祝尼魔",
+      "nameEn": "Junimo",
+      "descriptionZh": "森林守护者",
+      "descriptionEn": "Keeper of the Forest",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 346,
+      "internalName": "TerraFartMinecart",
+      "nameZh": "泰拉臭屁卡丁车",
+      "nameEn": "Terra Fart Kart",
+      "descriptionZh": "{$BuffDescription.Minecart}",
+      "descriptionEn": "{$BuffDescription.Minecart}"
+    },
+    {
+      "id": 347,
+      "internalName": "TerraFartMinecartLegacyUnused",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 348,
+      "internalName": "WarTable",
+      "nameZh": "战略家",
+      "nameEn": "Strategist",
+      "descriptionZh": "哨兵数量上限增加1",
+      "descriptionEn": "Increased your max number of sentries by 1",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 349,
+      "internalName": "BlueChickenPet",
+      "nameZh": "蓝鸡",
+      "nameEn": "Blue Chicken",
+      "descriptionZh": "名牌上写着“Shane”",
+      "descriptionEn": "The nametag says 'Shane'",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 350,
+      "internalName": "ShadowCandle",
+      "nameZh": "暗影蜡烛",
+      "nameEn": "Shadow Candle",
+      "descriptionZh": "驱散城镇的宁静",
+      "descriptionEn": "Dispels the peace of towns",
+      "isDebuff": true
+    },
+    {
+      "id": 351,
+      "internalName": "Spiffo",
+      "nameZh": "Spiffo",
+      "nameEn": "Spiffo",
+      "descriptionZh": "“你就是这样没命的”",
+      "descriptionEn": "'This is how you died'",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 352,
+      "internalName": "CavelingGardener",
+      "nameZh": "洞穴园丁",
+      "nameEn": "Caveling Gardener",
+      "descriptionZh": "哈嘿啊忒！",
+      "descriptionEn": "Huk arrr gruk tu!",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 353,
+      "internalName": "Shimmer",
+      "nameZh": "微光闪烁",
+      "nameEn": "Shimmering",
+      "descriptionZh": "你虚化了！",
+      "descriptionEn": "You've gone insubstantial!",
+      "isDebuff": true,
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 354,
+      "internalName": "DirtiestBlock",
+      "nameZh": "最土的块",
+      "nameEn": "The Dirtiest Block",
+      "descriptionZh": "你可以从这些额外的泥土看出来",
+      "descriptionEn": "You can tell by all the extra dirt",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 355,
+      "internalName": "DeadCellsMushroomBoiMinion",
+      "nameZh": "蘑菇小伙伴！",
+      "nameEn": "Mushroom Boi!",
+      "descriptionZh": "蘑菇小伙伴将为你而战",
+      "descriptionEn": "Mushroom Boi will fight for you",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 356,
+      "internalName": "DeadCellsSwarmBiter",
+      "nameZh": "虫群啃噬者",
+      "nameEn": "Swarm Biter",
+      "descriptionZh": "大嚼特嚼",
+      "descriptionEn": "Chomp chomp",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 357,
+      "internalName": "CobWhipNPCDebuff",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 358,
+      "internalName": "CorruptWhipNPCDebuff",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 359,
+      "internalName": "CrimsonWhipNPCDebuff",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 360,
+      "internalName": "MeteorWhipNPCDebuff",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 361,
+      "internalName": "FlowerWhipNPCDebuff",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 362,
+      "internalName": "EelWhipNPCDebuff",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 363,
+      "internalName": "ConstellationWhipNPCDebuff",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 364,
+      "internalName": "MoonLordWhipNPCDebuff",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 365,
+      "internalName": "CobWhipPlayerBuff",
+      "nameZh": "鞭蜘蛛",
+      "nameEn": "Whip Spider",
+      "descriptionZh": "召唤一只蜘蛛来为你战斗",
+      "descriptionEn": "Summons a spider to fight for you"
+    },
+    {
+      "id": 366,
+      "internalName": "DeadCellsPotionStation",
+      "nameZh": "炼金强化",
+      "nameEn": "Alchemic Enhancement",
+      "descriptionZh": "新增益持续更长时间",
+      "descriptionEn": "Fresh buffs last longer",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 367,
+      "internalName": "FlowerWhipNPCDebuffProc",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 368,
+      "internalName": "MoonLordWhipNPCDebuffProc",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 369,
+      "internalName": "MeteorWhipNPCDebuffProc",
+      "nameZh": "",
+      "nameEn": "",
+      "descriptionZh": "",
+      "descriptionEn": ""
+    },
+    {
+      "id": 370,
+      "internalName": "VelociraptorMount",
+      "nameZh": "猛禽本能",
+      "nameEn": "Instinct of the Raptor",
+      "descriptionZh": "你变成了迅猛龙！",
+      "descriptionEn": "You turned into a velociraptor!"
+    },
+    {
+      "id": 371,
+      "internalName": "Pufferfish",
+      "nameZh": "河豚",
+      "nameEn": "Pufferfish",
+      "descriptionZh": "一只友好河豚将跟着你",
+      "descriptionEn": "A friendly pufferfish is following you",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 372,
+      "internalName": "AxeFairyPet",
+      "nameZh": "塞纳克斯",
+      "nameEn": "Cenaxe",
+      "descriptionZh": "刨根问底",
+      "descriptionEn": "Axing the real questions",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 373,
+      "internalName": "BoulderPet",
+      "nameZh": "友好巨石",
+      "nameEn": "Friendly Boulder",
+      "descriptionZh": "一个友好巨石将与你一起滚动",
+      "descriptionEn": "A friendly boulder is rolling around with you",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 374,
+      "internalName": "RatMount",
+      "nameZh": "大鼠本性",
+      "nameEn": "Nature of the Rat",
+      "descriptionZh": "你变成了大鼠！",
+      "descriptionEn": "You turned into a rat!"
+    },
+    {
+      "id": 375,
+      "internalName": "Hemorrhage",
+      "nameZh": "出血",
+      "nameEn": "Hemorrhage",
+      "descriptionZh": "血流如注",
+      "descriptionEn": "Bleeding profusely"
+    },
+    {
+      "id": 376,
+      "internalName": "TorchGodPotion",
+      "nameZh": "火把祝福",
+      "nameEn": "Torch Blessing",
+      "descriptionZh": "附近的火把将会被转换以匹配生物群落",
+      "descriptionEn": "Nearby torches will be converted to match the biome"
+    },
+    {
+      "id": 377,
+      "internalName": "BatMount",
+      "nameZh": "蝙蝠诅咒",
+      "nameEn": "Curse of the Bat",
+      "descriptionZh": "你变成了蝙蝠！",
+      "descriptionEn": "You turned into a bat!"
+    },
+    {
+      "id": 378,
+      "internalName": "RollerSkatesMount",
+      "nameZh": "蓝溜冰鞋",
+      "nameEn": "Blue Roller Skates",
+      "descriptionZh": "这就是我的滚动风格",
+      "descriptionEn": "This is how I roll"
+    },
+    {
+      "id": 379,
+      "internalName": "RollerSkatesGreenMount",
+      "nameZh": "绿溜冰鞋",
+      "nameEn": "Green Roller Skates",
+      "descriptionZh": "这就是我的滚动风格",
+      "descriptionEn": "This is how I roll"
+    },
+    {
+      "id": 380,
+      "internalName": "RollerSkatesWhiteMount",
+      "nameZh": "经典溜冰鞋",
+      "nameEn": "Classic Roller Skates",
+      "descriptionZh": "这就是我的滚动风格",
+      "descriptionEn": "This is how I roll"
+    },
+    {
+      "id": 381,
+      "internalName": "RollerSkatesPinkMount",
+      "nameZh": "派对溜冰鞋",
+      "nameEn": "Party Roller Skates",
+      "descriptionZh": "这就是我的滚动风格",
+      "descriptionEn": "This is how I roll"
+    },
+    {
+      "id": 382,
+      "internalName": "RainbowBoulderPet",
+      "nameZh": "友好彩虹巨石",
+      "nameEn": "Friendly Rainbow Boulder",
+      "descriptionZh": "一个友好的彩虹巨石正跟在你身边滚来滚去",
+      "descriptionEn": "A friendly rainbow boulder is rolling around with you",
+      "noTimeDisplay": true,
+      "vanityPet": true
+    },
+    {
+      "id": 383,
+      "internalName": "Kite",
+      "nameZh": "腾灵",
+      "nameEn": "High Spirits",
+      "descriptionZh": "略微提高的移动速度、挖矿速度和放置速度",
+      "descriptionEn": "Slightly increased movement speed, mining speed, and placement speed"
+    },
+    {
+      "id": 384,
+      "internalName": "PixieMount",
+      "nameZh": "法埃的形态",
+      "nameEn": "Form of the Fae",
+      "descriptionZh": "你变成了一只妖精！",
+      "descriptionEn": "You turned into a pixie!"
+    },
+    {
+      "id": 385,
+      "internalName": "PalworldMinionCattiva",
+      "nameZh": "捣蛋猫",
+      "nameEn": "Cattiva",
+      "descriptionZh": "捣蛋猫将为你而战",
+      "descriptionEn": "Cattiva will fight for you",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 386,
+      "internalName": "PalworldMinionFoxsparks",
+      "nameZh": "火绒狐",
+      "nameEn": "Foxparks",
+      "descriptionZh": "火绒狐将为你而战",
+      "descriptionEn": "Foxparks will fight for you",
+      "noSave": true,
+      "noTimeDisplay": true
+    },
+    {
+      "id": 387,
+      "internalName": "PalworldPetChillet",
+      "nameZh": "疾旋鼬",
+      "nameEn": "Chillet",
+      "descriptionZh": "疾旋鼬将陪你一起探索\n它跑起来相当威猛！",
+      "descriptionEn": "Chillet is exploring with you\nThe movement is quite intense!"
+    },
+    {
+      "id": 388,
+      "internalName": "PalworldPetChilletIgnis",
+      "nameZh": "疾旋火鼬",
+      "nameEn": "Chillet Ignis",
+      "descriptionZh": "疾旋火鼬将陪你一起探索\n小心别抚摸它太长时间，否则火花将会开始飞舞！",
+      "descriptionEn": "Chillet Ignis is exploring with you\nBe careful of petting it too long, or sparks WILL start flying!"
+    }
+  ]
+}
