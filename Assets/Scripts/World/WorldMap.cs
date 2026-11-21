@@ -33,7 +33,8 @@ namespace TerrariaMod.World
 
         public readonly ushort[] TileType;
         public readonly ushort[] WallType;
-        public readonly byte[] Flags;       // bit 0: Active, bit 1: HalfBrick
+        public readonly byte[] Flags;       // bit 0: Active, bit 1: HalfBrick, bits 2..4: Slope (0..4)
+        public readonly byte[] WireFlags;   // bit 0..3: Red/Blue/Green/Yellow wire, bit 4: Actuator, bit 5: InActive
         public readonly short[] FrameX;
         public readonly short[] FrameY;
         public readonly byte[] TileColor;
@@ -64,6 +65,7 @@ namespace TerrariaMod.World
             TileType = new ushort[total];
             WallType = new ushort[total];
             Flags = new byte[total];
+            WireFlags = new byte[total];
             FrameX = new short[total];
             FrameY = new short[total];
             TileColor = new byte[total];
@@ -107,7 +109,23 @@ namespace TerrariaMod.World
 
         public bool IsImportantTile(ushort type)
         {
-            return TileFrameImportant != null && type < TileFrameImportant.Length && TileFrameImportant[type];
+            if (TileFrameImportant != null && type < TileFrameImportant.Length && TileFrameImportant[type])
+                return true;
+            var def = TerrariaMod.Data.GameDataRegistry.Tiles.GetById(type);
+            if (def != null && def.frameImportant)
+                return true;
+            // Fallback for older Tutorial .wld headers whose TileFrameImportant bitset stops before 1.4+ IDs
+            return type == ID.TileID.TeleportationPylon ||
+                   type == ID.TileID.Teleporter ||
+                   type == ID.TileID.Timers ||
+                   type == ID.TileID.Switches ||
+                   type == ID.TileID.Lever ||
+                   type == ID.TileID.PressurePlates ||
+                   type == ID.TileID.WeightedPressurePlate ||
+                   type == ID.TileID.Containers ||
+                   type == ID.TileID.Containers2 ||
+                   type == ID.TileID.ClosedDoor ||
+                   type == ID.TileID.OpenDoor;
         }
 
         public void SetTile(int x, int y, ushort type, bool active = true, short frameX = 0, short frameY = 0)
@@ -115,9 +133,12 @@ namespace TerrariaMod.World
             if (!InBounds(x, y)) return;
             int idx = x * Height + y;
             if (active)
-                Flags[idx] |= 1;
+                Flags[idx] = (byte)((Flags[idx] & ~31) | 1);
             else
-                Flags[idx] = (byte)(Flags[idx] & ~1);
+            {
+                Flags[idx] = 0;
+                WireFlags[idx] &= 0x0F; // preserve wires when clearing a tile
+            }
             TileType[idx] = active ? type : (ushort)0;
             FrameX[idx] = frameX;
             FrameY[idx] = frameY;
@@ -132,6 +153,55 @@ namespace TerrariaMod.World
         // Bits: 0=Active, 1=HalfBrick, 2..4=Slope (0..4)
         public bool IsHalfBrick(int x, int y) => InBounds(x, y) && (Flags[x * Height + y] & 2) != 0;
         public byte GetSlope(int x, int y) => InBounds(x, y) ? (byte)((Flags[x * Height + y] >> 2) & 0x7) : (byte)0;
+
+        public void SetTileShape(int x, int y, bool halfBrick, byte slope)
+        {
+            if (!InBounds(x, y) || !IsActive(x, y)) return;
+            int idx = x * Height + y;
+            byte hb = halfBrick ? (byte)2 : (byte)0;
+            byte sl = (!halfBrick && slope > 0 && slope <= 4) ? (byte)(slope << 2) : (byte)0;
+            Flags[idx] = (byte)((Flags[idx] & 1) | hb | sl);
+            MarkTileAndNeighborsDirty(x, y);
+        }
+
+        // WireFlags bits: 0=Red, 1=Blue, 2=Green, 3=Yellow, 4=Actuator, 5=InActive
+        public bool HasWire(int x, int y, int wireColor)
+        {
+            if (!InBounds(x, y) || wireColor < 1 || wireColor > 4) return false;
+            return (WireFlags[x * Height + y] & (1 << (wireColor - 1))) != 0;
+        }
+
+        public void SetWire(int x, int y, int wireColor, bool enabled)
+        {
+            if (!InBounds(x, y) || wireColor < 1 || wireColor > 4) return;
+            int idx = x * Height + y;
+            byte mask = (byte)(1 << (wireColor - 1));
+            if (enabled) WireFlags[idx] |= mask;
+            else WireFlags[idx] &= (byte)~mask;
+            MarkTileAndNeighborsDirty(x, y);
+        }
+
+        public bool HasAnyWire(int x, int y) => InBounds(x, y) && (WireFlags[x * Height + y] & 0x0F) != 0;
+        public bool HasActuator(int x, int y) => InBounds(x, y) && (WireFlags[x * Height + y] & 16) != 0;
+        public bool IsInActive(int x, int y) => InBounds(x, y) && (WireFlags[x * Height + y] & 32) != 0;
+
+        public void SetActuator(int x, int y, bool enabled)
+        {
+            if (!InBounds(x, y)) return;
+            int idx = x * Height + y;
+            if (enabled) WireFlags[idx] |= 16;
+            else WireFlags[idx] &= unchecked((byte)~48); // remove actuator + inactive
+            MarkTileAndNeighborsDirty(x, y);
+        }
+
+        public void SetInActive(int x, int y, bool inactive)
+        {
+            if (!InBounds(x, y)) return;
+            int idx = x * Height + y;
+            if (inactive) WireFlags[idx] |= 32;
+            else WireFlags[idx] &= unchecked((byte)~32);
+            MarkTileAndNeighborsDirty(x, y);
+        }
 
         /// <summary>Cycles vanilla hammer shape: Full -> HalfBrick -> Slope 1..4 -> Full.</summary>
         public void CycleTileShape(int x, int y)

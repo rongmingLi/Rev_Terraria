@@ -170,6 +170,77 @@ namespace TerrariaMod.World
                 tris.Add(baseVert + 3);
             }
 
+            public void AddSlopeTriangle(
+                Texture2D tex,
+                float wx, float wy, float wz,
+                float px, float pyFromTop, int slope,
+                Color32 cBL, Color32 cTL, Color32 cTR, Color32 cBR)
+            {
+                var tris = GetTriList(tex);
+                int baseVert = _verts.Count;
+
+                const float eps = 0.15f;
+                float tw = tex.width;
+                float th = tex.height;
+                float u0 = Mathf.Clamp01((px + eps) / tw);
+                float u1 = Mathf.Clamp01((px + 16f - eps) / tw);
+                float vTop = Mathf.Clamp01(1f - (pyFromTop + eps) / th);
+                float vBot = Mathf.Clamp01(1f - (pyFromTop + 16f - eps) / th);
+
+                // All triangles use clockwise winding to match AddQuad front-face culling.
+                switch (slope)
+                {
+                    case 1: // Bottom-left solid ◣
+                        _verts.Add(new Vector3(wx, wy, wz));
+                        _verts.Add(new Vector3(wx, wy + 1f, wz));
+                        _verts.Add(new Vector3(wx + 1f, wy, wz));
+                        _uvs.Add(new Vector2(u0, vBot));
+                        _uvs.Add(new Vector2(u0, vTop));
+                        _uvs.Add(new Vector2(u1, vBot));
+                        _colors.Add(cBL);
+                        _colors.Add(cTL);
+                        _colors.Add(cBR);
+                        break;
+                    case 2: // Bottom-right solid ◢
+                        _verts.Add(new Vector3(wx, wy, wz));
+                        _verts.Add(new Vector3(wx + 1f, wy + 1f, wz));
+                        _verts.Add(new Vector3(wx + 1f, wy, wz));
+                        _uvs.Add(new Vector2(u0, vBot));
+                        _uvs.Add(new Vector2(u1, vTop));
+                        _uvs.Add(new Vector2(u1, vBot));
+                        _colors.Add(cBL);
+                        _colors.Add(cTR);
+                        _colors.Add(cBR);
+                        break;
+                    case 3: // Top-left solid ◤
+                        _verts.Add(new Vector3(wx, wy, wz));
+                        _verts.Add(new Vector3(wx, wy + 1f, wz));
+                        _verts.Add(new Vector3(wx + 1f, wy + 1f, wz));
+                        _uvs.Add(new Vector2(u0, vBot));
+                        _uvs.Add(new Vector2(u0, vTop));
+                        _uvs.Add(new Vector2(u1, vTop));
+                        _colors.Add(cBL);
+                        _colors.Add(cTL);
+                        _colors.Add(cTR);
+                        break;
+                    default: // 4: Top-right solid ◥
+                        _verts.Add(new Vector3(wx, wy + 1f, wz));
+                        _verts.Add(new Vector3(wx + 1f, wy + 1f, wz));
+                        _verts.Add(new Vector3(wx + 1f, wy, wz));
+                        _uvs.Add(new Vector2(u0, vTop));
+                        _uvs.Add(new Vector2(u1, vTop));
+                        _uvs.Add(new Vector2(u1, vBot));
+                        _colors.Add(cTL);
+                        _colors.Add(cTR);
+                        _colors.Add(cBR);
+                        break;
+                }
+
+                tris.Add(baseVert);
+                tris.Add(baseVert + 1);
+                tris.Add(baseVert + 2);
+            }
+
             public void AddSolidQuad(Texture2D tex, float wx, float wy, float ww, float wh, float wz, Color32 col)
             {
                 var tris = GetTriList(tex);
@@ -240,11 +311,15 @@ namespace TerrariaMod.World
             }
         }
 
+        private static readonly byte[] WireMaskCols = { 0, 2, 4, 2, 1, 0, 0, 2, 3, 3, 1, 0, 4, 3, 4, 1 };
+        private static readonly byte[] WireMaskRows = { 3, 2, 2, 1, 2, 0, 2, 0, 2, 1, 0, 1, 1, 0, 0, 1 };
+
         private ChunkLayer _backdropLayer;
         private ChunkLayer _wallLayer;
         private ChunkLayer _tileLayer;
         private ChunkLayer _liquidLayer;
         private ChunkLayer _canopyLayer;
+        private ChunkLayer _wireLayer;
         private bool _initialized;
 
         public int ChunkX { get; private set; }
@@ -260,6 +335,7 @@ namespace TerrariaMod.World
                 _liquidLayer = new ChunkLayer("Liquids", sortingOrder: -2, renderQueue: 2995);
                 _tileLayer = new ChunkLayer("Tiles", sortingOrder: 0, renderQueue: 3000);
                 _canopyLayer = new ChunkLayer("Canopy", sortingOrder: 2, renderQueue: 3010);
+                _wireLayer = new ChunkLayer("Wires", sortingOrder: 3, renderQueue: 3015);
                 _initialized = true;
             }
 
@@ -268,6 +344,7 @@ namespace TerrariaMod.World
             _tileLayer.EnsureInitialized(transform);
             _liquidLayer.EnsureInitialized(transform);
             _canopyLayer.EnsureInitialized(transform);
+            _wireLayer.EnsureInitialized(transform);
         }
 
         public void Assign(int cx, int cy)
@@ -290,6 +367,7 @@ namespace TerrariaMod.World
                 _tileLayer.Recycle();
                 _liquidLayer.Recycle();
                 _canopyLayer.Recycle();
+                _wireLayer.Recycle();
             }
             gameObject.SetActive(false);
         }
@@ -300,7 +378,8 @@ namespace TerrariaMod.World
             Func<int, Texture2D> getWallTex,
             Func<string, Texture2D> getSpecialTex,
             Func<Texture2D, int, Material> getMaterial,
-            WorldLighting lighting = null)
+            WorldLighting lighting = null,
+            bool showWires = false)
         {
             Initialize();
             IsDirty = false;
@@ -310,6 +389,7 @@ namespace TerrariaMod.World
             _tileLayer.ClearBuffers();
             _liquidLayer.ClearBuffers();
             _canopyLayer.ClearBuffers();
+            _wireLayer.ClearBuffers();
 
             int startX = ChunkX * WorldMap.ChunkSize;
             int endX = Mathf.Min(world.Width, startX + WorldMap.ChunkSize);
@@ -368,7 +448,7 @@ namespace TerrariaMod.World
                         Texture2D tex = getTileTex(tType);
                         if (tex != null)
                         {
-                            if (!world.IsImportantTile(tType) || tType == TileID.Platforms || tType == TileID.Torches)
+                            if (!world.IsImportantTile(tType) || tType == TileID.Platforms || tType == TileID.Torches || tType == TileID.MinecartTrack)
                                 TileFraming.FrameTile(world, x, y);
 
                             short fx = world.FrameX[idx];
@@ -435,8 +515,72 @@ namespace TerrariaMod.World
                             }
                             else
                             {
-                                _tileLayer.AddQuad(tex, x, -y - 1f, 1f, 1f, 0f, fx, fy, 16f, 16f, cBL, cTL, cTR, cBR);
+                                if (world.IsInActive(x, y))
+                                {
+                                    cBL = ScaleColor(cBL, 0.42f);
+                                    cTL = ScaleColor(cTL, 0.42f);
+                                    cTR = ScaleColor(cTR, 0.42f);
+                                    cBR = ScaleColor(cBR, 0.42f);
+                                }
+
+                                if (tType == TileID.MinecartTrack)
+                                {
+                                    _tileLayer.AddQuad(tex, x, -y - 1f, 1f, 1f, 0f, fx, fy, 16f, 16f, cBL, cTL, cTR, cBR);
+                                    bool hasL = MinecartSystem.FindNeighborTrackOffsetY(world, x, y, -1, false, false, out int dyL);
+                                    bool hasR = MinecartSystem.FindNeighborTrackOffsetY(world, x, y, +1, false, false, out int dyR);
+                                    if (y + 1 < world.Height)
+                                    {
+                                        // 1:1 vanilla DrawTile_MinecartTrack bottom-corner bridge wedges (frames 36 & 37)
+                                        if (hasL && dyL == 1)
+                                            _tileLayer.AddQuad(tex, x, -y - 2f, 1f, 1f, -0.002f, 0f, 108f, 16f, 16f, cBL, cTL, cTR, cBR);
+                                        if (hasR && dyR == 1)
+                                            _tileLayer.AddQuad(tex, x, -y - 2f, 1f, 1f, -0.002f, 18f, 108f, 16f, 16f, cBL, cTL, cTR, cBR);
+                                    }
+                                    byte endMode = world.GetSlope(x, y);
+                                    if (endMode != MinecartSystem.EndpointOpen && (!hasL || !hasR))
+                                    {
+                                        float bFx = endMode == MinecartSystem.EndpointBouncy ? 0f : 18f;
+                                        _tileLayer.AddQuad(tex, x, -y - 1f, 1f, 1f, -0.005f, bFx, 126f, 16f, 16f, cBL, cTL, cTR, cBR);
+                                    }
+                                }
+                                else
+                                {
+                                    bool isHalf = world.IsHalfBrick(x, y);
+                                    byte slope = world.GetSlope(x, y);
+                                    if (isHalf)
+                                        _tileLayer.AddQuad(tex, x, -y - 1f, 1f, 0.5f, 0f, fx, fy, 16f, 8f, cBL, cTL, cTR, cBR);
+                                    else if (slope >= 1 && slope <= 4)
+                                        _tileLayer.AddSlopeTriangle(tex, x, -y - 1f, 0f, fx, fy, slope, cBL, cTL, cTR, cBR);
+                                    else
+                                        _tileLayer.AddQuad(tex, x, -y - 1f, 1f, 1f, 0f, fx, fy, 16f, 16f, cBL, cTL, cTR, cBR);
+                                }
                             }
+                        }
+                    }
+
+                    if (showWires && getSpecialTex != null && (world.HasAnyWire(x, y) || world.HasActuator(x, y)))
+                    {
+                        Color32 wireCol = new Color32(255, 255, 255, 215);
+                        for (int c = 1; c <= 4; c++)
+                        {
+                            if (!world.HasWire(x, y, c)) continue;
+                            string wName = c == 1 ? "Wires" : $"Wires{c}";
+                            Texture2D wTex = getSpecialTex(wName);
+                            if (wTex == null) continue;
+                            int mask =
+                                (world.HasWire(x, y - 1, c) ? 1 : 0) |
+                                (world.HasWire(x + 1, y, c) ? 2 : 0) |
+                                (world.HasWire(x, y + 1, c) ? 4 : 0) |
+                                (world.HasWire(x - 1, y, c) ? 8 : 0);
+                            float uPx = WireMaskCols[mask] * 18f;
+                            float vPy = WireMaskRows[mask] * 18f;
+                            _wireLayer.AddQuad(wTex, x, -y - 1f, 1f, 1f, -0.04f - c * 0.002f, uPx, vPy, 16f, 16f, wireCol);
+                        }
+                        if (world.HasActuator(x, y))
+                        {
+                            Texture2D actTex = getSpecialTex("Actuator");
+                            if (actTex != null)
+                                _wireLayer.AddQuad(actTex, x, -y - 1f, 1f, 1f, -0.05f, 0f, 0f, actTex.width, actTex.height, wireCol);
                         }
                     }
 
@@ -464,8 +608,8 @@ namespace TerrariaMod.World
                         GetLiquidCornerColors(lType, lighting, x, y, out lBL, out lTL, out lTR, out lBR);
                         if (liqTex != null)
                         {
-                            float uW = lType == 0 ? 16f : liqTex.width;
-                            // Submerged tiles sample uniform body band (rows 10..14) so water/honey/lava looks seamless
+                            // Both Water (Liquid_0, 306x16) and Shimmer (Liquid_14, 306x72) use 18px-step 16px-wide cells
+                            float uW = (lType == 0 || lType == 3) ? 16f : liqTex.width;
                             float py = hasAbove ? 10f : (1f - fill) * 6f;
                             float ph = hasAbove ? 4f : (16f - py);
                             _liquidLayer.AddQuad(liqTex, wx, wy, ww, wh, 0.1f, 0f, py, uW, ph, lBL, lTL, lTR, lBR);
@@ -484,9 +628,13 @@ namespace TerrariaMod.World
             any |= _tileLayer.Commit(getMaterial);
             any |= _liquidLayer.Commit(getMaterial);
             any |= _canopyLayer.Commit(getMaterial);
+            any |= _wireLayer.Commit(getMaterial);
 
             gameObject.SetActive(any);
         }
+
+        private static Color32 ScaleColor(Color32 c, float s) =>
+            new Color32((byte)(c.r * s), (byte)(c.g * s), (byte)(c.b * s), c.a);
 
         public void UpdateWind(WindGrid windGrid, float time)
         {
@@ -537,13 +685,29 @@ namespace TerrariaMod.World
                 cTR = TintLiquid(cTR, 0.98f, 0.90f, 0.72f, 220);
                 cBR = TintLiquid(cBR, 0.98f, 0.90f, 0.72f, 220);
             }
+            else if (WorldLighting.IsBloodMoonActive)
+            {
+                cBL = TintLiquid(cBL, 0.95f, 0.22f, 0.26f, 195);
+                cTL = TintLiquid(cTL, 0.95f, 0.22f, 0.26f, 195);
+                cTR = TintLiquid(cTR, 0.95f, 0.22f, 0.26f, 195);
+                cBR = TintLiquid(cBR, 0.95f, 0.22f, 0.26f, 195);
+            }
             else
             {
-                cBL = TintLiquid(cBL, 0.85f, 0.92f, 1.0f, 175);
-                cTL = TintLiquid(cTL, 0.85f, 0.92f, 1.0f, 175);
-                cTR = TintLiquid(cTR, 0.85f, 0.92f, 1.0f, 175);
-                cBR = TintLiquid(cBR, 0.85f, 0.92f, 1.0f, 175);
+                cBL = TintLiquidWithFloor(cBL, 0.85f, 0.92f, 1.0f, 175, 10, 26, 56);
+                cTL = TintLiquidWithFloor(cTL, 0.85f, 0.92f, 1.0f, 175, 10, 26, 56);
+                cTR = TintLiquidWithFloor(cTR, 0.85f, 0.92f, 1.0f, 175, 10, 26, 56);
+                cBR = TintLiquidWithFloor(cBR, 0.85f, 0.92f, 1.0f, 175, 10, 26, 56);
             }
+        }
+
+        private static Color32 TintLiquidWithFloor(Color32 c, float r, float g, float b, byte a, byte minR, byte minG, byte minB)
+        {
+            return new Color32(
+                (byte)Mathf.Max(minR, c.r * r),
+                (byte)Mathf.Max(minG, c.g * g),
+                (byte)Mathf.Max(minB, c.b * b),
+                a);
         }
 
         private static Color32 DarknessMask(Color32 light)

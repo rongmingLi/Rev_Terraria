@@ -9,6 +9,8 @@ using TerrariaMod.World;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 namespace TerrariaMod.UI
@@ -42,10 +44,14 @@ namespace TerrariaMod.UI
         private int _swapSourceIndex = -1;
         private bool _swapSourceIsChest;
         private bool _swapSourceIsEquip;
+        private int _swapEquipColumn;
+        private int _hoveredBagSlotIndex = -1;
+        private bool _isDraggingSlot;
         private WorldChest _openChest;
 
-        private readonly Image[] _equipSlotBg = new Image[InventoryModel.EquipSlotCount];
-        private readonly Image[] _equipSlotIcon = new Image[InventoryModel.EquipSlotCount];
+        private const int EquipColumns = 3; // 0:Equip, 1:Vanity, 2:Dye
+        private readonly Image[] _equipSlotBg = new Image[EquipColumns * InventoryModel.EquipSlotCount];
+        private readonly Image[] _equipSlotIcon = new Image[EquipColumns * InventoryModel.EquipSlotCount];
         private Text _equipHeaderText;
 
         private readonly Image[] _chestSlotBg = new Image[WorldChest.MaxSlots];
@@ -53,11 +59,11 @@ namespace TerrariaMod.UI
         private readonly Text[] _chestSlotCount = new Text[WorldChest.MaxSlots];
         private Text _chestHeaderLabel;
 
-        private readonly Image[] _slotBg = new Image[InventoryModel.MainSlotCount];
-        private readonly Image[] _slotIcon = new Image[InventoryModel.MainSlotCount];
-        private readonly Text[] _slotCount = new Text[InventoryModel.MainSlotCount];
-        private readonly float[] _slotScales = new float[InventoryModel.MainSlotCount];
-        private readonly float[] _slotPulse = new float[InventoryModel.MainSlotCount];
+        private readonly Image[] _slotBg = new Image[InventoryModel.TotalSlotCount];
+        private readonly Image[] _slotIcon = new Image[InventoryModel.TotalSlotCount];
+        private readonly Text[] _slotCount = new Text[InventoryModel.TotalSlotCount];
+        private readonly float[] _slotScales = new float[InventoryModel.TotalSlotCount];
+        private readonly float[] _slotPulse = new float[InventoryModel.TotalSlotCount];
 
         private Image _trashSlotBg;
         private Image _trashSlotIcon;
@@ -102,6 +108,7 @@ namespace TerrariaMod.UI
         private Sprite _spInfoCompass;
         private Sprite _spInfoDepth;
         private RectTransform _buffBarRt;
+        private Text _toggleSpawnBtnText;
         private readonly GameObject[] _buffSlotGo = new GameObject[PlayerController2D.MaxBuffs];
         private readonly Image[] _buffSlotIcon = new Image[PlayerController2D.MaxBuffs];
         private readonly Text[] _buffSlotText = new Text[PlayerController2D.MaxBuffs];
@@ -143,6 +150,8 @@ namespace TerrariaMod.UI
         private Text _infoBiomeLabel;
         private Text _toastLabel;
         private float _toastTimer;
+        private Text _vanillaChatLabel;
+        private float _vanillaChatTimer;
 
         private WorldMinimap _minimap;
         private TerrariaResourceAndTooltipUI _resourceTooltip;
@@ -151,6 +160,9 @@ namespace TerrariaMod.UI
         private Image _bossBarFill;
         private Text _bossBarText;
         private bool _hadActiveBoss;
+        private GameObject _invasionBarPanel;
+        private Image _invasionBarFill;
+        private Text _invasionBarText;
 
         private GameObject _npcPanel;
         private Image _npcPortraitImg;
@@ -256,6 +268,7 @@ namespace TerrariaMod.UI
             HandleHotkeys();
             UpdateStatusText();
             UpdateBossBar();
+            UpdateInvasionBar();
             UpdateSlotAnimations(Time.deltaTime);
 
             if (_bagOpen && _recipeDb != null && _player != null && _world != null)
@@ -284,6 +297,12 @@ namespace TerrariaMod.UI
                 if (_toastTimer <= 0f && _toastLabel != null)
                     _toastLabel.gameObject.SetActive(false);
             }
+            if (_vanillaChatTimer > 0f)
+            {
+                _vanillaChatTimer -= Time.deltaTime;
+                if (_vanillaChatTimer <= 0f && _vanillaChatLabel != null)
+                    _vanillaChatLabel.gameObject.SetActive(false);
+            }
         }
 
         public void ShowToast(string message, float seconds = 2.5f)
@@ -294,38 +313,156 @@ namespace TerrariaMod.UI
             _toastTimer = seconds;
         }
 
+        public void ShowVanillaAnnouncement(string message, float seconds = 6.0f)
+        {
+            if (_vanillaChatLabel == null) return;
+            _vanillaChatLabel.text = message;
+            _vanillaChatLabel.gameObject.SetActive(true);
+            _vanillaChatTimer = seconds;
+        }
+
         private void HandleHotkeys()
         {
             if (_inventory == null) return;
 
-            for (int i = 0; i < 9; i++)
+            for (int i = 0; i < 10; i++)
             {
-                if (Input.GetKeyDown(KeyCode.Alpha1 + i))
+                if (TerrariaInput.GetHotbarDigitDown(i))
                     _inventory.SelectedIndex = i;
             }
-            if (Input.GetKeyDown(KeyCode.Alpha0))
-                _inventory.SelectedIndex = 9;
 
-            float scroll = Input.mouseScrollDelta.y;
-            if (Mathf.Abs(scroll) > 0.05f && !Input.GetKey(KeyCode.LeftControl))
+            float scroll = TerrariaInput.MouseScrollDeltaY;
+            if (Mathf.Abs(scroll) > 0.05f && !TerrariaInput.GetKey(Key.LeftCtrl))
             {
                 // Hold Shift + Scroll to cycle hotbar; normal scroll zooms camera in GameBootstrap
-                if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
+                if (TerrariaInput.AnyShiftHeld())
                     _inventory.SelectedIndex += scroll > 0 ? -1 : 1;
             }
 
-            if (Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.B) || Input.GetKeyDown(KeyCode.C) || Input.GetKeyDown(KeyCode.Escape))
+            if (TerrariaInput.GetKeyDown(Key.Tab) || TerrariaInput.GetKeyDown(Key.B) || TerrariaInput.GetKeyDown(Key.C) || TerrariaInput.GetKeyDown(Key.Escape))
             {
                 ToggleBag();
             }
-            if (Input.GetKeyDown(KeyCode.T))
+            if (TerrariaInput.GetKeyDown(Key.T))
             {
                 _bootstrap?.ToggleDayNight();
             }
-            if (Input.GetKeyDown(KeyCode.L))
+            if (TerrariaInput.GetKeyDown(Key.L))
             {
                 _bootstrap?.BuildTestWaterPoolNearPlayer();
             }
+            if (TerrariaInput.GetKeyDown(Key.F9))
+            {
+                _bootstrap?.ToggleEnemySpawn();
+                RefreshEnemySpawnButtonLabel();
+            }
+            if (TerrariaInput.GetKeyDown(Key.F10))
+            {
+                _bootstrap?.ClearAllEnemies();
+            }
+            if (TerrariaInput.GetKeyDown(Key.Q))
+            {
+                DropActiveOrHoveredItem();
+            }
+        }
+
+        public bool TryDropCarriedItemToWorld()
+        {
+            if (_swapSourceIndex < 0 || _inventory == null) return false;
+            var inter = _bootstrap != null ? _bootstrap.ActiveInteraction : null;
+            if (inter == null) return false;
+
+            if (_swapSourceIsChest && _openChest != null)
+            {
+                var cSlot = _openChest.Items[_swapSourceIndex];
+                if (!cSlot.IsEmpty)
+                {
+                    inter.DropItemFromHand(cSlot.itemId, cSlot.stack);
+                    _openChest.Items[_swapSourceIndex].Clear();
+                    _swapSourceIndex = -1;
+                    _swapSourceIsChest = false;
+                    _isDraggingSlot = false;
+                    RefreshChestSlots();
+                    RefreshSlots();
+                    return true;
+                }
+            }
+            else if (_swapSourceIsEquip)
+            {
+                var eqSlot = _inventory.GetEquipGridSlot(_swapEquipColumn, _swapSourceIndex);
+                if (!eqSlot.IsEmpty)
+                {
+                    inter.DropItemFromHand(eqSlot.itemId, eqSlot.stack);
+                    _inventory.SetEquipGridSlot(_swapEquipColumn, _swapSourceIndex, default);
+                    _swapSourceIndex = -1;
+                    _swapSourceIsEquip = false;
+                    _swapEquipColumn = 0;
+                    _isDraggingSlot = false;
+                    RefreshEquipSlots();
+                    RefreshSlots();
+                    return true;
+                }
+            }
+            else
+            {
+                var slot = _inventory.GetSlot(_swapSourceIndex);
+                if (!slot.IsEmpty)
+                {
+                    if (slot.favorited) { ShowToast("已收藏的物品无法丢弃", 1.2f); return true; }
+                    inter.DropItemFromHand(slot.itemId, slot.stack);
+                    _inventory.SetSlot(_swapSourceIndex, default);
+                    _swapSourceIndex = -1;
+                    _isDraggingSlot = false;
+                    RefreshSlots();
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private void DropActiveOrHoveredItem()
+        {
+            var inter = _bootstrap != null ? _bootstrap.ActiveInteraction : null;
+            if (_inventory == null || inter == null) return;
+
+            if (_swapSourceIndex >= 0 && _swapSourceIsEquip)
+            {
+                var eqSrc = _inventory.GetEquipGridSlot(_swapEquipColumn, _swapSourceIndex);
+                if (!eqSrc.IsEmpty)
+                {
+                    inter.DropItemFromHand(eqSrc.itemId, eqSrc.stack);
+                    _inventory.SetEquipGridSlot(_swapEquipColumn, _swapSourceIndex, default);
+                    _swapSourceIndex = -1;
+                    _swapSourceIsEquip = false;
+                    _swapEquipColumn = 0;
+                    _isDraggingSlot = false;
+                    RefreshEquipSlots();
+                    RefreshSlots();
+                    return;
+                }
+            }
+            else if (_swapSourceIndex >= 0 && !_swapSourceIsChest && !_swapSourceIsEquip)
+            {
+                var held = _inventory.GetSlot(_swapSourceIndex);
+                if (!held.IsEmpty)
+                {
+                    if (held.favorited) { ShowToast("已收藏的物品无法丢弃", 1.2f); return; }
+                    inter.DropItemFromHand(held.itemId, held.stack);
+                    _inventory.SetSlot(_swapSourceIndex, default);
+                    _swapSourceIndex = -1;
+                    _isDraggingSlot = false;
+                    RefreshSlots();
+                    return;
+                }
+            }
+
+            int targetIdx = (_bagOpen && _hoveredBagSlotIndex >= 0) ? _hoveredBagSlotIndex : _inventory.SelectedIndex;
+            var slot = _inventory.GetSlot(targetIdx);
+            if (slot.IsEmpty) return;
+            if (slot.favorited) { ShowToast("已收藏的物品无法丢弃", 1.2f); return; }
+            inter.DropItemFromHand(slot.itemId, slot.stack);
+            _inventory.SetSlot(targetIdx, default);
+            RefreshSlots();
         }
 
         private void ToggleBag()
@@ -336,11 +473,15 @@ namespace TerrariaMod.UI
                 _swapSourceIndex = -1;
                 _swapSourceIsChest = false;
                 _swapSourceIsEquip = false;
+                _swapEquipColumn = 0;
+                _isDraggingSlot = false;
+                _hoveredBagSlotIndex = -1;
+                _resourceTooltip?.HideTooltip();
                 CloseChest();
                 if (_optionsMenuPanel != null) _optionsMenuPanel.SetActive(false);
             }
             if (_bagPanel != null) _bagPanel.SetActive(_bagOpen);
-            if (_craftingPanel != null) _craftingPanel.SetActive(_bagOpen);
+            if (_craftingPanel != null) _craftingPanel.SetActive(_bagOpen && _openChest == null);
             if (_equipPanel != null) _equipPanel.SetActive(_bagOpen);
             if (_settingsBtnGo != null) _settingsBtnGo.SetActive(_bagOpen);
             SoundManager.PlayMenu(_bagOpen);
@@ -360,9 +501,11 @@ namespace TerrariaMod.UI
             _swapSourceIndex = -1;
             _swapSourceIsChest = false;
             _swapSourceIsEquip = false;
+            _swapEquipColumn = 0;
+            _isDraggingSlot = false;
             _bagOpen = true;
             if (_bagPanel != null) _bagPanel.SetActive(true);
-            if (_craftingPanel != null) _craftingPanel.SetActive(true);
+            if (_craftingPanel != null) _craftingPanel.SetActive(false);
             if (_equipPanel != null) _equipPanel.SetActive(true);
             if (_settingsBtnGo != null) _settingsBtnGo.SetActive(true);
             if (_chestPanel != null) _chestPanel.SetActive(true);
@@ -377,7 +520,10 @@ namespace TerrariaMod.UI
             _openChest = null;
             if (_swapSourceIsChest) _swapSourceIndex = -1;
             _swapSourceIsChest = false;
+            _isDraggingSlot = false;
+            _resourceTooltip?.HideTooltip();
             if (_chestPanel != null) _chestPanel.SetActive(false);
+            if (_craftingPanel != null) _craftingPanel.SetActive(_bagOpen);
             RefreshSlots();
         }
 
@@ -452,7 +598,7 @@ namespace TerrariaMod.UI
         private void UpdateSlotAnimations(float dt)
         {
             if (_inventory == null) return;
-            for (int i = 0; i < InventoryModel.MainSlotCount; i++)
+            for (int i = 0; i < InventoryModel.TotalSlotCount; i++)
             {
                 if (_slotBg[i] == null) continue;
                 float target = (i < InventoryModel.HotbarCount && i != _inventory.SelectedIndex && !_bagOpen) ? 0.86f : 1.0f;
@@ -470,8 +616,8 @@ namespace TerrariaMod.UI
         {
             if (_inventory == null) return;
 
-            bool altHeld = Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
-            bool shiftHeld = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            bool altHeld = TerrariaInput.AnyAltHeld();
+            bool shiftHeld = TerrariaInput.AnyShiftHeld();
 
             if (altHeld)
             {
@@ -538,6 +684,15 @@ namespace TerrariaMod.UI
 
             if (_swapSourceIndex < 0)
             {
+                if (_inventory.GetSlot(index).IsEmpty)
+                {
+                    if (index < InventoryModel.HotbarCount)
+                    {
+                        _inventory.SelectedIndex = index;
+                        TriggerSlotPulse(index);
+                    }
+                    return;
+                }
                 _swapSourceIndex = index;
                 _swapSourceIsChest = false;
                 _swapSourceIsEquip = false;
@@ -550,32 +705,43 @@ namespace TerrariaMod.UI
             }
             else if (_swapSourceIsEquip)
             {
-                if (!_inventory.TrySwapMainAndEquip(index, _swapSourceIndex))
-                    ShowToast("该物品无法放入对应装备槽", 1.4f);
+                if (!_inventory.CanSlotAccept(index, _inventory.GetEquipGridSlot(_swapEquipColumn, _swapSourceIndex).itemId) ||
+                    !_inventory.TrySwapMainAndEquip(index, _swapSourceIndex, _swapEquipColumn))
+                    ShowToast("该物品无法放入对应装备或专槽", 1.4f);
                 else
                     TriggerSlotPulse(index);
                 _swapSourceIndex = -1;
                 _swapSourceIsEquip = false;
+                _swapEquipColumn = 0;
                 RefreshSlots();
                 RefreshEquipSlots();
             }
             else if (_swapSourceIsChest && _openChest != null)
             {
                 var cSlot = _openChest.Items[_swapSourceIndex];
-                var bSlot = _inventory.GetSlot(index);
-                _openChest.Items[_swapSourceIndex] = bSlot;
-                _inventory.SetSlot(index, cSlot);
+                if (!_inventory.CanSlotAccept(index, cSlot.itemId))
+                {
+                    ShowToast("钱币/弹药专槽仅限放入对应物品", 1.4f);
+                }
+                else
+                {
+                    var bSlot = _inventory.GetSlot(index);
+                    _openChest.Items[_swapSourceIndex] = bSlot;
+                    _inventory.SetSlot(index, cSlot);
+                    TriggerSlotPulse(index);
+                }
                 _swapSourceIndex = -1;
                 _swapSourceIsChest = false;
-                TriggerSlotPulse(index);
                 RefreshSlots();
                 RefreshChestSlots();
             }
             else
             {
-                _inventory.SwapSlots(_swapSourceIndex, index);
+                if (!_inventory.TrySwapSlots(_swapSourceIndex, index))
+                    ShowToast("钱币/弹药专槽仅限放入对应物品", 1.4f);
+                else
+                    TriggerSlotPulse(index);
                 _swapSourceIndex = -1;
-                TriggerSlotPulse(index);
                 RefreshSlots();
             }
         }
@@ -619,7 +785,23 @@ namespace TerrariaMod.UI
         {
             if (_inventory == null) return;
             var trash = _inventory.TrashSlot;
-            if (_swapSourceIndex >= 0 && !_swapSourceIsChest && !_swapSourceIsEquip)
+            if (_swapSourceIndex >= 0 && _swapSourceIsEquip)
+            {
+                var eqSrc = _inventory.GetEquipGridSlot(_swapEquipColumn, _swapSourceIndex);
+                if (!eqSrc.IsEmpty)
+                {
+                    _inventory.SetEquipGridSlot(_swapEquipColumn, _swapSourceIndex, default);
+                    _inventory.SetTrashSlot(eqSrc);
+                    SoundManager.PlayMenu(false);
+                    RefreshEquipSlots();
+                    RefreshSlots();
+                }
+                _swapSourceIndex = -1;
+                _swapSourceIsEquip = false;
+                _swapEquipColumn = 0;
+                _isDraggingSlot = false;
+            }
+            else if (_swapSourceIndex >= 0 && !_swapSourceIsChest && !_swapSourceIsEquip)
             {
                 var src = _inventory.GetSlot(_swapSourceIndex);
                 if (src.favorited)
@@ -627,11 +809,27 @@ namespace TerrariaMod.UI
                     ShowToast("已收藏的物品无法丢入垃圾桶", 1.4f);
                     return;
                 }
-                _inventory.SetSlot(_swapSourceIndex, trash);
+                _inventory.SetSlot(_swapSourceIndex, default);
                 _inventory.SetTrashSlot(src);
                 _swapSourceIndex = -1;
+                _isDraggingSlot = false;
                 SoundManager.PlayMenu(false);
                 RefreshSlots();
+            }
+            else if (_swapSourceIndex >= 0 && _swapSourceIsChest && _openChest != null)
+            {
+                var cSrc = _openChest.Items[_swapSourceIndex];
+                if (!cSrc.IsEmpty)
+                {
+                    _openChest.Items[_swapSourceIndex].Clear();
+                    _inventory.SetTrashSlot(cSrc);
+                    SoundManager.PlayMenu(false);
+                    RefreshChestSlots();
+                    RefreshSlots();
+                }
+                _swapSourceIndex = -1;
+                _swapSourceIsChest = false;
+                _isDraggingSlot = false;
             }
             else if (!trash.IsEmpty)
             {
@@ -644,13 +842,14 @@ namespace TerrariaMod.UI
             }
         }
 
-        private void OnEquipSlotClicked(int equipIdx)
+        private void OnEquipSlotClicked(int equipIdx, int column = 0)
         {
             if (_inventory == null) return;
             if (_swapSourceIndex < 0)
             {
                 _swapSourceIndex = equipIdx;
                 _swapSourceIsEquip = true;
+                _swapEquipColumn = column;
                 _swapSourceIsChest = false;
                 RefreshSlots();
                 RefreshEquipSlots();
@@ -659,14 +858,16 @@ namespace TerrariaMod.UI
             {
                 _swapSourceIndex = -1;
                 _swapSourceIsEquip = false;
+                _swapEquipColumn = 0;
                 RefreshEquipSlots();
             }
             else if (!_swapSourceIsChest)
             {
-                if (!_inventory.TrySwapMainAndEquip(_swapSourceIndex, equipIdx))
-                    ShowToast("类型不匹配，无法穿戴到该装备槽", 1.4f);
+                if (!_inventory.TrySwapMainAndEquip(_swapSourceIndex, equipIdx, column))
+                    ShowToast("类型不匹配或不可重复穿戴同类饰品", 1.5f);
                 _swapSourceIndex = -1;
                 _swapSourceIsEquip = false;
+                _swapEquipColumn = 0;
                 RefreshSlots();
                 RefreshEquipSlots();
             }
@@ -675,25 +876,31 @@ namespace TerrariaMod.UI
         private void RefreshEquipSlots()
         {
             if (_inventory == null) return;
-            for (int i = 0; i < InventoryModel.EquipSlotCount; i++)
+            for (int col = 0; col < EquipColumns; col++)
             {
-                if (_equipSlotBg[i] == null) continue;
-                var slot = _inventory.GetEquipSlot(i);
-                if (_spBackEquip != null) _equipSlotBg[i].sprite = _spBackEquip;
-                _equipSlotBg[i].color = (_swapSourceIsEquip && _swapSourceIndex == i) ? SwapSelect : (_spBackEquip != null ? Color.white : SlateSlot);
-                if (slot.IsEmpty)
+                for (int i = 0; i < InventoryModel.EquipSlotCount; i++)
                 {
-                    Sprite wm = _spEquipWatermarks[Mathf.Min(i, 3)];
-                    _equipSlotIcon[i].sprite = wm;
-                    _equipSlotIcon[i].color = new Color(1f, 1f, 1f, 0.42f);
-                    _equipSlotIcon[i].enabled = wm != null;
-                }
-                else
-                {
-                    Sprite sp = _catalog != null ? _catalog.GetItemSprite(slot.itemId) : null;
-                    _equipSlotIcon[i].sprite = sp;
-                    _equipSlotIcon[i].color = Color.white;
-                    _equipSlotIcon[i].enabled = sp != null;
+                    int flat = col * InventoryModel.EquipSlotCount + i;
+                    if (_equipSlotBg[flat] == null) continue;
+                    var slot = _inventory.GetEquipGridSlot(col, i);
+                    if (_spBackEquip != null) _equipSlotBg[flat].sprite = _spBackEquip;
+                    bool isSel = _swapSourceIsEquip && _swapEquipColumn == col && _swapSourceIndex == i;
+                    Color baseCol = col == 0 ? Color.white : (col == 1 ? new Color(0.86f, 0.90f, 0.98f, 0.92f) : new Color(0.92f, 0.86f, 0.96f, 0.90f));
+                    _equipSlotBg[flat].color = isSel ? SwapSelect : (_spBackEquip != null ? baseCol : SlateSlot);
+                    if (slot.IsEmpty)
+                    {
+                        Sprite wm = col == 0 ? _spEquipWatermarks[Mathf.Min(i, 3)] : null;
+                        _equipSlotIcon[flat].sprite = wm;
+                        _equipSlotIcon[flat].color = new Color(1f, 1f, 1f, 0.42f);
+                        _equipSlotIcon[flat].enabled = wm != null;
+                    }
+                    else
+                    {
+                        Sprite sp = _catalog != null ? _catalog.GetItemSprite(slot.itemId) : null;
+                        _equipSlotIcon[flat].sprite = sp;
+                        _equipSlotIcon[flat].color = Color.white;
+                        _equipSlotIcon[flat].enabled = sp != null;
+                    }
                 }
             }
             if (_equipHeaderText != null)
@@ -708,7 +915,7 @@ namespace TerrariaMod.UI
         {
             if (_inventory == null) return;
 
-            for (int i = 0; i < InventoryModel.MainSlotCount; i++)
+            for (int i = 0; i < InventoryModel.TotalSlotCount; i++)
             {
                 if (_slotBg[i] == null) continue;
 
@@ -798,7 +1005,7 @@ namespace TerrariaMod.UI
             InventorySlot held = default;
             if (_swapSourceIndex >= 0)
             {
-                if (_swapSourceIsEquip) held = _inventory.GetEquipSlot(_swapSourceIndex);
+                if (_swapSourceIsEquip) held = _inventory.GetEquipGridSlot(_swapEquipColumn, _swapSourceIndex);
                 else if (_swapSourceIsChest && _openChest != null) held = _openChest.Items[_swapSourceIndex];
                 else held = _inventory.GetSlot(_swapSourceIndex);
             }
@@ -824,28 +1031,22 @@ namespace TerrariaMod.UI
                 if (dxFeet == 0)
                     _infoCoordLabel.text = "中心";
                 else if (dxFeet > 0)
-                    _infoCoordLabel.text = $"东{dxFeet}英尺";
+                    _infoCoordLabel.text = $"{dxFeet}英尺 东";
                 else
-                    _infoCoordLabel.text = $"西{-dxFeet}英尺";
+                    _infoCoordLabel.text = $"{-dxFeet}英尺 西";
             }
 
-            // Row 3: Depth Meter (1 tile = 2 ft from worldSurface; DepthLevel / Depth + Layer*)
+            // Row 3: Biome + Vanilla Depth Meter (地上 / 水平面 / 地下 + 群系)
             if (_infoBiomeLabel != null)
             {
                 int surfY = world != null ? (int)world.SurfaceLayer : ty;
-                int rockY = world != null ? (int)world.RockLayer : surfY + 120;
-                int hellY = world != null ? Mathf.Max(rockY + 80, world.Height - 200) : rockY + 200;
                 int dyFeet = (surfY - ty) * 2;
-                string layer;
-                if (ty < Mathf.Max(20, surfY / 3)) layer = "太空";
-                else if (ty <= surfY) layer = "地表";
-                else if (ty <= rockY) layer = "地下";
-                else if (ty < hellY) layer = "洞穴";
-                else layer = "地狱";
-
-                _infoBiomeLabel.text = dyFeet == 0
-                    ? $"水平面 · {layer}"
-                    : $"{Mathf.Abs(dyFeet)}英尺 · {layer}";
+                string loc = _bootstrap.ActiveMetrics != null ? _bootstrap.ActiveMetrics.FormatLocation() : "森林 · 地表";
+                bool bloodActive = WorldEventManager.Instance != null && WorldEventManager.Instance.IsBloodMoon && world != null && !world.DayTime;
+                string depthStr = dyFeet == 0
+                    ? "水平面"
+                    : (dyFeet > 0 ? $"{dyFeet}英尺 地面上" : $"{-dyFeet}英尺 地面下");
+                _infoBiomeLabel.text = bloodActive ? $"{depthStr} · {loc} · 血月" : $"{depthStr} · {loc}";
             }
 
             // Vanilla Buff / Debuff Bar (Main.DrawInterface_26_Buffs): 11 icons per row below Hotbar
@@ -931,7 +1132,7 @@ namespace TerrariaMod.UI
             {
                 var esGo = new GameObject("EventSystem");
                 esGo.AddComponent<EventSystem>();
-                esGo.AddComponent<StandaloneInputModule>();
+                esGo.AddComponent<InputSystemUIInputModule>();
             }
 
             // 1. Top-Left Hotbar (slots 0..9) + Selected Item Label centered above Hotbar (vanilla PC layout)
@@ -972,8 +1173,8 @@ namespace TerrariaMod.UI
                 bagToggleLbl.raycastTarget = false;
             }
 
-            // 2. Top-Left Expandable Bag Panel (slots 10..49 + Sort + Trash slot, borderless vanilla layout)
-            _bagPanel = CreatePanel("BagPanel", canvasGo.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(16f, -92f), new Vector2(544f, 276f), Color.clear);
+            // 2. Top-Left Expandable Bag Panel (slots 10..49 + Coins 50..53 + Ammo 54..57 + Sort + Trash slot)
+            _bagPanel = CreatePanel("BagPanel", canvasGo.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(16f, -92f), new Vector2(648f, 276f), Color.clear);
             for (int row = 0; row < 4; row++)
             {
                 for (int col = 0; col < 10; col++)
@@ -981,6 +1182,9 @@ namespace TerrariaMod.UI
                     int idx = 10 + row * 10 + col;
                     CreateSlotWidget(idx, _bagPanel.transform, new Vector2(8f + col * 52f, -8f - row * 52f), null);
                 }
+                // Coins (50..53) and Ammo (54..57) 2x4 column
+                CreateSlotWidget(InventoryModel.CoinSlotStart + row, _bagPanel.transform, new Vector2(536f, -8f - row * 52f), "币");
+                CreateSlotWidget(InventoryModel.AmmoSlotStart + row, _bagPanel.transform, new Vector2(588f, -8f - row * 52f), "弹");
             }
             CreateActionButton("SortBagBtn", _bagPanel.transform, new Vector2(8f, -220f), new Vector2(104f, 40f), "整理", () =>
             {
@@ -995,6 +1199,21 @@ namespace TerrariaMod.UI
             var trashBtn = trashGo.AddComponent<Button>();
             trashBtn.targetGraphic = _trashSlotBg;
             trashBtn.onClick.AddListener(OnTrashSlotClicked);
+            var trashTrig = trashGo.AddComponent<EventTrigger>();
+            var trashDrop = new EventTrigger.Entry { eventID = EventTriggerType.Drop };
+            trashDrop.callback.AddListener(_ => OnTrashSlotClicked());
+            var trashRight = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
+            trashRight.callback.AddListener(ev =>
+            {
+                if (ev is PointerEventData ped && ped.button == PointerEventData.InputButton.Right && _inventory != null && !_inventory.TrashSlot.IsEmpty)
+                {
+                    _inventory.SetTrashSlot(default);
+                    SoundManager.PlayMenu(false);
+                    RefreshSlots();
+                }
+            });
+            trashTrig.triggers.Add(trashDrop);
+            trashTrig.triggers.Add(trashRight);
 
             var tIconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
             tIconGo.transform.SetParent(trashGo.transform, false);
@@ -1169,9 +1388,18 @@ namespace TerrariaMod.UI
             // 3c. Vanilla DrawInterface_11_IngameOptionsMenu: Centered Settings Modal
             BuildIngameOptionsMenu(canvasGo.transform);
 
-            // 4. Toast Banner (top-center)
+            // 4. Toast Banner (top-center) & Vanilla-style Bottom-Left Status Announcement
             _toastLabel = CreateText("ToastText", canvasGo.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-200f, -16f), new Vector2(400f, 28f), 15, AmberSelect, TextAnchor.MiddleCenter);
+            _toastLabel.supportRichText = true;
             _toastLabel.gameObject.SetActive(false);
+
+            _vanillaChatLabel = CreateText("VanillaAnnouncementText", canvasGo.transform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(18f, 92f), new Vector2(540f, 30f), 16, new Color(0.20f, 1f, 0.51f, 1f), TextAnchor.MiddleLeft);
+            _vanillaChatLabel.supportRichText = true;
+            _vanillaChatLabel.fontStyle = FontStyle.Bold;
+            var chatShadow = _vanillaChatLabel.gameObject.AddComponent<Outline>();
+            chatShadow.effectColor = new Color(0f, 0f, 0f, 0.92f);
+            chatShadow.effectDistance = new Vector2(1.4f, -1.4f);
+            _vanillaChatLabel.gameObject.SetActive(false);
 
             // 5. Bottom Mobile Virtual Controls
             BuildTouchControls(canvasGo.transform);
@@ -1179,45 +1407,107 @@ namespace TerrariaMod.UI
             // 6. Town NPC Dialogue & Housing Check Panel
             BuildNpcPanel(canvasGo.transform);
 
-            // 7. Boss Health Bar (bottom-center)
+            // 7. Boss Health Bar & Invasion Progress Bar
             BuildBossBar(canvasGo.transform);
+            BuildInvasionBar(canvasGo.transform);
         }
 
         private void BuildIngameOptionsMenu(Transform canvasRoot)
         {
-            _optionsMenuPanel = CreatePanel("IngameOptionsMenu", canvasRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(328f, 276f), SlateDark);
-            var title = CreateText("MenuTitle", _optionsMenuPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(16f, -12f), new Vector2(296f, 26f), 16, AmberSelect, TextAnchor.MiddleCenter);
+            _optionsMenuPanel = CreatePanel("IngameOptionsMenu", canvasRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(336f, 452f), SlateDark);
+            var title = CreateText("MenuTitle", _optionsMenuPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(16f, -12f), new Vector2(304f, 26f), 16, AmberSelect, TextAnchor.MiddleCenter);
             title.text = "游戏设置 (Settings)";
             var tOutline = title.gameObject.AddComponent<Outline>();
             tOutline.effectColor = new Color(0f, 0f, 0f, 0.9f);
             tOutline.effectDistance = new Vector2(1.2f, -1.2f);
 
-            CreateActionButton("SaveBtn", _optionsMenuPanel.transform, new Vector2(20f, -52f), new Vector2(138f, 38f), "保存进度", () =>
+            CreateActionButton("SaveBtn", _optionsMenuPanel.transform, new Vector2(20f, -52f), new Vector2(142f, 38f), "保存进度", () =>
             {
                 _bootstrap?.SaveSession();
                 _optionsMenuPanel.SetActive(false);
             }, _spIconSave);
-            CreateActionButton("LoadBtn", _optionsMenuPanel.transform, new Vector2(170f, -52f), new Vector2(138f, 38f), "重新读取", () =>
+            CreateActionButton("LoadBtn", _optionsMenuPanel.transform, new Vector2(174f, -52f), new Vector2(142f, 38f), "重新读取", () =>
             {
                 _bootstrap?.ReloadSession();
                 _optionsMenuPanel.SetActive(false);
             }, _spIconReload);
-            CreateActionButton("ResetBtn", _optionsMenuPanel.transform, new Vector2(20f, -98f), new Vector2(138f, 38f), "重置世界", () =>
+            CreateActionButton("ResetBtn", _optionsMenuPanel.transform, new Vector2(20f, -98f), new Vector2(142f, 38f), "重置教程", () =>
             {
                 _bootstrap?.ResetToTutorial();
                 _optionsMenuPanel.SetActive(false);
             }, _spIconReset);
-            CreateActionButton("TouchBtn", _optionsMenuPanel.transform, new Vector2(170f, -98f), new Vector2(138f, 38f), "虚拟触控", ToggleTouchControls, _spIconTouch);
-            CreateActionButton("TimeBtn", _optionsMenuPanel.transform, new Vector2(20f, -144f), new Vector2(138f, 38f), "切换昼夜", () => _bootstrap?.ToggleDayNight(), _spIconTime);
-            CreateActionButton("PoolBtn", _optionsMenuPanel.transform, new Vector2(170f, -144f), new Vector2(138f, 38f), "生成水池", () => _bootstrap?.BuildTestWaterPoolNearPlayer(), _spIconPool);
+            CreateActionButton("TouchBtn", _optionsMenuPanel.transform, new Vector2(174f, -98f), new Vector2(142f, 38f), "虚拟触控", ToggleTouchControls, _spIconTouch);
+            CreateActionButton("TimeBtn", _optionsMenuPanel.transform, new Vector2(20f, -144f), new Vector2(142f, 38f), "切换昼夜", () => _bootstrap?.ToggleDayNight(), _spIconTime);
+            CreateActionButton("PoolBtn", _optionsMenuPanel.transform, new Vector2(174f, -144f), new Vector2(142f, 38f), "生成测试区", () =>
+            {
+                _bootstrap?.BuildTestWaterPoolNearPlayer();
+                _optionsMenuPanel.SetActive(false);
+            }, _spIconPool);
 
-            CreateActionButton("CloseMenuBtn", _optionsMenuPanel.transform, new Vector2(84f, -216f), new Vector2(160f, 38f), "关闭设置菜单", () =>
+            CreateActionButton("NewCompactBtn", _optionsMenuPanel.transform, new Vector2(20f, -196f), new Vector2(142f, 40f), "新建 1600×600", () =>
+            {
+                var cfg = WorldGenConfig.DefaultCompact;
+                cfg.SeedText = UnityEngine.Random.Range(10000, 999999).ToString();
+                cfg.Size = WorldSizePreset.Compact1600;
+                _bootstrap?.GenerateNewWorld(cfg);
+                _optionsMenuPanel.SetActive(false);
+            }, _spIconReset);
+            CreateActionButton("NewSmallBtn", _optionsMenuPanel.transform, new Vector2(174f, -196f), new Vector2(142f, 40f), "新建 4200×1200", () =>
+            {
+                var cfg = WorldGenConfig.DefaultCompact;
+                cfg.WorldName = "Terraria Small";
+                cfg.SeedText = UnityEngine.Random.Range(10000, 999999).ToString();
+                cfg.Size = WorldSizePreset.Small4200;
+                _bootstrap?.GenerateNewWorld(cfg);
+                _optionsMenuPanel.SetActive(false);
+            }, _spIconReset);
+
+            CreateActionButton("TestKitBtn", _optionsMenuPanel.transform, new Vector2(20f, -248f), new Vector2(142f, 38f), "发测试道具", () =>
+            {
+                _bootstrap?.GrantPhase6TestKitToPlayer();
+                _optionsMenuPanel.SetActive(false);
+            }, _spIconInventory);
+            CreateActionButton("ClearEnemiesBtn", _optionsMenuPanel.transform, new Vector2(174f, -248f), new Vector2(142f, 38f), "清怪 (F10)", () =>
+            {
+                _bootstrap?.ClearAllEnemies();
+                SoundManager.PlayMenu(true);
+            });
+            CreateActionButton("ToggleSpawnBtn", _optionsMenuPanel.transform, new Vector2(20f, -296f), new Vector2(142f, 38f), "刷怪：开 (F9)", () =>
+            {
+                _bootstrap?.ToggleEnemySpawn();
+                RefreshEnemySpawnButtonLabel();
+                SoundManager.PlayMenu(true);
+            });
+            _toggleSpawnBtnText = _optionsMenuPanel.transform.Find("ToggleSpawnBtn")?.GetComponentInChildren<Text>();
+            CreateActionButton("BackTutBtn", _optionsMenuPanel.transform, new Vector2(174f, -296f), new Vector2(142f, 38f), "切回教程档", () =>
+            {
+                _bootstrap?.SwitchToSavedTutorial();
+                _optionsMenuPanel.SetActive(false);
+            }, _spIconReload);
+            CreateActionButton("FullMapPreviewBtn", _optionsMenuPanel.transform, new Vector2(20f, -344f), new Vector2(142f, 38f), "全图地形预览(N)", () =>
+            {
+                _minimap?.OpenFullMapWithPreview();
+                _optionsMenuPanel.SetActive(false);
+            });
+            CreateActionButton("MinecartTestBtn", _optionsMenuPanel.transform, new Vector2(174f, -344f), new Vector2(142f, 38f), "矿车测试图", () =>
+            {
+                _bootstrap?.SwitchToMinecartTestWorld();
+                _optionsMenuPanel.SetActive(false);
+            });
+            CreateActionButton("CloseMenuBtn", _optionsMenuPanel.transform, new Vector2(20f, -392f), new Vector2(296f, 38f), "关闭设置菜单", () =>
             {
                 _optionsMenuPanel.SetActive(false);
                 SoundManager.PlayMenu(false);
             });
 
             _optionsMenuPanel.SetActive(false);
+        }
+
+        private void RefreshEnemySpawnButtonLabel()
+        {
+            if (_toggleSpawnBtnText == null) return;
+            bool on = _bootstrap == null || _bootstrap.IsEnemySpawnEnabled;
+            _toggleSpawnBtnText.text = on ? "刷怪：开 (F9)" : "刷怪：关 (F9)";
         }
 
         private void BuildBossBar(Transform canvasRoot)
@@ -1257,23 +1547,78 @@ namespace TerrariaMod.UI
                     var rt = _bossBarFill.rectTransform;
                     rt.anchorMax = new Vector2(ratio, 1f);
                 }
-                if (_bossBarText != null) _bossBarText.text = $"{boss.DisplayName}  {boss.Hp} / {boss.MaxHp}";
+                if (_bossBarText != null) _bossBarText.text = $"{boss.DisplayName}  {boss.Hp} / {boss.MaxHp}（击杀或天亮/远离结束）";
             }
             else
             {
                 if (_hadActiveBoss)
                 {
                     _hadActiveBoss = false;
-                    ShowToast("克苏鲁之眼已被击败！", 3f);
+                    string bName = !string.IsNullOrEmpty(EnemyEntity.LastEndedBossName) ? EnemyEntity.LastEndedBossName : "Boss";
+                    ShowToast(EnemyEntity.LastEndedBossDefeated ? $"{bName} 已被击败！" : $"{bName} 已逃走……（天亮或远离）", 3f);
                 }
                 if (_bossBarPanel.activeSelf)
                     _bossBarPanel.SetActive(false);
             }
         }
 
+        private void BuildInvasionBar(Transform canvasRoot)
+        {
+            // Place top-center below Toast banner so it never blocks Settings button or Equip/Vanity/Dye columns
+            _invasionBarPanel = CreatePanel("InvasionBarPanel", canvasRoot, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -52f), new Vector2(290f, 34f), SlateDark);
+            var fillGo = new GameObject("InvasionFill", typeof(RectTransform), typeof(Image));
+            fillGo.transform.SetParent(_invasionBarPanel.transform, false);
+            var fillRt = fillGo.GetComponent<RectTransform>();
+            fillRt.anchorMin = Vector2.zero;
+            fillRt.anchorMax = Vector2.one;
+            fillRt.offsetMin = new Vector2(4f, 4f);
+            fillRt.offsetMax = new Vector2(-4f, -4f);
+            _invasionBarFill = fillGo.GetComponent<Image>();
+            _invasionBarFill.color = new Color(0.24f, 0.56f, 0.88f, 0.92f);
+
+            _invasionBarText = CreateText("InvasionText", _invasionBarPanel.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, 12, TextPrimary, TextAnchor.MiddleCenter);
+            _invasionBarText.GetComponent<RectTransform>().offsetMin = Vector2.zero;
+            _invasionBarText.GetComponent<RectTransform>().offsetMax = Vector2.zero;
+            _invasionBarPanel.SetActive(false);
+        }
+
+        private void UpdateInvasionBar()
+        {
+            if (_invasionBarPanel == null) return;
+            var ev = WorldEventManager.Instance;
+            if (ev != null && ev.IsGoblinArmy)
+            {
+                _invasionBarPanel.SetActive(true);
+                if (_invasionBarFill != null)
+                {
+                    _invasionBarFill.color = new Color(0.28f, 0.62f, 0.36f, 0.92f);
+                    _invasionBarFill.rectTransform.anchorMax = new Vector2(ev.InvasionProgress, 1f);
+                }
+                if (_invasionBarText != null)
+                    _invasionBarText.text = $"哥布林军队 {Mathf.RoundToInt(ev.InvasionProgress * 100f)}%（{ev.InvasionKills}/{ev.InvasionSize}）";
+            }
+            else if (ev != null && ev.IsSlimeRain)
+            {
+                _invasionBarPanel.SetActive(true);
+                float ratio = Mathf.Clamp01(ev.SlimeRainKills / (float)WorldEventManager.SlimeRainBossThreshold);
+                if (_invasionBarFill != null)
+                {
+                    _invasionBarFill.color = new Color(0.24f, 0.56f, 0.92f, 0.92f);
+                    _invasionBarFill.rectTransform.anchorMax = new Vector2(ratio, 1f);
+                }
+                if (_invasionBarText != null)
+                    _invasionBarText.text = $"史莱姆雨 {ev.SlimeRainKills}/{WorldEventManager.SlimeRainBossThreshold}";
+            }
+            else if (_invasionBarPanel.activeSelf)
+            {
+                _invasionBarPanel.SetActive(false);
+            }
+        }
+
         private void BuildEquipPanel(Transform canvasRoot)
         {
-            _equipPanel = CreatePanel("EquipPanel", canvasRoot, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-56f, -298f), new Vector2(116f, 248f), Color.clear);
+            // Vanilla vertical 3-column layout: [Dye | Vanity | Equip] x 8 rows on right edge
+            _equipPanel = CreatePanel("EquipPanel", canvasRoot, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-56f, -298f), new Vector2(148f, 384f), Color.clear);
             _equipPanelRt = _equipPanel.GetComponent<RectTransform>();
             if (_spIconShield != null)
             {
@@ -1290,40 +1635,59 @@ namespace TerrariaMod.UI
                 shImg.preserveAspect = true;
                 shImg.raycastTarget = false;
             }
-            _equipHeaderText = CreateText("EquipHeader", _equipPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(34f, -5f), new Vector2(60f, 20f), 13, TextPrimary, TextAnchor.MiddleLeft);
+            _equipHeaderText = CreateText("EquipHeader", _equipPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(34f, -5f), new Vector2(106f, 20f), 13, TextPrimary, TextAnchor.MiddleLeft);
             _equipHeaderText.text = "0";
 
-            for (int i = 0; i < InventoryModel.EquipSlotCount; i++)
+            for (int row = 0; row < InventoryModel.EquipSlotCount; row++)
             {
-                int col = i % 2;
-                int row = i / 2;
-                int eqIdx = i;
-                var slotGo = CreatePanel($"EquipSlot_{i}", _equipPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(8f + col * 52f, -32f - row * 52f), new Vector2(48f, 48f), SlateSlot);
-                _equipSlotBg[i] = slotGo.GetComponent<Image>();
-                if (_spBackEquip != null) { _equipSlotBg[i].sprite = _spBackEquip; _equipSlotBg[i].type = Image.Type.Simple; _equipSlotBg[i].color = Color.white; }
-
-                var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
-                iconGo.transform.SetParent(slotGo.transform, false);
-                var iconRt = iconGo.GetComponent<RectTransform>();
-                iconRt.anchorMin = new Vector2(0.15f, 0.15f);
-                iconRt.anchorMax = new Vector2(0.85f, 0.85f);
-                iconRt.offsetMin = Vector2.zero;
-                iconRt.offsetMax = Vector2.zero;
-                var iconImg = iconGo.GetComponent<Image>();
-                iconImg.preserveAspect = true;
-                iconImg.raycastTarget = false;
-                iconImg.enabled = false;
-                _equipSlotIcon[i] = iconImg;
-
-                var btn = slotGo.AddComponent<Button>();
-                btn.targetGraphic = _equipSlotBg[i];
-                btn.onClick.AddListener(() => OnEquipSlotClicked(eqIdx));
-
-                BindTooltipEvents(slotGo, () =>
+                for (int col = 0; col < EquipColumns; col++)
                 {
-                    var slot = _inventory != null ? _inventory.GetEquipSlot(eqIdx) : default(InventorySlot);
-                    return slot.IsEmpty ? null : (_inventory.GetItemDef(slot.itemId), slot.stack, false, slot.prefix);
-                });
+                    int flat = col * InventoryModel.EquipSlotCount + row;
+                    int eqIdx = row;
+                    int eqCol = col;
+                    float xPos = 8f + (EquipColumns - 1 - col) * 44f; // Dye (col 2) left, Vanity (col 1) mid, Equip (col 0) right
+                    float yPos = -32f - row * 44f;
+                    var slotGo = CreatePanel($"EquipSlot_{col}_{row}", _equipPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(xPos, yPos), new Vector2(40f, 40f), SlateSlot);
+                    _equipSlotBg[flat] = slotGo.GetComponent<Image>();
+                    if (_spBackEquip != null) { _equipSlotBg[flat].sprite = _spBackEquip; _equipSlotBg[flat].type = Image.Type.Simple; _equipSlotBg[flat].color = Color.white; }
+
+                    var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+                    iconGo.transform.SetParent(slotGo.transform, false);
+                    var iconRt = iconGo.GetComponent<RectTransform>();
+                    iconRt.anchorMin = new Vector2(0.15f, 0.15f);
+                    iconRt.anchorMax = new Vector2(0.85f, 0.85f);
+                    iconRt.offsetMin = Vector2.zero;
+                    iconRt.offsetMax = Vector2.zero;
+                    var iconImg = iconGo.GetComponent<Image>();
+                    iconImg.preserveAspect = true;
+                    iconImg.raycastTarget = false;
+                    iconImg.enabled = false;
+                    _equipSlotIcon[flat] = iconImg;
+
+                    var btn = slotGo.AddComponent<Button>();
+                    btn.targetGraphic = _equipSlotBg[flat];
+                    btn.onClick.AddListener(() => OnEquipSlotClicked(eqIdx, eqCol));
+
+                    var eqTrig = slotGo.GetComponent<EventTrigger>() ?? slotGo.AddComponent<EventTrigger>();
+                    var eqRight = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
+                    eqRight.callback.AddListener(ev =>
+                    {
+                        if (ev is PointerEventData ped && ped.button == PointerEventData.InputButton.Right &&
+                            _inventory != null && _inventory.TryUnequipToMainSlot(eqIdx, eqCol))
+                        {
+                            SoundManager.PlayMenu(false);
+                            RefreshSlots();
+                            RefreshEquipSlots();
+                        }
+                    });
+                    eqTrig.triggers.Add(eqRight);
+
+                    BindTooltipEvents(slotGo, () =>
+                    {
+                        var slot = _inventory != null ? _inventory.GetEquipGridSlot(eqCol, eqIdx) : default(InventorySlot);
+                        return slot.IsEmpty ? null : (_inventory.GetItemDef(slot.itemId), slot.stack, false, slot.prefix);
+                    });
+                }
             }
             _equipPanel.SetActive(false);
         }
@@ -1888,11 +2252,12 @@ namespace TerrariaMod.UI
 
         private void BuildChestPanel(Transform canvasRoot)
         {
-            _chestPanel = CreatePanel("ChestPanel", canvasRoot, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(568f, -104f), new Vector2(544f, 260f), SlateDark);
+            // Place Chest UI cleanly below BagPanel (x=16, y=-376) so it never overlaps right-side Equip/Vanity/Dye columns
+            _chestPanel = CreatePanel("ChestPanel", canvasRoot, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(16f, -376f), new Vector2(544f, 296f), SlateDark);
             _chestHeaderLabel = CreateText("ChestHeader", _chestPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(8f, -8f), new Vector2(200f, 24f), 13, AmberSelect, TextAnchor.MiddleLeft);
             _chestHeaderLabel.text = "宝箱 (40格)";
 
-            CreateActionButton("LootAllBtn", _chestPanel.transform, new Vector2(256f, -6f), new Vector2(96f, 30f), "全部拿取", () =>
+            CreateActionButton("LootAllBtn", _chestPanel.transform, new Vector2(8f, -254f), new Vector2(96f, 32f), "全部拿取", () =>
             {
                 if (_openChest != null && _inventory != null)
                 {
@@ -1901,7 +2266,16 @@ namespace TerrariaMod.UI
                     RefreshChestSlots();
                 }
             }, _spIconLootAll);
-            CreateActionButton("QuickStackBtn", _chestPanel.transform, new Vector2(358f, -6f), new Vector2(96f, 30f), "快速堆叠", () =>
+            CreateActionButton("DepositAllBtn", _chestPanel.transform, new Vector2(110f, -254f), new Vector2(96f, 32f), "全部存入", () =>
+            {
+                if (_openChest != null && _inventory != null)
+                {
+                    _openChest.DepositAllFrom(_inventory, _itemDb);
+                    RefreshSlots();
+                    RefreshChestSlots();
+                }
+            }, _spIconDepositAll);
+            CreateActionButton("QuickStackBtn", _chestPanel.transform, new Vector2(212f, -254f), new Vector2(96f, 32f), "快速堆叠", () =>
             {
                 if (_openChest != null && _inventory != null)
                 {
@@ -1910,6 +2284,23 @@ namespace TerrariaMod.UI
                     RefreshChestSlots();
                 }
             }, _spIconQuickStack);
+            CreateActionButton("RestockBtn", _chestPanel.transform, new Vector2(314f, -254f), new Vector2(88f, 32f), "补货", () =>
+            {
+                if (_openChest != null && _inventory != null)
+                {
+                    _openChest.RestockTo(_inventory, _itemDb);
+                    RefreshSlots();
+                    RefreshChestSlots();
+                }
+            });
+            CreateActionButton("SortChestBtn", _chestPanel.transform, new Vector2(408f, -254f), new Vector2(72f, 32f), "整理", () =>
+            {
+                if (_openChest != null)
+                {
+                    _openChest.Sort(_itemDb);
+                    RefreshChestSlots();
+                }
+            }, _spIconSortChest);
             CreateActionButton("CloseChestBtn", _chestPanel.transform, new Vector2(460f, -6f), new Vector2(76f, 30f), "关闭", CloseChest);
 
             for (int row = 0; row < 4; row++)
@@ -1953,6 +2344,22 @@ namespace TerrariaMod.UI
                         var cSlot = _openChest.Items[captured];
                         return cSlot.IsEmpty ? null : (_inventory?.GetItemDef(cSlot.itemId), cSlot.stack, false, cSlot.prefix);
                     });
+
+                    BindSlotDragDrop(slotGo,
+                        onBeginDrag: () =>
+                        {
+                            if (_openChest == null || _openChest.Items[captured].IsEmpty || _swapSourceIndex >= 0) return;
+                            _swapSourceIndex = captured;
+                            _swapSourceIsChest = true;
+                            _swapSourceIsEquip = false;
+                            _isDraggingSlot = true;
+                            RefreshChestSlots();
+                        },
+                        onDrop: () =>
+                        {
+                            if (_swapSourceIndex >= 0) OnChestSlotClicked(captured);
+                            _isDraggingSlot = false;
+                        });
                 }
             }
 
@@ -1965,6 +2372,7 @@ namespace TerrariaMod.UI
 
             if (_swapSourceIndex < 0)
             {
+                if (_openChest.Items[index].IsEmpty) return;
                 _swapSourceIndex = index;
                 _swapSourceIsChest = true;
                 RefreshSlots();
@@ -1974,8 +2382,15 @@ namespace TerrariaMod.UI
             {
                 var bSlot = _inventory.GetSlot(_swapSourceIndex);
                 var cSlot = _openChest.Items[index];
-                _openChest.Items[index] = bSlot;
-                _inventory.SetSlot(_swapSourceIndex, cSlot);
+                if (!_inventory.CanSlotAccept(_swapSourceIndex, cSlot.itemId))
+                {
+                    ShowToast("钱币/弹药专槽仅限放入对应物品", 1.4f);
+                }
+                else
+                {
+                    _openChest.Items[index] = bSlot;
+                    _inventory.SetSlot(_swapSourceIndex, cSlot);
+                }
                 _swapSourceIndex = -1;
                 _swapSourceIsChest = false;
                 RefreshSlots();
@@ -2290,6 +2705,62 @@ namespace TerrariaMod.UI
                 var slot = _inventory != null ? _inventory.GetSlot(captured) : default(InventorySlot);
                 return slot.IsEmpty ? null : (_inventory.GetItemDef(slot.itemId), slot.stack, slot.favorited, slot.prefix);
             }, () => OnSlotRightClicked(captured));
+
+            BindSlotDragDrop(slotGo,
+                bagSlotIdx: captured,
+                onBeginDrag: () =>
+                {
+                    if (_inventory == null || _inventory.GetSlot(captured).IsEmpty || _swapSourceIndex >= 0) return;
+                    _swapSourceIndex = captured;
+                    _swapSourceIsChest = false;
+                    _swapSourceIsEquip = false;
+                    _isDraggingSlot = true;
+                    RefreshSlots();
+                },
+                onDrop: () =>
+                {
+                    if (_swapSourceIndex >= 0 && !(_swapSourceIndex == captured && !_swapSourceIsChest && !_swapSourceIsEquip))
+                        OnSlotClicked(captured);
+                    _isDraggingSlot = false;
+                });
+        }
+
+        private void BindSlotDragDrop(GameObject targetGo, Action onBeginDrag, Action onDrop, int bagSlotIdx = -1)
+        {
+            var trig = targetGo.GetComponent<EventTrigger>() ?? targetGo.AddComponent<EventTrigger>();
+            if (bagSlotIdx >= 0)
+            {
+                var hEnter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+                hEnter.callback.AddListener(_ => _hoveredBagSlotIndex = bagSlotIdx);
+                var hExit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
+                hExit.callback.AddListener(_ => { if (_hoveredBagSlotIndex == bagSlotIdx) _hoveredBagSlotIndex = -1; });
+                trig.triggers.Add(hEnter);
+                trig.triggers.Add(hExit);
+            }
+
+            if (onBeginDrag != null)
+            {
+                var bDrag = new EventTrigger.Entry { eventID = EventTriggerType.BeginDrag };
+                bDrag.callback.AddListener(_ => onBeginDrag());
+                trig.triggers.Add(bDrag);
+            }
+
+            if (onDrop != null)
+            {
+                var dDrop = new EventTrigger.Entry { eventID = EventTriggerType.Drop };
+                dDrop.callback.AddListener(_ => onDrop());
+                trig.triggers.Add(dDrop);
+            }
+
+            var eDrag = new EventTrigger.Entry { eventID = EventTriggerType.EndDrag };
+            eDrag.callback.AddListener(ev =>
+            {
+                if (!_isDraggingSlot) return;
+                _isDraggingSlot = false;
+                if (ev is PointerEventData ped && ped.pointerCurrentRaycast.gameObject == null)
+                    DropActiveOrHoveredItem();
+            });
+            trig.triggers.Add(eDrag);
         }
 
         private void BindTooltipEvents(GameObject targetGo, Func<(ItemDefinition def, int stack, bool favorited)?> getter, Action onRightClick = null)

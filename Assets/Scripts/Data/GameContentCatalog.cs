@@ -47,6 +47,7 @@ namespace TerrariaMod.Data
         public TextAsset armorSetsJson;
         public TextAsset shopsJson;
         public TextAsset tileObjectsJson;
+        public TextAsset shimmerTransformsJson;
         public TextAsset tutorialWorldBytes;
         public TextAsset tutorialPlayerBytes;
 

@@ -6,6 +6,7 @@ using TerrariaMod.ID;
 using TerrariaMod.World;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 namespace TerrariaMod.Player
 {
@@ -51,6 +52,7 @@ namespace TerrariaMod.Player
         private Sprite[,] _crackSprites;
         private Transform _crackRoot;
         private float _useCooldown;
+        private float _lastPylonTeleportTime = -10f;
         private bool _isPrimaryPressed;
         private bool _wasFocused;
 
@@ -61,6 +63,17 @@ namespace TerrariaMod.Player
 
         public event System.Action<WorldChest> ChestOpened;
         public event System.Action<TownNpcEntity> TownNpcInteracted;
+        public event System.Action<string> ActionToast;
+        public System.Func<bool> TryDropCarriedItemOverride { get; set; }
+
+        public void DropItemFromHand(int itemId, int stack)
+        {
+            if (_player == null || _worldCtrl == null || itemId <= 0 || stack <= 0) return;
+            float dir = _player.Facing >= 0 ? 1f : -1f;
+            Vector2 origin = _player.Center + new Vector2(dir * 0.6f, 0.25f);
+            _worldCtrl.ThrowDrop(itemId, stack, origin, new Vector2(dir * 6.8f, 4.2f), 1.0f);
+            SoundManager.PlayGrab();
+        }
 
         public void SetSmartCursor(bool enabled) => SmartCursorEnabled = enabled;
         public void ToggleSmartCursor() => SmartCursorEnabled = !SmartCursorEnabled;
@@ -111,52 +124,66 @@ namespace TerrariaMod.Player
             bool justGainedFocus = focused && !_wasFocused;
             _wasFocused = focused;
 
-            Vector3 screen = Input.mousePosition;
+            Vector3 screen = TerrariaInput.MousePosition;
             bool pointerValid = focused && IsPointerInGameView(screen);
             bool overUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
-            if (!pointerValid || !Input.GetMouseButton(0))
+            if (!pointerValid || !TerrariaInput.GetMouseButton(0))
             {
                 _isPrimaryPressed = false;
             }
-            else if (!justGainedFocus && Input.GetMouseButtonDown(0) && !overUI)
+            else if (!justGainedFocus && TerrariaInput.GetMouseButtonDown(0) && !overUI)
             {
+                if (TryDropCarriedItemOverride != null && TryDropCarriedItemOverride())
+                {
+                    _isPrimaryPressed = false;
+                    return;
+                }
                 // Require an explicit press inside an already-focused Game View so focus clicks or OS mouse0 latch cannot mine.
                 _isPrimaryPressed = true;
             }
 
-            if (Input.GetKeyDown(KeyCode.LeftControl) || Input.GetKeyDown(KeyCode.RightControl))
+            if (TerrariaInput.GetKeyDown(Key.LeftCtrl) || TerrariaInput.GetKeyDown(Key.RightCtrl))
                 ToggleSmartCursor();
 
             UpdateCursor(pointerValid, screen);
 
-            if (!overUI && Input.GetMouseButtonDown(1) && IsHoverInRange)
+            if (!overUI && TerrariaInput.GetMouseButtonDown(1) && IsHoverInRange)
             {
-                if (TryInteractTownNpc(pointerValid, screen) || TryOpenChest(HoveredTileX, HoveredTileY) || TryToggleDoor(HoveredTileX, HoveredTileY))
+                if (TryOpenChest(HoveredTileX, HoveredTileY) ||
+                    TryToggleDoor(HoveredTileX, HoveredTileY) ||
+                    TryTriggerWireOrPylon(HoveredTileX, HoveredTileY) ||
+                    TryInteractMinecartTrack(HoveredTileX, HoveredTileY) ||
+                    TryInteractTownNpc(pointerValid, screen))
                     return;
             }
-            if (Input.GetKeyDown(KeyCode.E))
+            if (TerrariaInput.GetKeyDown(Key.E))
             {
-                if (TryInteractTownNpc(false, screen))
-                    return;
-                if (IsHoverInRange && (TryOpenChest(HoveredTileX, HoveredTileY) || TryToggleDoor(HoveredTileX, HoveredTileY)))
+                if (IsHoverInRange && (TryOpenChest(HoveredTileX, HoveredTileY) ||
+                    TryToggleDoor(HoveredTileX, HoveredTileY) ||
+                    TryTriggerWireOrPylon(HoveredTileX, HoveredTileY) ||
+                    TryInteractMinecartTrack(HoveredTileX, HoveredTileY)))
                     return;
                 if (TryInteractNearby())
                     return;
+                if (TryInteractTownNpc(false, screen))
+                    return;
             }
 
-            if (Input.GetKeyDown(KeyCode.H))
+            if (TerrariaInput.GetKeyDown(Key.H))
                 TryQuickHeal();
-            if (Input.GetKeyDown(KeyCode.J))
+            if (TerrariaInput.GetKeyDown(Key.J))
                 TryQuickMana();
-            if (Input.GetKeyDown(KeyCode.B))
+            if (TerrariaInput.GetKeyDown(Key.B))
                 TryQuickBuff();
-            if (Input.GetKeyDown(KeyCode.R))
+            if (TerrariaInput.GetKeyDown(Key.R))
                 TryQuickMount();
 
-            if (Input.GetKeyDown(KeyCode.F) && pointerValid)
+            if (TerrariaInput.GetKeyDown(Key.F))
             {
-                Vector3 gWp = _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z));
+                Vector3 gWp = pointerValid
+                    ? _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z))
+                    : (Vector3)(_player.Center + new Vector2(_player.Facing * 6f, 4f));
                 _player.FireGrapple(gWp);
             }
 
@@ -166,6 +193,18 @@ namespace TerrariaMod.Player
             if (_isPrimaryPressed && !overUI && _useCooldown <= 0f)
             {
                 var def = _inventory.GetSelectedItemDef();
+                if (def != null && PlayerController2D.IsGrappleItem(def.id))
+                {
+                    if (!TerrariaInput.GetMouseButtonDown(0))
+                        return;
+                    Vector3 gWp = pointerValid
+                        ? _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z))
+                        : (Vector3)(_player.Center + new Vector2(_player.Facing * 6f, 4f));
+                    _useCooldown = 0.22f;
+                    _player.TriggerSwing(0.22f, 5, ComputeAimAngleDeg(gWp), true);
+                    _player.FireGrapple(gWp, def.id);
+                    return;
+                }
                 bool isWeapon = def != null && (def.useAmmo > 0 || def.shoot > 0 || (def.damage > 0 && def.pick <= 0 && def.axe <= 0 && def.hammer <= 0));
                 bool isConsumableOrUtility = def != null && !isWeapon && def.pick <= 0 && def.axe <= 0 && def.hammer <= 0 &&
                                              def.createTile < 0 && def.createWall <= 0 &&
@@ -188,6 +227,8 @@ namespace TerrariaMod.Player
                    itemId == ItemID.RecallPotion ||
                    itemId == ItemID.SuspiciousLookingEye ||
                    itemId == ItemID.SlimeCrown ||
+                   itemId == ItemID.BloodMoonStarter ||
+                   itemId == ItemID.GoblinBattleStandard ||
                    itemId == ItemID.WormFood ||
                    itemId == ItemID.BloodySpine ||
                    itemId == ItemID.Abeemination ||
@@ -221,6 +262,36 @@ namespace TerrariaMod.Player
             if (bossId > 0)
             {
                 if (_enemyMgr != null && _enemyMgr.TrySummonBoss(bossId))
+                {
+                    _inventory.ConsumeSelected(1);
+                    _player.TriggerSwing(animSec, 4);
+                }
+                else if (bossId == NPCID.EyeofCthulhu && _world != null && _world.DayTime)
+                {
+                    ActionToast?.Invoke("克苏鲁之眼只能在夜晚召唤（按 T 键切夜）");
+                }
+                else if (EnemyEntity.ActiveBoss != null && EnemyEntity.ActiveBoss.IsAlive)
+                {
+                    ActionToast?.Invoke("当前已有存活 Boss，请先击败或清怪后再召唤");
+                }
+                return;
+            }
+            if (def.id == ItemID.BloodMoonStarter)
+            {
+                if (WorldEventManager.Instance != null && WorldEventManager.Instance.StartBloodMoon(_world))
+                {
+                    _inventory.ConsumeSelected(1);
+                    _player.TriggerSwing(animSec, 4);
+                }
+                else if (_world != null && _world.DayTime)
+                {
+                    ActionToast?.Invoke("血泪只能在夜晚使用（按 T 键切夜）");
+                }
+                return;
+            }
+            if (def.id == ItemID.GoblinBattleStandard)
+            {
+                if (WorldEventManager.Instance != null && WorldEventManager.Instance.StartGoblinArmy())
                 {
                     _inventory.ConsumeSelected(1);
                     _player.TriggerSwing(animSec, 4);
@@ -348,6 +419,8 @@ namespace TerrariaMod.Player
         private void TryQuickMount()
         {
             if (_player == null) return;
+            if (_player.ToggleMinecart())
+                return;
             if (_player.IsMounted)
             {
                 _player.Dismount();
@@ -446,7 +519,7 @@ namespace TerrariaMod.Player
 
             if (def.useAmmo > 0)
             {
-                if (_inventory.FindAndConsumeAmmo(def.useAmmo, out var ammoDef))
+                if (_inventory.FindAndConsumeAmmo(def.useAmmo, def, out var ammoDef))
                 {
                     SoundManager.PlayBow();
                     bool isBow = def.useAmmo == ItemID.WoodenArrow;
@@ -747,7 +820,7 @@ namespace TerrariaMod.Player
                         bool canReplace = _world.IsActive(x, y) && TileRules.IsCuttablePlant(_world.GetTileType(x, y));
                         if (_world.IsActive(x, y) && !canReplace) continue;
                         if (isTorch && !TileRules.IsWaterSafeTorchStyle(def.placeStyle) && _world.Liquid[_world.Index(x, y)] >= 32) continue;
-                        if (isTorch ? !HasTorchAnchor(x, y) : !HasAnchorNeighbor(x, y)) continue;
+                        if (isTorch ? !HasTorchAnchor(x, y) : (tileId == TileID.MinecartTrack ? !HasMinecartTrackAnchor(x, y) : !HasAnchorNeighbor(x, y))) continue;
                         if (isSolid && OverlapsPlayer(x, y)) continue;
                         if (isTorch && HasNearbyTorch(x, y, 5)) continue;
 
@@ -833,6 +906,9 @@ namespace TerrariaMod.Player
                 _player.TriggerSwing(animSec, def.useStyle, ComputeAimAngleDeg(targetWorld));
             }
 
+            if (TryUseWiringTool(def, tx, ty))
+                return;
+
             bool wantPlace = touchModeOverride == InteractionToolMode.Place ||
                              (touchModeOverride == InteractionToolMode.Auto && (def.createTile >= 0 || def.createWall > 0) && def.pick <= 0 && def.axe <= 0 && def.hammer <= 0);
 
@@ -853,6 +929,15 @@ namespace TerrariaMod.Player
                     ushort ht = _world.GetTileType(tx, ty);
                     if (TileRules.IsHammerTile(ht))
                         TryMineTile(def, tx, ty);
+                    else if (ht == TileID.MinecartTrack)
+                    {
+                        if (MinecartSystem.PoundTrack(_world, tx, ty))
+                        {
+                            _worldCtrl.NotifyLightingChangedAround(tx, ty);
+                            SoundManager.PlayDig(true);
+                            DustManager.SpawnTileDust(tx, ty, ht, 4);
+                        }
+                    }
                     else if (TileRules.IsSolid(_world, tx, ty))
                     {
                         _world.CycleTileShape(tx, ty);
@@ -1326,7 +1411,7 @@ namespace TerrariaMod.Player
                 if (_world.IsActive(tx, ty) && !canReplacePlant) return;
                 if (tileId == TileID.Torches && !TileRules.IsWaterSafeTorchStyle(item.placeStyle) && _world.Liquid[_world.Index(tx, ty)] >= 32)
                     return;
-                if (!HasAnchorNeighbor(tx, ty)) return;
+                if (tileId == TileID.MinecartTrack ? !HasMinecartTrackAnchor(tx, ty) : !HasAnchorNeighbor(tx, ty)) return;
 
                 // Prevent placing solid block right inside player hitbox
                 if (!TileRules.IsSolid(_world, tx, ty) && TileRules.IsSolidForFraming(tileId) && tileId != TileID.Platforms && OverlapsPlayer(tx, ty))
@@ -1403,7 +1488,11 @@ namespace TerrariaMod.Player
                 {
                     if (!_world.IsActive(x, y)) continue;
                     ushort t = _world.GetTileType(x, y);
-                    if (t != TileID.ClosedDoor && t != TileID.OpenDoor && t != TileID.Containers && t != TileID.Containers2)
+                    if (t != TileID.ClosedDoor && t != TileID.OpenDoor &&
+                        t != TileID.Containers && t != TileID.Containers2 &&
+                        t != TileID.Switches && t != TileID.Lever &&
+                        t != TileID.Timers && t != TileID.TeleportationPylon &&
+                        t != TileID.MinecartTrack)
                         continue;
 
                     float d = Vector2.SqrMagnitude(new Vector2(WorldMap.TileToWorldX(x), WorldMap.TileToWorldY(y)) - pc);
@@ -1412,7 +1501,109 @@ namespace TerrariaMod.Player
             }
 
             if (bestX < 0) return false;
-            return TryOpenChest(bestX, bestY) || TryToggleDoor(bestX, bestY);
+            return TryOpenChest(bestX, bestY) || TryToggleDoor(bestX, bestY) || TryTriggerWireOrPylon(bestX, bestY) || TryInteractMinecartTrack(bestX, bestY);
+        }
+
+        private bool TryInteractMinecartTrack(int tx, int ty)
+        {
+            if (_player == null || !MinecartSystem.IsTrack(_world, tx, ty))
+                return false;
+            if (_player.IsInMinecart)
+            {
+                _player.DismountMinecart();
+                return true;
+            }
+            return _player.TryMountMinecartAt(tx, ty);
+        }
+
+        private bool TryUseWiringTool(ItemDefinition def, int tx, int ty)
+        {
+            if (def == null || !_world.InBounds(tx, ty)) return false;
+            int wireColor = 0;
+            if (def.id == ItemID.Wrench || def.id == ItemID.MulticolorWrench || def.id == ItemID.WireKite) wireColor = 1;
+            else if (def.id == ItemID.BlueWrench) wireColor = 2;
+            else if (def.id == ItemID.GreenWrench) wireColor = 3;
+            else if (def.id == ItemID.YellowWrench) wireColor = 4;
+
+            if (wireColor > 0)
+            {
+                if (!_world.HasWire(tx, ty, wireColor) && _inventory.ConsumeItem(ItemID.Wire, 1))
+                {
+                    _world.SetWire(tx, ty, wireColor, true);
+                    SoundManager.PlayDig(true);
+                    return true;
+                }
+                return false;
+            }
+            if (def.id == ItemID.WireCutter)
+            {
+                for (int c = 1; c <= 4; c++)
+                {
+                    if (_world.HasWire(tx, ty, c))
+                    {
+                        _world.SetWire(tx, ty, c, false);
+                        _worldCtrl.SpawnDrop(ItemID.Wire, 1, new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty)));
+                        SoundManager.PlayDig(true);
+                        return true;
+                    }
+                }
+                if (_world.HasActuator(tx, ty))
+                {
+                    _world.SetActuator(tx, ty, false);
+                    _worldCtrl.SpawnDrop(ItemID.Actuator, 1, new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty)));
+                    SoundManager.PlayDig(true);
+                    return true;
+                }
+                return false;
+            }
+            if (def.id == ItemID.Actuator)
+            {
+                if (_world.IsActive(tx, ty) && TileRules.IsSolidForFraming(_world.GetTileType(tx, ty)) && !_world.HasActuator(tx, ty))
+                {
+                    _world.SetActuator(tx, ty, true);
+                    _inventory.ConsumeSelected(1);
+                    SoundManager.PlayDig(true);
+                    return true;
+                }
+                return false;
+            }
+            return false;
+        }
+
+        private bool TryTriggerWireOrPylon(int tx, int ty)
+        {
+            if (!_world.InBounds(tx, ty) || !_world.IsActive(tx, ty)) return false;
+            ushort t = _world.GetTileType(tx, ty);
+            if (t == TileID.Switches || t == TileID.Lever || t == TileID.Timers)
+            {
+                WiringSystem.HitSwitch(_world, tx, ty, _player, _worldCtrl.NotifyLightingChangedAround);
+                return true;
+            }
+            if (t == TileID.TeleportationPylon)
+            {
+                if (Time.unscaledTime - _lastPylonTeleportTime < 0.45f) return true;
+                var pylons = WiringSystem.FindPylons(_world);
+                if (pylons.Count < 2)
+                {
+                    ActionToast?.Invoke("需要至少两座晶塔才可互相传送");
+                    return true;
+                }
+                int curIdx = -1;
+                float best = float.MaxValue;
+                for (int i = 0; i < pylons.Count; i++)
+                {
+                    float d = Vector2.SqrMagnitude(new Vector2(pylons[i].x - tx, pylons[i].y - ty));
+                    if (d < best) { best = d; curIdx = i; }
+                }
+                int nextIdx = (curIdx + 1) % pylons.Count;
+                var dst = pylons[nextIdx];
+                _lastPylonTeleportTime = Time.unscaledTime;
+                _player.transform.position = new Vector3(dst.x + 1.5f, -(dst.y + 3) + 0.1f, -0.1f);
+                DustManager.SpawnColorBurst(_player.Center, new Color(0.45f, 0.9f, 1f), 14);
+                SoundManager.Play("Item_6", 0.7f, 0.04f);
+                return true;
+            }
+            return false;
         }
 
         private bool TryOpenChest(int tx, int ty)
@@ -1503,6 +1694,15 @@ namespace TerrariaMod.Player
                    _world.GetWallType(tx, ty) > 0 ||
                    _world.GetWallType(tx - 1, ty) > 0 || _world.GetWallType(tx + 1, ty) > 0 ||
                    _world.GetWallType(tx, ty - 1) > 0 || _world.GetWallType(tx, ty + 1) > 0;
+        }
+
+        private bool HasMinecartTrackAnchor(int tx, int ty)
+        {
+            if (HasAnchorNeighbor(tx, ty)) return true;
+            return MinecartSystem.IsTrack(_world, tx - 1, ty - 1) ||
+                   MinecartSystem.IsTrack(_world, tx + 1, ty - 1) ||
+                   MinecartSystem.IsTrack(_world, tx - 1, ty + 1) ||
+                   MinecartSystem.IsTrack(_world, tx + 1, ty + 1);
         }
 
         private bool OverlapsPlayer(int tx, int ty)

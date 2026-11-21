@@ -53,6 +53,11 @@ namespace TerrariaMod.World
 
             public void AddQuad(float x0, float y0, float w, float h, float z, float u0, float v0, float u1, float v1, Color32 col)
             {
+                AddGradientQuad(x0, y0, w, h, z, u0, v0, u1, v1, col, col);
+            }
+
+            public void AddGradientQuad(float x0, float y0, float w, float h, float z, float u0, float v0, float u1, float v1, Color32 botCol, Color32 topCol)
+            {
                 int bv = Verts.Count;
                 Verts.Add(new Vector3(x0, y0, z));
                 Verts.Add(new Vector3(x0, y0 + h, z));
@@ -64,10 +69,10 @@ namespace TerrariaMod.World
                 UVs.Add(new Vector2(u1, v1));
                 UVs.Add(new Vector2(u1, v0));
 
-                Colors.Add(col);
-                Colors.Add(col);
-                Colors.Add(col);
-                Colors.Add(col);
+                Colors.Add(botCol);
+                Colors.Add(topCol);
+                Colors.Add(topCol);
+                Colors.Add(botCol);
 
                 Tris.Add(bv);
                 Tris.Add(bv + 1);
@@ -99,6 +104,8 @@ namespace TerrariaMod.World
         private Shader _shader;
 
         private LayerMesh _skyLayer;
+        private LayerMesh _bloodSkyLayer;
+        private LayerMesh _moonLayer;
         private LayerMesh _surface0;
         private LayerMesh _surface1;
         private LayerMesh _surface2;
@@ -110,6 +117,7 @@ namespace TerrariaMod.World
         private LayerMesh _cavernRock;
 
         private Texture2D _texSky;
+        private Texture2D _texMoon;
         private Texture2D _texSurf0;
         private Texture2D _texSurf1;
         private Texture2D _texSurf2;
@@ -141,6 +149,11 @@ namespace TerrariaMod.World
             if (!_built && catalog != null && _shader != null)
             {
                 _texSky = catalog.GetPlayerTexture("Background_0");
+                _texMoon = catalog.GetPlayerTexture("Moon_0");
+#if UNITY_EDITOR
+                if (_texMoon == null)
+                    _texMoon = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/Standalone/Moon_0.png");
+#endif
                 _texSurf0 = catalog.GetPlayerTexture("Background_7");
                 _texSurf1 = catalog.GetPlayerTexture("Background_9");
                 _texSurf2 = catalog.GetPlayerTexture("Background_11");
@@ -151,6 +164,8 @@ namespace TerrariaMod.World
                 _texCavRock = catalog.GetPlayerTexture("Background_5");
 
                 if (_texSky != null) _skyLayer = new LayerMesh(transform, "Sky", _texSky, _shader, -40, 2950);
+                _bloodSkyLayer = new LayerMesh(transform, "BloodSky", Texture2D.whiteTexture, _shader, -39, 2951);
+                if (_texMoon != null) _moonLayer = new LayerMesh(transform, "Moon", _texMoon, _shader, -38, 2952);
                 if (_texSurf0 != null) _surface0 = new LayerMesh(transform, "Surface0", _texSurf0, _shader, -36, 2955);
                 if (_texSurf1 != null) _surface1 = new LayerMesh(transform, "Surface1", _texSurf1, _shader, -34, 2960);
                 if (_texSurf2 != null) _surface2 = new LayerMesh(transform, "Surface2", _texSurf2, _shader, -32, 2965);
@@ -182,14 +197,17 @@ namespace TerrariaMod.World
             float surfLayerY = -(float)(_world.SurfaceLayer > 10 ? _world.SurfaceLayer : _world.Height * 0.28);
             float rockLayerY = -(float)(_world.RockLayer > 10 ? _world.RockLayer : _world.Height * 0.35);
 
-            // 1. Sky gradient & surface parallax tinted by WorldLighting day/night sky color
+            // 1. Sky gradient & surface parallax tinted by WorldLighting day/night sky color (+ Blood Moon crimson override)
+            bool bloodMoon = WorldLighting.IsBloodMoonActive && !_world.DayTime;
             Color sky = WorldLighting.EvaluateSkyColor(_world, out _);
-            Color32 skyTint = new Color32((byte)(sky.r * 255f), (byte)(sky.g * 255f), (byte)(sky.b * 255f), 255);
+            Color32 skyTint = bloodMoon
+                ? new Color32(158, 32, 38, 255)
+                : new Color32((byte)(sky.r * 255f), (byte)(sky.g * 255f), (byte)(sky.b * 255f), 255);
 
             if (_skyLayer != null)
             {
                 _skyLayer.Clear();
-                if (top > surfLayerY)
+                if (!bloodMoon && top > surfLayerY)
                 {
                     float y0 = Mathf.Max(bot, surfLayerY);
                     float y1 = top;
@@ -198,6 +216,38 @@ namespace TerrariaMod.World
                     _skyLayer.AddQuad(left, y0, right - left, y1 - y0, 4f, 0.2f, v0, 0.8f, v1, skyTint);
                 }
                 _skyLayer.Commit();
+            }
+
+            if (_bloodSkyLayer != null)
+            {
+                _bloodSkyLayer.Clear();
+                if (bloodMoon && top > surfLayerY)
+                {
+                    float y0 = Mathf.Max(bot, surfLayerY);
+                    _bloodSkyLayer.AddGradientQuad(
+                        left, y0, right - left, top - y0, 4f,
+                        0f, 0f, 1f, 1f,
+                        new Color32(156, 22, 28, 255),
+                        new Color32(34, 5, 9, 255));
+                }
+                _bloodSkyLayer.Commit();
+            }
+
+            if (_moonLayer != null)
+            {
+                _moonLayer.Clear();
+                if (!_world.DayTime && top > surfLayerY)
+                {
+                    double nt = System.Math.Clamp(_world.Time / WorldLighting.NightLength, 0.0, 1.0);
+                    float moonX = Mathf.Lerp(left + (right - left) * 0.15f, right - (right - left) * 0.15f, (float)nt);
+                    float arc = Mathf.Sin((float)nt * Mathf.PI);
+                    float moonY = Mathf.Lerp(camPos.y + halfH * 0.1f, camPos.y + halfH * 0.72f, arc);
+                    float size = 3.6f;
+                    Color32 moonCol = bloodMoon ? new Color32(255, 58, 66, 255) : new Color32(236, 242, 255, 255);
+                    // Moon_0.png stacks 8 phases vertically (50x400 -> top phase V: 0.875..1.0)
+                    _moonLayer.AddQuad(moonX - size * 0.5f, moonY - size * 0.5f, size, size, 3.8f, 0f, 0.875f, 1f, 1f, moonCol);
+                }
+                _moonLayer.Commit();
             }
 
             // 2. Surface parallax silhouettes (far mountains -> close forest)
@@ -215,7 +265,9 @@ namespace TerrariaMod.World
                 if (fillTop > surfLayerY && bot < fillTop)
                 {
                     float y0 = Mathf.Max(bot, surfLayerY);
-                    Color32 fillCol = new Color32((byte)(40 * sky.r), (byte)(111 * sky.g), (byte)(88 * sky.b), 255);
+                    Color32 fillCol = bloodMoon
+                        ? new Color32(42, 10, 14, 255)
+                        : new Color32((byte)(40 * sky.r), (byte)(111 * sky.g), (byte)(88 * sky.b), 255);
                     _surfaceFill.AddQuad(left, y0, right - left, fillTop - y0, 3.5f, 0f, 0f, 1f, 1f, fillCol);
                 }
                 _surfaceFill.Commit();

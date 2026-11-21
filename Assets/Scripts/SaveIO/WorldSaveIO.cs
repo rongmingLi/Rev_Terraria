@@ -498,6 +498,25 @@ namespace TerrariaMod.SaveIO
                         wallType |= (ushort)(reader.ReadByte() << 8);
 
                     byte flags = (byte)(active ? 1 : 0);
+                    byte wireFlags = 0;
+                    if (b2 != 0)
+                    {
+                        if ((b2 & 2) != 0) wireFlags |= 1;   // Red
+                        if ((b2 & 4) != 0) wireFlags |= 2;   // Blue
+                        if ((b2 & 8) != 0) wireFlags |= 4;   // Green
+                        int slopeHeader = (b2 & 112) >> 4;
+                        if (active && slopeHeader == 1)
+                            flags |= 2; // HalfBrick
+                        else if (active && slopeHeader >= 2 && slopeHeader <= 5)
+                            flags |= (byte)((slopeHeader - 1) << 2); // Slope 1..4
+                    }
+                    if (b3 != 0)
+                    {
+                        if ((b3 & 2) != 0) wireFlags |= 16;  // Actuator
+                        if ((b3 & 4) != 0) wireFlags |= 32;  // InActive
+                        if ((b3 & 32) != 0) wireFlags |= 8;  // Yellow
+                    }
+
                     int rleMode = (b1 & 192) >> 6;
                     int rle = rleMode == 0 ? 0 : (rleMode == 1 ? reader.ReadByte() : reader.ReadUInt16());
 
@@ -506,6 +525,7 @@ namespace TerrariaMod.SaveIO
                     {
                         int idx = colBase + ry;
                         world.Flags[idx] = flags;
+                        world.WireFlags[idx] = wireFlags;
                         world.TileType[idx] = tileType;
                         world.FrameX[idx] = fx;
                         world.FrameY[idx] = fy;
@@ -534,7 +554,9 @@ namespace TerrariaMod.SaveIO
                 while (y < maxY)
                 {
                     int idx = colBase + y;
-                    bool active = (world.Flags[idx] & 1) != 0;
+                    byte flags = world.Flags[idx];
+                    byte wFlags = world.WireFlags[idx];
+                    bool active = (flags & 1) != 0;
                     ushort tType = world.TileType[idx];
                     short fx = world.FrameX[idx];
                     short fy = world.FrameY[idx];
@@ -548,8 +570,7 @@ namespace TerrariaMod.SaveIO
                     while (y + rle + 1 < maxY && rle < ushort.MaxValue)
                     {
                         int n = colBase + y + rle + 1;
-                        bool nActive = (world.Flags[n] & 1) != 0;
-                        if (nActive != active) break;
+                        if (world.Flags[n] != flags || world.WireFlags[n] != wFlags) break;
                         if (active && (world.TileType[n] != tType || world.FrameX[n] != fx || world.FrameY[n] != fy || world.TileColor[n] != tCol))
                             break;
                         if (world.WallType[n] != wType || world.WallColor[n] != wCol || world.Liquid[n] != liq || world.LiquidType[n] != liqType)
@@ -558,6 +579,20 @@ namespace TerrariaMod.SaveIO
                     }
 
                     byte b1 = 0, b2 = 0, b3 = 0;
+                    if ((wFlags & 1) != 0) b2 |= 2;
+                    if ((wFlags & 2) != 0) b2 |= 4;
+                    if ((wFlags & 4) != 0) b2 |= 8;
+                    if ((wFlags & 8) != 0) b3 |= 32;
+                    if ((wFlags & 16) != 0) b3 |= 2;
+                    if ((wFlags & 32) != 0) b3 |= 4;
+                    if (active)
+                    {
+                        bool halfBrick = (flags & 2) != 0;
+                        int slope = (flags >> 2) & 0x7;
+                        int slopeHeader = halfBrick ? 1 : (slope > 0 && slope <= 4 ? slope + 1 : 0);
+                        if (slopeHeader != 0)
+                            b2 |= (byte)((slopeHeader & 7) << 4);
+                    }
                     int bodyPos = 3;
 
                     if (active)

@@ -26,6 +26,8 @@ namespace TerrariaMod.World
         public float AmbientBrightness { get; private set; } = 1f;
         public Color AmbientSkyColor { get; private set; } = Color.white;
         public bool TimeStepDirty { get; set; }
+        public static bool IsBloodMoonActive { get; set; }
+        private bool _lastBloodMoon;
 
         public void AdvanceTime(WorldMap world, float dt)
         {
@@ -52,10 +54,12 @@ namespace TerrariaMod.World
             AmbientSkyColor = EvaluateSkyColor(world, out float lum);
             AmbientBrightness = lum;
 
+            bool bm = IsBloodMoonActive && !world.DayTime;
             float quantized = Mathf.Round(lum * 32f) / 32f;
-            if (!Mathf.Approximately(quantized, _lastAmbientQuantized))
+            if (!Mathf.Approximately(quantized, _lastAmbientQuantized) || bm != _lastBloodMoon)
             {
                 _lastAmbientQuantized = quantized;
+                _lastBloodMoon = bm;
                 TimeStepDirty = true;
             }
         }
@@ -66,6 +70,13 @@ namespace TerrariaMod.World
             {
                 luminance = 1f;
                 return Color.white;
+            }
+
+            if (IsBloodMoonActive && !world.DayTime)
+            {
+                Color bloodNight = new Color(0.56f, 0.10f, 0.12f, 1f);
+                luminance = 0.24f;
+                return bloodNight;
             }
 
             Color night = new Color(0.15f, 0.17f, 0.28f, 1f);
@@ -220,16 +231,19 @@ namespace TerrariaMod.World
                 }
             }
 
-            if (playerHoldingLight && playerLightPos.HasValue)
+            if (playerLightPos.HasValue)
             {
                 int px = WorldMap.WorldToTileX(playerLightPos.Value.x);
                 int py = WorldMap.WorldToTileY(playerLightPos.Value.y);
                 if (px >= _minX && px <= _maxX && py >= _minY && py <= _maxY)
                 {
                     int li = (py - _minY) * _w + (px - _minX);
-                    _r[li] = Math.Max(_r[li], 1.0f);
-                    _g[li] = Math.Max(_g[li], 0.88f);
-                    _b[li] = Math.Max(_b[li], 0.65f);
+                    float pr = playerHoldingLight ? 1.0f : 0.62f;
+                    float pg = playerHoldingLight ? 0.88f : 0.60f;
+                    float pb = playerHoldingLight ? 0.65f : 0.68f;
+                    _r[li] = Math.Max(_r[li], pr);
+                    _g[li] = Math.Max(_g[li], pg);
+                    _b[li] = Math.Max(_b[li], pb);
                 }
             }
 

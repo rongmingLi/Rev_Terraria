@@ -1,17 +1,20 @@
 using System.Collections.Generic;
+using TerrariaMod.Core;
+using TerrariaMod.Data;
 using TerrariaMod.World;
 using UnityEngine;
 
 namespace TerrariaMod.Player
 {
     /// <summary>
-    /// Dropped item entity in world space with tile landing, bobbing, and magnetic pickup.
+    /// Dropped item entity in world space with tile landing, bobbing, Shimmer transmutation, and magnetic pickup.
     /// </summary>
     public class WorldItemDrop : MonoBehaviour
     {
         public static readonly List<WorldItemDrop> ActiveDrops = new List<WorldItemDrop>();
 
         private WorldMap _world;
+        private TerrariaWorldController _worldCtrl;
         private int _itemId;
         private int _stack;
         private Vector2 _velocity;
@@ -19,14 +22,23 @@ namespace TerrariaMod.Player
         private float _pickupDelay = 0.25f;
         private bool _hasPullTarget;
         private Vector2 _pullTarget;
+        private bool _shimmered;
+        private static readonly List<(int itemId, int stack)> ShimmerScratch = new List<(int, int)>(8);
 
         public int ItemId => _itemId;
         public int Stack => _stack;
         public void SetStack(int stack) => _stack = Mathf.Max(0, stack);
 
-        public void Setup(WorldMap world, int itemId, int stack, Sprite sprite)
+        public void SetThrowKinematics(Vector2 velocity, float pickupDelay = 1.0f)
+        {
+            _velocity = velocity;
+            _pickupDelay = Mathf.Max(0.25f, pickupDelay);
+        }
+
+        public void Setup(WorldMap world, int itemId, int stack, Sprite sprite, TerrariaWorldController worldCtrl = null)
         {
             _world = world;
+            _worldCtrl = worldCtrl;
             _itemId = itemId;
             _stack = stack;
             _velocity = new Vector2(Random.Range(-2.5f, 2.5f), Random.Range(3.5f, 5.5f));
@@ -95,6 +107,36 @@ namespace TerrariaMod.Player
             }
 
             transform.position = pos;
+
+            if (!_shimmered && _age > 0.55f && _world != null && _worldCtrl != null)
+            {
+                int stx = WorldMap.WorldToTileX(pos.x);
+                int sty = WorldMap.WorldToTileY(pos.y);
+                if (_world.InBounds(stx, sty))
+                {
+                    int idx = _world.Index(stx, sty);
+                    if (_world.LiquidType[idx] == 3 && _world.Liquid[idx] >= 64)
+                    {
+                        if (ShimmerSystem.TryTransformOrDecraft(_itemId, _stack, out int outId, out int outStack, out int consumed, ShimmerScratch))
+                        {
+                            _shimmered = true;
+                            DustManager.SpawnColorBurst(pos, new Color(0.84f, 0.58f, 1.0f), 14);
+                            SoundManager.Play("Item_176", 0.65f, 0.06f);
+                            Vector2 spawnPt = (Vector2)pos + new Vector2(0f, 0.45f);
+                            if (outId > 0)
+                                _worldCtrl.SpawnDrop(outId, outStack, spawnPt);
+                            else
+                            {
+                                for (int k = 0; k < ShimmerScratch.Count; k++)
+                                    _worldCtrl.SpawnDrop(ShimmerScratch[k].itemId, ShimmerScratch[k].stack, spawnPt);
+                            }
+                            int rem = _stack - consumed;
+                            if (rem <= 0) Destroy(gameObject);
+                            else { _stack = rem; _shimmered = false; }
+                        }
+                    }
+                }
+            }
         }
 
         public bool CanBePickedUp => _pickupDelay <= 0f;

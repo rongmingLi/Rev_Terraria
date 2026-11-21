@@ -32,11 +32,18 @@ namespace TerrariaMod.Player
     public class InventoryModel
     {
         public const int MainSlotCount = 50;
+        public const int CoinSlotStart = 50;
+        public const int CoinSlotCount = 4;
+        public const int AmmoSlotStart = 54;
+        public const int AmmoSlotCount = 4;
+        public const int TotalSlotCount = 58;
         public const int HotbarCount = 10;
         public const int EquipSlotCount = 8; // 0:Head, 1:Body, 2:Legs, 3..7:Accessories
 
-        private readonly InventorySlot[] _slots = new InventorySlot[MainSlotCount];
+        private readonly InventorySlot[] _slots = new InventorySlot[TotalSlotCount];
         private readonly InventorySlot[] _equips = new InventorySlot[EquipSlotCount];
+        private readonly InventorySlot[] _vanity = new InventorySlot[EquipSlotCount];
+        private readonly InventorySlot[] _dyes = new InventorySlot[EquipSlotCount];
         private InventorySlot _trashSlot;
         private readonly ItemDatabase _db;
         private int _selectedIndex;
@@ -83,25 +90,79 @@ namespace TerrariaMod.Player
             Changed?.Invoke();
         }
 
+        public InventorySlot GetVanitySlot(int index) =>
+            (index >= 0 && index < EquipSlotCount) ? _vanity[index] : default;
+
+        public void SetVanitySlot(int index, InventorySlot slot)
+        {
+            if (index < 0 || index >= EquipSlotCount) return;
+            _vanity[index] = slot;
+            Changed?.Invoke();
+        }
+
+        public InventorySlot GetDyeSlot(int index) =>
+            (index >= 0 && index < EquipSlotCount) ? _dyes[index] : default;
+
+        public void SetDyeSlot(int index, InventorySlot slot)
+        {
+            if (index < 0 || index >= EquipSlotCount) return;
+            _dyes[index] = slot;
+            Changed?.Invoke();
+        }
+
         public void ToggleFavorite(int index)
         {
-            if (index < 0 || index >= MainSlotCount || _slots[index].IsEmpty) return;
+            if (index < 0 || index >= TotalSlotCount || _slots[index].IsEmpty) return;
             _slots[index].favorited = !_slots[index].favorited;
             Changed?.Invoke();
         }
 
         public bool TryAutoEquipFromMainSlot(int mainIdx, out int targetEquipIdx)
         {
+            return TryAutoEquipFromMainSlot(mainIdx, out targetEquipIdx, out _);
+        }
+
+        public bool TryAutoEquipFromMainSlot(int mainIdx, out int targetEquipIdx, out int targetColumn)
+        {
             targetEquipIdx = -1;
+            targetColumn = 0;
             if (mainIdx < 0 || mainIdx >= MainSlotCount || _slots[mainIdx].IsEmpty) return false;
             var def = GetItemDef(_slots[mainIdx].itemId);
             if (def == null) return false;
 
-            if (def.headSlot >= 0 && !def.vanity) targetEquipIdx = 0;
-            else if (def.bodySlot >= 0 && !def.vanity) targetEquipIdx = 1;
-            else if (def.legSlot >= 0 && !def.vanity) targetEquipIdx = 2;
+            if (CanEquipAtColumn(2, 0, def))
+            {
+                targetColumn = 2;
+                for (int i = 0; i < EquipSlotCount; i++)
+                    if (_dyes[i].IsEmpty) { targetEquipIdx = i; break; }
+                if (targetEquipIdx < 0) targetEquipIdx = 0;
+                return TrySwapMainAndEquip(mainIdx, targetEquipIdx, 2);
+            }
+
+            if (def.vanity)
+            {
+                targetColumn = 1;
+                if (def.headSlot >= 0) targetEquipIdx = 0;
+                else if (def.bodySlot >= 0) targetEquipIdx = 1;
+                else if (def.legSlot >= 0) targetEquipIdx = 2;
+                else if (def.accessory)
+                {
+                    for (int i = 3; i < EquipSlotCount; i++)
+                        if (_vanity[i].IsEmpty) { targetEquipIdx = i; break; }
+                    if (targetEquipIdx < 0) targetEquipIdx = 3;
+                }
+                if (targetEquipIdx >= 0)
+                    return TrySwapMainAndEquip(mainIdx, targetEquipIdx, 1);
+                return false;
+            }
+
+            if (def.headSlot >= 0) targetEquipIdx = 0;
+            else if (def.bodySlot >= 0) targetEquipIdx = 1;
+            else if (def.legSlot >= 0) targetEquipIdx = 2;
             else if (def.accessory)
             {
+                if (HasEquippedItemInColumn(0, _slots[mainIdx].itemId))
+                    return false;
                 for (int i = 3; i < EquipSlotCount; i++)
                 {
                     if (_equips[i].IsEmpty) { targetEquipIdx = i; break; }
@@ -110,7 +171,24 @@ namespace TerrariaMod.Player
             }
 
             if (targetEquipIdx < 0) return false;
-            return TrySwapMainAndEquip(mainIdx, targetEquipIdx);
+            return TrySwapMainAndEquip(mainIdx, targetEquipIdx, 0);
+        }
+
+        public bool TryUnequipToMainSlot(int equipIdx, int column = 0)
+        {
+            var cur = GetEquipGridSlot(column, equipIdx);
+            if (cur.IsEmpty) return false;
+            for (int i = 0; i < MainSlotCount; i++)
+            {
+                if (_slots[i].IsEmpty)
+                {
+                    _slots[i] = cur;
+                    SetEquipGridSlot(column, equipIdx, default);
+                    Changed?.Invoke();
+                    return true;
+                }
+            }
+            return false;
         }
 
         public void SortMainInventory()
@@ -186,24 +264,84 @@ namespace TerrariaMod.Player
             }
         }
 
-        public bool TrySwapMainAndEquip(int mainIdx, int equipIdx)
+        public bool CanEquipAtColumn(int column, int equipIdx, ItemDefinition def)
         {
-            if (mainIdx < 0 || mainIdx >= MainSlotCount || equipIdx < 0 || equipIdx >= EquipSlotCount) return false;
+            if (def == null || equipIdx < 0 || equipIdx >= EquipSlotCount) return false;
+            if (column == 0) return CanEquipAt(equipIdx, def);
+            if (column == 1)
+            {
+                switch (equipIdx)
+                {
+                    case 0: return def.headSlot >= 0;
+                    case 1: return def.bodySlot >= 0;
+                    case 2: return def.legSlot >= 0;
+                    default: return def.accessory || def.vanity;
+                }
+            }
+            if (column == 2)
+                return !string.IsNullOrEmpty(def.internalName) &&
+                       def.internalName.IndexOf("Dye", StringComparison.OrdinalIgnoreCase) >= 0;
+            return false;
+        }
+
+        public InventorySlot GetEquipGridSlot(int column, int equipIdx)
+        {
+            if (equipIdx < 0 || equipIdx >= EquipSlotCount) return default;
+            switch (column)
+            {
+                case 0: return _equips[equipIdx];
+                case 1: return _vanity[equipIdx];
+                case 2: return _dyes[equipIdx];
+                default: return default;
+            }
+        }
+
+        public void SetEquipGridSlot(int column, int equipIdx, InventorySlot slot)
+        {
+            if (equipIdx < 0 || equipIdx >= EquipSlotCount) return;
+            switch (column)
+            {
+                case 0: _equips[equipIdx] = slot; break;
+                case 1: _vanity[equipIdx] = slot; break;
+                case 2: _dyes[equipIdx] = slot; break;
+            }
+            Changed?.Invoke();
+        }
+
+        public bool HasEquippedItemInColumn(int column, int itemId, int excludeEquipIdx = -1)
+        {
+            if (itemId <= 0) return false;
+            InventorySlot[] arr = column == 1 ? _vanity : (column == 2 ? _dyes : _equips);
+            for (int i = 0; i < EquipSlotCount; i++)
+            {
+                if (i == excludeEquipIdx) continue;
+                if (!arr[i].IsEmpty && arr[i].itemId == itemId)
+                    return true;
+            }
+            return false;
+        }
+
+        public bool TrySwapMainAndEquip(int mainIdx, int equipIdx, int column = 0)
+        {
+            if (mainIdx < 0 || mainIdx >= TotalSlotCount || equipIdx < 0 || equipIdx >= EquipSlotCount) return false;
             var mainSlot = _slots[mainIdx];
             if (!mainSlot.IsEmpty)
             {
                 var def = GetItemDef(mainSlot.itemId);
-                if (!CanEquipAt(equipIdx, def)) return false;
+                if (!CanEquipAtColumn(column, equipIdx, def)) return false;
+                if (equipIdx >= 3 && column != 2 && HasEquippedItemInColumn(column, mainSlot.itemId, equipIdx))
+                    return false;
             }
-            _slots[mainIdx] = _equips[equipIdx];
-            _equips[equipIdx] = mainSlot;
+            InventorySlot[] targetArr = column == 1 ? _vanity : (column == 2 ? _dyes : _equips);
+            _slots[mainIdx] = targetArr[equipIdx];
+            targetArr[equipIdx] = mainSlot;
             Changed?.Invoke();
             return true;
         }
 
         public InventorySlot GetSlot(int index)
         {
-            if (index < 0 || index >= MainSlotCount) return default(InventorySlot);
+            if (index < 0 || index >= TotalSlotCount) return default(InventorySlot);
             return _slots[index];
         }
 
@@ -222,7 +360,7 @@ namespace TerrariaMod.Player
 
         public void SetSlot(int index, InventorySlot slot)
         {
-            if (index < 0 || index >= MainSlotCount) return;
+            if (index < 0 || index >= TotalSlotCount) return;
             _slots[index] = slot;
             Changed?.Invoke();
         }
@@ -231,8 +369,20 @@ namespace TerrariaMod.Player
         {
             if (itemId <= 0) return false;
             int maxStack = 9999;
-            if (_db != null && _db.TryGet(itemId, out var def) && def.maxStack > 0)
+            ItemDefinition def = null;
+            if (_db != null && _db.TryGet(itemId, out def) && def.maxStack > 0)
                 maxStack = def.maxStack;
+
+            if (GetCoinValue(itemId) > 0)
+            {
+                for (int i = CoinSlotStart; i < CoinSlotStart + CoinSlotCount; i++)
+                    if (_slots[i].IsEmpty || (_slots[i].itemId == itemId && _slots[i].stack < maxStack)) return true;
+            }
+            if (IsAmmoItem(def))
+            {
+                for (int i = AmmoSlotStart; i < AmmoSlotStart + AmmoSlotCount; i++)
+                    if (_slots[i].IsEmpty || (_slots[i].itemId == itemId && _slots[i].stack < maxStack)) return true;
+            }
 
             for (int i = 0; i < MainSlotCount; i++)
             {
@@ -247,13 +397,36 @@ namespace TerrariaMod.Player
             if (itemId <= 0 || amount <= 0) return amount;
 
             int maxStack = 9999;
-            if (_db != null && _db.TryGet(itemId, out var def) && def.maxStack > 0)
+            ItemDefinition def = null;
+            if (_db != null && _db.TryGet(itemId, out def) && def.maxStack > 0)
                 maxStack = def.maxStack;
 
             int remaining = amount;
 
-            // Pass 1: merge with existing stacks
-            for (int i = 0; i < MainSlotCount && remaining > 0; i++)
+            // Specialized Coin slots (50..53)
+            if (GetCoinValue(itemId) > 0)
+            {
+                remaining = AddIntoRange(itemId, remaining, prefix, maxStack, CoinSlotStart, CoinSlotStart + CoinSlotCount);
+                NormalizeCoinOverflow();
+            }
+            // Specialized Ammo slots (54..57)
+            else if (IsAmmoItem(def))
+            {
+                remaining = AddIntoRange(itemId, remaining, prefix, maxStack, AmmoSlotStart, AmmoSlotStart + AmmoSlotCount);
+            }
+
+            if (remaining > 0)
+                remaining = AddIntoRange(itemId, remaining, prefix, maxStack, 0, MainSlotCount);
+
+            if (remaining != amount)
+                Changed?.Invoke();
+
+            return remaining;
+        }
+
+        private int AddIntoRange(int itemId, int remaining, byte prefix, int maxStack, int start, int end)
+        {
+            for (int i = start; i < end && remaining > 0; i++)
             {
                 if (_slots[i].itemId == itemId && _slots[i].prefix == prefix && _slots[i].stack < maxStack)
                 {
@@ -262,9 +435,7 @@ namespace TerrariaMod.Player
                     remaining -= add;
                 }
             }
-
-            // Pass 2: occupy empty slots
-            for (int i = 0; i < MainSlotCount && remaining > 0; i++)
+            for (int i = start; i < end && remaining > 0; i++)
             {
                 if (_slots[i].IsEmpty)
                 {
@@ -273,11 +444,41 @@ namespace TerrariaMod.Player
                     remaining -= add;
                 }
             }
-
-            if (remaining != amount)
-                Changed?.Invoke();
-
             return remaining;
+        }
+
+        private void NormalizeCoinOverflow()
+        {
+            // Promote 100 Copper -> 1 Silver -> 1 Gold -> 1 Platinum cleanly without empty gaps in 50..53
+            long total = 0;
+            for (int i = CoinSlotStart; i < CoinSlotStart + CoinSlotCount; i++)
+            {
+                if (_slots[i].IsEmpty) continue;
+                long v = GetCoinValue(_slots[i].itemId);
+                if (v > 0)
+                {
+                    total += v * _slots[i].stack;
+                    _slots[i].Clear();
+                }
+            }
+            if (total <= 0) return;
+
+            int copp = (int)(total % 100); total /= 100;
+            int silv = (int)(total % 100); total /= 100;
+            int gold = (int)(total % 100); total /= 100;
+            long plat = total;
+
+            if (copp > 0) AddIntoRange(ItemID.CopperCoin, copp, 0, 100, CoinSlotStart, CoinSlotStart + CoinSlotCount);
+            if (silv > 0) AddIntoRange(ItemID.SilverCoin, silv, 0, 100, CoinSlotStart, CoinSlotStart + CoinSlotCount);
+            if (gold > 0) AddIntoRange(ItemID.GoldCoin, gold, 0, 100, CoinSlotStart, CoinSlotStart + CoinSlotCount);
+            while (plat > 0)
+            {
+                int chunk = (int)Math.Min(plat, 9999);
+                int left = AddIntoRange(ItemID.PlatinumCoin, chunk, 0, 9999, CoinSlotStart, CoinSlotStart + CoinSlotCount);
+                if (left > 0)
+                    AddIntoRange(ItemID.PlatinumCoin, left, 0, 9999, 0, MainSlotCount);
+                plat -= chunk;
+            }
         }
 
         public bool ConsumeSelected(int amount = 1)
@@ -292,19 +493,39 @@ namespace TerrariaMod.Player
             return true;
         }
 
-        public void SwapSlots(int a, int b)
+        public static bool IsAmmoItem(ItemDefinition def)
         {
-            if (a < 0 || a >= MainSlotCount || b < 0 || b >= MainSlotCount || a == b)
-                return;
+            return def != null && def.ammo > 0 && GetCoinValue(def.id) == 0 && def.id != ItemID.Acorn;
+        }
+
+        public bool CanSlotAccept(int slotIndex, int itemId)
+        {
+            if (itemId <= 0) return true;
+            if (slotIndex >= CoinSlotStart && slotIndex < CoinSlotStart + CoinSlotCount)
+                return GetCoinValue(itemId) > 0;
+            if (slotIndex >= AmmoSlotStart && slotIndex < AmmoSlotStart + AmmoSlotCount)
+                return IsAmmoItem(GetItemDef(itemId));
+            return true;
+        }
+
+        public bool TrySwapSlots(int a, int b)
+        {
+            if (a < 0 || a >= TotalSlotCount || b < 0 || b >= TotalSlotCount || a == b)
+                return false;
+            if (!CanSlotAccept(a, _slots[b].itemId) || !CanSlotAccept(b, _slots[a].itemId))
+                return false;
             var tmp = _slots[a];
             _slots[a] = _slots[b];
             _slots[b] = tmp;
             Changed?.Invoke();
+            return true;
         }
+
+        public void SwapSlots(int a, int b) => TrySwapSlots(a, b);
 
         public void ClearAll()
         {
-            for (int i = 0; i < MainSlotCount; i++)
+            for (int i = 0; i < TotalSlotCount; i++)
                 _slots[i].Clear();
             Changed?.Invoke();
         }
@@ -332,7 +553,7 @@ namespace TerrariaMod.Player
 
         public void ImportFromSave(PlayerSaveData save)
         {
-            for (int i = 0; i < MainSlotCount; i++)
+            for (int i = 0; i < TotalSlotCount; i++)
             {
                 if (save != null && save.Inventory != null && i < save.Inventory.Length && save.Inventory[i].ItemId > 0 && save.Inventory[i].Stack > 0)
                 {
@@ -365,6 +586,34 @@ namespace TerrariaMod.Player
                 {
                     _equips[i].Clear();
                 }
+
+                int vIdx = 10 + i;
+                if (save != null && save.Armor != null && vIdx < save.Armor.Length && save.Armor[vIdx].ItemId > 0 && save.Armor[vIdx].Stack > 0)
+                {
+                    _vanity[i] = new InventorySlot { itemId = save.Armor[vIdx].ItemId, stack = save.Armor[vIdx].Stack, prefix = save.Armor[vIdx].Prefix };
+                }
+                else
+                {
+                    _vanity[i].Clear();
+                }
+
+                if (save != null && save.Dye != null && i < save.Dye.Length && save.Dye[i].ItemId > 0 && save.Dye[i].Stack > 0)
+                {
+                    _dyes[i] = new InventorySlot { itemId = save.Dye[i].ItemId, stack = save.Dye[i].Stack, prefix = save.Dye[i].Prefix };
+                }
+                else
+                {
+                    _dyes[i].Clear();
+                }
+            }
+
+            // Sanitize any misplaced non-coin/non-ammo items in specialized slots 50..57 from legacy saves
+            for (int i = CoinSlotStart; i < TotalSlotCount; i++)
+            {
+                if (_slots[i].IsEmpty || CanSlotAccept(i, _slots[i].itemId)) continue;
+                var misplaced = _slots[i];
+                _slots[i].Clear();
+                AddIntoRange(misplaced.itemId, misplaced.stack, misplaced.prefix, 9999, 0, MainSlotCount);
             }
             Changed?.Invoke();
         }
@@ -375,7 +624,7 @@ namespace TerrariaMod.Player
             if (save.Inventory == null || save.Inventory.Length < PlayerSaveData.InventorySlotCount)
                 save.Inventory = new SavedItemSlot[PlayerSaveData.InventorySlotCount];
 
-            for (int i = 0; i < MainSlotCount; i++)
+            for (int i = 0; i < TotalSlotCount; i++)
             {
                 save.Inventory[i] = new SavedItemSlot
                 {
@@ -385,8 +634,10 @@ namespace TerrariaMod.Player
                     Favorited = _slots[i].favorited
                 };
             }
-            if (save.Armor == null || save.Armor.Length < EquipSlotCount)
-                save.Armor = new SavedItemSlot[EquipSlotCount];
+            if (save.Armor == null || save.Armor.Length < PlayerSaveData.EquipSlotCount)
+                save.Armor = new SavedItemSlot[PlayerSaveData.EquipSlotCount];
+            if (save.Dye == null || save.Dye.Length < PlayerSaveData.DyeSlotCount)
+                save.Dye = new SavedItemSlot[PlayerSaveData.DyeSlotCount];
             for (int i = 0; i < EquipSlotCount; i++)
             {
                 save.Armor[i] = new SavedItemSlot
@@ -395,6 +646,18 @@ namespace TerrariaMod.Player
                     Stack = _equips[i].stack,
                     Prefix = _equips[i].prefix,
                     Favorited = _equips[i].favorited
+                };
+                save.Armor[10 + i] = new SavedItemSlot
+                {
+                    ItemId = _vanity[i].itemId,
+                    Stack = _vanity[i].stack,
+                    Prefix = _vanity[i].prefix
+                };
+                save.Dye[i] = new SavedItemSlot
+                {
+                    ItemId = _dyes[i].itemId,
+                    Stack = _dyes[i].stack,
+                    Prefix = _dyes[i].prefix
                 };
             }
         }
@@ -455,21 +718,69 @@ namespace TerrariaMod.Player
 
         public bool FindAndConsumeAmmo(int ammoType, out ItemDefinition ammoDef)
         {
+            return FindAndConsumeAmmo(ammoType, null, out ammoDef);
+        }
+
+        public bool FindAndConsumeAmmo(int ammoType, ItemDefinition weaponDef, out ItemDefinition ammoDef)
+        {
             ammoDef = null;
             if (ammoType <= 0 || _db == null) return false;
-            for (int i = 0; i < MainSlotCount; i++)
+            int weaponKind = ClassifyWeaponAmmoFamily(ammoType, weaponDef);
+            // Vanilla checks Ammo slots (54..57) first, then main inventory (0..49)
+            for (int pass = 0; pass < 2; pass++)
             {
-                if (_slots[i].IsEmpty) continue;
-                if (_db.TryGet(_slots[i].itemId, out var def) && def.ammo == ammoType)
+                int start = pass == 0 ? AmmoSlotStart : 0;
+                int end = pass == 0 ? AmmoSlotStart + AmmoSlotCount : MainSlotCount;
+                for (int i = start; i < end; i++)
                 {
-                    ammoDef = def;
-                    _slots[i].stack -= 1;
-                    if (_slots[i].stack <= 0)
-                        _slots[i].Clear();
-                    Changed?.Invoke();
-                    return true;
+                    if (_slots[i].IsEmpty) continue;
+                    if (_db.TryGet(_slots[i].itemId, out var def) && IsCompatibleAmmo(ammoType, weaponKind, def))
+                    {
+                        ammoDef = def;
+                        _slots[i].stack -= 1;
+                        if (_slots[i].stack <= 0)
+                            _slots[i].Clear();
+                        Changed?.Invoke();
+                        return true;
+                    }
                 }
             }
+            return false;
+        }
+
+        private static int ClassifyWeaponAmmoFamily(int ammoType, ItemDefinition weaponDef)
+        {
+            string name = weaponDef != null ? (weaponDef.internalName ?? string.Empty) : string.Empty;
+            if (name.IndexOf("Bow", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("Repeater", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("Tsunami", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("Phantasm", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                (weaponDef != null && weaponDef.shoot == 1))
+                return 1; // Arrows
+            if (name.IndexOf("Musket", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("Pistol", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("Handgun", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("Shark", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("Rifle", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("Shotgun", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("Revolver", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("Blaster", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                ammoType == 14)
+                return 2; // Bullets
+            if (ammoType == 5)
+                return 1; // Items.json dumps useAmmo=5 for early bows
+            return 0;
+        }
+
+        private static bool IsCompatibleAmmo(int ammoType, int weaponKind, ItemDefinition ammoDef)
+        {
+            if (ammoDef == null || ammoDef.ammo <= 0) return false;
+            if (ammoDef.ammo == ammoType) return true;
+            string n = ammoDef.internalName ?? string.Empty;
+            if (weaponKind == 1)
+                return n.EndsWith("Arrow", StringComparison.OrdinalIgnoreCase) || ammoDef.id == ItemID.WoodenArrow;
+            if (weaponKind == 2)
+                return n.EndsWith("Bullet", StringComparison.OrdinalIgnoreCase) || n == "MusketBall" || n == "MeteorShot" || ammoDef.id == 97;
             return false;
         }
 
@@ -488,7 +799,7 @@ namespace TerrariaMod.Player
         public long GetTotalCopper()
         {
             long total = 0;
-            for (int i = 0; i < MainSlotCount; i++)
+            for (int i = 0; i < TotalSlotCount; i++)
             {
                 if (_slots[i].IsEmpty) continue;
                 long val = GetCoinValue(_slots[i].itemId);
@@ -504,7 +815,7 @@ namespace TerrariaMod.Player
             long total = GetTotalCopper();
             if (total < cost) return false;
 
-            for (int i = 0; i < MainSlotCount; i++)
+            for (int i = 0; i < TotalSlotCount; i++)
             {
                 if (!_slots[i].IsEmpty && GetCoinValue(_slots[i].itemId) > 0)
                     _slots[i].Clear();

@@ -29,9 +29,11 @@ namespace TerrariaMod.SaveIO
     public class PlayerSaveData : PlayerSummary
     {
         public const int InventorySlotCount = 58;
-        public const int EquipSlotCount = 8;
+        public const int EquipSlotCount = 20; // 0..2 Armor, 3..9 Accessories, 10..12 Vanity Armor, 13..19 Vanity Acc
+        public const int DyeSlotCount = 10;
         public SavedItemSlot[] Inventory = new SavedItemSlot[InventorySlotCount];
         public SavedItemSlot[] Armor = new SavedItemSlot[EquipSlotCount];
+        public SavedItemSlot[] Dye = new SavedItemSlot[DyeSlotCount];
         public byte[] RawDecryptedTemplate;
     }
 
@@ -69,9 +71,37 @@ namespace TerrariaMod.SaveIO
             using (var ms = new MemoryStream(decrypted))
             using (var reader = new BinaryReader(ms, Encoding.UTF8))
             {
-                ReadHeaderToColors(reader, data, out int colorsOffset);
+                ReadHeaderToColors(reader, data, out _, out int colorsOffset);
                 // Layout after stats & misc flags:
                 // colors (21 bytes) + armor (20 * 5 = 100) + dye (10 * 5 = 50) -> inventory[58]
+                long armorStart = colorsOffset + 21;
+                if (armorStart + 150 <= decrypted.Length)
+                {
+                    ms.Position = armorStart;
+                    for (int i = 0; i < PlayerSaveData.EquipSlotCount; i++)
+                    {
+                        data.Armor[i] = new SavedItemSlot
+                        {
+                            ItemId = reader.ReadInt32(),
+                            Stack = 1,
+                            Prefix = reader.ReadByte(),
+                            Favorited = false
+                        };
+                        if (data.Armor[i].ItemId <= 0) data.Armor[i].Stack = 0;
+                    }
+                    for (int i = 0; i < PlayerSaveData.DyeSlotCount; i++)
+                    {
+                        data.Dye[i] = new SavedItemSlot
+                        {
+                            ItemId = reader.ReadInt32(),
+                            Stack = 1,
+                            Prefix = reader.ReadByte(),
+                            Favorited = false
+                        };
+                        if (data.Dye[i].ItemId <= 0) data.Dye[i].Stack = 0;
+                    }
+                }
+
                 long invStart = colorsOffset + 21 + 100 + 50;
                 if (invStart + PlayerSaveData.InventorySlotCount * 10 <= decrypted.Length)
                 {
@@ -108,26 +138,51 @@ namespace TerrariaMod.SaveIO
                 using (var reader = new BinaryReader(ms, Encoding.UTF8, leaveOpen: true))
                 {
                     var tmp = new PlayerSummary();
-                    ReadHeaderToColors(reader, tmp, out int colorsOffset);
+                    ReadHeaderToColors(reader, tmp, out int statsOffset, out int colorsOffset);
 
-                    // Patch HP/Mana at statLifeOffset (colorsOffset - 27 for v230)
-                    // Or re-locate safely after skinVariant:
-                    long invStart = colorsOffset + 21 + 100 + 50;
-                    if (invStart + PlayerSaveData.InventorySlotCount * 10 <= plain.Length)
+                    using (var writer = new BinaryWriter(ms, Encoding.UTF8, leaveOpen: true))
                     {
-                        ms.Position = invStart;
-                        using (var writer = new BinaryWriter(ms, Encoding.UTF8, leaveOpen: true))
+                        if (statsOffset >= 0 && statsOffset + 16 <= plain.Length)
                         {
+                            ms.Position = statsOffset;
+                            writer.Write(data.StatLife > 0 ? data.StatLife : 100);
+                            writer.Write(data.StatLifeMax > 0 ? data.StatLifeMax : 100);
+                            writer.Write(data.StatMana >= 0 ? data.StatMana : 20);
+                            writer.Write(data.StatManaMax > 0 ? data.StatManaMax : 20);
+                        }
+
+                        long armorStart = colorsOffset + 21;
+                        if (armorStart + 150 <= plain.Length)
+                        {
+                            ms.Position = armorStart;
+                            for (int i = 0; i < PlayerSaveData.EquipSlotCount; i++)
+                            {
+                                var eq = data.Armor != null && i < data.Armor.Length ? data.Armor[i] : default(SavedItemSlot);
+                                writer.Write(eq.Stack > 0 ? eq.ItemId : 0);
+                                writer.Write(eq.Stack > 0 ? eq.Prefix : (byte)0);
+                            }
+                            for (int i = 0; i < PlayerSaveData.DyeSlotCount; i++)
+                            {
+                                var dy = data.Dye != null && i < data.Dye.Length ? data.Dye[i] : default(SavedItemSlot);
+                                writer.Write(dy.Stack > 0 ? dy.ItemId : 0);
+                                writer.Write(dy.Stack > 0 ? dy.Prefix : (byte)0);
+                            }
+                        }
+
+                        long invStart = colorsOffset + 21 + 100 + 50;
+                        if (invStart + PlayerSaveData.InventorySlotCount * 10 <= plain.Length)
+                        {
+                            ms.Position = invStart;
                             for (int i = 0; i < PlayerSaveData.InventorySlotCount; i++)
                             {
-                                var slot = i < data.Inventory.Length ? data.Inventory[i] : default(SavedItemSlot);
+                                var slot = data.Inventory != null && i < data.Inventory.Length ? data.Inventory[i] : default(SavedItemSlot);
                                 writer.Write(slot.ItemId);
                                 writer.Write(slot.Stack);
                                 writer.Write(slot.Prefix);
                                 writer.Write(slot.Favorited);
                             }
-                            writer.Flush();
                         }
+                        writer.Flush();
                     }
                 }
             }
@@ -160,12 +215,12 @@ namespace TerrariaMod.SaveIO
             using (var reader = new BinaryReader(ms, Encoding.UTF8))
             {
                 var summary = new PlayerSummary();
-                ReadHeaderToColors(reader, summary, out _);
+                ReadHeaderToColors(reader, summary, out _, out _);
                 return summary;
             }
         }
 
-        private static void ReadHeaderToColors(BinaryReader reader, PlayerSummary summary, out int colorsOffset)
+        private static void ReadHeaderToColors(BinaryReader reader, PlayerSummary summary, out int statsOffset, out int colorsOffset)
         {
             summary.FormatVersion = reader.ReadInt32();
             if (summary.FormatVersion >= 135)
@@ -199,6 +254,7 @@ namespace TerrariaMod.SaveIO
             else if (summary.FormatVersion >= 18)
                 reader.ReadBoolean(); // male
 
+            statsOffset = (int)reader.BaseStream.Position;
             summary.StatLife = reader.ReadInt32();
             summary.StatLifeMax = reader.ReadInt32();
             summary.StatMana = reader.ReadInt32();
@@ -259,10 +315,22 @@ namespace TerrariaMod.SaveIO
                 if (formatVersion >= 228) writer.Write(0);
                 if (formatVersion >= 254) writer.Write(0);
 
-                // 7 RGB colors (21 bytes) + armor (100) + dye (50)
-                writer.Write(new byte[21 + 100 + 50]);
-
+                // 7 RGB colors (21 bytes) + armor (20 * 5 = 100) + dye (10 * 5 = 50)
+                writer.Write(new byte[21]);
                 var full = data as PlayerSaveData;
+                for (int i = 0; i < PlayerSaveData.EquipSlotCount; i++)
+                {
+                    var eq = full != null && full.Armor != null && i < full.Armor.Length ? full.Armor[i] : default(SavedItemSlot);
+                    writer.Write(eq.Stack > 0 ? eq.ItemId : 0);
+                    writer.Write(eq.Stack > 0 ? eq.Prefix : (byte)0);
+                }
+                for (int i = 0; i < PlayerSaveData.DyeSlotCount; i++)
+                {
+                    var dy = full != null && full.Dye != null && i < full.Dye.Length ? full.Dye[i] : default(SavedItemSlot);
+                    writer.Write(dy.Stack > 0 ? dy.ItemId : 0);
+                    writer.Write(dy.Stack > 0 ? dy.Prefix : (byte)0);
+                }
+
                 for (int i = 0; i < PlayerSaveData.InventorySlotCount; i++)
                 {
                     var slot = full != null && full.Inventory != null && i < full.Inventory.Length

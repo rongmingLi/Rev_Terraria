@@ -211,9 +211,10 @@ namespace TerrariaMod.Combat
             }
             else if (_aiStyle == 9) // Mouse-guided Magic Missile
             {
-                if (Input.GetMouseButton(0) && Camera.main != null)
+                if (TerrariaInput.GetMouseButton(0) && Camera.main != null)
                 {
-                    Vector3 mp = Camera.main.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, -Camera.main.transform.position.z));
+                    Vector2 mousePos = TerrariaInput.MousePosition;
+                    Vector3 mp = Camera.main.ScreenToWorldPoint(new Vector3(mousePos.x, mousePos.y, -Camera.main.transform.position.z));
                     Vector2 toM = (Vector2)mp - (Vector2)cur;
                     if (toM.sqrMagnitude > 0.25f)
                         _vel = Vector2.MoveTowards(_vel, toM.normalized * 18f, 55f * dt);
@@ -264,7 +265,7 @@ namespace TerrariaMod.Combat
             else if (_aiStyle == 99) // Yoyo
             {
                 if (_player == null) { Destroy(gameObject); return false; }
-                if (!Input.GetMouseButton(0) || _elapsed > 6f) _returning = true;
+                if (!TerrariaInput.GetMouseButton(0) || _elapsed > 6f) _returning = true;
                 if (_returning)
                 {
                     Vector2 toP = _player.Center - (Vector2)cur;
@@ -273,7 +274,8 @@ namespace TerrariaMod.Combat
                 }
                 else if (Camera.main != null)
                 {
-                    Vector3 mp = Camera.main.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, -Camera.main.transform.position.z));
+                    Vector2 mousePos = TerrariaInput.MousePosition;
+                    Vector3 mp = Camera.main.ScreenToWorldPoint(new Vector3(mousePos.x, mousePos.y, -Camera.main.transform.position.z));
                     Vector2 target = mp;
                     Vector2 offset = target - _player.Center;
                     if (offset.magnitude > 14f) target = _player.Center + offset.normalized * 14f;
@@ -348,8 +350,12 @@ namespace TerrariaMod.Combat
                         return true;
                     }
 
-                    if (_dropItemId > 0 && _worldCtrl != null && Random.value < 0.5f)
-                        _worldCtrl.SpawnDrop(_dropItemId, 1, transform.position);
+                    if (_dropItemId > 0 && _worldCtrl != null)
+                    {
+                        float dropChance = _dropItemId == ItemID.WoodenArrow ? 0.25f : 0.12f;
+                        if (Random.value < dropChance)
+                            _worldCtrl.SpawnDrop(_dropItemId, 1, transform.position);
+                    }
                     Destroy(gameObject);
                     return false;
                 }

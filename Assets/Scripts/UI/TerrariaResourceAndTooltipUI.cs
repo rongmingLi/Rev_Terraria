@@ -1,3 +1,4 @@
+using System;
 using System.Text;
 using TerrariaMod.Core;
 using TerrariaMod.Data;
@@ -162,8 +163,12 @@ namespace TerrariaMod.UI
 
             if (!string.IsNullOrEmpty(def.tooltipZh))
             {
-                if (_sb.Length > 0 && _sb[_sb.Length - 1] != '\n') _sb.Append('\n');
-                _sb.Append(def.tooltipZh);
+                string resolvedTip = ExpandTooltipPlaceholders(def.tooltipZh);
+                if (!string.IsNullOrEmpty(resolvedTip))
+                {
+                    if (_sb.Length > 0 && _sb[_sb.Length - 1] != '\n') _sb.Append('\n');
+                    _sb.Append(resolvedTip);
+                }
             }
 
             PrefixUtility.AppendPrefixTooltipLines(_sb, prefix);
@@ -315,7 +320,7 @@ namespace TerrariaMod.UI
         private void UpdateTooltipPosition()
         {
             if (_tooltipPanel == null || !_tooltipPanel.activeSelf || _tooltipRt == null) return;
-            Vector2 m = Input.mousePosition;
+            Vector2 m = TerrariaInput.MousePosition;
             float x = Mathf.Min(m.x + 18f, Screen.width - 280f);
             float y = Mathf.Max(m.y - 18f, 120f);
             _tooltipRt.position = new Vector3(x, y, 0f);
@@ -324,7 +329,7 @@ namespace TerrariaMod.UI
         private void UpdateCarriedPosition()
         {
             if (_carriedRoot == null || !_carriedRoot.activeSelf || _carriedRt == null) return;
-            Vector2 m = Input.mousePosition;
+            Vector2 m = TerrariaInput.MousePosition;
             _carriedRt.position = new Vector3(m.x + 14f, m.y - 14f, 0f);
         }
 
@@ -526,6 +531,75 @@ namespace TerrariaMod.UI
             _carriedCount.raycastTarget = false;
 
             _carriedRoot.SetActive(false);
+        }
+
+        private static string ExpandTooltipPlaceholders(string raw)
+        {
+            if (string.IsNullOrEmpty(raw) || !raw.Contains("{$"))
+                return raw;
+
+            string s = raw
+                .Replace("{$CommonItemTooltip.Platform}", "可从下方穿过，按住下方向键可下落穿透")
+                .Replace("{$CommonItemTooltip.Hook}", "射出抓钩勾住物块移动")
+                .Replace("{$CommonItemTooltip.PersonalStorage}", "个人专属跨地图储物空间")
+                .Replace("{$CommonItemTooltip.Bed}", "可用于设置重生点并躺下加速时间")
+                .Replace("{$CommonItemTooltip.BannerBonus}", "附近玩家对该敌怪伤害提高、所受伤害降低")
+                .Replace("{$CommonItemTooltip.BannerBonusReduced}", "略微提升对该敌怪的攻防效果")
+                .Replace("{$CommonItemTooltip.FlightAndSlowfall}", "允许飞行和缓慢降落")
+                .Replace("{$CommonItemTooltip.RightClickToOpen}", "在背包中右键打开")
+                .Replace("{$CommonItemTooltip.MinorStats}", "略微提升所有属性")
+                .Replace("{$CommonItemTooltip.MediumStats}", "中等提升所有属性")
+                .Replace("{$CommonItemTooltip.MajorStats}", "大幅提升所有属性")
+                .Replace("{$CommonItemTooltip.TipsyStats}", "提高近战能力但略微降低防御")
+                .Replace("{$CommonItemTooltip.PlaceableOnXmasTree}", "可装饰在圣诞树上")
+                .Replace("{$CommonItemTooltip.Kite}", "可在有风的天气放飞风筝")
+                .Replace("{$CommonItemTooltip.String}", "增加悠悠球的攻击距离")
+                .Replace("{$CommonItemTooltip.Whips}", "鞭类武器（可标记敌怪并指挥召唤物集中攻击）")
+                .Replace("{$CommonItemTooltip.CanBeExtractinated}", "可放入提炼机提炼")
+                .Replace("{$CommonItemTooltip.LuminiteVariant}", "夜明材质变体")
+                .Replace("{$CommonItemTooltip.GolfBall}", "高尔夫球，可用球杆击打")
+                .Replace("{$CommonItemTooltip.GolfIron}", "中距离铁杆")
+                .Replace("{$CommonItemTooltip.GolfPutter}", "果岭推杆")
+                .Replace("{$CommonItemTooltip.GolfWedge}", "高抛挖起杆")
+                .Replace("{$CommonItemTooltip.GolfDriver}", "远距离木杆")
+                .Replace("{$CommonItemTooltip.PlacementStyle}", "放置后可展示多种外观样式")
+                .Replace("{$CommonItemTooltip.Fountain}", "激活后改变附近的水体颜色")
+                .Replace("{$CommonItemTooltip.Sentry}", "可召唤哨兵炮台")
+                .Replace("{$CommonItemTooltip.TeleportationPylon}", "有两名及以上城镇NPC且处于对应生态时可用于晶塔传送")
+                .Replace("{$CommonItemTooltip.SpecialCrafting}", "需要特殊制作站或条件进行合成")
+                .Replace("{$CommonItemTooltip.UseableWhenPlaced}", "放置后可交互使用")
+                .Replace("{$CommonItemTooltip.PreventFallDamage}", "免疫坠落伤害")
+                .Replace("{$CommonItemTooltip.Counterweight}", "悠悠球命中后放出额外配重球")
+                .Replace("{$CommonItemTooltip.SuffocateBlock}", "砂砾物块：失去支撑会下落，埋住会窒息")
+                .Replace("{$CommonItemTooltip.Sticky}", "具有黏性，可附着在物块表面")
+                .Replace("{$CommonItemTooltip.LogicGate}", "电路逻辑门")
+                .Replace("{$CommonItemTooltip.PressDownToHover}", "空中按住下方向键与跳跃键可水平悬停")
+                .Replace("{$CommonItemTooltip.BurningBlock}", "踩在上方会受到灼烧伤害")
+                .Replace("{$CommonItemTooltip.ContactDamageBlock}", "接触会造成尖刺伤害")
+                .Replace("{$CommonItemTooltip.WorksWhenWet}", "浸水时仍可正常使用")
+                .Replace("{$CommonItemTooltip.EtherianManaCost10}", "消耗 10 点埃特尼亚魔力")
+                .Replace("{$CommonItemTooltip.RollerSkate}", "可骑乘矿车或滑行移动")
+                .Replace("{$CommonItemTooltip.WireTrigger}", "可通过电线脉冲激活")
+                .Replace("{$CommonItemTooltip.PressUpToBooster}", "按住上方向键提升推进速度")
+                .Replace("{$CommonItemTooltip.GoodFortune}", "带来幸运加成")
+                .Replace("{$CommonItemTooltip.LavaFishing}", "可在岩浆中进行钓鱼")
+                .Replace("{$CommonItemTooltip.DevItem}", "开发者专属外观物品")
+                .Replace("{$CommonItemTooltip.TerrariaEnthusiasts}", "泰拉瑞亚创意工坊/社区致敬物品")
+                .Replace("{$NPCName.None}", "城镇居民");
+
+            int safety = 0;
+            while (s.Contains("{$") && safety++ < 12)
+            {
+                int start = s.IndexOf("{$", StringComparison.Ordinal);
+                int end = s.IndexOf('}', start + 2);
+                if (end < 0) break;
+                string key = s.Substring(start + 2, end - start - 2);
+                string replacement = key.StartsWith("PaintingArtist.", StringComparison.Ordinal)
+                    ? $"画作作者：{key.Substring("PaintingArtist.".Length)}"
+                    : string.Empty;
+                s = s.Substring(0, start) + replacement + s.Substring(end + 1);
+            }
+            return s.Trim();
         }
 
         private static Color GetRarityColor(int rare)

@@ -112,7 +112,7 @@ namespace TerrariaMod.World
         public static bool IsSolid(WorldMap world, int tx, int ty)
         {
             if (world == null || !world.InBounds(tx, ty)) return true; // world border acts solid
-            if (!world.IsActive(tx, ty)) return false;
+            if (!world.IsActive(tx, ty) || world.IsInActive(tx, ty)) return false;
             return IsSolidForFraming(world.GetTileType(tx, ty));
         }
 

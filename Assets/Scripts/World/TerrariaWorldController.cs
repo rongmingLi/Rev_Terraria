@@ -58,9 +58,11 @@ namespace TerrariaMod.World
         private int _lastPlayerTorchTx = int.MinValue;
         private int _lastPlayerTorchTy = int.MinValue;
         private bool _lastHoldingTorch;
+        private bool _showWires;
 
         public WorldMap World => _world;
         public WorldLighting Lighting => _lighting;
+        public bool ShowWires => _showWires;
 
         public void Initialize(WorldMap world, GameContentCatalog catalog, ItemDatabase itemDb, Camera cam)
         {
@@ -129,11 +131,15 @@ namespace TerrariaMod.World
         {
             if (_world != null)
             {
+                bool bloodNow = WorldEventManager.Instance != null && WorldEventManager.Instance.IsBloodMoon && !_world.DayTime;
+                WorldLighting.IsBloodMoonActive = bloodNow;
                 _lighting.AdvanceTime(_world, Time.deltaTime);
                 if (_camera != null)
                 {
                     Color sky = _lighting.AmbientSkyColor;
-                    _camera.backgroundColor = new Color(0.39f * sky.r, 0.62f * sky.g, 0.94f * sky.b, 1f);
+                    _camera.backgroundColor = bloodNow
+                        ? new Color(0.28f, 0.04f, 0.06f, 1f)
+                        : new Color(0.39f * sky.r, 0.62f * sky.g, 0.94f * sky.b, 1f);
                 }
 
                 _liquidTimer += Time.deltaTime;
@@ -146,6 +152,8 @@ namespace TerrariaMod.World
                     int lMaxY = (_viewMaxCy + 1) * WorldMap.ChunkSize + 8;
                     LiquidSim.StepRegion(_world, lMinX, lMaxX, lMinY, lMaxY, OnTileWashedByLiquid);
                 }
+
+                WiringSystem.UpdateTimers(_world, Time.deltaTime, _playerTransform != null ? _playerTransform.GetComponent<TerrariaMod.Player.PlayerController2D>() : null, NotifyLightingChangedAround);
 
                 _evolutionTimer += Time.deltaTime;
                 if (_evolutionTimer >= 0.4f)
@@ -161,13 +169,21 @@ namespace TerrariaMod.World
                 bool holdingTorch = IsPlayerHoldingLight();
                 int ptx = _playerTransform != null ? WorldMap.WorldToTileX(_playerTransform.position.x) : int.MinValue;
                 int pty = _playerTransform != null ? WorldMap.WorldToTileY(_playerTransform.position.y + 1.2f) : int.MinValue;
-                if (holdingTorch != _lastHoldingTorch || (holdingTorch && (ptx != _lastPlayerTorchTx || pty != _lastPlayerTorchTy)))
+                if (holdingTorch != _lastHoldingTorch || ptx != _lastPlayerTorchTx || pty != _lastPlayerTorchTy)
                 {
                     _lastHoldingTorch = holdingTorch;
                     _lastPlayerTorchTx = ptx;
                     _lastPlayerTorchTy = pty;
                     if (_playerTransform != null)
                         NotifyLightingChangedAround(ptx, pty);
+                }
+
+                bool showWires = IsPlayerHoldingWireTool();
+                if (showWires != _showWires)
+                {
+                    _showWires = showWires;
+                    foreach (var kv in _activeChunks)
+                        kv.Value.IsDirty = true;
                 }
 
                 if (_lighting.TimeStepDirty)
@@ -230,6 +246,32 @@ namespace TerrariaMod.World
             return def != null && def.createTile == TerrariaMod.ID.TileID.Torches;
         }
 
+        private bool IsPlayerHoldingWireTool()
+        {
+            if (_inventory == null) return false;
+            for (int i = 3; i < TerrariaMod.Player.InventoryModel.EquipSlotCount; i++)
+            {
+                if (_inventory.GetEquipSlot(i).itemId == TerrariaMod.ID.ItemID.MechanicalLens)
+                    return true;
+            }
+            var def = _inventory.GetSelectedItemDef();
+            if (def == null) return false;
+            int id = def.id;
+            return id == TerrariaMod.ID.ItemID.Wrench ||
+                   id == TerrariaMod.ID.ItemID.BlueWrench ||
+                   id == TerrariaMod.ID.ItemID.GreenWrench ||
+                   id == TerrariaMod.ID.ItemID.YellowWrench ||
+                   id == TerrariaMod.ID.ItemID.MulticolorWrench ||
+                   id == TerrariaMod.ID.ItemID.WireCutter ||
+                   id == TerrariaMod.ID.ItemID.WireKite ||
+                   id == TerrariaMod.ID.ItemID.Wire ||
+                   id == TerrariaMod.ID.ItemID.Actuator ||
+                   def.createTile == TerrariaMod.ID.TileID.Switches ||
+                   def.createTile == TerrariaMod.ID.TileID.PressurePlates ||
+                   def.createTile == TerrariaMod.ID.TileID.Timers ||
+                   def.createTile == TerrariaMod.ID.TileID.Teleporter;
+        }
+
         private void RecomputeVisibleLighting()
         {
             if (_world == null) return;
@@ -267,7 +309,7 @@ namespace TerrariaMod.World
             foreach (var chunk in _activeChunks.Values)
             {
                 if (!chunk.IsDirty) continue;
-                chunk.Rebuild(_world, GetTileTex, GetWallTex, GetSpecialTex, GetMaterialForTexture, _lighting);
+                chunk.Rebuild(_world, GetTileTex, GetWallTex, GetSpecialTex, GetMaterialForTexture, _lighting, _showWires);
             }
         }
 
@@ -281,7 +323,28 @@ namespace TerrariaMod.World
             go.transform.SetParent(_dropRoot, false);
             go.transform.position = new Vector3(worldPos.x, worldPos.y, -0.2f);
             var drop = go.AddComponent<WorldItemDrop>();
-            drop.Setup(_world, itemId, stack, sprite);
+            drop.Setup(_world, itemId, stack, sprite, this);
+        }
+
+        public void ThrowDrop(int itemId, int stack, Vector2 worldPos, Vector2 velocity, float pickupDelay = 1.0f)
+        {
+            if (_catalog == null || itemId <= 0 || stack <= 0) return;
+            Sprite sprite = _catalog.GetItemSprite(itemId);
+            if (sprite == null) return;
+
+            var go = new GameObject($"Drop_{itemId}");
+            go.transform.SetParent(_dropRoot, false);
+            go.transform.position = new Vector3(worldPos.x, worldPos.y, -0.2f);
+            var drop = go.AddComponent<WorldItemDrop>();
+            drop.Setup(_world, itemId, stack, sprite, this);
+            drop.SetThrowKinematics(velocity, pickupDelay);
+        }
+
+        public void ClearAllDrops()
+        {
+            if (_dropRoot == null) return;
+            for (int i = _dropRoot.childCount - 1; i >= 0; i--)
+                Destroy(_dropRoot.GetChild(i).gameObject);
         }
 
         private void UpdateVisibleChunks()
@@ -361,7 +424,7 @@ namespace TerrariaMod.World
                 if (inView && forceAllOnScreen)
                 {
                     EnsureLightingCoversChunk(chunk);
-                    chunk.Rebuild(_world, GetTileTex, GetWallTex, GetSpecialTex, GetMaterialForTexture, _lighting);
+                    chunk.Rebuild(_world, GetTileTex, GetWallTex, GetSpecialTex, GetMaterialForTexture, _lighting, _showWires);
                 }
                 else
                     _prewarmQueue.Add(chunk);
@@ -382,7 +445,7 @@ namespace TerrariaMod.World
             for (int i = 0; i < budget; i++)
             {
                 EnsureLightingCoversChunk(_prewarmQueue[i]);
-                _prewarmQueue[i].Rebuild(_world, GetTileTex, GetWallTex, GetSpecialTex, GetMaterialForTexture, _lighting);
+                _prewarmQueue[i].Rebuild(_world, GetTileTex, GetWallTex, GetSpecialTex, GetMaterialForTexture, _lighting, _showWires);
             }
         }
 
@@ -427,7 +490,7 @@ namespace TerrariaMod.World
         {
             Texture2D tex = _catalog != null ? _catalog.GetPlayerTexture(key) : null;
 #if UNITY_EDITOR
-            if (tex == null && key.StartsWith("Liquid_"))
+            if (tex == null && (key.StartsWith("Liquid_") || key.StartsWith("Wires") || key == "Actuator"))
                 tex = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Sprites/Standalone/{key}.png");
 #endif
             return tex;

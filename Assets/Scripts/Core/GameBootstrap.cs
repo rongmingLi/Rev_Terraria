@@ -39,15 +39,35 @@ namespace TerrariaMod.Core
         private TownNpcEntity _guideNpc;
         private TownNpcEntity _merchantNpc;
         private float _npcCheckTimer;
+        private float _metricsTimer;
+        private readonly SceneMetrics _sceneMetrics = new SceneMetrics();
+        private WorldEventManager _eventMgr;
         private GameHUD _hud;
 
         public WorldMap ActiveWorld => _world;
         public PlayerSaveData ActivePlayerSave => _playerSave;
         public PlayerInteraction ActiveInteraction => _interaction;
+        public SceneMetrics ActiveMetrics => _sceneMetrics;
 
         private string SaveRoot => Path.Combine(Application.persistentDataPath, "TerrariaModSaves");
+        private string WorldsDir => Path.Combine(SaveRoot, "Worlds");
+        private string LastWorldPointerPath => Path.Combine(SaveRoot, "LastWorld.txt");
         private string WorldSavePath => Path.Combine(SaveRoot, "ActiveWorld.wld");
         private string PlayerSavePath => Path.Combine(SaveRoot, "ActivePlayer.plr");
+        private string _activeWorldFileName = "Tutorial.wld";
+
+        private string ResolveWorldFileName(WorldMap world)
+        {
+            string raw = world != null && !string.IsNullOrWhiteSpace(world.WorldName) ? world.WorldName.Trim() : "ActiveWorld";
+            foreach (char c in Path.GetInvalidFileNameChars())
+                raw = raw.Replace(c, '_');
+            raw = raw.Replace(' ', '_');
+            if (world != null && world.WorldName != "Tutorial" && world.WorldId != 0)
+                return $"{raw}_{world.WorldId}.wld";
+            return $"{raw}.wld";
+        }
+
+        private string ActiveWorldSavePath => Path.Combine(WorldsDir, _activeWorldFileName);
 
         private void Start()
         {
@@ -89,8 +109,8 @@ namespace TerrariaMod.Core
             }
 
             // Mouse wheel zooms view cleanly unless Shift is held to scroll hotbar
-            float scroll = Input.mouseScrollDelta.y;
-            if (Mathf.Abs(scroll) > 0.05f && !Input.GetKey(KeyCode.LeftShift) && !Input.GetKey(KeyCode.RightShift))
+            float scroll = TerrariaInput.MouseScrollDeltaY;
+            if (Mathf.Abs(scroll) > 0.05f && !TerrariaInput.AnyShiftHeld())
             {
                 mainCamera.orthographicSize = Mathf.Clamp(
                     mainCamera.orthographicSize - scroll * 1.5f,
@@ -109,34 +129,92 @@ namespace TerrariaMod.Core
             mainCamera.transform.position = Vector3.Lerp(mainCamera.transform.position, target, 1f - Mathf.Exp(-cameraSmooth * Time.deltaTime));
             _worldCtrl?.SyncToCamera();
             _parallaxBg?.SyncToCamera();
+
+            _eventMgr?.Step(_world, Time.deltaTime, _player, _enemyMgr, _sceneMetrics);
+
+            _metricsTimer -= Time.deltaTime;
+            if (_metricsTimer <= 0f && _world != null)
+            {
+                _metricsTimer = 0.25f;
+                int ptx = WorldMap.WorldToTileX(_player.Center.x);
+                int pty = WorldMap.WorldToTileY(_player.Center.y);
+                _sceneMetrics.Evaluate(_world, ptx, pty);
+                bool raining = _eventMgr != null && _eventMgr.IsRaining;
+                bool blood = _eventMgr != null && _eventMgr.IsBloodMoon;
+                bool slime = _eventMgr != null && _eventMgr.IsSlimeRain;
+                bool goblin = _eventMgr != null && _eventMgr.IsGoblinArmy;
+                SoundManager.Instance?.UpdateMusic(_sceneMetrics, _world, raining, blood, slime, goblin);
+            }
         }
 
         public void SaveSession()
         {
             if (_world == null || _playerSave == null) return;
             Directory.CreateDirectory(SaveRoot);
+            Directory.CreateDirectory(WorldsDir);
+            _activeWorldFileName = ResolveWorldFileName(_world);
             _inventory.ExportToSave(_playerSave);
+            WorldSaveIO.SaveWorld(_world, ActiveWorldSavePath);
             WorldSaveIO.SaveWorld(_world, WorldSavePath);
+            File.WriteAllText(LastWorldPointerPath, _activeWorldFileName);
             PlayerSaveIO.SaveFullPlayer(_playerSave, PlayerSavePath);
             _hud?.ShowToast($"已保存存档 ({_world.WorldName})");
         }
 
         public void ReloadSession()
         {
-            if (!File.Exists(WorldSavePath) || !File.Exists(PlayerSavePath))
+            string targetWld = File.Exists(ActiveWorldSavePath) ? ActiveWorldSavePath : WorldSavePath;
+            if (!File.Exists(targetWld) || !File.Exists(PlayerSavePath))
             {
                 _hud?.ShowToast("尚无本地存档，已为你先保存当前状态");
                 SaveSession();
                 return;
             }
-            LoadOrCreateSession(preferPersistentSave: true);
-            _hud?.ShowToast("已从本地 .wld / .plr 重读存档");
+            _world = WorldSaveIO.LoadWorld(targetWld);
+            _playerSave = PlayerSaveIO.LoadFullPlayer(PlayerSavePath);
+            _inventory.ImportFromSave(_playerSave);
+            BindLoadedWorldToSystems(buildTestPool: false);
+            _hud?.ShowToast($"已从存档重读「{_world.WorldName}」");
         }
 
         public void ResetToTutorial()
         {
+            _activeWorldFileName = "Tutorial.wld";
             LoadOrCreateSession(preferPersistentSave: false);
-            _hud?.ShowToast("已重置为原版 Tutorial 初始存档");
+            _hud?.ShowToast("已重置为原版 Tutorial 初始测试区");
+        }
+
+        public void SwitchToSavedTutorial()
+        {
+            string tutPath = Path.Combine(WorldsDir, "Tutorial.wld");
+            if (File.Exists(tutPath))
+            {
+                _world = WorldSaveIO.LoadWorld(tutPath);
+                _activeWorldFileName = "Tutorial.wld";
+                File.WriteAllText(LastWorldPointerPath, _activeWorldFileName);
+                BindLoadedWorldToSystems(buildTestPool: _world.FindChest(_world.SpawnX + 2, _world.SpawnY - 1) == null);
+                _hud?.ShowToast("已切回已保存的 Tutorial 世界存档");
+            }
+            else
+            {
+                ResetToTutorial();
+            }
+        }
+
+        public void GenerateNewWorld(WorldGenConfig config)
+        {
+            if (_playerSave == null)
+                _playerSave = new PlayerSaveData { Name = "ModPlayer", StatLife = 100, StatLifeMax = 100, StatMana = 20, StatManaMax = 20 };
+
+            _world = WorldGenerator.Generate(config);
+            Directory.CreateDirectory(SaveRoot);
+            Directory.CreateDirectory(WorldsDir);
+            _activeWorldFileName = ResolveWorldFileName(_world);
+            WorldSaveIO.SaveWorld(_world, ActiveWorldSavePath);
+            WorldSaveIO.SaveWorld(_world, WorldSavePath);
+            File.WriteAllText(LastWorldPointerPath, _activeWorldFileName);
+            BindLoadedWorldToSystems(buildTestPool: false);
+            _hud?.ShowToast($"已生成新世界「{_world.WorldName}」({config.Size}) · 种子 {config.SeedText}", 3.5f);
         }
 
         public void ToggleDayNight()
@@ -151,72 +229,58 @@ namespace TerrariaMod.Core
 
         private void OnPlayerDied(string message) => _hud?.ShowToast(message, 3f);
         private void OnChestOpened(WorldChest chest) => _hud?.OpenChest(chest);
+        private void OnActionToast(string message) => _hud?.ShowToast(message, 2.8f);
 
         public void BuildTestWaterPoolNearPlayer()
         {
             if (_world == null || _player == null) return;
             int ptx = WorldMap.WorldToTileX(_player.Center.x);
-            int pty = WorldMap.WorldToTileY(_player.Center.y);
+            int feetY = WorldMap.WorldToTileY(_player.transform.position.y + 0.1f);
+            var (_, _, _, _) = Phase6TestArenaBuilder.BuildArenaAround(_world, ptx, feetY, _itemDb);
+            _worldCtrl?.ForceRebuildVisibleNow();
+            _worldCtrl?.NotifyLightingChangedAround(ptx + 15, feetY);
+            _hud?.ShowToast("已在出生点旁生成 Phase 6 验收区（斜坡/微光池/电路/晶塔/双测试箱）", 3.5f);
+        }
 
-            // Build a deep 15x12 stone-lined test basin in front of the player:
-            // - Top chamber: 13x5 deep Water (LiquidType=0)
-            // - Bottom-left chamber: 6x4 deep Honey (LiquidType=2)
-            // - Bottom-right chamber: 6x4 deep Lava (LiquidType=1)
-            int left = Mathf.Clamp(ptx + 5, 2, _world.Width - 18);
-            int top = Mathf.Clamp(pty - 3, 5, _world.Height - 16);
+        public void GrantPhase6TestKitToPlayer()
+        {
+            if (_inventory == null) return;
+            Phase6TestArenaBuilder.GrantPhase6TestInventory(_inventory);
+            _hud?.ShowToast("已发放 Phase 6 全套验收道具至背包/钱币/弹药栏", 3f);
+        }
 
-            for (int x = left; x <= left + 14; x++)
-            {
-                for (int y = top; y <= top + 11; y++)
-                {
-                    bool isOuterWall = x == left || x == left + 14 || y == top + 11;
-                    bool isDividerFloor = y == top + 6;
-                    bool isMidDivider = y >= top + 7 && x == left + 7;
-                    bool isWaterInterior = y >= top + 1 && y <= top + 5 && x >= left + 1 && x <= left + 13;
-                    bool isHoneyInterior = y >= top + 7 && y <= top + 10 && x >= left + 1 && x <= left + 6;
-                    bool isLavaInterior = y >= top + 7 && y <= top + 10 && x >= left + 8 && x <= left + 13;
+        public void SwitchToMinecartTestWorld()
+        {
+            if (_playerSave == null)
+                _playerSave = new PlayerSaveData { Name = "ModPlayer", StatLife = 100, StatLifeMax = 100, StatMana = 20, StatManaMax = 20 };
 
-                    if (isOuterWall || isDividerFloor || isMidDivider)
-                    {
-                        _world.SetTile(x, y, TerrariaMod.ID.TileID.Stone, active: true);
-                        int idx = _world.Index(x, y);
-                        _world.Liquid[idx] = 0;
-                        _world.LiquidType[idx] = 0;
-                    }
-                    else if (isWaterInterior)
-                    {
-                        _world.ClearTile(x, y);
-                        int idx = _world.Index(x, y);
-                        _world.Liquid[idx] = 255;
-                        _world.LiquidType[idx] = 0; // Water
-                    }
-                    else if (isHoneyInterior)
-                    {
-                        _world.ClearTile(x, y);
-                        int idx = _world.Index(x, y);
-                        _world.Liquid[idx] = 255;
-                        _world.LiquidType[idx] = 2; // Honey
-                    }
-                    else if (isLavaInterior)
-                    {
-                        _world.ClearTile(x, y);
-                        int idx = _world.Index(x, y);
-                        _world.Liquid[idx] = 255;
-                        _world.LiquidType[idx] = 1; // Lava
-                    }
-                    else
-                    {
-                        _world.ClearTile(x, y);
-                        int idx = _world.Index(x, y);
-                        _world.Liquid[idx] = 0;
-                        _world.LiquidType[idx] = 0;
-                    }
-                    TileFraming.FrameNeighborhood(_world, x, y);
-                }
-            }
+            _world = MinecartTestWorldBuilder.Build(_itemDb);
+            Directory.CreateDirectory(SaveRoot);
+            Directory.CreateDirectory(WorldsDir);
+            _activeWorldFileName = "MinecartTest.wld";
+            WorldSaveIO.SaveWorld(_world, ActiveWorldSavePath);
+            WorldSaveIO.SaveWorld(_world, WorldSavePath);
+            File.WriteAllText(LastWorldPointerPath, _activeWorldFileName);
+            MinecartTestWorldBuilder.GrantTestKit(_inventory);
+            BindLoadedWorldToSystems(buildTestPool: false);
+            _hud?.ShowToast("已切换至「矿车专项测试地图 (MinecartTest)」· 已发放木锤/抓钩/铁轨", 3.5f);
+        }
 
-            _worldCtrl?.NotifyLightingChangedAround(left + 7, top + 6);
-            _hud?.ShowToast("已在前方生成 15×12 深水/蜂蜜/岩浆大测试池");
+        public bool IsEnemySpawnEnabled => _enemyMgr == null || _enemyMgr.AutoSpawnEnabled;
+
+        public bool ToggleEnemySpawn()
+        {
+            if (_enemyMgr == null) return false;
+            _enemyMgr.AutoSpawnEnabled = !_enemyMgr.AutoSpawnEnabled;
+            _hud?.ShowToast(_enemyMgr.AutoSpawnEnabled ? "自动刷怪：已开启" : "自动刷怪：已关闭（不会自然刷怪）", 2.5f);
+            return _enemyMgr.AutoSpawnEnabled;
+        }
+
+        public int ClearAllEnemies()
+        {
+            int cleared = _enemyMgr != null ? _enemyMgr.ClearAllEnemies() : 0;
+            _hud?.ShowToast($"已清除 {cleared} 只怪物", 2.2f);
+            return cleared;
         }
 
         private void InitializeItemDatabase()
@@ -277,25 +341,49 @@ namespace TerrariaMod.Core
 
             var dustGo = new GameObject("DustManager");
             dustGo.AddComponent<DustManager>();
+
+            var evGo = new GameObject("WorldEventManager");
+            _eventMgr = evGo.AddComponent<WorldEventManager>();
+            _eventMgr.BannerToast += msg =>
+            {
+                _hud?.ShowToast(msg, 3.5f);
+                _hud?.ShowVanillaAnnouncement(msg, 6.0f);
+            };
         }
 
         private void LoadOrCreateSession(bool preferPersistentSave)
         {
             string sourceLabel;
-            if (preferPersistentSave && File.Exists(WorldSavePath))
+            string selectedWld = null;
+            if (preferPersistentSave)
             {
-                _world = WorldSaveIO.LoadWorld(WorldSavePath);
-                sourceLabel = WorldSavePath;
+                if (File.Exists(LastWorldPointerPath))
+                {
+                    string ptr = File.ReadAllText(LastWorldPointerPath).Trim();
+                    string p = Path.Combine(WorldsDir, ptr);
+                    if (File.Exists(p)) { selectedWld = p; _activeWorldFileName = ptr; }
+                }
+                if (selectedWld == null && File.Exists(WorldSavePath))
+                    selectedWld = WorldSavePath;
+            }
+
+            if (selectedWld != null)
+            {
+                _world = WorldSaveIO.LoadWorld(selectedWld);
+                _activeWorldFileName = ResolveWorldFileName(_world);
+                sourceLabel = selectedWld;
             }
             else if (catalog != null && catalog.tutorialWorldBytes != null)
             {
                 _world = WorldSaveIO.LoadWorld(catalog.tutorialWorldBytes.bytes);
+                _activeWorldFileName = "Tutorial.wld";
                 sourceLabel = "GameContentCatalog.tutorialWorldBytes";
             }
             else
             {
                 var tutRes = Resources.Load<TextAsset>("tutorial/World");
                 _world = tutRes != null ? WorldSaveIO.LoadWorld(tutRes.bytes) : WorldMap.CreateStarterSurface();
+                _activeWorldFileName = "Tutorial.wld";
                 sourceLabel = tutRes != null ? "Resources/tutorial/World" : "StarterSurface";
             }
             Debug.Log($"[GameBootstrap] Loaded world '{_world.WorldName}' from {sourceLabel}");
@@ -319,7 +407,28 @@ namespace TerrariaMod.Core
             _inventory.ImportFromSave(_playerSave);
             if (!_inventory.HasAnyItems())
                 _inventory.GrantStarterKit();
+            if (!preferPersistentSave)
+                Phase6TestArenaBuilder.GrantPhase6TestInventory(_inventory);
 
+            bool needArena = !preferPersistentSave ||
+                             (_world.WorldName == "Tutorial" && _world.FindChest(_world.SpawnX + 2, _world.SpawnY - 1) == null);
+            BindLoadedWorldToSystems(buildTestPool: needArena);
+        }
+
+        private void ClearTransientEntities()
+        {
+            _enemyMgr?.ClearAllEnemies();
+            _worldCtrl?.ClearAllDrops();
+            WiringSystem.ClearTimers();
+            var projs = FindObjectsByType<ProjectileEntity>();
+            for (int i = 0; i < projs.Length; i++)
+                if (projs[i] != null) Destroy(projs[i].gameObject);
+            _hud?.CloseChest();
+        }
+
+        private void BindLoadedWorldToSystems(bool buildTestPool)
+        {
+            ClearTransientEntities();
             _worldCtrl.Initialize(_world, catalog, _itemDb, mainCamera);
             _player.Initialize(_world, _inventory, catalog);
             _player.BindSaveData(_playerSave);
@@ -331,13 +440,23 @@ namespace TerrariaMod.Core
             _interaction.Initialize(_world, _worldCtrl, _inventory, _player, mainCamera, catalog, _enemyMgr);
             _interaction.ChestOpened -= OnChestOpened;
             _interaction.ChestOpened += OnChestOpened;
+            _interaction.ActionToast -= OnActionToast;
+            _interaction.ActionToast += OnActionToast;
+            _interaction.TryDropCarriedItemOverride = () => _hud != null && _hud.TryDropCarriedItemToWorld();
             _hud.Initialize(this, _inventory, _itemDb, _recipeDb, catalog, _player, _world);
 
             if (mainCamera != null)
                 mainCamera.transform.position = new Vector3(_player.transform.position.x, _player.transform.position.y + 1.5f, -10f);
 
             _parallaxBg?.Initialize(_world, catalog, mainCamera);
-            BuildTestWaterPoolNearPlayer();
+            _eventMgr?.ResetForWorld(_world);
+            if (buildTestPool)
+            {
+                Phase6TestArenaBuilder.BuildArenaAround(_world, _world.SpawnX, _world.SpawnY, _itemDb);
+                _worldCtrl.NotifyLightingChangedAround(_world.SpawnX + 15, _world.SpawnY);
+                _worldCtrl.SpawnDrop(ID.ItemID.SilverCoin, 2, new Vector2(_world.SpawnX - 3.5f, -(_world.SpawnY) + 0.5f));
+                _worldCtrl.SpawnDrop(ID.ItemID.CopperCoin, 25, new Vector2(_world.SpawnX - 4.5f, -(_world.SpawnY) + 0.5f));
+            }
             _worldCtrl.ForceRebuildVisibleNow();
         }
     }

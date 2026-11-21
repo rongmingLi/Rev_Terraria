@@ -37,6 +37,11 @@ namespace TerrariaMod.World
 
             ushort type = world.GetTileType(x, y);
             int idx = world.Index(x, y);
+            if (type == TileID.MinecartTrack)
+            {
+                MinecartSystem.FrameTrack(world, x, y);
+                return;
+            }
             if (type == TileID.Platforms)
             {
                 bool connL = ConnectsToPlatform(world, x - 1, y);

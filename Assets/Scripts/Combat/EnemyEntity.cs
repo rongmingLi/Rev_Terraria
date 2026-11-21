@@ -30,6 +30,8 @@ namespace TerrariaMod.Combat
     {
         public static readonly List<EnemyEntity> ActiveEnemies = new List<EnemyEntity>();
         public static EnemyEntity ActiveBoss { get; private set; }
+        public static string LastEndedBossName { get; private set; }
+        public static bool LastEndedBossDefeated { get; private set; }
 
         private EnemyManager _manager;
 
@@ -244,6 +246,24 @@ namespace TerrariaMod.Combat
             {
                 Destroy(gameObject);
                 return;
+            }
+            if (IsBoss)
+            {
+                bool isNightOnlyBoss = _npcId == NPCID.EyeofCthulhu || _npcId == NPCID.SkeletronHead ||
+                                       _npcId == NPCID.Retinazer || _npcId == NPCID.Spazmatism ||
+                                       _npcId == NPCID.TheDestroyer || _npcId == NPCID.SkeletronPrime;
+                if ((isNightOnlyBoss && _world.DayTime) || Vector2.Distance(Center, _player.Center) > 145f)
+                {
+                    if (isNightOnlyBoss && _world.DayTime && Vector2.Distance(Center, _player.Center) <= 95f)
+                    {
+                        transform.position += new Vector3(0f, 22f * dt, 0f);
+                        return;
+                    }
+                    LastEndedBossName = DisplayName;
+                    LastEndedBossDefeated = false;
+                    Destroy(gameObject);
+                    return;
+                }
             }
 
             // Dispatch AI by vanilla aiStyle (data-driven across all 697 NPCs.json + 65 netVariants)
@@ -600,7 +620,11 @@ namespace TerrariaMod.Combat
                 _vel = new Vector2(0f, 18f);
                 transform.position += (Vector3)(_vel * dt);
                 if (Vector2.Distance(Center, _player.Center) > 85f)
+                {
+                    LastEndedBossName = DisplayName;
+                    LastEndedBossDefeated = false;
                     Destroy(gameObject);
+                }
                 return;
             }
 
@@ -717,10 +741,15 @@ namespace TerrariaMod.Combat
 
             float prevX = transform.position.x;
             bool blockedX = MoveWithTiles(dt, autoStep: true);
-            if (blockedX && _grounded)
+            if (blockedX)
             {
-                _vel.y = 14.2f;
-                _grounded = false;
+                if (WorldEventManager.Instance != null && WorldEventManager.Instance.IsBloodMoon && !_world.DayTime)
+                    TryOpenBlockingDoor(_facing);
+                if (_grounded)
+                {
+                    _vel.y = 14.2f;
+                    _grounded = false;
+                }
             }
 
             if (Mathf.Abs(transform.position.x - prevX) < 0.01f * dt * 60f && _unstickTimer <= 0f)
@@ -970,8 +999,38 @@ namespace TerrariaMod.Combat
             return true;
         }
 
+        private void TryOpenBlockingDoor(int dirX)
+        {
+            if (_world == null) return;
+            int tx = WorldMap.WorldToTileX(Center.x + dirX * (_halfW + 0.55f));
+            int ty = WorldMap.WorldToTileY(Center.y);
+            if (!_world.InBounds(tx, ty) || !_world.IsActive(tx, ty) || _world.GetTileType(tx, ty) != TileID.ClosedDoor)
+                return;
+            int topY = ty;
+            while (topY > 0 && _world.IsActive(tx, topY - 1) && _world.GetTileType(tx, topY - 1) == TileID.ClosedDoor)
+                topY--;
+            int openDir = dirX >= 0 ? 1 : -1;
+            int doorSideX = tx + openDir;
+            if (!_world.InBounds(doorSideX, topY + 2)) return;
+            for (int dy = 0; dy < 3; dy++)
+                if (_world.IsActive(doorSideX, topY + dy)) return;
+            int leftX = Math.Min(tx, doorSideX);
+            for (int dy = 0; dy < 3; dy++)
+            {
+                _world.SetTile(leftX, topY + dy, TileID.OpenDoor, active: true, frameX: (short)(openDir > 0 ? 0 : 36), frameY: (short)(dy * 18));
+                _world.SetTile(leftX + 1, topY + dy, TileID.OpenDoor, active: true, frameX: (short)(openDir > 0 ? 18 : 54), frameY: (short)(dy * 18));
+            }
+            SoundManager.PlayDoor(true);
+        }
+
         private void DropLoot()
         {
+            if (_isBoss)
+            {
+                LastEndedBossName = DisplayName;
+                LastEndedBossDefeated = true;
+            }
+            WorldEventManager.Instance?.OnEnemyKilled(_npcId, _manager);
             if (_worldCtrl == null) return;
             NpcDropResolver.ResolveAndSpawnDrops(
                 _npcId,

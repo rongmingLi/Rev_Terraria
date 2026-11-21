@@ -1,9 +1,11 @@
 using System.Collections.Generic;
+using TerrariaMod.Core;
 using TerrariaMod.Data;
 using TerrariaMod.ID;
 using TerrariaMod.Player;
 using TerrariaMod.World;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace TerrariaMod.Combat
 {
@@ -17,6 +19,7 @@ namespace TerrariaMod.Combat
     {
         public int maxActiveEnemies = 5;
         public float spawnIntervalSeconds = 4.5f;
+        public bool AutoSpawnEnabled { get; set; } = true;
 
         private WorldMap _world;
         private TerrariaWorldController _worldCtrl;
@@ -65,36 +68,13 @@ namespace TerrariaMod.Combat
             _arrowSprite = LoadSingleSprite("Projectile_1", "Assets/Sprites/Projectile/Projectile_1.png");
         }
 
+        private static readonly SceneMetrics SharedMetrics = new SceneMetrics();
+
         public static string EvaluateEnvironment(WorldMap world, int tx, int ty)
         {
             if (world == null) return "森林";
-            string layer = ty >= world.Height - 40 ? "地狱" : (ty >= world.RockLayer ? "洞穴" : (ty >= world.SurfaceLayer + 16 ? "地下" : "地表"));
-
-            int snow = 0, sand = 0, corrupt = 0, crimson = 0, jungle = 0;
-            int x0 = Mathf.Max(0, tx - 24), x1 = Mathf.Min(world.Width - 1, tx + 24);
-            int y0 = Mathf.Max(0, ty - 18), y1 = Mathf.Min(world.Height - 1, ty + 18);
-            for (int y = y0; y <= y1; y += 2)
-            {
-                for (int x = x0; x <= x1; x += 2)
-                {
-                    if (!world.IsActive(x, y)) continue;
-                    ushort t = world.GetTileType(x, y);
-                    if (t == TileID.SnowBlock || t == TileID.IceBlock) snow++;
-                    else if (t == TileID.Sand) sand++;
-                    else if (t == TileID.CorruptGrass || t == TileID.Ebonstone) corrupt++;
-                    else if (t == TileID.CrimsonGrass || t == TileID.Crimstone) crimson++;
-                    else if (t == TileID.JungleGrass) jungle++;
-                }
-            }
-
-            string biome = "森林";
-            if (corrupt >= 30) biome = "腐化之地";
-            else if (crimson >= 30) biome = "猩红之地";
-            else if (jungle >= 25) biome = "丛林";
-            else if (snow >= 45) biome = "雪原";
-            else if (sand >= 45) biome = "沙漠";
-
-            return $"{biome} · {layer}";
+            SharedMetrics.Evaluate(world, tx, ty);
+            return SharedMetrics.FormatLocation();
         }
 
         public bool TrySummonEyeOfCthulhu()
@@ -108,7 +88,7 @@ namespace TerrariaMod.Combat
             go.transform.position = new Vector3(_player.Center.x + 12f, _player.Center.y + 18f, -0.08f);
             var boss = go.AddComponent<EnemyEntity>();
             boss.Initialize(EnemyKind.EyeOfCthulhu, _world, _worldCtrl, _player, _eyeBossFrames, this);
-            TerrariaMod.Core.SoundManager.PlayNpcKilled();
+            TerrariaMod.Core.SoundManager.PlayBossRoar();
             return true;
         }
 
@@ -131,6 +111,7 @@ namespace TerrariaMod.Combat
             Vector2 offset = new Vector2(14f, 8f);
             Color? tint = bossNpcId == NPCID.KingSlime ? new Color(0.28f, 0.56f, 0.98f, 0.90f) : (Color?)null;
             SpawnNpcById(bossNpcId, _player.Center + offset, tint);
+            TerrariaMod.Core.SoundManager.PlayBossRoar();
 
             // Companion parts for multi-part bosses (Twins / Skeletron Hands / Brain Creepers)
             if (bossNpcId == NPCID.Retinazer)
@@ -222,17 +203,36 @@ namespace TerrariaMod.Combat
             return enemy;
         }
 
+        public int ClearAllEnemies()
+        {
+            int count = EnemyEntity.ActiveEnemies.Count;
+            for (int i = EnemyEntity.ActiveEnemies.Count - 1; i >= 0; i--)
+            {
+                var e = EnemyEntity.ActiveEnemies[i];
+                if (e != null)
+                {
+                    e.gameObject.SetActive(false);
+                    Destroy(e.gameObject);
+                }
+            }
+            EnemyEntity.ActiveEnemies.Clear();
+            return count;
+        }
+
         private void Update()
         {
             if (_world == null || _player == null) return;
 
-            if (Input.GetKeyDown(KeyCode.M))
+            if (TerrariaInput.GetKeyDown(Key.F7))
                 SpawnEnemyNearPlayer(forceNear: true);
-            if (Input.GetKeyDown(KeyCode.F8))
+            if (TerrariaInput.GetKeyDown(Key.F8))
             {
                 if (_world.DayTime) { _world.DayTime = false; _world.Time = 0; }
                 TrySummonEyeOfCthulhu();
             }
+
+            if (!AutoSpawnEnabled)
+                return;
 
             float activeSlots = 0f;
             for (int i = 0; i < EnemyEntity.ActiveEnemies.Count; i++)
@@ -241,13 +241,23 @@ namespace TerrariaMod.Combat
                 if (e != null && e.IsAlive)
                     activeSlots += e.NpcSlots;
             }
-            if (activeSlots >= maxActiveEnemies)
+            var ev = WorldEventManager.Instance;
+            bool isBloodMoon = ev != null && ev.IsBloodMoon && !_world.DayTime;
+            int effMaxEnemies = isBloodMoon ? Mathf.Max(maxActiveEnemies * 2, 10) : maxActiveEnemies;
+            if (activeSlots >= effMaxEnemies)
                 return;
 
             _spawnTimer -= Time.deltaTime;
             if (_spawnTimer <= 0f)
             {
-                _spawnTimer = spawnIntervalSeconds;
+                float mult = 1f;
+                if (ev != null)
+                {
+                    if (ev.IsGoblinArmy) mult = 0.38f;
+                    else if (ev.IsSlimeRain) mult = 0.45f;
+                    else if (isBloodMoon) mult = 0.40f;
+                }
+                _spawnTimer = spawnIntervalSeconds * mult;
                 SpawnEnemyNearPlayer(forceNear: false);
             }
         }
@@ -285,8 +295,31 @@ namespace TerrariaMod.Combat
             int npcId;
             Color? tintOverride = null;
             bool isFlyingSpawn = false;
+            var ev = WorldEventManager.Instance;
 
-            if (underworld)
+            if (ev != null && ev.IsGoblinArmy && !underground && !underworld)
+            {
+                int[] gobs = { NPCID.GoblinPeon, NPCID.GoblinThief, NPCID.GoblinWarrior, NPCID.GoblinSorcerer };
+                npcId = gobs[Random.Range(0, gobs.Length)];
+            }
+            else if (ev != null && ev.IsSlimeRain && !underground && !underworld)
+            {
+                npcId = Random.value < 0.25f ? NPCID.PurpleSlime : NPCID.BlueSlime;
+                groundY = Mathf.Max(6, groundY - 12); // drop from sky
+            }
+            else if (ev != null && ev.IsBloodMoon && !_world.DayTime && !underground && !underworld && Random.value < 0.72f)
+            {
+                float bmRoll = Random.value;
+                if (bmRoll < 0.42f) npcId = NPCID.BloodZombie;
+                else if (bmRoll < 0.78f) { npcId = NPCID.Drippler; isFlyingSpawn = true; }
+                else if (bmRoll < 0.90f) npcId = NPCID.TheGroom;
+                else npcId = NPCID.TheBride;
+            }
+            else if (ev != null && ev.IsRaining && _world.DayTime && !underground && !underworld && Random.value < 0.35f)
+            {
+                npcId = NPCID.UmbrellaSlime;
+            }
+            else if (underworld)
             {
                 float r = Random.value;
                 if (r < 0.40f) { npcId = NPCID.Hellbat; isFlyingSpawn = true; }

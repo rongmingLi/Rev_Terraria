@@ -427,6 +427,78 @@ namespace TerrariaMod.Data
     }
     #endregion
 
+    #region ShimmerTransforms
+    [Serializable]
+    public class ShimmerTransformEntry
+    {
+        public int fromId;
+        public int toId;
+        public string fromName;
+        public string toName;
+    }
+
+    [Serializable]
+    public class ShimmerCountsAsEntry
+    {
+        public int itemId;
+        public int countsAsId;
+    }
+
+    [Serializable]
+    public class ShimmerDatabaseRoot
+    {
+        public string version;
+        public int transformCount;
+        public List<ShimmerTransformEntry> transforms = new List<ShimmerTransformEntry>();
+        public List<ShimmerCountsAsEntry> countsAsItem = new List<ShimmerCountsAsEntry>();
+        public List<ShimmerCountsAsEntry> countsAsItemForDecraft = new List<ShimmerCountsAsEntry>();
+    }
+
+    public class ShimmerCatalog
+    {
+        private readonly Dictionary<int, int> _transforms = new Dictionary<int, int>();
+        private readonly Dictionary<int, int> _countsAs = new Dictionary<int, int>();
+        private readonly Dictionary<int, int> _decraftCountsAs = new Dictionary<int, int>();
+
+        public int Count => _transforms.Count;
+
+        public void LoadFromJson(string jsonText)
+        {
+            _transforms.Clear();
+            _countsAs.Clear();
+            _decraftCountsAs.Clear();
+            if (string.IsNullOrEmpty(jsonText)) return;
+
+            var root = JsonUtility.FromJson<ShimmerDatabaseRoot>(jsonText);
+            if (root == null) return;
+
+            if (root.transforms != null)
+                for (int i = 0; i < root.transforms.Count; i++)
+                    if (root.transforms[i].fromId > 0 && root.transforms[i].toId > 0)
+                        _transforms[root.transforms[i].fromId] = root.transforms[i].toId;
+
+            if (root.countsAsItem != null)
+                for (int i = 0; i < root.countsAsItem.Count; i++)
+                    if (root.countsAsItem[i].itemId > 0 && root.countsAsItem[i].countsAsId > 0)
+                        _countsAs[root.countsAsItem[i].itemId] = root.countsAsItem[i].countsAsId;
+
+            if (root.countsAsItemForDecraft != null)
+                for (int i = 0; i < root.countsAsItemForDecraft.Count; i++)
+                    if (root.countsAsItemForDecraft[i].itemId > 0 && root.countsAsItemForDecraft[i].countsAsId > 0)
+                        _decraftCountsAs[root.countsAsItemForDecraft[i].itemId] = root.countsAsItemForDecraft[i].countsAsId;
+        }
+
+        public int GetTransformTarget(int itemId)
+        {
+            int key = _countsAs.TryGetValue(itemId, out int mapped) ? mapped : itemId;
+            return _transforms.TryGetValue(key, out int target) ? target : 0;
+        }
+
+        public int GetDecraftLookupId(int itemId) =>
+            _decraftCountsAs.TryGetValue(itemId, out int mapped) ? mapped : itemId;
+    }
+    #endregion
+
     /// <summary>
     /// Generic O(1) lookup catalog keyed by integer ID and internal name.
     /// </summary>
@@ -516,6 +588,7 @@ namespace TerrariaMod.Data
         public static IdNameCatalog<WingDefinition> Wings { get; } = new IdNameCatalog<WingDefinition>();
         public static IdNameCatalog<ShopDefinition> Shops { get; } = new IdNameCatalog<ShopDefinition>();
         public static IdNameCatalog<TileObjectDefinition> TileObjects { get; } = new IdNameCatalog<TileObjectDefinition>();
+        public static ShimmerCatalog Shimmer { get; } = new ShimmerCatalog();
 
         private static readonly List<ArmorSetDefinition> _armorSets = new List<ArmorSetDefinition>();
         public static IReadOnlyList<ArmorSetDefinition> ArmorSets => _armorSets;
@@ -575,6 +648,9 @@ namespace TerrariaMod.Data
 
             string dropsJson = ReadJsonText(catalog != null ? catalog.npcDropsJson : null, "Data/NPCDrops.json");
             NpcDrops.LoadFromJson(dropsJson);
+
+            string shimmerJson = ReadJsonText(catalog != null ? catalog.shimmerTransformsJson : null, "Data/ShimmerTransforms.json");
+            Shimmer.LoadFromJson(shimmerJson);
 
             IsInitialized = true;
             Debug.Log($"[GameDataRegistry] Loaded 14 vanilla DBs: Items={Items?.Count ?? 0}, Recipes={Recipes?.Count ?? 0}, " +

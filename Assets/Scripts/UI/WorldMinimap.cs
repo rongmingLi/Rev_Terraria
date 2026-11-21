@@ -1,8 +1,10 @@
 using TerrariaMod.Combat;
+using TerrariaMod.Core;
 using TerrariaMod.ID;
 using TerrariaMod.Player;
 using TerrariaMod.World;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace TerrariaMod.UI
@@ -33,11 +35,22 @@ namespace TerrariaMod.UI
         private RectTransform _fullPlayerDot;
         private RectTransform _fullBossDot;
         private RectTransform _fullSpawnDot;
+        private RectTransform _fullShimmerBadge;
+        private RectTransform _fullLeftOceanBadge;
+        private RectTransform _fullRightOceanBadge;
+        private Vector2 _shimmerTilePos;
+        private Vector2 _leftOceanTilePos;
+        private Vector2 _rightOceanTilePos;
+        private Vector2 _nearestLakeTilePos;
+        private bool _hasShimmerPos;
+        private bool _hasOceanPos;
+        private bool _hasNearestLake;
 
         private RectTransform _miniPanelRt;
         private float _revealTimer;
         private bool _dirtyTex;
         private bool _fullOpen;
+        private bool _fullPreviewAll;
         private bool _miniVisible = true;
         private float _miniZoomTiles = 88f;
 
@@ -84,7 +97,77 @@ namespace TerrariaMod.UI
             _mapTex.Apply(false);
 
             BuildUI(canvasRoot, panelBg, accentColor);
+            ScanWorldLandmarks();
             RevealAroundPlayer();
+        }
+
+        private void ScanWorldLandmarks()
+        {
+            _hasShimmerPos = false;
+            _hasOceanPos = false;
+            _hasNearestLake = false;
+            if (_world == null) return;
+
+            long shimSumX = 0, shimSumY = 0, shimCount = 0;
+            int shimMinX = int.MaxValue;
+            float bestLakeDist = float.MaxValue;
+            int w = _world.Width, h = _world.Height;
+            int oceanW = Mathf.Max(70, (int)(w * 0.065f));
+            for (int x = 0; x < w; x += 2)
+            {
+                int col = x * h;
+                for (int y = 0; y < h; y += 2)
+                {
+                    int idx = col + y;
+                    if (_world.Liquid[idx] >= 32)
+                    {
+                        byte lt = _world.LiquidType[idx];
+                        if (lt == 3)
+                        {
+                            shimSumX += x;
+                            shimSumY += y;
+                            shimCount++;
+                            if (x < shimMinX) shimMinX = x;
+                        }
+                        else if (lt == 0 && x > oceanW + 10 && x < w - oceanW - 10 && y < _world.SurfaceLayer + 16)
+                        {
+                            float d = Mathf.Abs(x - _world.SpawnX);
+                            if (d < bestLakeDist)
+                            {
+                                bestLakeDist = d;
+                                _hasNearestLake = true;
+                                _nearestLakeTilePos = new Vector2(x, y);
+                            }
+                        }
+                    }
+                }
+            }
+            if (shimCount > 0)
+            {
+                _hasShimmerPos = true;
+                float cy = shimSumY / (float)shimCount;
+                float cx = shimSumX / (float)shimCount;
+                // Place teleport target cleanly near the left shoreline inside the dome so player lands beside Shimmer safely
+                _shimmerTilePos = new Vector2(Mathf.Max(cx - 22f, shimMinX + 2f), cy - 6f);
+            }
+
+            if (w >= 600)
+            {
+                int waterLine = (int)(h * 0.28f) + 2;
+                _hasOceanPos = true;
+                _leftOceanTilePos = new Vector2(Mathf.Min(45f, w * 0.03f), waterLine - 2f);
+                _rightOceanTilePos = new Vector2(Mathf.Max(w - 45f, w * 0.97f), waterLine - 2f);
+            }
+        }
+
+        public void OpenFullMapWithPreview()
+        {
+            _fullPreviewAll = true;
+            RefreshFullMapPixels();
+            _fullOpen = true;
+            if (_fullPanel != null)
+                _fullPanel.SetActive(true);
+            RefreshFullMarkers();
         }
 
         public void ToggleFullMap()
@@ -96,13 +179,41 @@ namespace TerrariaMod.UI
                 RefreshFullMarkers();
         }
 
+        public void ToggleFullWorldPreview()
+        {
+            _fullPreviewAll = !_fullPreviewAll;
+            RefreshFullMapPixels();
+            RefreshFullMarkers();
+        }
+
+        private void RefreshFullMapPixels()
+        {
+            if (_world == null || _mapTex == null || _pixels == null) return;
+            Color32 fog = new Color32(10, 13, 20, 225);
+            for (int ty = 0; ty < _world.Height; ty++)
+            {
+                int texY = _world.Height - 1 - ty;
+                int rowOffset = texY * _world.Width;
+                for (int tx = 0; tx < _world.Width; tx++)
+                {
+                    int wIdx = _world.Index(tx, ty);
+                    int pIdx = rowOffset + tx;
+                    _pixels[pIdx] = (_fullPreviewAll || _explored[wIdx])
+                        ? SampleTileMapColor(tx, ty, wIdx)
+                        : fog;
+                }
+            }
+            _mapTex.SetPixels32(_pixels);
+            _mapTex.Apply(false);
+        }
+
         private void Update()
         {
             if (_world == null || _player == null || _mapTex == null) return;
 
-            if (Input.GetKeyDown(KeyCode.N))
+            if (TerrariaInput.GetKeyDown(Key.N))
                 ToggleFullMap();
-            if (Input.GetKeyDown(KeyCode.M))
+            if (TerrariaInput.GetKeyDown(Key.M))
                 ToggleMinimap();
 
             _revealTimer -= Time.deltaTime;
@@ -173,8 +284,8 @@ namespace TerrariaMod.UI
                 byte lt = _world.LiquidType[idx];
                 if (lt == 1) return new Color32(235, 92, 28, 255);  // Lava
                 if (lt == 2) return new Color32(226, 176, 36, 255); // Honey
-                if (lt == 3) return new Color32(198, 128, 245, 255);// Shimmer
-                return new Color32(42, 118, 214, 255);              // Water
+                if (lt == 3) return new Color32(218, 108, 255, 255);// Shimmer (bright luminous violet)
+                return new Color32(16, 92, 214, 255);               // Water (deep Terraria blue vs lighter sky)
             }
 
             if (_world.IsActive(tx, ty))
@@ -216,6 +327,10 @@ namespace TerrariaMod.UI
                         return new Color32(236, 194, 48, 255);
                     case TileID.Torches:
                         return new Color32(255, 224, 96, 255);
+                    case TileID.TeleportationPylon:
+                        return new Color32(95, 232, 255, 255);
+                    case TileID.Teleporter:
+                        return new Color32(198, 120, 255, 255);
                     default:
                         return new Color32(138, 138, 148, 255);
                 }
@@ -225,7 +340,7 @@ namespace TerrariaMod.UI
                 return new Color32(68, 52, 44, 255);
 
             return ty < _world.SurfaceLayer
-                ? new Color32(92, 152, 232, 255)
+                ? new Color32(134, 194, 248, 255)
                 : new Color32(32, 26, 24, 255);
         }
 
@@ -256,18 +371,34 @@ namespace TerrariaMod.UI
             if (_world == null) return;
             if (_fullStatsText != null)
             {
-                float pct = (_exploredCount * 100f) / Mathf.Max(1, _world.Width * _world.Height);
-                _fullStatsText.text = $"{_world.WorldName}   已探索 {pct:F1}%   (按 N 键或点击关闭)";
+                float pct = _fullPreviewAll ? 100f : (_exploredCount * 100f) / Mathf.Max(1, _world.Width * _world.Height);
+                string modeStr = _fullPreviewAll ? "[全图预览中]" : "[探索迷雾]";
+                _fullStatsText.text = $"{_world.WorldName} ({_world.Width}×{_world.Height})  {modeStr} {pct:F1}%  (N开全图 / M开小地图)";
             }
 
             PlaceNormalizedDot(_fullPlayerDot, _player.Center.x, -_player.Center.y, visible: true);
             PlaceNormalizedDot(_fullSpawnDot, _world.SpawnX + 0.5f, _world.SpawnY, visible: true);
+            PlaceNormalizedBadge(_fullShimmerBadge, _shimmerTilePos.x, _shimmerTilePos.y, new Vector2(0f, -18f), visible: _fullPreviewAll && _hasShimmerPos);
+            PlaceNormalizedBadge(_fullLeftOceanBadge, _leftOceanTilePos.x, _leftOceanTilePos.y, new Vector2(0f, 18f), visible: _fullPreviewAll && _hasOceanPos);
+            PlaceNormalizedBadge(_fullRightOceanBadge, _rightOceanTilePos.x, _rightOceanTilePos.y, new Vector2(0f, 18f), visible: _fullPreviewAll && _hasOceanPos);
 
             var boss = EnemyEntity.ActiveBoss;
             if (boss != null && boss.IsAlive)
                 PlaceNormalizedDot(_fullBossDot, boss.Center.x, -boss.Center.y, visible: true);
             else if (_fullBossDot != null)
                 _fullBossDot.gameObject.SetActive(false);
+        }
+
+        private void PlaceNormalizedBadge(RectTransform badge, float tileX, float tileY, Vector2 pixelOffset, bool visible)
+        {
+            if (badge == null || _world == null) return;
+            badge.gameObject.SetActive(visible);
+            if (!visible) return;
+            float nx = Mathf.Clamp01(tileX / _world.Width);
+            float ny = Mathf.Clamp01(1f - (tileY / _world.Height));
+            badge.anchorMin = new Vector2(nx, ny);
+            badge.anchorMax = new Vector2(nx, ny);
+            badge.anchoredPosition = pixelOffset;
         }
 
         private void PlaceNormalizedDot(RectTransform dot, float tileX, float tileY, bool visible)
@@ -390,10 +521,106 @@ namespace TerrariaMod.UI
             _fullStatsText.color = accentColor;
             _fullStatsText.alignment = TextAnchor.MiddleCenter;
 
+            CreateFullMapActionBtn("GotoLeftOceanBtn", _fullPanel.transform, new Vector2(-334f, -6f), 62f, "去左海洋", () => TeleportPlayerToLandmark(_leftOceanTilePos.x, _leftOceanTilePos.y - 4f));
+            CreateFullMapActionBtn("GotoLakeBtn", _fullPanel.transform, new Vector2(-266f, -6f), 62f, "去近水池", () => { if (_hasNearestLake) TeleportPlayerToLandmark(_nearestLakeTilePos.x, _nearestLakeTilePos.y - 4f); });
+            CreateFullMapActionBtn("GotoShimmerBtn", _fullPanel.transform, new Vector2(-196f, -6f), 66f, "去微光湖", () => TeleportPlayerToLandmark(_shimmerTilePos.x, _shimmerTilePos.y));
+            CreateFullMapActionBtn("GotoRightOceanBtn", _fullPanel.transform, new Vector2(-124f, -6f), 62f, "去右海洋", () => TeleportPlayerToLandmark(_rightOceanTilePos.x, _rightOceanTilePos.y - 4f));
+
+            var previewBtnGo = new GameObject("PreviewAllBtn", typeof(RectTransform), typeof(Image), typeof(Button));
+            previewBtnGo.transform.SetParent(_fullPanel.transform, false);
+            var pbRt = previewBtnGo.GetComponent<RectTransform>();
+            pbRt.anchorMin = new Vector2(1f, 1f);
+            pbRt.anchorMax = new Vector2(1f, 1f);
+            pbRt.pivot = new Vector2(1f, 1f);
+            pbRt.anchoredPosition = new Vector2(-12f, -6f);
+            pbRt.sizeDelta = new Vector2(106f, 24f);
+            previewBtnGo.GetComponent<Image>().color = new Color(0.22f, 0.30f, 0.48f, 0.95f);
+            previewBtnGo.GetComponent<Button>().onClick.AddListener(ToggleFullWorldPreview);
+            var pbTxtGo = new GameObject("Label", typeof(RectTransform), typeof(Text));
+            pbTxtGo.transform.SetParent(previewBtnGo.transform, false);
+            var pbTxtRt = pbTxtGo.GetComponent<RectTransform>();
+            pbTxtRt.anchorMin = Vector2.zero; pbTxtRt.anchorMax = Vector2.one;
+            pbTxtRt.offsetMin = Vector2.zero; pbTxtRt.offsetMax = Vector2.zero;
+            var pbTxt = pbTxtGo.GetComponent<Text>();
+            pbTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            pbTxt.fontSize = 12;
+            pbTxt.color = Color.white;
+            pbTxt.alignment = TextAnchor.MiddleCenter;
+            pbTxt.text = "切换全图预览";
+            pbTxt.raycastTarget = false;
+
             _fullSpawnDot = CreateMarker("SpawnDot", fullRawGo.transform, spawnIconSp, Color.white, spawnIconSp != null ? 16f : 8f);
             _fullPlayerDot = CreateMarker("PlayerDot", fullRawGo.transform, guideHeadSp, Color.white, guideHeadSp != null ? 18f : 10f);
             _fullBossDot = CreateMarker("BossDot", fullRawGo.transform, bossHeadSp, Color.white, bossHeadSp != null ? 20f : 12f);
+            _fullShimmerBadge = CreateMapLabelBadge("ShimmerBadge", fullRawGo.transform, "▲ 以太微光湖", new Color(0.86f, 0.45f, 1f, 1f));
+            _fullLeftOceanBadge = CreateMapLabelBadge("LeftOceanBadge", fullRawGo.transform, "▼ 左海洋", new Color(0.28f, 0.72f, 1f, 1f));
+            _fullRightOceanBadge = CreateMapLabelBadge("RightOceanBadge", fullRawGo.transform, "▼ 右海洋", new Color(0.28f, 0.72f, 1f, 1f));
             _fullPanel.SetActive(false);
+        }
+
+        private void TeleportPlayerToLandmark(float tileX, float tileY)
+        {
+            if (_player == null || _world == null) return;
+            int tx = Mathf.Clamp(Mathf.RoundToInt(tileX), 4, _world.Width - 5);
+            int ty = Mathf.Clamp(Mathf.RoundToInt(tileY), 4, _world.Height - 6);
+            while (ty > 4 && (TileRules.IsSolid(_world, tx, ty) || TileRules.IsSolid(_world, tx, ty - 1)))
+                ty--;
+            _player.transform.position = new Vector3(tx + 0.5f, -ty, -0.1f);
+            ToggleFullMap();
+        }
+
+        private static void CreateFullMapActionBtn(string name, Transform parent, Vector2 anchoredPos, float width, string label, UnityEngine.Events.UnityAction onClick)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(1f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(1f, 1f);
+            rt.anchoredPosition = anchoredPos;
+            rt.sizeDelta = new Vector2(width, 24f);
+            go.GetComponent<Image>().color = new Color(0.18f, 0.28f, 0.44f, 0.95f);
+            go.GetComponent<Button>().onClick.AddListener(onClick);
+            var txtGo = new GameObject("Label", typeof(RectTransform), typeof(Text));
+            txtGo.transform.SetParent(go.transform, false);
+            var txtRt = txtGo.GetComponent<RectTransform>();
+            txtRt.anchorMin = Vector2.zero; txtRt.anchorMax = Vector2.one;
+            txtRt.offsetMin = Vector2.zero; txtRt.offsetMax = Vector2.zero;
+            var txt = txtGo.GetComponent<Text>();
+            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            txt.fontSize = 11;
+            txt.color = Color.white;
+            txt.alignment = TextAnchor.MiddleCenter;
+            txt.text = label;
+            txt.raycastTarget = false;
+        }
+
+        private static RectTransform CreateMapLabelBadge(string name, Transform parent, string text, Color textColor)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(96f, 18f);
+            var bg = go.GetComponent<Image>();
+            bg.color = new Color(0.06f, 0.08f, 0.14f, 0.86f);
+            bg.raycastTarget = false;
+
+            var tGo = new GameObject("Label", typeof(RectTransform), typeof(Text));
+            tGo.transform.SetParent(go.transform, false);
+            var tRt = tGo.GetComponent<RectTransform>();
+            tRt.anchorMin = Vector2.zero;
+            tRt.anchorMax = Vector2.one;
+            tRt.offsetMin = Vector2.zero;
+            tRt.offsetMax = Vector2.zero;
+            var txt = tGo.GetComponent<Text>();
+            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            txt.fontSize = 11;
+            txt.fontStyle = FontStyle.Bold;
+            txt.color = textColor;
+            txt.alignment = TextAnchor.MiddleCenter;
+            txt.text = text;
+            txt.raycastTarget = false;
+            return rt;
         }
 
         private static void CreateMiniZoomBtn(string name, Transform parent, Vector2 bottomRightOffset, UnityEngine.Events.UnityAction onClick)

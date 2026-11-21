@@ -6,6 +6,7 @@ using TerrariaMod.ID;
 using TerrariaMod.SaveIO;
 using TerrariaMod.World;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace TerrariaMod.Player
 {
@@ -55,6 +56,7 @@ namespace TerrariaMod.Player
         private bool _swingIsBow;
 
         private Transform _visualRoot;
+        private Transform _riderRoot;
         private Transform _bobRoot;
         private SpriteRenderer _backHandSr;
         private SpriteRenderer _backSleeveSr;
@@ -70,6 +72,9 @@ namespace TerrariaMod.Player
         private SpriteRenderer _frontSleeveSr;
         private SpriteRenderer _frontHandSr;
         private SpriteRenderer _heldItemSr;
+        private SpriteRenderer _armorHeadSr;
+        private SpriteRenderer _armorLegsSr;
+        private SpriteRenderer _minecartSr;
         private Transform _heldPivot;
 
         private readonly List<Sprite> _headFrames = new List<Sprite>();
@@ -77,6 +82,9 @@ namespace TerrariaMod.Player
         private readonly List<Sprite> _eyeIrisFrames = new List<Sprite>();
         private readonly List<Sprite> _legFrames = new List<Sprite>();
         private readonly List<Sprite> _shoeFrames = new List<Sprite>();
+        private readonly List<Sprite> _minecartFrames = new List<Sprite>();
+        private readonly Dictionary<int, List<Sprite>> _armorHeadCache = new Dictionary<int, List<Sprite>>();
+        private readonly Dictionary<int, List<Sprite>> _armorLegsCache = new Dictionary<int, List<Sprite>>();
 
         private Sprite[,] _frontArmSkinGrid;
         private Sprite[,] _frontSleeveGrid;
@@ -105,6 +113,7 @@ namespace TerrariaMod.Player
         private float _breathAccum;
         private float _drownTickTimer;
         private float _lavaCooldown;
+        private float _shimmerExitCooldown;
         private float _manaRegenAccum;
 
         private int _extraJumpCountMax;
@@ -149,10 +158,118 @@ namespace TerrariaMod.Player
         public bool IsMounted => ActiveMountId >= 0 && ActiveMount != null;
         private float _mountFlightTimer;
 
-        private int _grappleState; // 0:Idle, 1:Extending, 2:Latched
+        private int _grappleState; // 0:Idle, 1:Extending, 2:Latched, 3:Retracting
         private Vector2 _grapplePos;
+        private Vector2 _grappleDir;
         private Vector2 _grappleVel;
-        private LineRenderer _grappleLine;
+        private float _grappleMaxRange = 18.75f;
+        private float _grapplePullSpeed = 41.25f;
+        private float _grappleRetractSpeed = 45f;
+        private int _grappleLatchedTileX;
+        private int _grappleLatchedTileY;
+        private int _grappleProjId = 13;
+        private Transform _grappleChainRoot;
+        private Sprite _grappleChainSprite;
+        private readonly List<SpriteRenderer> _grappleChainLinks = new List<SpriteRenderer>();
+        private SpriteRenderer _grappleHookSr;
+        public bool IsInShimmer { get; private set; }
+        public bool IsInMinecart { get; private set; }
+        public bool IsOnTrack { get; private set; }
+        public bool IsOnWrongGround { get; private set; }
+        private float _minecartExitCooldown;
+        private float _minecartJumpTimer;
+        private float _minecartWrongGroundTimer;
+        private float _minecartSlopeDeg;
+        private int _lastPlateX = int.MinValue;
+        private int _lastPlateY = int.MinValue;
+
+        private void EnterMinecartAt(int tx, int ty, float worldX)
+        {
+            DismountMountOnly();
+            IsInMinecart = true;
+            IsOnTrack = true;
+            IsOnWrongGround = false;
+            _minecartJumpTimer = 0f;
+            _minecartWrongGroundTimer = 0f;
+            MinecartSystem.ComputeTrackSurfaceY(_world, tx, ty, worldX, out float trackY, out float slopeDeg, out _, out _);
+            _minecartSlopeDeg = slopeDeg;
+            transform.position = new Vector3(worldX, trackY, -0.1f);
+            _velocity.y = 0f;
+            _isGrounded = true;
+            AddBuff(BuffID.Minecart, 3600f);
+            SoundManager.PlayMenu(true);
+        }
+
+        public bool TryMountMinecartAt(int tx, int ty)
+        {
+            if (_world == null || !MinecartSystem.IsTrack(_world, tx, ty))
+                return false;
+
+            float worldX = Mathf.Abs(transform.position.x - (tx + 0.5f)) <= 0.6f
+                ? Mathf.Clamp(transform.position.x, tx + 0.15f, tx + 0.85f)
+                : tx + 0.5f;
+            EnterMinecartAt(tx, ty, worldX);
+            return true;
+        }
+
+        public void DismountMinecart()
+        {
+            if (!IsInMinecart) return;
+            IsInMinecart = false;
+            IsOnTrack = false;
+            IsOnWrongGround = false;
+            _minecartJumpTimer = 0f;
+            _minecartWrongGroundTimer = 0f;
+            _minecartSlopeDeg = 0f;
+            _minecartExitCooldown = 0.45f;
+            for (int i = MaxBuffs - 1; i >= 0; i--)
+            {
+                if (BuffType[i] == BuffID.Minecart)
+                    RemoveBuffAt(i);
+            }
+        }
+
+        public bool ToggleMinecart()
+        {
+            if (IsInMinecart)
+            {
+                DismountMinecart();
+                return true;
+            }
+            if (_world == null) return false;
+
+            // 1:1 QuickMinecartSnap: check immediate player hitbox region first, then QuickMinecart reach region
+            int ptx = WorldMap.WorldToTileX(Center.x);
+            int pty = WorldMap.WorldToTileY(transform.position.y + 0.5f);
+            if (TryMountNearestTrackInRange(ptx, pty, 1, 1))
+                return true;
+            return TryMountNearestTrackInRange(ptx, pty, 5, 4);
+        }
+
+        private bool TryMountNearestTrackInRange(int centerTx, int centerTy, int rangeX, int rangeY)
+        {
+            int bestX = -1, bestY = -1;
+            float bestDistSq = float.MaxValue;
+            Vector2 pc = Center;
+            for (int dx = -rangeX; dx <= rangeX; dx++)
+            {
+                for (int dy = -rangeY; dy <= rangeY; dy++)
+                {
+                    int x = centerTx + dx;
+                    int y = centerTy + dy;
+                    if (!MinecartSystem.IsTrack(_world, x, y)) continue;
+                    float distSq = Vector2.SqrMagnitude(new Vector2(x + 0.5f, y + 0.5f) - pc);
+                    if (distSq < bestDistSq)
+                    {
+                        bestDistSq = distSq;
+                        bestX = x;
+                        bestY = y;
+                    }
+                }
+            }
+            if (bestX < 0) return false;
+            return TryMountMinecartAt(bestX, bestY);
+        }
 
         public void Initialize(WorldMap world, InventoryModel inventory, GameContentCatalog catalog)
         {
@@ -322,7 +439,7 @@ namespace TerrariaMod.Player
             return true;
         }
 
-        public void Dismount()
+        private void DismountMountOnly()
         {
             if (ActiveMountId < 0) return;
             var prev = ActiveMount;
@@ -336,6 +453,12 @@ namespace TerrariaMod.Player
                         RemoveBuffAt(i);
                 }
             }
+        }
+
+        public void Dismount()
+        {
+            DismountMountOnly();
+            DismountMinecart();
         }
 
         public bool HasBuff(int buffType)
@@ -399,6 +522,11 @@ namespace TerrariaMod.Player
             if (slotIndex < 0 || slotIndex >= MaxBuffs) return;
             int bt = BuffType[slotIndex];
             if (bt <= 0 || IsDebuff(bt) || bt == BuffID.Campfire) return;
+            if (bt == BuffID.Minecart && IsInMinecart)
+            {
+                DismountMinecart();
+                return;
+            }
             if (ActiveMount != null && ActiveMount.buff == bt)
             {
                 Dismount();
@@ -485,6 +613,7 @@ namespace TerrariaMod.Player
         private void HandleDeath(string message = "你因持续伤害倒下，已在出生点复活")
         {
             if (_saveData == null) return;
+            SoundManager.PlayPlayerKilled();
             Dismount();
             for (int i = MaxBuffs - 1; i >= 0; i--)
                 if (BuffType[i] > 0) RemoveBuffAt(i);
@@ -633,6 +762,7 @@ namespace TerrariaMod.Player
 
             bool wet = false;
             bool lava = false;
+            bool shimmer = false;
             bool submerged = false;
 
             for (int ty = minY; ty <= maxY; ty++)
@@ -648,8 +778,9 @@ namespace TerrariaMod.Player
                     if (pBottom < liqTop && pTop > tileBottom)
                     {
                         wet = true;
-                        if (_world.LiquidType[idx] == 1)
-                            lava = true;
+                        byte lType = _world.LiquidType[idx];
+                        if (lType == 1) lava = true;
+                        else if (lType == 3) shimmer = true;
                         if (headBottom < liqTop && pTop > tileBottom)
                             submerged = true;
                     }
@@ -661,13 +792,23 @@ namespace TerrariaMod.Player
                 int splashX = WorldMap.WorldToTileX(pos.x);
                 int splashY = WorldMap.WorldToTileY(pos.y + 0.5f);
                 DustManager.SpawnTileDust(splashX, splashY, TileID.WaterCandle, 6);
+                SoundManager.PlaySplash(wet);
                 if (wet)
                     _velocity.y *= 0.45f;
             }
 
+            if (_shimmerExitCooldown > 0f)
+                _shimmerExitCooldown = Mathf.Max(0f, _shimmerExitCooldown - dt);
+
             IsWet = wet;
             IsInLava = lava;
+            IsInShimmer = shimmer;
             IsSubmerged = submerged;
+            if (shimmer && submerged && _shimmerExitCooldown <= 0f && !HasBuff(BuffID.Shimmer))
+            {
+                AddBuff(BuffID.Shimmer, 5.5f);
+                DustManager.SpawnColorBurst(Center, new Color(0.84f, 0.58f, 1.0f), 10);
+            }
 
             if (_lavaCooldown > 0f)
                 _lavaCooldown = Mathf.Max(0f, _lavaCooldown - dt);
@@ -811,54 +952,215 @@ namespace TerrariaMod.Player
             }
         }
 
-        public bool HasAnyGrapple()
+        public bool HasAnyGrapple() => TryFindQuickGrappleItem(out _);
+
+        public bool TryFindQuickGrappleItem(out int itemId)
         {
+            itemId = 0;
             if (_inventory == null) return false;
+            // 1:1 QuickGrapple_GetItemToUse: equip slots first, then main inventory
+            for (int i = 0; i < InventoryModel.EquipSlotCount; i++)
+            {
+                int id = _inventory.GetEquipSlot(i).itemId;
+                if (IsGrappleItem(id)) { itemId = id; return true; }
+            }
             for (int i = 0; i < InventoryModel.MainSlotCount; i++)
             {
                 int id = _inventory.GetSlot(i).itemId;
-                if (IsGrappleItem(id)) return true;
-            }
-            for (int i = 0; i < InventoryModel.EquipSlotCount; i++)
-            {
-                if (IsGrappleItem(_inventory.GetEquipSlot(i).itemId)) return true;
+                if (IsGrappleItem(id)) { itemId = id; return true; }
             }
             return false;
         }
 
-        private static bool IsGrappleItem(int id)
+        public static bool IsGrappleItem(int id)
         {
-            return id == ItemID.GrapplingHook || id == ItemID.Hook ||
-                   id == ItemID.AmethystHook || id == ItemID.TopazHook ||
-                   id == ItemID.SapphireHook || id == ItemID.EmeraldHook ||
-                   id == ItemID.RubyHook || id == ItemID.DiamondHook ||
-                   id == ItemID.SlimeHook;
+            switch (id)
+            {
+                case ItemID.GrapplingHook:
+                case ItemID.IvyWhip:
+                case ItemID.DualHook:
+                case ItemID.WebSlinger:
+                case ItemID.AmethystHook:
+                case ItemID.TopazHook:
+                case ItemID.SapphireHook:
+                case ItemID.EmeraldHook:
+                case ItemID.RubyHook:
+                case ItemID.DiamondHook:
+                case ItemID.BatHook:
+                case ItemID.SpookyHook:
+                case ItemID.CandyCaneHook:
+                case ItemID.ChristmasHook:
+                case ItemID.FishHook:
+                case ItemID.SlimeHook:
+                case ItemID.AntiGravityHook:
+                case ItemID.TendonHook:
+                case ItemID.ThornHook:
+                case ItemID.IlluminantHook:
+                case ItemID.WormHook:
+                case ItemID.LunarHook:
+                case ItemID.StaticHook:
+                case ItemID.AmberHook:
+                case ItemID.SquirrelHook:
+                case ItemID.QueenSlimeHook:
+                    return true;
+                default:
+                    return false;
+            }
         }
 
-        public void FireGrapple(Vector2 targetWorld)
+        private static void GetGrappleProfile(
+            int itemId, out float rangeTiles, out float shootSpeed, out float pullSpeed, out float retractSpeed, out int projId)
         {
-            if (_grappleState != 0)
+            // 1:1 vanilla AI_007_GrapplingHooks & GrapplePullSpeed constants (px / 16 = tiles, px/tick * 3.75 = tiles/s)
+            switch (itemId)
             {
-                ReleaseGrapple();
-                return;
+                case ItemID.AmethystHook:    rangeTiles = 18.75f; shootSpeed = 37.5f;  pullSpeed = 43f;   retractSpeed = 46f; projId = 230; break;
+                case ItemID.SquirrelHook:    rangeTiles = 18.75f; shootSpeed = 43.1f;  pullSpeed = 43f;   retractSpeed = 46f; projId = 865; break;
+                case ItemID.SlimeHook:       rangeTiles = 18.75f; shootSpeed = 45f;    pullSpeed = 45f;   retractSpeed = 48f; projId = 396; break;
+                case ItemID.TopazHook:       rangeTiles = 20.625f;shootSpeed = 41.25f; pullSpeed = 46f;   retractSpeed = 50f; projId = 231; break;
+                case ItemID.WebSlinger:      rangeTiles = 22.6f;  shootSpeed = 45f;    pullSpeed = 45f;   retractSpeed = 52f; projId = 256; break;
+                case ItemID.SapphireHook:    rangeTiles = 22.5f;  shootSpeed = 45f;    pullSpeed = 48f;   retractSpeed = 52f; projId = 232; break;
+                case ItemID.AmberHook:       rangeTiles = 23.75f; shootSpeed = 47f;    pullSpeed = 48f;   retractSpeed = 52f; projId = 735; break;
+                case ItemID.EmeraldHook:     rangeTiles = 24.375f;shootSpeed = 48.75f; pullSpeed = 50f;   retractSpeed = 54f; projId = 233; break;
+                case ItemID.FishHook:        rangeTiles = 25f;    shootSpeed = 52.5f;  pullSpeed = 50f;   retractSpeed = 56f; projId = 372; break;
+                case ItemID.IvyWhip:         rangeTiles = 25f;    shootSpeed = 48.75f; pullSpeed = 49f;   retractSpeed = 55f; projId = 32;  break;
+                case ItemID.RubyHook:        rangeTiles = 26.25f; shootSpeed = 52.5f;  pullSpeed = 52f;   retractSpeed = 56f; projId = 234; break;
+                case ItemID.DiamondHook:     rangeTiles = 28.125f;shootSpeed = 56.25f; pullSpeed = 54f;   retractSpeed = 58f; projId = 235; break;
+                case ItemID.DualHook:        rangeTiles = 27.5f;  shootSpeed = 52.5f;  pullSpeed = 54f;   retractSpeed = 60f; projId = 73;  break;
+                case ItemID.TendonHook:
+                case ItemID.ThornHook:
+                case ItemID.IlluminantHook:
+                case ItemID.WormHook:        rangeTiles = 30f;    shootSpeed = 58f;    pullSpeed = 56f;   retractSpeed = 62f; projId = 486; break;
+                case ItemID.BatHook:         rangeTiles = 31.25f; shootSpeed = 60f;    pullSpeed = 58f;   retractSpeed = 64f; projId = 315; break;
+                case ItemID.CandyCaneHook:   rangeTiles = 25f;    shootSpeed = 56.25f; pullSpeed = 56f;   retractSpeed = 60f; projId = 331; break;
+                case ItemID.ChristmasHook:   rangeTiles = 31.25f; shootSpeed = 60f;    pullSpeed = 58f;   retractSpeed = 64f; projId = 332; break;
+                case ItemID.SpookyHook:      rangeTiles = 34.375f;shootSpeed = 60f;    pullSpeed = 58f;   retractSpeed = 64f; projId = 322; break;
+                case ItemID.QueenSlimeHook:  rangeTiles = 30f;    shootSpeed = 62f;    pullSpeed = 60f;   retractSpeed = 64f; projId = 898; break;
+                case ItemID.AntiGravityHook: rangeTiles = 31.25f; shootSpeed = 60f;    pullSpeed = 60f;   retractSpeed = 64f; projId = 446; break;
+                case ItemID.StaticHook:      rangeTiles = 37.5f;  shootSpeed = 60f;    pullSpeed = 56f;   retractSpeed = 64f; projId = 652; break;
+                case ItemID.LunarHook:       rangeTiles = 34.375f;shootSpeed = 67.5f;  pullSpeed = 64f;   retractSpeed = 68f; projId = 646; break;
+                default:                     rangeTiles = 18.75f; shootSpeed = 43.125f;pullSpeed = 41.25f;retractSpeed = 45f; projId = 13;  break;
             }
-            if (!HasAnyGrapple()) return;
+        }
+
+        public void FireGrapple(Vector2 targetWorld, int explicitItemId = 0)
+        {
+            int itemId = explicitItemId;
+            if (itemId <= 0 || !IsGrappleItem(itemId))
+            {
+                if (!TryFindQuickGrappleItem(out itemId))
+                    return;
+            }
+
+            // 1:1 QuickGrapple: dismount non-minecart mounts on grapple fire; shooting while in minecart is allowed
+            if (IsMounted)
+                DismountMountOnly();
+
+            if (_grappleState != 0)
+                ReleaseGrapple();
+
+            GetGrappleProfile(itemId, out _grappleMaxRange, out float shootSpeed, out _grapplePullSpeed, out _grappleRetractSpeed, out _grappleProjId);
 
             Vector2 dir = targetWorld - Center;
             if (dir.sqrMagnitude < 0.04f) dir = new Vector2(_facing, 0.5f);
             dir.Normalize();
 
+            _grappleDir = dir;
             _grapplePos = Center;
-            _grappleVel = dir * 28f;
+            _grappleVel = dir * shootSpeed;
             _grappleState = 1;
+            _grappleLatchedTileX = int.MinValue;
+            _grappleLatchedTileY = int.MinValue;
+            if (Mathf.Abs(dir.x) > 0.1f)
+                _facing = dir.x > 0f ? 1 : -1;
+            EnsureGrappleRenderers();
+            UpdateGrappleHookSprite();
             SoundManager.PlaySwing();
         }
 
         public void ReleaseGrapple()
         {
             _grappleState = 0;
-            if (_grappleLine != null)
-                _grappleLine.enabled = false;
+            _grappleLatchedTileX = int.MinValue;
+            _grappleLatchedTileY = int.MinValue;
+            for (int i = 0; i < _grappleChainLinks.Count; i++)
+            {
+                if (_grappleChainLinks[i] != null)
+                    _grappleChainLinks[i].enabled = false;
+            }
+            if (_grappleHookSr != null)
+                _grappleHookSr.enabled = false;
+        }
+
+        private bool CanTileBeLatchedOnTo(int tx, int ty)
+        {
+            if (_world == null || !_world.InBounds(tx, ty) || !_world.IsActive(tx, ty))
+                return false;
+            return MinecartSystem.IsTrack(_world, tx, ty) || TileRules.IsSolid(_world, tx, ty);
+        }
+
+        private Texture2D LoadProjectileTexture(string key)
+        {
+            Texture2D tex = _catalog != null ? _catalog.GetPlayerTexture(key) : null;
+#if UNITY_EDITOR
+            if (tex == null)
+                tex = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Sprites/Projectile/{key}.png");
+#endif
+            return tex;
+        }
+
+        private void EnsureGrappleRenderers()
+        {
+            if (_grappleChainRoot == null)
+            {
+                var go = new GameObject("GrappleChainRoot");
+                go.transform.SetParent(transform, false);
+                _grappleChainRoot = go.transform;
+            }
+
+            if (_grappleChainSprite == null)
+            {
+                Texture2D chainTex = LoadProjectileTexture("Chain");
+                if (chainTex != null)
+                    _grappleChainSprite = Sprite.Create(chainTex, new Rect(0, 0, chainTex.width, chainTex.height), new Vector2(0.5f, 0.5f), 16f);
+            }
+
+            if (_grappleHookSr == null)
+            {
+                var hookGo = new GameObject("GrappleHookHead");
+                hookGo.transform.SetParent(transform, false);
+                _grappleHookSr = hookGo.AddComponent<SpriteRenderer>();
+                _grappleHookSr.sortingOrder = 25;
+                UpdateGrappleHookSprite();
+            }
+        }
+
+        private void UpdateGrappleHookSprite()
+        {
+            if (_grappleHookSr == null) return;
+            Texture2D tex = LoadProjectileTexture($"Projectile_{_grappleProjId}") ?? LoadProjectileTexture("Projectile_13");
+            if (tex != null)
+            {
+                _grappleHookSr.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 16f);
+            }
+        }
+
+        private SpriteRenderer GetOrCreateChainLink(int index)
+        {
+            while (_grappleChainLinks.Count <= index)
+            {
+                var linkGo = new GameObject($"ChainLink_{_grappleChainLinks.Count}");
+                linkGo.transform.SetParent(_grappleChainRoot, false);
+                var sr = linkGo.AddComponent<SpriteRenderer>();
+                sr.sortingOrder = 12;
+                sr.sprite = _grappleChainSprite;
+                sr.enabled = false;
+                _grappleChainLinks.Add(sr);
+            }
+            var link = _grappleChainLinks[index];
+            if (link.sprite == null && _grappleChainSprite != null)
+                link.sprite = _grappleChainSprite;
+            return link;
         }
 
         private void UpdateGrapple(float dt)
@@ -867,48 +1169,98 @@ namespace TerrariaMod.Player
 
             if (_grappleState == 1)
             {
-                _grapplePos += _grappleVel * dt;
-                int tx = WorldMap.WorldToTileX(_grapplePos.x);
-                int ty = WorldMap.WorldToTileY(_grapplePos.y);
-                if (TileRules.IsSolid(_world, tx, ty))
+                // Sub-step ray scan so high-speed hook cannot tunnel past 1-tile tracks or walls
+                Vector2 delta = _grappleVel * dt;
+                float moveLen = delta.magnitude;
+                int steps = Mathf.Max(1, Mathf.CeilToInt(moveLen / 0.2f));
+                Vector2 step = delta / steps;
+                bool latched = false;
+
+                for (int s = 0; s < steps; s++)
                 {
-                    _grappleState = 2;
-                    SoundManager.PlayDig(true);
+                    _grapplePos += step;
+                    int tx = WorldMap.WorldToTileX(_grapplePos.x);
+                    int ty = WorldMap.WorldToTileY(_grapplePos.y);
+                    if (CanTileBeLatchedOnTo(tx, ty))
+                    {
+                        _grappleState = 2;
+                        _grappleLatchedTileX = tx;
+                        _grappleLatchedTileY = ty;
+                        if (MinecartSystem.IsTrack(_world, tx, ty))
+                        {
+                            MinecartSystem.ComputeTrackSurfaceY(_world, tx, ty, _grapplePos.x, out float trackY, out _, out _, out _);
+                            _grapplePos = new Vector2(Mathf.Clamp(_grapplePos.x, tx + 0.1f, tx + 0.9f), trackY);
+                        }
+                        SoundManager.PlayDig(true);
+                        latched = true;
+                        break;
+                    }
+                    if (Vector2.Distance(Center, _grapplePos) >= _grappleMaxRange)
+                    {
+                        _grapplePos = Center + (_grapplePos - Center).normalized * _grappleMaxRange;
+                        _grappleState = 3; // 1:1 Retract back to player
+                        break;
+                    }
                 }
-                else if (Vector2.Distance(Center, _grapplePos) > 18f)
-                {
-                    ReleaseGrapple();
-                    return;
-                }
+
+                if (!latched && _grappleState == 1 && Vector2.Distance(Center, _grapplePos) >= _grappleMaxRange)
+                    _grappleState = 3;
             }
             else if (_grappleState == 2)
             {
-                int tx = WorldMap.WorldToTileX(_grapplePos.x);
-                int ty = WorldMap.WorldToTileY(_grapplePos.y);
-                if (!TileRules.IsSolid(_world, tx, ty) || Vector2.Distance(Center, _grapplePos) > 22f)
+                if (!CanTileBeLatchedOnTo(_grappleLatchedTileX, _grappleLatchedTileY) ||
+                    Vector2.Distance(Center, _grapplePos) > _grappleMaxRange + 6f)
+                {
+                    _grappleState = 3;
+                }
+            }
+            else if (_grappleState == 3)
+            {
+                Vector2 toPlayer = Center - _grapplePos;
+                float dist = toPlayer.magnitude;
+                float stepDist = _grappleRetractSpeed * dt;
+                if (dist <= stepDist + 0.95f)
                 {
                     ReleaseGrapple();
                     return;
                 }
+                _grapplePos += (toPlayer / dist) * stepDist;
+                _grappleDir = (_grapplePos - Center).normalized;
             }
 
-            if (_grappleLine == null)
+            EnsureGrappleRenderers();
+            Vector2 c = Center;
+            Vector2 span = _grapplePos - c;
+            float spanLen = span.magnitude;
+            int linkCount = 0;
+            if (spanLen > 0.15f && _grappleChainSprite != null)
             {
-                var go = new GameObject("GrappleChain");
-                go.transform.SetParent(transform, false);
-                _grappleLine = go.AddComponent<LineRenderer>();
-                _grappleLine.positionCount = 2;
-                _grappleLine.useWorldSpace = true;
-                _grappleLine.startWidth = 0.09f;
-                _grappleLine.endWidth = 0.09f;
-                _grappleLine.material = new Material(Shader.Find("Sprites/Default"));
-                _grappleLine.startColor = new Color(0.62f, 0.66f, 0.72f, 1f);
-                _grappleLine.endColor = new Color(0.78f, 0.82f, 0.88f, 1f);
-                _grappleLine.sortingOrder = 16;
+                Vector2 dir = span / spanLen;
+                float chainAngle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
+                Quaternion rot = Quaternion.Euler(0f, 0f, chainAngle);
+                const float linkSpacing = 0.625f; // 10px per chain link (Chain.png is 12x12)
+                for (float d = 0.35f; d < spanLen - 0.15f; d += linkSpacing)
+                {
+                    Vector2 pos = c + dir * d;
+                    var sr = GetOrCreateChainLink(linkCount++);
+                    sr.enabled = true;
+                    sr.transform.position = new Vector3(pos.x, pos.y, -0.08f);
+                    sr.transform.rotation = rot;
+                }
             }
-            _grappleLine.enabled = true;
-            _grappleLine.SetPosition(0, new Vector3(Center.x, Center.y, -0.06f));
-            _grappleLine.SetPosition(1, new Vector3(_grapplePos.x, _grapplePos.y, -0.06f));
+            for (int i = linkCount; i < _grappleChainLinks.Count; i++)
+            {
+                if (_grappleChainLinks[i] != null)
+                    _grappleChainLinks[i].enabled = false;
+            }
+
+            if (_grappleHookSr != null)
+            {
+                _grappleHookSr.enabled = _grappleHookSr.sprite != null;
+                _grappleHookSr.transform.position = new Vector3(_grapplePos.x, _grapplePos.y, -0.09f);
+                float angleDeg = Mathf.Atan2(_grappleDir.y, _grappleDir.x) * Mathf.Rad2Deg - 90f;
+                _grappleHookSr.transform.rotation = Quaternion.Euler(0f, 0f, angleDeg);
+            }
         }
 
         private void LateUpdate()
@@ -919,23 +1271,21 @@ namespace TerrariaMod.Player
 
         private void UpdateMovement(float dt)
         {
-            float inputX = Input.GetAxisRaw("Horizontal");
-            bool leftHeld = Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow);
-            bool rightHeld = Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow);
-            if (leftHeld != rightHeld)
-                inputX = rightHeld ? 1f : -1f;
+            float inputX = TerrariaInput.HorizontalAxisRaw();
             if (Mathf.Abs(_virtualMoveX) > 0.05f) inputX = _virtualMoveX;
 
             if (_swingTimer <= 0f && Mathf.Abs(inputX) > 0.05f)
                 _facing = inputX > 0 ? 1 : -1;
 
-            bool jumpPressed = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow) || _virtualJumpPressed;
-            bool jumpHeld = Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) || _virtualJumpHeld;
+            bool spaceDown = TerrariaInput.GetKeyDown(Key.Space) || _virtualJumpPressed;
+            bool jumpPressed = spaceDown || TerrariaInput.GetKeyDown(Key.W) || TerrariaInput.GetKeyDown(Key.UpArrow);
+            bool jumpHeld = TerrariaInput.GetKey(Key.Space) || TerrariaInput.GetKey(Key.W) || TerrariaInput.GetKey(Key.UpArrow) || _virtualJumpHeld;
             _virtualJumpPressed = false;
 
             if (_grappleState == 2)
             {
-                if (jumpPressed)
+                // 1:1 Player.GrappleMovement: Jump (Space) detaches with jump velocity; W/Up does NOT cancel pull
+                if (spaceDown)
                 {
                     ReleaseGrapple();
                     _velocity.y = jumpVelocity;
@@ -945,12 +1295,35 @@ namespace TerrariaMod.Player
                 {
                     Vector2 toHook = _grapplePos - Center;
                     float dist = toHook.magnitude;
-                    Vector2 pull = dist > 0.75f ? toHook.normalized * 19f : Vector2.zero;
-                    Vector2 nextFeet = (Vector2)transform.position + pull * dt;
-                    if (!OverlapsSolid(nextFeet))
-                        transform.position = new Vector3(nextFeet.x, nextFeet.y, -0.1f);
+
+                    // 1:1 GrappleMovement -> MinecartTrack check: mount automatically once player hitbox reaches latched track
+                    if (MinecartSystem.IsTrack(_world, _grappleLatchedTileX, _grappleLatchedTileY) &&
+                        Mathf.Abs(Center.x - _grapplePos.x) <= 1.25f &&
+                        Mathf.Abs(Center.y - _grapplePos.y) <= 1.65f)
+                    {
+                        int mtx = _grappleLatchedTileX;
+                        int mty = _grappleLatchedTileY;
+                        float mx = _grapplePos.x;
+                        ReleaseGrapple();
+                        EnterMinecartAt(mtx, mty, mx);
+                        return;
+                    }
+
+                    Vector2 pull = dist > 0.35f ? (toHook / dist) * _grapplePullSpeed : Vector2.zero;
+                    Vector2 step = pull * dt;
+                    if (step.magnitude > dist) step = toHook;
+
+                    Vector3 feet = transform.position;
+                    Vector2 tryX = new Vector2(feet.x + step.x, feet.y);
+                    if (!OverlapsSolid(tryX))
+                        feet.x = tryX.x;
+                    Vector2 tryY = new Vector2(feet.x, feet.y + step.y);
+                    if (!OverlapsSolid(tryY))
+                        feet.y = tryY.y;
+
+                    transform.position = new Vector3(feet.x, feet.y, -0.1f);
                     _velocity = pull;
-                    _isGrounded = false;
+                    _isGrounded = OverlapsSolid(new Vector2(feet.x, feet.y - 0.06f));
                     return;
                 }
             }
@@ -971,7 +1344,7 @@ namespace TerrariaMod.Player
             if (_dashActiveTimer > 0f) _dashActiveTimer = Mathf.Max(0f, _dashActiveTimer - dt);
             if (_hasDashAccessory && _dashCooldown <= 0f)
             {
-                if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow))
+                if (TerrariaInput.GetKeyDown(Key.A) || TerrariaInput.GetKeyDown(Key.LeftArrow))
                 {
                     if (Time.time - _lastLeftTapTime < 0.25f)
                     {
@@ -981,7 +1354,7 @@ namespace TerrariaMod.Player
                     }
                     _lastLeftTapTime = Time.time;
                 }
-                if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow))
+                if (TerrariaInput.GetKeyDown(Key.D) || TerrariaInput.GetKeyDown(Key.RightArrow))
                 {
                     if (Time.time - _lastRightTapTime < 0.25f)
                     {
@@ -1018,7 +1391,7 @@ namespace TerrariaMod.Player
                 effAccel *= Mathf.Max(1f, wing.accRunAccelerationMult);
             }
 
-            bool downHeld = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) || _virtualDownHeld;
+            bool downHeld = TerrariaInput.GetKey(Key.S) || TerrariaInput.GetKey(Key.DownArrow) || _virtualDownHeld;
             bool wingHovering = wing != null && wing.hasDownHoverStats && !_isGrounded && jumpHeld && downHeld && _wingFlightTimer > 0f;
             if (wingHovering)
             {
@@ -1027,13 +1400,17 @@ namespace TerrariaMod.Player
                 effAccel *= Mathf.Max(1f, wing.downHoverAccelerationMult * 0.35f);
             }
 
-            if (_dashActiveTimer <= 0f)
+            if (!IsInMinecart && _dashActiveTimer <= 0f)
             {
                 float targetVx = inputX * effMoveSpeed;
                 _velocity.x = Mathf.MoveTowards(_velocity.x, targetVx, effAccel * dt);
             }
 
-            if (downHeld && _isGrounded)
+            Vector2 curFeetPos = transform.position;
+            if (_minecartExitCooldown > 0f)
+                _minecartExitCooldown = Mathf.Max(0f, _minecartExitCooldown - dt);
+
+            if (downHeld && _isGrounded && IsStandingOnPlatform(curFeetPos))
                 _dropThroughTimer = 0.18f;
             else if (_dropThroughTimer > 0f)
                 _dropThroughTimer -= dt;
@@ -1041,119 +1418,262 @@ namespace TerrariaMod.Player
             bool wantsJump = jumpPressed || (((mount != null && mount.constantJump) || _hasFrogLeg) && jumpHeld && _isGrounded);
             bool usingWingOrRocket = false;
 
-            if (mount != null && mount.usesHover)
+            if (!IsInMinecart)
             {
-                float inputY = (jumpHeld ? 1f : 0f) - (downHeld ? 1f : 0f);
-                _velocity.y = Mathf.MoveTowards(_velocity.y, inputY * effMoveSpeed * 0.85f, effAccel * dt);
-                _isGrounded = false;
-            }
-            else if (wingHovering)
-            {
-                _wingFlightTimer = Mathf.Max(0f, _wingFlightTimer - dt * 0.5f);
-                _velocity.y = Mathf.MoveTowards(_velocity.y, 0f, gravity * 2.5f * dt);
-                usingWingOrRocket = true;
-            }
-            else if (mount != null && mount.flightTimeMax > 0 && jumpHeld && !_isGrounded && _mountFlightTimer > 0f)
-            {
-                _mountFlightTimer = Mathf.Max(0f, _mountFlightTimer - dt);
-                _velocity.y = Mathf.MoveTowards(_velocity.y, effJumpVel * 0.75f, gravity * 1.4f * dt);
-                usingWingOrRocket = true;
-            }
-            else if (wantsJump && _isGrounded)
-            {
-                _velocity.y = effJumpVel;
-                _isGrounded = false;
-            }
-            else if (jumpPressed && _hasFlipper && IsWet)
-            {
-                _velocity.y = effJumpVel * 0.68f;
-                _isGrounded = false;
-            }
-            else if (jumpPressed && !_isGrounded && _extraJumpsRemaining > 0)
-            {
-                _extraJumpsRemaining--;
-                _velocity.y = effJumpVel;
-                DustManager.SpawnColorBurst(transform.position, new Color(0.95f, 0.97f, 1f, 0.9f), 8, 4f);
-            }
-            else if (wing != null && jumpHeld && !_isGrounded)
-            {
-                if (_wingFlightTimer > 0f)
+                if (mount != null && mount.usesHover)
                 {
-                    _wingFlightTimer = Mathf.Max(0f, _wingFlightTimer - dt);
-                    _velocity.y = Mathf.MoveTowards(_velocity.y, 14.5f, gravity * 1.85f * dt);
+                    float inputY = (jumpHeld ? 1f : 0f) - (downHeld ? 1f : 0f);
+                    _velocity.y = Mathf.MoveTowards(_velocity.y, inputY * effMoveSpeed * 0.85f, effAccel * dt);
+                    _isGrounded = false;
+                }
+                else if (wingHovering)
+                {
+                    _wingFlightTimer = Mathf.Max(0f, _wingFlightTimer - dt * 0.5f);
+                    _velocity.y = Mathf.MoveTowards(_velocity.y, 0f, gravity * 2.5f * dt);
                     usingWingOrRocket = true;
                 }
-                else if (_velocity.y < -4.2f)
+                else if (mount != null && mount.flightTimeMax > 0 && jumpHeld && !_isGrounded && _mountFlightTimer > 0f)
                 {
-                    // Vanilla wing slow-fall glide when flight time is exhausted
-                    _velocity.y = -4.2f;
+                    _mountFlightTimer = Mathf.Max(0f, _mountFlightTimer - dt);
+                    _velocity.y = Mathf.MoveTowards(_velocity.y, effJumpVel * 0.75f, gravity * 1.4f * dt);
                     usingWingOrRocket = true;
                 }
-            }
-            else if (_hasRocketBoots && jumpHeld && !_isGrounded && _rocketBootFlightTimer > 0f)
-            {
-                _rocketBootFlightTimer = Mathf.Max(0f, _rocketBootFlightTimer - dt);
-                _velocity.y = Mathf.MoveTowards(_velocity.y, 13.5f, gravity * 1.65f * dt);
-                usingWingOrRocket = true;
-            }
+                else if (wantsJump && _isGrounded)
+                {
+                    _velocity.y = effJumpVel;
+                    _isGrounded = false;
+                    SoundManager.PlayJump(false);
+                }
+                else if (jumpPressed && _hasFlipper && IsWet)
+                {
+                    _velocity.y = effJumpVel * 0.68f;
+                    _isGrounded = false;
+                    SoundManager.PlayJump(false);
+                }
+                else if (jumpPressed && !_isGrounded && _extraJumpsRemaining > 0)
+                {
+                    _extraJumpsRemaining--;
+                    _velocity.y = effJumpVel;
+                    SoundManager.PlayJump(true);
+                    DustManager.SpawnColorBurst(transform.position, new Color(0.95f, 0.97f, 1f, 0.9f), 8, 4f);
+                }
+                else if (wing != null && jumpHeld && !_isGrounded)
+                {
+                    if (_wingFlightTimer > 0f)
+                    {
+                        _wingFlightTimer = Mathf.Max(0f, _wingFlightTimer - dt);
+                        _velocity.y = Mathf.MoveTowards(_velocity.y, 14.5f, gravity * 1.85f * dt);
+                        usingWingOrRocket = true;
+                    }
+                    else if (_velocity.y < -4.2f)
+                    {
+                        // Vanilla wing slow-fall glide when flight time is exhausted
+                        _velocity.y = -4.2f;
+                        usingWingOrRocket = true;
+                    }
+                }
+                else if (_hasRocketBoots && jumpHeld && !_isGrounded && _rocketBootFlightTimer > 0f)
+                {
+                    _rocketBootFlightTimer = Mathf.Max(0f, _rocketBootFlightTimer - dt);
+                    _velocity.y = Mathf.MoveTowards(_velocity.y, 13.5f, gravity * 1.65f * dt);
+                    usingWingOrRocket = true;
+                }
 
-            if ((mount == null || !mount.usesHover) && !usingWingOrRocket)
-            {
-                if (!jumpHeld && _velocity.y > 4f)
-                    _velocity.y -= gravity * gravMult * 0.9f * dt;
+                if ((mount == null || !mount.usesHover) && !usingWingOrRocket)
+                {
+                    if (!jumpHeld && _velocity.y > 4f)
+                        _velocity.y -= gravity * gravMult * 0.9f * dt;
 
-                _velocity.y = Mathf.Max(-fallCap, _velocity.y - gravity * gravMult * dt);
+                    _velocity.y = Mathf.Max(-fallCap, _velocity.y - gravity * gravMult * dt);
+                }
             }
 
             Vector2 pos = transform.position;
+            bool wasGrounded = _isGrounded;
 
-            // Horizontal move + 1-tile Terraria auto-step
+            // Shimmer phasing: fall straight through solid tiles until open air pocket, with anti-burial safeguard
+            if (HasBuff(BuffID.Shimmer))
+            {
+                _velocity.x = 0f;
+                _velocity.y = -8.5f;
+                pos.y = Mathf.Clamp(pos.y + _velocity.y * dt, -(_world.Height - 4f), -2f);
+                transform.position = new Vector3(pos.x, pos.y, -0.1f);
+
+                bool hitBottom = pos.y <= -(_world.Height - 5f);
+                bool expiring = false;
+                for (int i = 0; i < MaxBuffs; i++)
+                    if (BuffType[i] == BuffID.Shimmer && BuffTime[i] <= 0.12f) expiring = true;
+
+                if ((!IsInShimmer && !OverlapsSolid(pos)) || hitBottom || expiring)
+                {
+                    if (OverlapsSolid(pos))
+                    {
+                        int curTx = WorldMap.WorldToTileX(pos.x);
+                        int curTy = WorldMap.WorldToTileY(pos.y);
+                        bool rescued = false;
+                        for (int ry = curTy; ry >= 4; ry--)
+                        {
+                            Vector2 cand = new Vector2(pos.x, -ry);
+                            if (!OverlapsSolid(cand))
+                            {
+                                transform.position = new Vector3(cand.x, cand.y, -0.1f);
+                                rescued = true;
+                                break;
+                            }
+                        }
+                        if (!rescued)
+                            TeleportToSpawn();
+                    }
+                    for (int i = MaxBuffs - 1; i >= 0; i--)
+                        if (BuffType[i] == BuffID.Shimmer) RemoveBuffAt(i);
+                    _shimmerExitCooldown = 1.25f;
+                    _velocity.y = 0f;
+                }
+                return;
+            }
+
+            // 1:1 Vanilla Minecart TrackCollision, bumpers, slope tracking & off-track auto-dismount
+            // Note: Vanilla Player.Update never auto-mounts by walking/standing onto rails; mounting requires QuickMount (R), TileInteractionsUse (Right-Click / E), or Grapple (F).
+            bool upHeld = TerrariaInput.GetKey(Key.W) || TerrariaInput.GetKey(Key.UpArrow);
+            bool spaceJumpPressed = TerrariaInput.GetKeyDown(Key.Space) || _virtualJumpPressed;
+            bool leftJustPressed = TerrariaInput.GetKeyDown(Key.A) || TerrariaInput.GetKeyDown(Key.LeftArrow);
+            bool rightJustPressed = TerrariaInput.GetKeyDown(Key.D) || TerrariaInput.GetKeyDown(Key.RightArrow);
+
+            if (IsInMinecart)
+            {
+                float cartInputX = TerrariaInput.HorizontalAxisRaw();
+                if (Mathf.Abs(_virtualMoveX) > 0.05f) cartInputX = _virtualMoveX;
+
+                MinecartSystem.StepMinecart(
+                    _world,
+                    ref pos,
+                    ref _velocity,
+                    cartInputX,
+                    upHeld,
+                    downHeld,
+                    spaceJumpPressed,
+                    wasGrounded,
+                    IsOnTrack,
+                    dt,
+                    ref _minecartJumpTimer,
+                    ref _minecartWrongGroundTimer,
+                    out MinecartStepResult mcRes);
+
+                IsOnTrack = mcRes.OnTrack;
+                IsOnWrongGround = mcRes.OnWrongGround;
+                _minecartSlopeDeg = mcRes.SlopeDeg;
+
+                if (mcRes.HitBouncyBumper)
+                {
+                    if (Mathf.Abs(_velocity.x) > 0.1f) SetFacing(_velocity.x > 0f ? 1 : -1);
+                    SoundManager.PlayDig(true);
+                    DustManager.SpawnColorBurst(pos + new Vector2(0f, 0.2f), new Color(1f, 0.55f, 0.85f, 0.9f), 6, 3.5f);
+                }
+                else if (mcRes.HitBumper)
+                {
+                    SoundManager.PlayDig(false);
+                }
+
+                if (mcRes.Jumped)
+                {
+                    _isGrounded = false;
+                    wasGrounded = false;
+                    SoundManager.PlayJump(false);
+                }
+
+                if (IsOnTrack)
+                {
+                    _isGrounded = true;
+                    wasGrounded = true;
+                    if (Mathf.Abs(_velocity.x) > 0.1f) SetFacing(_velocity.x > 0f ? 1 : -1);
+                    if (Mathf.Abs(_velocity.x) > 8f && UnityEngine.Random.value < 0.25f)
+                        DustManager.SpawnColorBurst(pos + new Vector2(-_facing * 0.4f, 0.15f), new Color(1f, 0.78f, 0.28f, 0.9f), 1, 2.5f);
+                }
+                else
+                {
+                    if (!jumpHeld && _velocity.y > 4f)
+                        _velocity.y -= gravity * gravMult * 0.9f * dt;
+                    _velocity.y = Mathf.Max(-fallCap, _velocity.y - gravity * gravMult * dt);
+                }
+            }
+
+            // Anti-trap/anti-sink safeguard: if feet ever overlap a solid tile (actuated close, lag, slope corner), pop upward/clear
+            if (OverlapsSolid(pos))
+                ResolveTileOverlap(ref pos);
+
+            // Horizontal move + vanilla slope climb + 1-tile Terraria auto-step
             float targetX = pos.x + _velocity.x * dt;
             if (!OverlapsSolid(new Vector2(targetX, pos.y)))
             {
                 pos.x = targetX;
+                if (wasGrounded && _velocity.y <= 0f)
+                {
+                    float maxStick = Mathf.Max(0.2f, Mathf.Abs(_velocity.x * dt) * 1.25f + 0.08f);
+                    if (TryFindFloorInRange(pos.x, pos.y + 0.02f, pos.y - maxStick, out float stickY) &&
+                        !OverlapsSolid(new Vector2(pos.x, stickY)))
+                    {
+                        pos.y = stickY;
+                    }
+                }
             }
-            else if (_isGrounded && !OverlapsSolid(new Vector2(targetX, pos.y + 1.05f)))
+            else if (TryFindSlopeOrStepY(targetX, pos.y, wasGrounded ? 1.05f : 0.55f, out float climbY) &&
+                     !OverlapsSolid(new Vector2(targetX, climbY)))
             {
-                // Auto-step smoothly up a 1-block ledge without jumping
                 pos.x = targetX;
-                pos.y = Mathf.Ceil(pos.y + 0.01f);
+                pos.y = climbY;
             }
             else
             {
                 _velocity.x = 0f;
             }
 
-            // Swept vertical move (prevents 1-frame ground skin oscillation/jitter)
+            // Swept vertical move (prevents 1-frame ground skin oscillation/jitter, respects slopes & half-bricks)
             float targetY = pos.y + _velocity.y * dt;
-            int minX = WorldMap.WorldToTileX(pos.x - HalfWidth + 0.04f);
-            int maxX = WorldMap.WorldToTileX(pos.x + HalfWidth - 0.04f);
+            float xL = pos.x - HalfWidth + 0.04f;
+            float xR = pos.x + HalfWidth - 0.04f;
+            int minX = WorldMap.WorldToTileX(xL);
+            int maxX = WorldMap.WorldToTileX(xR);
 
             if (_velocity.y <= 0f)
             {
                 bool hitFloor = false;
-                int startTy = WorldMap.WorldToTileY(pos.y - 0.002f);
-                int endTy = WorldMap.WorldToTileY(targetY - 0.002f);
+                float bestFloorY = float.NegativeInfinity;
+                int startTy = WorldMap.WorldToTileY(pos.y + 0.5f);
+                int endTy = WorldMap.WorldToTileY(targetY - 0.02f);
 
                 for (int ty = startTy; ty <= endTy; ty++)
                 {
                     for (int tx = minX; tx <= maxX; tx++)
                     {
-                        bool solid = TileRules.IsSolid(_world, tx, ty);
-                        bool platform = !solid && _dropThroughTimer <= 0f && pos.y >= -ty - 0.12f && TileRules.IsSolidTop(_world, tx, ty);
-                        if (solid || platform)
+                        if (TileRules.IsSolid(_world, tx, ty))
                         {
-                            pos.y = -ty;
-                            _velocity.y = 0f;
-                            _isGrounded = true;
-                            hitFloor = true;
-                            break;
+                            GetTileVerticalBounds(tx, ty, xL, xR, out float floorY, out float ceilY);
+                            if ((floorY <= pos.y + 0.15f && floorY >= targetY - 0.02f && floorY > bestFloorY) ||
+                                (pos.y < floorY && pos.y + Height > ceilY && floorY - pos.y <= 0.65f && floorY > bestFloorY))
+                            {
+                                bestFloorY = floorY;
+                                hitFloor = true;
+                            }
+                        }
+                        else if (_dropThroughTimer <= 0f && pos.y >= -ty - 0.12f && TileRules.IsSolidTop(_world, tx, ty))
+                        {
+                            float platY = -ty;
+                            if (platY <= pos.y + 0.15f && platY >= targetY - 0.02f && platY > bestFloorY)
+                            {
+                                bestFloorY = platY;
+                                hitFloor = true;
+                            }
                         }
                     }
-                    if (hitFloor) break;
                 }
 
-                if (!hitFloor)
+                if (hitFloor)
+                {
+                    pos.y = bestFloorY;
+                    _velocity.y = 0f;
+                    _isGrounded = true;
+                }
+                else
                 {
                     pos.y = targetY;
                     _isGrounded = false;
@@ -1162,8 +1682,9 @@ namespace TerrariaMod.Player
             else
             {
                 bool hitCeil = false;
-                int startTy = WorldMap.WorldToTileY(pos.y + Height - 0.002f);
-                int endTy = WorldMap.WorldToTileY(targetY + Height + 0.002f);
+                float bestCeilY = float.PositiveInfinity;
+                int startTy = WorldMap.WorldToTileY(pos.y + Height - 0.02f);
+                int endTy = WorldMap.WorldToTileY(targetY + Height + 0.02f);
 
                 for (int ty = startTy; ty >= endTy; ty--)
                 {
@@ -1171,36 +1692,270 @@ namespace TerrariaMod.Player
                     {
                         if (TileRules.IsSolid(_world, tx, ty))
                         {
-                            pos.y = -(ty + 1) - Height;
+                            GetTileVerticalBounds(tx, ty, xL, xR, out float floorY, out float ceilY);
+                            if (pos.y < floorY - 0.01f && targetY + Height > ceilY + 0.005f && ceilY < bestCeilY)
+                            {
+                                bestCeilY = ceilY;
+                                hitCeil = true;
+                            }
+                        }
+                    }
+                }
+
+                if (hitCeil)
+                {
+                    pos.y = Mathf.Min(pos.y, bestCeilY - Height);
+                    _velocity.y = 0f;
+                }
+                else
+                {
+                    pos.y = targetY;
+                }
+                _isGrounded = false;
+            }
+
+            if (IsInMinecart)
+            {
+                if (IsOnTrack && !(_minecartJumpTimer > 0f && _velocity.y > 0f))
+                {
+                    int newTx = WorldMap.WorldToTileX(pos.x);
+                    int baseTy = WorldMap.WorldToTileY(pos.y + 0.5f);
+                    bool stillOnTrack = false;
+                    int[] dyOrder = upHeld ? new[] { -1, 0, 1 } : (downHeld ? new[] { 1, 0, -1 } : new[] { 0, -1, 1 });
+                    for (int k = 0; k < dyOrder.Length; k++)
+                    {
+                        int nty = baseTy + dyOrder[k];
+                        if (!MinecartSystem.IsTrack(_world, newTx, nty)) continue;
+                        MinecartSystem.ComputeTrackSurfaceY(_world, newTx, nty, pos.x, out float newTrackY, out float newSlopeDeg, out _, out _);
+                        if (Mathf.Abs(pos.y - newTrackY) <= 0.85f)
+                        {
+                            pos.y = newTrackY;
                             _velocity.y = 0f;
-                            hitCeil = true;
+                            _isGrounded = true;
+                            _minecartSlopeDeg = newSlopeDeg;
+                            stillOnTrack = true;
                             break;
                         }
                     }
-                    if (hitCeil) break;
+                    IsOnTrack = stillOnTrack;
+                    if (!stillOnTrack) _minecartSlopeDeg = 0f;
                 }
 
-                if (!hitCeil)
-                    pos.y = targetY;
-                _isGrounded = false;
+                MinecartSystem.EvaluatePostCollision(
+                    IsOnTrack,
+                    _isGrounded,
+                    leftJustPressed,
+                    rightJustPressed,
+                    dt,
+                    ref _velocity,
+                    ref _minecartWrongGroundTimer,
+                    out bool shouldDismountCart,
+                    out bool isWrongGround);
+
+                IsOnWrongGround = isWrongGround;
+                if (shouldDismountCart)
+                    DismountMinecart();
             }
 
             pos.x = Mathf.Clamp(pos.x, 1f, _world.Width - 1f);
             pos.y = Mathf.Clamp(pos.y, -(_world.Height - 2f), -1f);
             transform.position = new Vector3(pos.x, pos.y, -0.1f);
+
+            int ftx = WorldMap.WorldToTileX(pos.x);
+            int fty = WorldMap.WorldToTileY(pos.y + 0.12f);
+            if (_world.InBounds(ftx, fty) && _world.IsActive(ftx, fty))
+            {
+                ushort ft = _world.GetTileType(ftx, fty);
+                if (ft == TileID.PressurePlates || ft == TileID.WeightedPressurePlate)
+                {
+                    if (ftx != _lastPlateX || fty != _lastPlateY)
+                    {
+                        _lastPlateX = ftx;
+                        _lastPlateY = fty;
+                        WiringSystem.HitSwitch(_world, ftx, fty, this);
+                    }
+                }
+                else
+                {
+                    _lastPlateX = int.MinValue;
+                    _lastPlateY = int.MinValue;
+                }
+            }
+            else
+            {
+                _lastPlateX = int.MinValue;
+                _lastPlateY = int.MinValue;
+            }
+        }
+
+        private void GetTileVerticalBounds(int tx, int ty, float xL, float xR, out float floorY, out float ceilY)
+        {
+            if (_world.IsHalfBrick(tx, ty))
+            {
+                floorY = -ty - 0.5f;
+                ceilY = -(ty + 1f);
+                return;
+            }
+
+            byte slope = _world.GetSlope(tx, ty);
+            if (slope == 0)
+            {
+                floorY = -ty;
+                ceilY = -(ty + 1f);
+                return;
+            }
+
+            float u0 = Mathf.Clamp01(Mathf.Max(tx, xL) - tx);
+            float u1 = Mathf.Clamp01(Mathf.Min(tx + 1f, xR) - tx);
+            switch (slope)
+            {
+                case 1: // ◣: high at left (u=0 -> -ty), low at right (u=1 -> -ty-1)
+                    floorY = -ty - u0;
+                    ceilY = -(ty + 1f);
+                    break;
+                case 2: // ◢: low at left (u=0 -> -ty-1), high at right (u=1 -> -ty)
+                    floorY = -ty - (1f - u1);
+                    ceilY = -(ty + 1f);
+                    break;
+                case 3: // ◤: flat top, bottom rises from -ty-1 (u=0) to -ty (u=1)
+                    floorY = -ty;
+                    ceilY = -(ty + 1f) + u0;
+                    break;
+                default: // 4 ◥: flat top, bottom falls from -ty (u=0) to -ty-1 (u=1)
+                    floorY = -ty;
+                    ceilY = -(ty + 1f) + (1f - u1);
+                    break;
+            }
+        }
+
+        private bool TryFindSlopeOrStepY(float targetX, float curY, float maxClimb, out float climbY)
+        {
+            climbY = curY;
+            float xL = targetX - HalfWidth + 0.04f;
+            float xR = targetX + HalfWidth - 0.04f;
+            int minX = WorldMap.WorldToTileX(xL);
+            int maxX = WorldMap.WorldToTileX(xR);
+            int minY = WorldMap.WorldToTileY(curY + Height - 0.02f);
+            int maxY = WorldMap.WorldToTileY(curY + 0.01f);
+
+            float needed = curY;
+            bool found = false;
+            for (int tx = minX; tx <= maxX; tx++)
+            {
+                for (int ty = minY; ty <= maxY; ty++)
+                {
+                    if (!TileRules.IsSolid(_world, tx, ty)) continue;
+                    GetTileVerticalBounds(tx, ty, xL, xR, out float floorY, out float ceilY);
+                    if (curY < floorY - 0.005f && curY + Height > ceilY + 0.01f)
+                    {
+                        if (floorY - curY > maxClimb) return false;
+                        if (floorY > needed)
+                        {
+                            needed = floorY;
+                            found = true;
+                        }
+                    }
+                }
+            }
+            if (!found) return false;
+            climbY = needed;
+            return true;
+        }
+
+        private bool TryFindFloorInRange(float x, float maxY, float minY, out float bestFloorY)
+        {
+            bestFloorY = float.NegativeInfinity;
+            float xL = x - HalfWidth + 0.04f;
+            float xR = x + HalfWidth - 0.04f;
+            int tx0 = WorldMap.WorldToTileX(xL);
+            int tx1 = WorldMap.WorldToTileX(xR);
+            int ty0 = WorldMap.WorldToTileY(maxY + 0.5f);
+            int ty1 = WorldMap.WorldToTileY(minY - 0.05f);
+
+            bool found = false;
+            for (int ty = ty0; ty <= ty1; ty++)
+            {
+                for (int tx = tx0; tx <= tx1; tx++)
+                {
+                    if (TileRules.IsSolid(_world, tx, ty))
+                    {
+                        GetTileVerticalBounds(tx, ty, xL, xR, out float floorY, out _);
+                        if (floorY <= maxY && floorY >= minY && floorY > bestFloorY)
+                        {
+                            bestFloorY = floorY;
+                            found = true;
+                        }
+                    }
+                    else if (_dropThroughTimer <= 0f && TileRules.IsSolidTop(_world, tx, ty))
+                    {
+                        float platY = -ty;
+                        if (platY <= maxY && platY >= minY && platY > bestFloorY)
+                        {
+                            bestFloorY = platY;
+                            found = true;
+                        }
+                    }
+                }
+            }
+            return found;
+        }
+
+        private bool IsStandingOnPlatform(Vector2 feetPos)
+        {
+            if (_world == null) return false;
+            float xL = feetPos.x - HalfWidth + 0.04f;
+            float xR = feetPos.x + HalfWidth - 0.04f;
+            int minX = WorldMap.WorldToTileX(xL);
+            int maxX = WorldMap.WorldToTileX(xR);
+            int ty = WorldMap.WorldToTileY(feetPos.y - 0.08f);
+            for (int tx = minX; tx <= maxX; tx++)
+            {
+                if (!TileRules.IsSolid(_world, tx, ty) && TileRules.IsSolidTop(_world, tx, ty))
+                    return true;
+            }
+            return false;
+        }
+
+        private void ResolveTileOverlap(ref Vector2 pos)
+        {
+            for (float lift = 0.1f; lift <= 2.2f; lift += 0.2f)
+            {
+                Vector2 upCand = new Vector2(pos.x, pos.y + lift);
+                if (!OverlapsSolid(upCand))
+                {
+                    pos = upCand;
+                    if (_velocity.y < 0f) _velocity.y = 0f;
+                    return;
+                }
+            }
+            for (float dx = 0.25f; dx <= 1.25f; dx += 0.25f)
+            {
+                Vector2 rightCand = new Vector2(pos.x + dx, pos.y);
+                if (!OverlapsSolid(rightCand)) { pos = rightCand; return; }
+                Vector2 leftCand = new Vector2(pos.x - dx, pos.y);
+                if (!OverlapsSolid(leftCand)) { pos = leftCand; return; }
+            }
         }
 
         private bool OverlapsSolid(Vector2 feetPos)
         {
-            int minX = WorldMap.WorldToTileX(feetPos.x - HalfWidth + 0.04f);
-            int maxX = WorldMap.WorldToTileX(feetPos.x + HalfWidth - 0.04f);
+            float xL = feetPos.x - HalfWidth + 0.04f;
+            float xR = feetPos.x + HalfWidth - 0.04f;
+            int minX = WorldMap.WorldToTileX(xL);
+            int maxX = WorldMap.WorldToTileX(xR);
             int minY = WorldMap.WorldToTileY(feetPos.y + Height - 0.02f);
             int maxY = WorldMap.WorldToTileY(feetPos.y + 0.02f);
 
             for (int x = minX; x <= maxX; x++)
+            {
                 for (int y = minY; y <= maxY; y++)
-                    if (TileRules.IsSolid(_world, x, y))
+                {
+                    if (!TileRules.IsSolid(_world, x, y)) continue;
+                    GetTileVerticalBounds(x, y, xL, xR, out float floorY, out float ceilY);
+                    if (feetPos.y < floorY - 0.01f && (feetPos.y + Height) > ceilY + 0.01f)
                         return true;
+                }
+            }
             return false;
         }
 
@@ -1221,7 +1976,14 @@ namespace TerrariaMod.Player
                 {
                     int left = _inventory.AddItem(drop.ItemId, drop.Stack);
                     if (left < drop.Stack)
-                        SoundManager.PlayGrab();
+                    {
+                        int picked = drop.Stack - left;
+                        bool isCoin = drop.ItemId == ItemID.CopperCoin || drop.ItemId == ItemID.SilverCoin ||
+                                      drop.ItemId == ItemID.GoldCoin || drop.ItemId == ItemID.PlatinumCoin;
+                        if (isCoin) SoundManager.PlayCoin();
+                        else SoundManager.PlayGrab();
+                        TerrariaMod.UI.PopupTextManager.SpawnPickup(drop.ItemId, picked, Center);
+                    }
                     if (left <= 0)
                         Destroy(drop.gameObject);
                     else if (left < drop.Stack)
@@ -1242,21 +2004,28 @@ namespace TerrariaMod.Player
             _visualRoot.SetParent(transform, false);
             _visualRoot.localPosition = Vector3.zero;
 
+            _riderRoot = new GameObject("RiderRoot").transform;
+            _riderRoot.SetParent(_visualRoot, false);
+            _riderRoot.localPosition = Vector3.zero;
+
             _bobRoot = new GameObject("BobRoot").transform;
-            _bobRoot.SetParent(_visualRoot, false);
+            _bobRoot.SetParent(_riderRoot, false);
             _bobRoot.localPosition = Vector3.zero;
 
-            // Render order matches vanilla Terraria PlayerDrawLayers
+            // Render order: legs/shoes (10..12) sit inside minecart (13); torso/head/arms (14..24) remain visible above cart rim
             _backHandSr = CreateLayerRenderer("BackHand", _bobRoot, 8);
             _backSleeveSr = CreateLayerRenderer("BackSleeve", _bobRoot, 9);
-            _legsSr = CreateLayerRenderer("Legs", _visualRoot, 10);
-            _shoesSr = CreateLayerRenderer("Shoes", _visualRoot, 11);
-            _underTorsoSr = CreateLayerRenderer("UnderTorso", _bobRoot, 12);
-            _torsoSr = CreateLayerRenderer("Torso", _bobRoot, 13);
-            _headSr = CreateLayerRenderer("Head", _visualRoot, 14);
-            _eyeWhiteSr = CreateLayerRenderer("EyeWhite", _visualRoot, 15);
-            _eyeIrisSr = CreateLayerRenderer("EyeIris", _visualRoot, 16);
-            _hairSr = CreateLayerRenderer("Hair", _bobRoot, 17);
+            _legsSr = CreateLayerRenderer("Legs", _riderRoot, 10);
+            _shoesSr = CreateLayerRenderer("Shoes", _riderRoot, 11);
+            _armorLegsSr = CreateLayerRenderer("ArmorLegs", _riderRoot, 12);
+            _minecartSr = CreateLayerRenderer("MinecartMount", _visualRoot, 13);
+            _minecartSr.enabled = false;
+            _underTorsoSr = CreateLayerRenderer("UnderTorso", _bobRoot, 14);
+            _torsoSr = CreateLayerRenderer("Torso", _bobRoot, 15);
+            _headSr = CreateLayerRenderer("Head", _riderRoot, 16);
+            _eyeWhiteSr = CreateLayerRenderer("EyeWhite", _riderRoot, 17);
+            _eyeIrisSr = CreateLayerRenderer("EyeIris", _riderRoot, 18);
+            _hairSr = CreateLayerRenderer("Hair", _bobRoot, 19);
 
             _heldPivot = new GameObject("HeldItemPivot").transform;
             _heldPivot.SetParent(_bobRoot, false);
@@ -1266,11 +2035,14 @@ namespace TerrariaMod.Player
             heldGo.transform.SetParent(_heldPivot, false);
             heldGo.transform.localPosition = new Vector3(0.45f, 0.45f, 0f);
             _heldItemSr = heldGo.AddComponent<SpriteRenderer>();
-            _heldItemSr.sortingOrder = 18;
+            _heldItemSr.sortingOrder = 20;
 
-            _frontArmSkinSr = CreateLayerRenderer("FrontArmSkin", _bobRoot, 19);
-            _frontSleeveSr = CreateLayerRenderer("FrontSleeve", _bobRoot, 20);
-            _frontHandSr = CreateLayerRenderer("FrontHand", _bobRoot, 21);
+            _frontArmSkinSr = CreateLayerRenderer("FrontArmSkin", _bobRoot, 21);
+            _frontSleeveSr = CreateLayerRenderer("FrontSleeve", _bobRoot, 22);
+            _frontHandSr = CreateLayerRenderer("FrontHand", _bobRoot, 23);
+            _armorHeadSr = CreateLayerRenderer("ArmorHead", _riderRoot, 24);
+            _armorLegsSr.enabled = false;
+            _armorHeadSr.enabled = false;
 
             if (_catalog != null)
             {
@@ -1279,6 +2051,7 @@ namespace TerrariaMod.Player
                 SliceVerticalFrames(_catalog.GetPlayerTexture("Player_0_2"), _eyeIrisFrames);
                 SliceVerticalFrames(_catalog.GetPlayerTexture("Player_0_10"), _legFrames);
                 SliceVerticalFrames(_catalog.GetPlayerTexture("Player_0_12"), _shoeFrames);
+                SliceMinecartFrames(LoadExtraPlayerTexture("Mount_Minecart"), _minecartFrames);
 
                 _underTorsoSprite = SliceCell(_catalog.GetPlayerTexture("Player_0_6"), 0, 0);
                 _torsoSprite = SliceCell(_catalog.GetPlayerTexture("Player_0_3"), 0, 0);
@@ -1393,7 +2166,13 @@ namespace TerrariaMod.Player
             int frontArmCol = 2, frontArmRow = 0;
             int backArmCol = 2, backArmRow = 0;
 
-            if (!_isGrounded)
+            if (IsInMinecart)
+            {
+                bodyRow = 0;
+                frontArmCol = 2; frontArmRow = 0;
+                backArmCol = 2; backArmRow = 0;
+            }
+            else if (!_isGrounded)
             {
                 bodyRow = 5;
                 frontArmCol = 2; frontArmRow = 1;
@@ -1464,6 +2243,168 @@ namespace TerrariaMod.Player
             SetGridFrame(_frontHandSr, _frontHandGrid, frontArmCol, frontArmRow);
             SetGridFrame(_backSleeveSr, _backSleeveGrid, backArmCol, backArmRow);
             SetGridFrame(_backHandSr, _backHandGrid, backArmCol, backArmRow);
+
+            UpdateArmorDyeAndMinecartVisuals(bodyRow);
+        }
+
+        private Texture2D LoadExtraPlayerTexture(string key)
+        {
+            Texture2D tex = _catalog != null ? _catalog.GetPlayerTexture(key) : null;
+#if UNITY_EDITOR
+            if (tex == null)
+                tex = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Sprites/Player/{key}.png");
+#endif
+            return tex;
+        }
+
+        private static void SliceMinecartFrames(Texture2D tex, List<Sprite> dst)
+        {
+            dst.Clear();
+            if (tex == null) return;
+            int rows = Math.Max(1, tex.height / 34);
+            for (int r = 0; r < rows; r++)
+            {
+                int yBot = tex.height - (r + 1) * 34;
+                if (yBot < 0) break;
+                // Wheel bottom pixels end 3px from frame bottom in 50x34 Mount_Minecart cells
+                dst.Add(Sprite.Create(tex, new Rect(0, yBot, Mathf.Min(50, tex.width), 34), new Vector2(0.5f, 3f / 34f), 16f));
+            }
+        }
+
+        private List<Sprite> GetOrLoadArmorHeadFrames(int headSlot)
+        {
+            if (headSlot <= 0) return null;
+            if (!_armorHeadCache.TryGetValue(headSlot, out var list))
+            {
+                list = new List<Sprite>();
+                SliceVerticalFrames(LoadExtraPlayerTexture($"Armor_Head_{headSlot}"), list);
+                _armorHeadCache[headSlot] = list;
+            }
+            return list;
+        }
+
+        private List<Sprite> GetOrLoadArmorLegsFrames(int legSlot)
+        {
+            if (legSlot <= 0) return null;
+            if (!_armorLegsCache.TryGetValue(legSlot, out var list))
+            {
+                list = new List<Sprite>();
+                SliceVerticalFrames(LoadExtraPlayerTexture($"Armor_Legs_{legSlot}"), list);
+                _armorLegsCache[legSlot] = list;
+            }
+            return list;
+        }
+
+        private static Color GetDyeTint(int dyeItemId)
+        {
+            if (dyeItemId <= 0) return Color.white;
+            switch (dyeItemId)
+            {
+                case ItemID.RedDye: return new Color(0.95f, 0.24f, 0.26f, 1f);
+                case ItemID.OrangeDye: return new Color(0.98f, 0.56f, 0.18f, 1f);
+                case ItemID.YellowDye: return new Color(0.98f, 0.88f, 0.24f, 1f);
+                case ItemID.LimeDye: return new Color(0.62f, 0.96f, 0.24f, 1f);
+                case ItemID.GreenDye: return new Color(0.24f, 0.84f, 0.34f, 1f);
+                case ItemID.TealDye: return new Color(0.20f, 0.84f, 0.72f, 1f);
+                case ItemID.CyanDye: return new Color(0.24f, 0.88f, 0.98f, 1f);
+                case ItemID.SkyBlueDye: return new Color(0.38f, 0.72f, 0.98f, 1f);
+                case ItemID.BlueDye: return new Color(0.26f, 0.44f, 0.98f, 1f);
+                case ItemID.PurpleDye: return new Color(0.66f, 0.32f, 0.96f, 1f);
+                case ItemID.VioletDye: return new Color(0.84f, 0.36f, 0.96f, 1f);
+                case ItemID.PinkDye: return new Color(0.98f, 0.45f, 0.76f, 1f);
+                case ItemID.BlackDye: return new Color(0.24f, 0.24f, 0.28f, 1f);
+                case ItemID.SilverDye: return new Color(0.82f, 0.85f, 0.90f, 1f);
+                default: return new Color(0.86f, 0.65f, 0.98f, 1f);
+            }
+        }
+
+        private void UpdateArmorDyeAndMinecartVisuals(int bodyRow)
+        {
+            if (_inventory != null)
+            {
+                int headItemId = _inventory.GetVanitySlot(0).itemId > 0 ? _inventory.GetVanitySlot(0).itemId : _inventory.GetEquipSlot(0).itemId;
+                int bodyItemId = _inventory.GetVanitySlot(1).itemId > 0 ? _inventory.GetVanitySlot(1).itemId : _inventory.GetEquipSlot(1).itemId;
+                int legsItemId = _inventory.GetVanitySlot(2).itemId > 0 ? _inventory.GetVanitySlot(2).itemId : _inventory.GetEquipSlot(2).itemId;
+
+                var headDef = _inventory.GetItemDef(headItemId);
+                var bodyDef = _inventory.GetItemDef(bodyItemId);
+                var legsDef = _inventory.GetItemDef(legsItemId);
+
+                Color headDye = GetDyeTint(_inventory.GetDyeSlot(0).itemId);
+                Color bodyDye = GetDyeTint(_inventory.GetDyeSlot(1).itemId);
+                Color legsDye = GetDyeTint(_inventory.GetDyeSlot(2).itemId);
+
+                var headFrames = (headDef != null && headDef.headSlot > 0) ? GetOrLoadArmorHeadFrames(headDef.headSlot) : null;
+                if (_armorHeadSr != null)
+                {
+                    if (headFrames != null && headFrames.Count > 0)
+                    {
+                        _armorHeadSr.enabled = true;
+                        _armorHeadSr.color = headDye;
+                        SetListFrame(_armorHeadSr, headFrames, bodyRow);
+                        bool hideHair = headDef.id != ItemID.GoldCrown && headDef.id != ItemID.PlatinumCrown &&
+                                        headDef.id != ItemID.Sunglasses && headDef.id != ItemID.Goggles;
+                        if (_hairSr != null) _hairSr.enabled = !hideHair;
+                    }
+                    else
+                    {
+                        _armorHeadSr.enabled = false;
+                        if (_hairSr != null) _hairSr.enabled = true;
+                    }
+                }
+                if (_hairSr != null && _hairSr.enabled)
+                    _hairSr.color = new Color(0.71f, 0.37f, 0.18f, 1f) * headDye;
+
+                Color defaultShirt = new Color(0.76f, 0.45f, 0.33f, 1f);
+                Color defaultUnder = new Color(0.61f, 0.33f, 0.25f, 1f);
+                Color baseBodyTint = (bodyDef != null && bodyDef.bodySlot > 0) ? new Color(0.66f, 0.70f, 0.78f, 1f) : defaultShirt;
+                Color baseUnderTint = (bodyDef != null && bodyDef.bodySlot > 0) ? new Color(0.52f, 0.56f, 0.64f, 1f) : defaultUnder;
+                if (_torsoSr != null) _torsoSr.color = baseBodyTint * bodyDye;
+                if (_frontSleeveSr != null) _frontSleeveSr.color = baseBodyTint * bodyDye;
+                if (_underTorsoSr != null) _underTorsoSr.color = baseUnderTint * bodyDye;
+                if (_backSleeveSr != null) _backSleeveSr.color = baseUnderTint * bodyDye;
+
+                var legFrames = (legsDef != null && legsDef.legSlot > 0) ? GetOrLoadArmorLegsFrames(legsDef.legSlot) : null;
+                if (_armorLegsSr != null)
+                {
+                    if (legFrames != null && legFrames.Count > 0)
+                    {
+                        _armorLegsSr.enabled = true;
+                        _armorLegsSr.color = legsDye;
+                        SetListFrame(_armorLegsSr, legFrames, bodyRow);
+                    }
+                    else
+                    {
+                        _armorLegsSr.enabled = false;
+                    }
+                }
+                if (_legsSr != null) _legsSr.color = new Color(0.25f, 0.37f, 0.65f, 1f) * legsDye;
+                if (_shoesSr != null) _shoesSr.color = new Color(0.30f, 0.22f, 0.18f, 1f) * legsDye;
+            }
+
+            if (_minecartSr != null)
+            {
+                if (IsInMinecart && _minecartFrames.Count > 0)
+                {
+                    _minecartSr.enabled = true;
+                    int cartFrame = Mathf.Abs(_velocity.x) > 1.5f ? (((int)(Time.time * 12f)) % _minecartFrames.Count) : 0;
+                    _minecartSr.sprite = _minecartFrames[cartFrame];
+                    _minecartSr.transform.localPosition = new Vector3(0f, -0.02f, -0.02f);
+                    _minecartSr.transform.localScale = new Vector3(0.88f, 0.88f, 1f);
+                    _minecartSr.transform.localRotation = Quaternion.identity;
+                    if (_riderRoot != null)
+                        _riderRoot.localPosition = new Vector3(0f, 0.56f, 0f);
+                    _visualRoot.localRotation = Quaternion.Euler(0f, 0f, _minecartSlopeDeg);
+                }
+                else
+                {
+                    _minecartSr.enabled = false;
+                    _minecartSr.transform.localRotation = Quaternion.identity;
+                    if (_riderRoot != null)
+                        _riderRoot.localPosition = Vector3.zero;
+                    _visualRoot.localRotation = Quaternion.identity;
+                }
+            }
         }
 
         private void UpdateSwingPose(float t, out int frontArmCol, out int frontArmRow)

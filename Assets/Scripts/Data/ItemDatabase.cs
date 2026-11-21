@@ -110,20 +110,43 @@ namespace TerrariaMod.Data
                     continue;
 
                 // Items.json omits maxStack for most items; Terraria 1.4.4+ uses 9999 for stackables and 1 for gear.
-                if (item.maxStack <= 1)
-                {
-                    bool nonStackableGear =
-                        (item.damage > 0 && !item.consumable) ||
-                        item.pick > 0 || item.axe > 0 || item.hammer > 0 ||
-                        item.accessory || item.headSlot >= 0 || item.bodySlot >= 0 || item.legSlot >= 0;
-                    if (!nonStackableGear)
-                        item.maxStack = 9999;
-                }
+                NormalizeLoadedDefaults(item);
 
                 _byId[item.id] = item;
                 if (!string.IsNullOrEmpty(item.internalName))
                     _byName[item.internalName] = item;
             }
+        }
+
+        /// <summary>
+        /// Applies vanilla 1.4.4+ default stack caps omitted from compact JSON entries.
+        /// </summary>
+        public static void NormalizeLoadedDefaults(ItemDefinition item)
+        {
+            if (item == null) return;
+            if (item.id == ID.ItemID.MinecartTrack && item.createTile < 0)
+                item.createTile = ID.TileID.MinecartTrack;
+            if (item.headSlot < 0)
+            {
+                switch (item.id)
+                {
+                    case ID.ItemID.CopperHelmet: item.headSlot = 1; item.defense = Math.Max(item.defense, 1); break;
+                    case ID.ItemID.IronHelmet: item.headSlot = 2; item.defense = Math.Max(item.defense, 2); break;
+                    case ID.ItemID.SilverHelmet: item.headSlot = 3; item.defense = Math.Max(item.defense, 3); break;
+                    case ID.ItemID.GoldHelmet: item.headSlot = 4; item.defense = Math.Max(item.defense, 4); break;
+                    case ID.ItemID.TinHelmet: item.headSlot = 51; item.defense = Math.Max(item.defense, 2); break;
+                    case ID.ItemID.LeadHelmet: item.headSlot = 52; item.defense = Math.Max(item.defense, 3); break;
+                    case ID.ItemID.TungstenHelmet: item.headSlot = 53; item.defense = Math.Max(item.defense, 4); break;
+                    case ID.ItemID.PlatinumHelmet: item.headSlot = 54; item.defense = Math.Max(item.defense, 5); break;
+                }
+            }
+            if (item.maxStack > 1) return;
+            bool nonStackableGear =
+                (item.damage > 0 && !item.consumable) ||
+                item.pick > 0 || item.axe > 0 || item.hammer > 0 ||
+                item.accessory || item.headSlot >= 0 || item.bodySlot >= 0 || item.legSlot >= 0;
+            if (!nonStackableGear)
+                item.maxStack = 9999;
         }
 
         public void LoadFromFile(string filePath)
