@@ -39,6 +39,9 @@ namespace TerrariaMod.SaveIO
         public int SpawnTileY;
         public double SurfaceLayer;
         public double RockLayer;
+        public double Time = 13500.0;
+        public bool DayTime = true;
+        public int TimeOffsetInHeader = -1;
         public bool FooterValid;
     }
 
@@ -78,8 +81,10 @@ namespace TerrariaMod.SaveIO
 
             if (summary.SectionOffsets.Length >= 2)
             {
-                reader.BaseStream.Position = summary.SectionOffsets[0];
-                ReadHeaderCore(reader, summary);
+                int headerStart = summary.SectionOffsets[0];
+                int headerEnd = summary.SectionOffsets[1];
+                reader.BaseStream.Position = headerStart;
+                ReadHeaderCore(reader, summary, headerStart, headerEnd);
 
                 int footerOffset = summary.SectionOffsets[summary.SectionOffsets.Length - 1];
                 if (footerOffset > 0 && footerOffset < reader.BaseStream.Length)
@@ -123,7 +128,9 @@ namespace TerrariaMod.SaveIO
                     SpawnX = summary.SpawnTileX,
                     SpawnY = summary.SpawnTileY,
                     SurfaceLayer = summary.SurfaceLayer,
-                    RockLayer = summary.RockLayer
+                    RockLayer = summary.RockLayer,
+                    Time = summary.Time,
+                    DayTime = summary.DayTime
                 };
 
                 if (summary.SectionOffsets.Length >= 2)
@@ -196,9 +203,14 @@ namespace TerrariaMod.SaveIO
                 newSections[0] = (int)ms.Position;
 
                 if (preservedHeader != null && preservedHeader.Length > 0)
-                    writer.Write(preservedHeader);
+                {
+                    byte[] headerToWrite = PatchPreservedHeaderTime(preservedHeader, version, world.Time, world.DayTime);
+                    writer.Write(headerToWrite);
+                }
                 else
+                {
                     WriteMinimalHeader(writer, world, version);
+                }
 
                 newSections[1] = (int)ms.Position;
                 SaveWorldTiles(writer, world, version);
@@ -352,7 +364,7 @@ namespace TerrariaMod.SaveIO
                 writer.Write(currentByte);
         }
 
-        private static void ReadHeaderCore(BinaryReader reader, WorldHeaderSummary summary)
+        private static void ReadHeaderCore(BinaryReader reader, WorldHeaderSummary summary, int headerStart, int headerEnd)
         {
             int ver = summary.FormatVersion;
             summary.WorldName = reader.ReadString();
@@ -392,6 +404,63 @@ namespace TerrariaMod.SaveIO
             summary.SpawnTileY = reader.ReadInt32();
             summary.SurfaceLayer = reader.ReadDouble();
             summary.RockLayer = reader.ReadDouble();
+
+            long limit = headerEnd > headerStart ? Math.Min(headerEnd, reader.BaseStream.Length) : reader.BaseStream.Length;
+            if (reader.BaseStream.Position + 9 <= limit)
+            {
+                summary.TimeOffsetInHeader = (int)(reader.BaseStream.Position - headerStart);
+                summary.Time = reader.ReadDouble();
+                summary.DayTime = reader.ReadBoolean();
+            }
+            else
+            {
+                summary.TimeOffsetInHeader = -1;
+                summary.Time = 13500.0;
+                summary.DayTime = true;
+            }
+        }
+
+        private static byte[] PatchPreservedHeaderTime(byte[] preservedHeader, int ver, double time, bool dayTime)
+        {
+            var probe = new WorldHeaderSummary { FormatVersion = ver };
+            int timeOffset = -1;
+            int endAfterRock = -1;
+            using (var ms = new MemoryStream(preservedHeader, writable: false))
+            using (var br = new BinaryReader(ms, Encoding.UTF8, leaveOpen: false))
+            {
+                try
+                {
+                    ReadHeaderCore(br, probe, 0, preservedHeader.Length);
+                    timeOffset = probe.TimeOffsetInHeader;
+                    endAfterRock = (int)ms.Position;
+                }
+                catch
+                {
+                    return preservedHeader;
+                }
+            }
+
+            if (timeOffset >= 0 && timeOffset + 9 <= preservedHeader.Length)
+            {
+                byte[] patched = (byte[])preservedHeader.Clone();
+                byte[] timeBytes = BitConverter.GetBytes(time);
+                Buffer.BlockCopy(timeBytes, 0, patched, timeOffset, 8);
+                patched[timeOffset + 8] = dayTime ? (byte)1 : (byte)0;
+                return patched;
+            }
+
+            // Upgrade legacy minimal headers that ended immediately after RockLayer
+            if (timeOffset < 0 && endAfterRock == preservedHeader.Length)
+            {
+                byte[] extended = new byte[preservedHeader.Length + 9];
+                Buffer.BlockCopy(preservedHeader, 0, extended, 0, preservedHeader.Length);
+                byte[] timeBytes = BitConverter.GetBytes(time);
+                Buffer.BlockCopy(timeBytes, 0, extended, preservedHeader.Length, 8);
+                extended[preservedHeader.Length + 8] = dayTime ? (byte)1 : (byte)0;
+                return extended;
+            }
+
+            return preservedHeader;
         }
 
         private static void WriteMinimalHeader(BinaryWriter writer, WorldMap world, int ver)
@@ -434,6 +503,8 @@ namespace TerrariaMod.SaveIO
             writer.Write(world.SpawnY);
             writer.Write(world.SurfaceLayer);
             writer.Write(world.RockLayer);
+            writer.Write(world.Time);
+            writer.Write(world.DayTime);
         }
 
         private static void LoadWorldTiles(BinaryReader reader, WorldMap world, int ver, bool[] importance)

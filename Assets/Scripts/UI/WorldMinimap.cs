@@ -1,5 +1,7 @@
+using System;
 using TerrariaMod.Combat;
 using TerrariaMod.Core;
+using TerrariaMod.Data;
 using TerrariaMod.ID;
 using TerrariaMod.Player;
 using TerrariaMod.World;
@@ -19,11 +21,18 @@ namespace TerrariaMod.UI
     {
         private WorldMap _world;
         private PlayerController2D _player;
+        private GameContentCatalog _catalog;
 
         private Texture2D _mapTex;
         private Color32[] _pixels;
         private bool[] _explored;
         private int _exploredCount;
+
+        private Sprite _spawnIconSp;
+        private Sprite _guideHeadSp;
+        private Sprite _bossHeadSp;
+        private Sprite _frameSp;
+        private Sprite _slicedChatSp;
 
         private GameObject _miniPanel;
         private RawImage _miniImage;
@@ -73,32 +82,58 @@ namespace TerrariaMod.UI
                 _miniPanelRt.anchoredPosition = new Vector2(-56f, topY);
         }
 
-        public void Initialize(WorldMap world, PlayerController2D player, Transform canvasRoot, Color panelBg, Color accentColor)
+        public void Initialize(WorldMap world, PlayerController2D player, GameContentCatalog catalog, Transform canvasRoot, Color panelBg, Color accentColor)
         {
             _world = world;
             _player = player;
+            _catalog = catalog != null ? catalog : Resources.Load<GameContentCatalog>("GameContentCatalog");
             if (_world == null || canvasRoot == null) return;
 
             int total = _world.Width * _world.Height;
-            _pixels = new Color32[total];
-            _explored = new bool[total];
+            if (_pixels == null || _pixels.Length != total)
+                _pixels = new Color32[total];
+            if (_explored == null || _explored.Length != total)
+                _explored = new bool[total];
+            else
+                Array.Clear(_explored, 0, _explored.Length);
             _exploredCount = 0;
 
             Color32 fog = new Color32(10, 13, 20, 225);
             for (int i = 0; i < total; i++)
                 _pixels[i] = fog;
 
-            _mapTex = new Texture2D(_world.Width, _world.Height, TextureFormat.RGBA32, false)
+            if (_mapTex != null && (_mapTex.width != _world.Width || _mapTex.height != _world.Height))
             {
-                filterMode = FilterMode.Point,
-                wrapMode = TextureWrapMode.Clamp
-            };
+                if (_miniImage != null) _miniImage.texture = null;
+                if (_fullImage != null) _fullImage.texture = null;
+                Destroy(_mapTex);
+                _mapTex = null;
+            }
+            if (_mapTex == null)
+            {
+                _mapTex = new Texture2D(_world.Width, _world.Height, TextureFormat.RGBA32, false)
+                {
+                    filterMode = FilterMode.Point,
+                    wrapMode = TextureWrapMode.Clamp
+                };
+            }
             _mapTex.SetPixels32(_pixels);
             _mapTex.Apply(false);
 
             BuildUI(canvasRoot, panelBg, accentColor);
             ScanWorldLandmarks();
             RevealAroundPlayer();
+        }
+
+        private void OnDestroy()
+        {
+            if (_miniImage != null) _miniImage.texture = null;
+            if (_fullImage != null) _fullImage.texture = null;
+            if (_mapTex != null)
+            {
+                Destroy(_mapTex);
+                _mapTex = null;
+            }
         }
 
         private void ScanWorldLandmarks()
@@ -443,11 +478,14 @@ namespace TerrariaMod.UI
             _miniImage.texture = _mapTex;
             miniRawGo.GetComponent<Button>().onClick.AddListener(ToggleFullMap);
 
-            var spawnIconSp = TerrariaResourceAndTooltipUI.LoadSpriteAsset(null, "UI_0x03e64688", "Assets/Sprites/UI/UI_0x03e64688.png");
-            var guideHeadSp = TerrariaResourceAndTooltipUI.LoadSpriteAsset(null, "NPC_Head_1", "Assets/Sprites/MiniMap/NPC_Head_1.png");
-            var bossHeadSp = TerrariaResourceAndTooltipUI.LoadSpriteAsset(null, "NPC_Head_Boss_0", "Assets/Sprites/MiniMap/NPC_Head_Boss_0.png");
+            if (_spawnIconSp == null)
+                _spawnIconSp = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0x03e64688", "Assets/Sprites/UI/UI_0x03e64688.png");
+            if (_guideHeadSp == null)
+                _guideHeadSp = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "NPC_Head_1", "Assets/Sprites/MiniMap/NPC_Head_1.png");
+            if (_bossHeadSp == null)
+                _bossHeadSp = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "NPC_Head_Boss_0", "Assets/Sprites/MiniMap/NPC_Head_Boss_0.png");
 
-            _miniPlayerDot = CreateMarker("PlayerDot", miniRawGo.transform, guideHeadSp, new Color(1f, 1f, 1f, 1f), guideHeadSp != null ? 14f : 7f);
+            _miniPlayerDot = CreateMarker("PlayerDot", miniRawGo.transform, _guideHeadSp, new Color(1f, 1f, 1f, 1f), _guideHeadSp != null ? 14f : 7f);
 
             // 2. Gold MiniMapFrame overlay (drawn ON TOP of MiniMapImg so bottom-right button rings are never covered)
             var frameGo = new GameObject("MiniMapFrameOverlay", typeof(RectTransform), typeof(Image));
@@ -459,15 +497,16 @@ namespace TerrariaMod.UI
             fOverlayRt.offsetMax = Vector2.zero;
             var bgImg = frameGo.GetComponent<Image>();
             bgImg.raycastTarget = false;
-            var frameSp = TerrariaResourceAndTooltipUI.LoadSpriteAsset(null, "MiniMapFrame", "Assets/Sprites/Standalone/MiniMapFrame.png");
-            if (frameSp != null)
+            if (_frameSp == null)
+                _frameSp = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "MiniMapFrame", "Assets/Sprites/Standalone/MiniMapFrame.png");
+            if (_frameSp != null)
             {
-                bgImg.sprite = frameSp;
+                bgImg.sprite = _frameSp;
                 bgImg.color = Color.white;
             }
             else
             {
-                bgImg.color = panelBg;
+                bgImg.enabled = false;
             }
 
             // 3. Interactive Zoom Buttons (-, =, +) aligned over the 3 bottom-right gold button rings of MiniMapFrame.png
@@ -484,10 +523,11 @@ namespace TerrariaMod.UI
             fRt.offsetMin = new Vector2(48f, 48f);
             fRt.offsetMax = new Vector2(-48f, -48f);
             var fullBgImg = _fullPanel.GetComponent<Image>();
-            var slicedChat = TerrariaResourceAndTooltipUI.LoadSlicedSpriteAsset(null, "Chat_Back", "Assets/Sprites/UI/Chat_Back.png", new Vector4(8f, 8f, 8f, 8f));
-            if (slicedChat != null)
+            if (_slicedChatSp == null)
+                _slicedChatSp = TerrariaResourceAndTooltipUI.LoadSlicedSpriteAsset(_catalog, "Chat_Back", "Assets/Sprites/UI/Chat_Back.png", new Vector4(8f, 8f, 8f, 8f));
+            if (_slicedChatSp != null)
             {
-                fullBgImg.sprite = slicedChat;
+                fullBgImg.sprite = _slicedChatSp;
                 fullBgImg.type = Image.Type.Sliced;
                 fullBgImg.color = new Color(0.75f, 0.80f, 0.94f, 0.96f);
             }
@@ -549,9 +589,9 @@ namespace TerrariaMod.UI
             pbTxt.text = "切换全图预览";
             pbTxt.raycastTarget = false;
 
-            _fullSpawnDot = CreateMarker("SpawnDot", fullRawGo.transform, spawnIconSp, Color.white, spawnIconSp != null ? 16f : 8f);
-            _fullPlayerDot = CreateMarker("PlayerDot", fullRawGo.transform, guideHeadSp, Color.white, guideHeadSp != null ? 18f : 10f);
-            _fullBossDot = CreateMarker("BossDot", fullRawGo.transform, bossHeadSp, Color.white, bossHeadSp != null ? 20f : 12f);
+            _fullSpawnDot = CreateMarker("SpawnDot", fullRawGo.transform, _spawnIconSp, Color.white, _spawnIconSp != null ? 16f : 8f);
+            _fullPlayerDot = CreateMarker("PlayerDot", fullRawGo.transform, _guideHeadSp, Color.white, _guideHeadSp != null ? 18f : 10f);
+            _fullBossDot = CreateMarker("BossDot", fullRawGo.transform, _bossHeadSp, Color.white, _bossHeadSp != null ? 20f : 12f);
             _fullShimmerBadge = CreateMapLabelBadge("ShimmerBadge", fullRawGo.transform, "▲ 以太微光湖", new Color(0.86f, 0.45f, 1f, 1f));
             _fullLeftOceanBadge = CreateMapLabelBadge("LeftOceanBadge", fullRawGo.transform, "▼ 左海洋", new Color(0.28f, 0.72f, 1f, 1f));
             _fullRightOceanBadge = CreateMapLabelBadge("RightOceanBadge", fullRawGo.transform, "▼ 右海洋", new Color(0.28f, 0.72f, 1f, 1f));

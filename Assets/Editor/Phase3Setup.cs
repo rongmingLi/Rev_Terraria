@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 using TerrariaMod.Core;
@@ -33,10 +34,32 @@ namespace TerrariaMod.Editor
             {
                 var existing = AssetDatabase.LoadAssetAtPath<GameContentCatalog>(CatalogPath);
                 if (existing == null ||
+                    existing.npcsJson == null ||
+                    existing.projectilesJson == null ||
+                    existing.buffsJson == null ||
+                    existing.prefixesJson == null ||
+                    existing.tilesJson == null ||
+                    existing.wallsJson == null ||
+                    existing.mountsJson == null ||
+                    existing.npcDropsJson == null ||
+                    existing.wingsJson == null ||
+                    existing.armorSetsJson == null ||
+                    existing.shopsJson == null ||
+                    existing.tileObjectsJson == null ||
+                    existing.shimmerTransformsJson == null ||
                     existing.GetPlayerTexture("Player_Hair_1") == null ||
                     existing.GetPlayerTexture("Tree_Tops_0") == null ||
                     existing.GetPlayerTexture("Background_7") == null ||
-                    existing.GetPlayerTexture("TileCracks") == null)
+                    existing.GetPlayerTexture("TileCracks") == null ||
+                    existing.GetPlayerTexture("Mount_Minecart") == null ||
+                    existing.GetPlayerTexture("Wires") == null ||
+                    existing.GetPlayerTexture("Wires4") == null ||
+                    existing.GetPlayerTexture("Actuator") == null ||
+                    existing.GetPlayerTexture("Chain") == null ||
+                    existing.GetPlayerTexture("Armor_Head_1") == null ||
+                    existing.GetPlayerTexture("Armor_Legs_1") == null ||
+                    existing.GetPlayerTexture("Buff_353") == null ||
+                    existing.GetPlayerTexture("NPC_50") == null)
                     needCatalog = true;
             }
             bool needScene = !File.Exists(ScenePath);
@@ -80,6 +103,19 @@ namespace TerrariaMod.Editor
 
             catalog.itemsJson = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Data/Items.json");
             catalog.recipesJson = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Data/Recipes.json");
+            catalog.npcsJson = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Data/NPCs.json");
+            catalog.projectilesJson = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Data/Projectiles.json");
+            catalog.buffsJson = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Data/Buffs.json");
+            catalog.prefixesJson = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Data/Prefixes.json");
+            catalog.tilesJson = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Data/Tiles.json");
+            catalog.wallsJson = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Data/Walls.json");
+            catalog.mountsJson = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Data/Mounts.json");
+            catalog.npcDropsJson = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Data/NPCDrops.json");
+            catalog.wingsJson = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Data/Wings.json");
+            catalog.armorSetsJson = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Data/ArmorSets.json");
+            catalog.shopsJson = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Data/Shops.json");
+            catalog.tileObjectsJson = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Data/TileObjects.json");
+            catalog.shimmerTransformsJson = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Data/ShimmerTransforms.json");
             catalog.tutorialWorldBytes = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Resources/tutorial/World.bytes");
             catalog.tutorialPlayerBytes = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Resources/tutorial/Player.bytes");
 
@@ -117,68 +153,65 @@ namespace TerrariaMod.Editor
             }
 
             catalog.playerTextures.Clear();
-            foreach (string path in Directory.GetFiles("Assets/Sprites/Player", "Player_0_*.png"))
+            var addedKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            void AddNamedTexture(string key, string assetPath)
             {
-                string key = Path.GetFileNameWithoutExtension(path);
-                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path.Replace('\\', '/'));
+                if (string.IsNullOrEmpty(key) || !addedKeys.Add(key)) return;
+                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(assetPath.Replace('\\', '/'));
                 if (tex != null)
                     catalog.playerTextures.Add(new NamedTextureEntry { key = key, texture = tex });
+                else
+                    addedKeys.Remove(key);
             }
-            foreach (string path in Directory.GetFiles("Assets/Sprites/Player", "Player_Hair_*.png"))
+
+            void AddDirectoryPattern(string dir, string searchPattern, string keyRegex = null)
             {
-                string key = Path.GetFileNameWithoutExtension(path);
-                if (!Regex.IsMatch(key, @"^Player_Hair_([1-9]|1[0-9])$")) continue;
-                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path.Replace('\\', '/'));
-                if (tex != null)
-                    catalog.playerTextures.Add(new NamedTextureEntry { key = key, texture = tex });
-            }
-            if (Directory.Exists("Assets/Sprites/Trees"))
-            {
-                foreach (string path in Directory.GetFiles("Assets/Sprites/Trees", "Tree_*.png"))
+                if (!Directory.Exists(dir)) return;
+                string[] files = Directory.GetFiles(dir, searchPattern);
+                Array.Sort(files, StringComparer.Ordinal);
+                for (int i = 0; i < files.Length; i++)
                 {
-                    string key = Path.GetFileNameWithoutExtension(path);
-                    var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path.Replace('\\', '/'));
-                    if (tex != null)
-                        catalog.playerTextures.Add(new NamedTextureEntry { key = key, texture = tex });
+                    string key = Path.GetFileNameWithoutExtension(files[i]);
+                    if (keyRegex != null && !Regex.IsMatch(key, keyRegex)) continue;
+                    AddNamedTexture(key, files[i]);
                 }
             }
+
+            AddDirectoryPattern("Assets/Sprites/Player", "Player_0_*.png");
+            AddDirectoryPattern("Assets/Sprites/Player", "Player_Hair_*.png", @"^Player_Hair_([1-9]|1[0-9])$");
+            AddNamedTexture("Mount_Minecart", "Assets/Sprites/Player/Mount_Minecart.png");
+            AddDirectoryPattern("Assets/Sprites/Player", "Armor_Head_*.png", @"^Armor_Head_\d+$");
+            AddDirectoryPattern("Assets/Sprites/Player", "Armor_Legs_*.png", @"^Armor_Legs_\d+$");
+            AddDirectoryPattern("Assets/Sprites/Trees", "Tree_*.png");
+
             if (Directory.Exists("Assets/Sprites/Background"))
             {
                 int[] bgIds = { 0, 1, 2, 3, 4, 5, 7, 9, 11, 55 };
                 for (int i = 0; i < bgIds.Length; i++)
                 {
                     string key = $"Background_{bgIds[i]}";
-                    string path = $"Assets/Sprites/Background/{key}.png";
-                    var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-                    if (tex != null)
-                        catalog.playerTextures.Add(new NamedTextureEntry { key = key, texture = tex });
+                    AddNamedTexture(key, $"Assets/Sprites/Background/{key}.png");
                 }
             }
-            var cracksTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/Standalone/TileCracks.png");
-            if (cracksTex != null)
-                catalog.playerTextures.Add(new NamedTextureEntry { key = "TileCracks", texture = cracksTex });
+
+            AddNamedTexture("TileCracks", "Assets/Sprites/Standalone/TileCracks.png");
 
             string[] liquidKeys = { "Liquid_0", "Liquid_1", "Liquid_11", "Liquid_14" };
             for (int i = 0; i < liquidKeys.Length; i++)
-            {
-                var ltex = AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Sprites/Standalone/{liquidKeys[i]}.png");
-                if (ltex != null)
-                    catalog.playerTextures.Add(new NamedTextureEntry { key = liquidKeys[i], texture = ltex });
-            }
+                AddNamedTexture(liquidKeys[i], $"Assets/Sprites/Standalone/{liquidKeys[i]}.png");
 
-            string[] combatPaths =
+            string[] wiringKeys = { "Wires", "Wires2", "Wires3", "Wires4", "WiresNew", "Actuator" };
+            for (int i = 0; i < wiringKeys.Length; i++)
+                AddNamedTexture(wiringKeys[i], $"Assets/Sprites/Standalone/{wiringKeys[i]}.png");
+
+            AddNamedTexture("Chain", "Assets/Sprites/Projectile/Chain.png");
+            AddDirectoryPattern("Assets/Sprites/NPC", "NPC_*.png", @"^NPC_\d+$");
+            AddDirectoryPattern("Assets/Sprites/Projectile", "Projectile_*.png", @"^Projectile_\d+$");
+            AddDirectoryPattern("Assets/Sprites/Buff", "Buff_*.png", @"^Buff_\d+$");
+
+            string[] uiAndExtraPaths =
             {
-                "NPC_1|Assets/Sprites/NPC/NPC_1.png",
-                "NPC_2|Assets/Sprites/NPC/NPC_2.png",
-                "NPC_3|Assets/Sprites/NPC/NPC_3.png",
-                "NPC_4|Assets/Sprites/NPC/NPC_4.png",
-                "NPC_5|Assets/Sprites/NPC/NPC_5.png",
-                "NPC_17|Assets/Sprites/NPC/NPC_17.png",
-                "NPC_21|Assets/Sprites/NPC/NPC_21.png",
-                "NPC_22|Assets/Sprites/NPC/NPC_22.png",
-                "NPC_49|Assets/Sprites/NPC/NPC_49.png",
-                "Projectile_1|Assets/Sprites/Projectile/Projectile_1.png",
-                "Projectile_13|Assets/Sprites/Projectile/Projectile_13.png",
                 "Dust|Assets/Sprites/Standalone/Dust.png",
                 "Bubble|Assets/Sprites/Standalone/Bubble.png",
                 "Trash|Assets/Sprites/Standalone/Trash.png",
@@ -230,35 +263,17 @@ namespace TerrariaMod.Editor
                 "MapBG1|Assets/Sprites/MapBG/MapBG1.png",
                 "MapBG2|Assets/Sprites/MapBG/MapBG2.png",
                 "NPC_Head_1|Assets/Sprites/MiniMap/NPC_Head_1.png",
-                "NPC_Head_Boss_0|Assets/Sprites/MiniMap/NPC_Head_Boss_0.png",
-                "Buff_2|Assets/Sprites/Buff/Buff_2.png",
-                "Buff_3|Assets/Sprites/Buff/Buff_3.png",
-                "Buff_5|Assets/Sprites/Buff/Buff_5.png",
-                "Buff_6|Assets/Sprites/Buff/Buff_6.png",
-                "Buff_11|Assets/Sprites/Buff/Buff_11.png",
-                "Buff_12|Assets/Sprites/Buff/Buff_12.png",
-                "Buff_20|Assets/Sprites/Buff/Buff_20.png",
-                "Buff_21|Assets/Sprites/Buff/Buff_21.png",
-                "Buff_24|Assets/Sprites/Buff/Buff_24.png",
-                "Buff_26|Assets/Sprites/Buff/Buff_26.png",
-                "Buff_87|Assets/Sprites/Buff/Buff_87.png",
-                "Buff_89|Assets/Sprites/Buff/Buff_89.png",
-                "Buff_94|Assets/Sprites/Buff/Buff_94.png",
-                "Buff_113|Assets/Sprites/Buff/Buff_113.png",
-                "Buff_206|Assets/Sprites/Buff/Buff_206.png",
-                "Buff_207|Assets/Sprites/Buff/Buff_207.png"
+                "NPC_Head_Boss_0|Assets/Sprites/MiniMap/NPC_Head_Boss_0.png"
             };
-            for (int i = 0; i < combatPaths.Length; i++)
+            for (int i = 0; i < uiAndExtraPaths.Length; i++)
             {
-                var parts = combatPaths[i].Split('|');
-                var ctex = AssetDatabase.LoadAssetAtPath<Texture2D>(parts[1]);
-                if (ctex != null)
-                    catalog.playerTextures.Add(new NamedTextureEntry { key = parts[0], texture = ctex });
+                var parts = uiAndExtraPaths[i].Split('|');
+                AddNamedTexture(parts[0], parts[1]);
             }
 
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
-            Debug.Log($"[TerrariaMod] Catalog indexed: tiles={catalog.tileTextures.Count}, walls={catalog.wallTextures.Count}, items={catalog.itemSprites.Count}, playerLayers={catalog.playerTextures.Count}");
+            Debug.Log($"[TerrariaMod] Catalog indexed: tiles={catalog.tileTextures.Count}, walls={catalog.wallTextures.Count}, items={catalog.itemSprites.Count}, namedTextures={catalog.playerTextures.Count}");
             return catalog;
         }
 

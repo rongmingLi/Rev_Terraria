@@ -242,7 +242,7 @@ namespace TerrariaMod.UI
             if (_minimap == null && _canvasRoot != null)
                 _minimap = gameObject.AddComponent<WorldMinimap>();
             if (_minimap != null)
-                _minimap.Initialize(_world, _player, _canvasRoot, SlateDark, AmberSelect);
+                _minimap.Initialize(_world, _player, _catalog, _canvasRoot, SlateDark, AmberSelect);
 
             if (_resourceTooltip == null && _canvasRoot != null)
                 _resourceTooltip = gameObject.AddComponent<TerrariaResourceAndTooltipUI>();

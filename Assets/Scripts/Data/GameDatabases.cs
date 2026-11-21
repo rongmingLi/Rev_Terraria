@@ -653,11 +653,12 @@ namespace TerrariaMod.Data
             Shimmer.LoadFromJson(shimmerJson);
 
             IsInitialized = true;
-            Debug.Log($"[GameDataRegistry] Loaded 14 vanilla DBs: Items={Items?.Count ?? 0}, Recipes={Recipes?.Count ?? 0}, " +
+            Debug.Log($"[GameDataRegistry] Loaded 15 vanilla DBs: Items={Items?.Count ?? 0}, Recipes={Recipes?.Count ?? 0}, " +
                       $"NPCs={NPCs.Count}, Projectiles={Projectiles.Count}, Buffs={Buffs.Count}, " +
                       $"Prefixes={Prefixes.Count}, Tiles={Tiles.Count}, Walls={Walls.Count}, " +
                       $"Mounts={Mounts.Count}, Wings={Wings.Count}, ArmorSets={_armorSets.Count}, " +
-                      $"Shops={Shops.Count}, TileObjects={TileObjects.Count}, NpcDrops={NpcDrops.NpcCount}");
+                      $"Shops={Shops.Count}, TileObjects={TileObjects.Count}, NpcDrops={NpcDrops.NpcCount}, " +
+                      $"Shimmer={Shimmer.Count}");
         }
 
         private static string ReadJsonText(TextAsset asset, string fallbackRelativePath)
