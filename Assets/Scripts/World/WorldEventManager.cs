@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TerrariaMod.Combat;
 using TerrariaMod.Core;
 using TerrariaMod.ID;
@@ -30,12 +31,22 @@ namespace TerrariaMod.World
         public float InvasionProgress => InvasionSize > 0 ? Mathf.Clamp01(InvasionKills / (float)InvasionSize) : 0f;
 
         public event Action<string> BannerToast;
+        public event Action<string, Color> StatusMessage;
+
+        private readonly Dictionary<int, int> _npcKillCounts = new Dictionary<int, int>();
 
         private bool _lastDayTime = true;
         private bool _initializedDayState;
         private float _rainTimer;
         private float _slimeRainTimer;
+        private float _goblinArriveDelay;
         private float _rainDustAccum;
+
+        private void EmitStatus(string message, Color color)
+        {
+            StatusMessage?.Invoke(message, color);
+            BannerToast?.Invoke(message);
+        }
 
         private void Awake()
         {
@@ -57,6 +68,8 @@ namespace TerrariaMod.World
             IsGoblinArmy = false;
             InvasionSize = 0;
             InvasionKills = 0;
+            _goblinArriveDelay = 0f;
+            _npcKillCounts.Clear();
             _initializedDayState = world != null;
             if (world != null) _lastDayTime = world.DayTime;
         }
@@ -83,12 +96,11 @@ namespace TerrariaMod.World
                 }
                 else
                 {
-                    // Dawn transition
+                    // Dawn transition (vanilla Blood Moon ends silently at dawn)
                     if (IsBloodMoon)
                     {
                         IsBloodMoon = false;
                         WorldLighting.IsBloodMoonActive = false;
-                        BannerToast?.Invoke("<color=#94A3B8>血月已褪去。</color>");
                     }
                     if (!IsRaining && UnityEngine.Random.value < 0.18f)
                         StartRain(UnityEngine.Random.Range(180f, 420f));
@@ -115,8 +127,15 @@ namespace TerrariaMod.World
                 if (_slimeRainTimer <= 0f)
                 {
                     IsSlimeRain = false;
-                    BannerToast?.Invoke("史莱姆停止了从天而降。");
+                    EmitStatus(VanillaLocalization.GetSlimeRainEnd(), VanillaChatColors.WorldEvent);
                 }
+            }
+
+            if (IsGoblinArmy && _goblinArriveDelay > 0f)
+            {
+                _goblinArriveDelay -= dt;
+                if (_goblinArriveDelay <= 0f)
+                    EmitStatus(VanillaLocalization.GetGoblinArrived(), VanillaChatColors.BossOrInvasion);
             }
 
             if (RainStrength > 0.15f && player != null && (metrics == null || metrics.ZoneOverworldHeight || metrics.ZoneSkyHeight))
@@ -154,7 +173,7 @@ namespace TerrariaMod.World
             if (IsBloodMoon) return false;
             IsBloodMoon = true;
             WorldLighting.IsBloodMoonActive = true;
-            BannerToast?.Invoke("<color=#F43F5E>血月正在升起……</color>");
+            EmitStatus(VanillaLocalization.GetBloodMoonRising(), VanillaChatColors.WorldEvent);
             return true;
         }
 
@@ -164,7 +183,7 @@ namespace TerrariaMod.World
             IsSlimeRain = true;
             SlimeRainKills = 0;
             _slimeRainTimer = 540f;
-            BannerToast?.Invoke("史莱姆正在从天而降！");
+            EmitStatus(VanillaLocalization.GetSlimeRainStart(), VanillaChatColors.WorldEvent);
             return true;
         }
 
@@ -174,19 +193,29 @@ namespace TerrariaMod.World
             IsGoblinArmy = true;
             InvasionSize = Mathf.Max(20, size);
             InvasionKills = 0;
-            BannerToast?.Invoke("一支哥布林军队正从西方逼近！");
+            _goblinArriveDelay = 4.0f;
+            bool fromEast = UnityEngine.Random.value < 0.5f;
+            EmitStatus(VanillaLocalization.GetGoblinApproaching(fromEast), VanillaChatColors.BossOrInvasion);
             SoundManager.PlayBossRoar();
             return true;
         }
 
-        public void OnEnemyKilled(int npcId, EnemyManager enemyMgr = null)
+        public void OnEnemyKilled(int npcId, string enemyDisplayName = null, EnemyManager enemyMgr = null)
         {
+            if (npcId > 0)
+            {
+                _npcKillCounts.TryGetValue(npcId, out int kills);
+                kills++;
+                _npcKillCounts[npcId] = kills;
+                if (kills % 50 == 0 && !string.IsNullOrEmpty(enemyDisplayName))
+                    EmitStatus(VanillaLocalization.FormatEnemiesDefeated(kills, enemyDisplayName), VanillaChatColors.WorldEvent);
+            }
+
             if (IsSlimeRain && (npcId == NPCID.BlueSlime || npcId == NPCID.GreenSlime || npcId == NPCID.PurpleSlime || npcId == NPCID.UmbrellaSlime))
             {
                 SlimeRainKills++;
                 if (SlimeRainKills == SlimeRainBossThreshold)
                 {
-                    BannerToast?.Invoke("史莱姆王苏醒了！");
                     enemyMgr?.TrySummonKingSlime();
                 }
             }
@@ -197,7 +226,8 @@ namespace TerrariaMod.World
                 if (InvasionKills >= InvasionSize)
                 {
                     IsGoblinArmy = false;
-                    BannerToast?.Invoke("哥布林军队已被击败！");
+                    _goblinArriveDelay = 0f;
+                    EmitStatus(VanillaLocalization.GetGoblinDefeated(), VanillaChatColors.BossOrInvasion);
                 }
             }
         }

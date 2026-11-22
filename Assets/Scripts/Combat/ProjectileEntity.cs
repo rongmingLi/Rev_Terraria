@@ -442,7 +442,14 @@ namespace TerrariaMod.Combat
                     Mathf.Abs(pos.y - pc.y) <= PlayerController2D.Height * 0.5f + _hitRadius)
                 {
                     float kbDir = _vel.x >= 0f ? 1f : -1f;
-                    _player.HurtPlayer(_damage, kbDir * 6f, 5f);
+                    string projName = null;
+                    if (GameDataRegistry.IsInitialized)
+                    {
+                        var pdef = GameDataRegistry.Projectiles.GetById(_projId);
+                        if (pdef != null)
+                            projName = !string.IsNullOrEmpty(pdef.nameZh) ? pdef.nameZh : pdef.internalName;
+                    }
+                    _player.HurtPlayer(_damage, kbDir * 6f, 5f, PlayerDeathReason.ByProjectile(projName));
                     if (_penetrate > 0)
                     {
                         _penetrate--;

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TerrariaMod.Core;
 using TerrariaMod.ID;
 
 namespace TerrariaMod.World
@@ -87,31 +88,31 @@ namespace TerrariaMod.World
             }
 
             if (escaped)
-                return Fail($"房间未封闭或空间过大（超过 {MaxRoomTiles} 格）");
+                return Fail(VanillaLocalization.GetHousingInvalid());
             if (interior.Count < MinRoomTiles)
-                return Fail($"房间太小（当前 {interior.Count} 格，需至少 {MinRoomTiles} 格）");
+                return Fail(VanillaLocalization.GetHousingInvalid());
             if (missingWall > 4)
-                return Fail($"缺少背景墙（还有 {missingWall} 格未铺墙）");
-            if (!hasEntrance)
-                return Fail("缺少出入口（请安装木门或木平台）");
-            if (!hasLight)
-                return Fail("缺少光源（请放置火把、蜡烛或吊灯）");
-            if (!hasFlat)
-                return Fail("缺少平坦表面家具（请放置工作台或桌子）");
-            if (!hasComfort)
-                return Fail("缺少舒适家具（请放置椅子或床）");
+                return Fail($"{VanillaLocalization.GetHousingInvalid()}（缺少背景墙：{missingWall} 格）");
+
+            var missingKeys = new List<string>(4);
+            if (!hasLight) missingKeys.Add("HouseLightSource");
+            if (!hasEntrance) missingKeys.Add("HouseDoor");
+            if (!hasFlat) missingKeys.Add("HouseTable");
+            if (!hasComfort) missingKeys.Add("HouseChair");
+            if (missingKeys.Count > 0)
+                return Fail(VanillaLocalization.FormatHousingMissing(missingKeys));
 
             int evilScore = CountEvilScore(world, minX - 25, maxX + 25, minY - 25, maxY + 25);
             if (evilScore >= 250)
-                return Fail("附近腐化或猩红方块过多，无法入住");
+                return Fail(VanillaLocalization.GetHousingCorrupted());
 
             if (!FindHomeStandSpot(world, interior, minX, maxX, out int homeX, out int homeY))
-                return Fail("室内缺少可站立的平坦地面");
+                return Fail(VanillaLocalization.GetHousingInvalid());
 
             return new RoomCheckResult
             {
                 IsValid = true,
-                Reason = $"房屋合格（{interior.Count} 格）！可供城镇 NPC 入住",
+                Reason = VanillaLocalization.GetHousingValid(),
                 AreaTiles = interior.Count,
                 HomeX = homeX,
                 HomeY = homeY

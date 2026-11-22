@@ -103,7 +103,8 @@ namespace TerrariaMod.Core
                         var merchGo = new GameObject("MerchantNPC");
                         _merchantNpc = merchGo.AddComponent<TownNpcEntity>();
                         _merchantNpc.Initialize(_world, catalog, TownNpcKind.Merchant, spawnOffsetX: -5);
-                        _hud?.ShowToast($"商人 {_merchantNpc.NpcName} 已到达世界！", 3f);
+                        string arrivalMsg = VanillaLocalization.FormatNpcArrived($"{_merchantNpc.RoleTitle}{_merchantNpc.NpcName}");
+                        _hud?.AddVanillaMessage(arrivalMsg, VanillaChatColors.NpcArrival);
                     }
                 }
             }
@@ -227,7 +228,7 @@ namespace TerrariaMod.Core
             _hud?.ShowToast(_world.DayTime ? "已切换至白天 (12:00)" : "已切换至夜晚 (21:45)");
         }
 
-        private void OnPlayerDied(string message) => _hud?.ShowToast(message, 3f);
+        private void OnPlayerDied(string message) => _hud?.AddVanillaMessage(message, VanillaChatColors.Death, 10f);
         private void OnChestOpened(WorldChest chest) => _hud?.OpenChest(chest);
         private void OnActionToast(string message) => _hud?.ShowToast(message, 2.8f);
 
@@ -344,10 +345,9 @@ namespace TerrariaMod.Core
 
             var evGo = new GameObject("WorldEventManager");
             _eventMgr = evGo.AddComponent<WorldEventManager>();
-            _eventMgr.BannerToast += msg =>
+            _eventMgr.StatusMessage += (msg, col) =>
             {
-                _hud?.ShowToast(msg, 3.5f);
-                _hud?.ShowVanillaAnnouncement(msg, 6.0f);
+                _hud?.AddVanillaMessage(msg, col, 10f);
             };
         }
 

@@ -4,6 +4,7 @@ using TerrariaMod.Core;
 using TerrariaMod.Data;
 using TerrariaMod.ID;
 using TerrariaMod.Player;
+using TerrariaMod.UI;
 using TerrariaMod.World;
 using UnityEngine;
 
@@ -979,7 +980,7 @@ namespace TerrariaMod.Combat
                 Mathf.Abs(pc.y - ec.y) < (_height * 0.5f + PlayerController2D.Height * 0.5f - 0.1f))
             {
                 float dirX = pc.x >= ec.x ? 1f : -1f;
-                _player.HurtPlayer(_damage, dirX * 7f, 7f);
+                _player.HurtPlayer(_damage, dirX * 7f, 7f, PlayerDeathReason.ByNpc(DisplayName));
             }
         }
 
@@ -1047,7 +1048,7 @@ namespace TerrariaMod.Combat
                 LastEndedBossName = DisplayName;
                 LastEndedBossDefeated = true;
             }
-            WorldEventManager.Instance?.OnEnemyKilled(_npcId, _manager);
+            WorldEventManager.Instance?.OnEnemyKilled(_npcId, DisplayName, _manager);
             if (_worldCtrl == null) return;
             NpcDropResolver.ResolveAndSpawnDrops(
                 _npcId,
@@ -1060,16 +1061,7 @@ namespace TerrariaMod.Combat
 
         private void SpawnDamagePopup(int dmg, bool isCrit)
         {
-            var go = new GameObject("DmgText");
-            go.transform.position = new Vector3(Center.x, Center.y + _height * 0.5f, -0.5f);
-            var tm = go.AddComponent<TextMesh>();
-            tm.text = dmg.ToString();
-            tm.fontSize = 24;
-            tm.characterSize = 0.14f;
-            tm.anchor = TextAnchor.MiddleCenter;
-            tm.color = isCrit ? new Color(1f, 0.45f, 0.15f, 1f) : new Color(1f, 0.85f, 0.35f, 1f);
-            var pop = go.AddComponent<FloatingDamagePopup>();
-            pop.Init();
+            PopupTextManager.SpawnCombatDamage(dmg, isCrit, new Vector2(Center.x, Center.y + _height * 0.5f));
         }
     }
 

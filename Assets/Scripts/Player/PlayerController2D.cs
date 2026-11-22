@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using TerrariaMod.Combat;
 using TerrariaMod.Core;
 using TerrariaMod.Data;
 using TerrariaMod.ID;
 using TerrariaMod.SaveIO;
+using TerrariaMod.UI;
 using TerrariaMod.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -98,6 +100,9 @@ namespace TerrariaMod.Player
         public bool IsGrounded => _isGrounded;
         public int Facing => _facing;
         public int GravDir { get; private set; } = 1;
+        public bool IsDead { get; private set; }
+        public float RespawnTimer { get; private set; }
+        public string LastDeathMessage { get; private set; } = string.Empty;
         public bool IsWet { get; private set; }
         public bool IsInLava { get; private set; }
         public bool IsInHoney { get; private set; }
@@ -394,7 +399,8 @@ namespace TerrariaMod.Player
 
             if (dmg > 0)
             {
-                HurtPlayer(dmg, 0f, 0f);
+                var fallReason = isStoned ? PlayerDeathReason.ByPetrified() : PlayerDeathReason.ByFall();
+                HurtPlayer(dmg, 0f, 0f, fallReason);
                 DustManager.SpawnColorBurst(new Vector2(transform.position.x, landWorldY), new Color(0.85f, 0.78f, 0.68f, 0.85f), 8, 4f);
             }
         }
@@ -650,9 +656,9 @@ namespace TerrariaMod.Player
             }
         }
 
-        public bool HurtPlayer(int rawDamage, float knockbackX, float knockbackY)
+        public bool HurtPlayer(int rawDamage, float knockbackX, float knockbackY, PlayerDeathReason? deathReason = null)
         {
-            if (_immuneTimer > 0f || rawDamage <= 0) return false;
+            if (IsDead || _immuneTimer > 0f || rawDamage <= 0) return false;
 
             int defense = GetDefense();
             int dmg = Mathf.Max(1, rawDamage - Mathf.CeilToInt(defense * 0.5f));
@@ -666,35 +672,65 @@ namespace TerrariaMod.Player
                 _jumpHoldTicks = 0;
             }
             SoundManager.PlayPlayerHit();
+            PopupTextManager.SpawnCombatPlayerHurt(dmg, Center);
 
             if (_saveData != null)
             {
                 _saveData.StatLife = Mathf.Max(0, _saveData.StatLife - dmg);
                 if (_saveData.StatLife <= 0)
-                    HandleDeath("你被击败了，已在出生点复活");
+                    HandleDeath(deathReason ?? PlayerDeathReason.Generic());
             }
             return true;
         }
 
-        private void HandleDeath(string message = "你因持续伤害倒下，已在出生点复活")
+        private void HandleDeath(PlayerDeathReason reason)
         {
-            if (_saveData == null) return;
+            if (_saveData == null || IsDead) return;
+            IsDead = true;
+            bool bossAlive = EnemyEntity.ActiveBoss != null && EnemyEntity.ActiveBoss.IsAlive;
+            RespawnTimer = bossAlive ? 10f : 5f;
+
+            string playerName = !string.IsNullOrWhiteSpace(_saveData.Name) ? _saveData.Name : "玩家";
+            LastDeathMessage = VanillaLocalization.FormatDeathMessage(playerName, reason);
+
             SoundManager.PlayPlayerKilled();
+            DustManager.SpawnColorBurst(Center, new Color(0.82f, 0.14f, 0.14f, 1f), 20, 7.5f);
+            ReleaseGrapple();
             Dismount();
             for (int i = MaxBuffs - 1; i >= 0; i--)
                 if (BuffType[i] > 0) RemoveBuffAt(i);
-            _saveData.StatLife = Mathf.Max(100, _saveData.StatLifeMax);
             _velocity = Vector2.zero;
+            _jumpHoldTicks = 0;
+            GravDir = 1;
+            if (_visualRoot != null)
+                _visualRoot.gameObject.SetActive(false);
+
+            Died?.Invoke(LastDeathMessage);
+        }
+
+        private void CompleteRespawn()
+        {
+            IsDead = false;
+            RespawnTimer = 0f;
+            if (_saveData != null)
+                _saveData.StatLife = Mathf.Max(100, _saveData.StatLifeMax);
+            Breath = BreathMax;
+            _immuneTimer = 1.0f;
             TeleportToSpawn();
-            Died?.Invoke(message);
+            if (_visualRoot != null)
+                _visualRoot.gameObject.SetActive(true);
         }
 
         public bool TryHealLife(int amount, bool applyPotionDelay)
         {
-            if (_saveData == null || amount <= 0 || _saveData.StatLife >= _saveData.StatLifeMax) return false;
+            if (IsDead || _saveData == null || amount <= 0 || _saveData.StatLife >= _saveData.StatLifeMax) return false;
             if (applyPotionDelay && PotionDelay > 0f) return false;
 
+            int before = _saveData.StatLife;
             _saveData.StatLife = Mathf.Min(_saveData.StatLifeMax, _saveData.StatLife + amount);
+            int healed = _saveData.StatLife - before;
+            if (healed > 0)
+                PopupTextManager.SpawnCombatHeal(healed, Center);
             if (applyPotionDelay)
             {
                 PotionDelay = 60f;
@@ -707,8 +743,12 @@ namespace TerrariaMod.Player
 
         public bool TryHealMana(int amount)
         {
-            if (_saveData == null || amount <= 0 || _saveData.StatMana >= _saveData.StatManaMax) return false;
+            if (IsDead || _saveData == null || amount <= 0 || _saveData.StatMana >= _saveData.StatManaMax) return false;
+            int before = _saveData.StatMana;
             _saveData.StatMana = Mathf.Min(_saveData.StatManaMax, _saveData.StatMana + amount);
+            int gained = _saveData.StatMana - before;
+            if (gained > 0)
+                PopupTextManager.SpawnCombatMana(gained, Center);
             SoundManager.PlayMenu(true);
             return true;
         }
@@ -745,6 +785,13 @@ namespace TerrariaMod.Player
             if (_world == null) return;
 
             float dt = Mathf.Min(Time.deltaTime, 0.04f);
+            if (IsDead)
+            {
+                RespawnTimer -= dt;
+                if (RespawnTimer <= 0f)
+                    CompleteRespawn();
+                return;
+            }
             if (_immuneTimer > 0f)
                 _immuneTimer = Mathf.Max(0f, _immuneTimer - dt);
             if (PotionDelay > 0f)
@@ -779,7 +826,11 @@ namespace TerrariaMod.Player
                     _saveData.StatLife = Mathf.Max(0, _saveData.StatLife - loss);
                     _regenDelayTimer = 3f;
                     if (_saveData.StatLife <= 0)
-                        HandleDeath();
+                    {
+                        bool burnActive = (HasBuff(BuffID.OnFire) || HasBuff(BuffID.OnFire3) || HasBuff(BuffID.CursedInferno)) && !ActiveArmorSet.FireImmune;
+                        HandleDeath(burnActive ? PlayerDeathReason.ByBurn() : PlayerDeathReason.ByPoison());
+                        return;
+                    }
                 }
             }
             else if (_saveData != null && _saveData.StatLife < _saveData.StatLifeMax)
@@ -910,7 +961,7 @@ namespace TerrariaMod.Player
             if (lava && _lavaCooldown <= 0f && !HasBuff(BuffID.ObsidianSkin))
             {
                 _lavaCooldown = 0.5f;
-                HurtPlayer(25, -_facing * 4f, 6f);
+                HurtPlayer(25, -_facing * 4f, 6f, PlayerDeathReason.ByLava());
             }
 
             if (submerged && !lava && !HasBuff(BuffID.Gills))
@@ -930,7 +981,7 @@ namespace TerrariaMod.Player
                     if (_drownTickTimer >= 0.35f)
                     {
                         _drownTickTimer = 0f;
-                        HurtPlayer(2, 0f, 0f);
+                        HurtPlayer(2, 0f, 0f, PlayerDeathReason.ByDrown());
                     }
                 }
             }
@@ -2462,6 +2513,11 @@ namespace TerrariaMod.Player
         private void UpdateVisuals(float dt)
         {
             if (_visualRoot == null) return;
+            if (IsDead)
+            {
+                _visualRoot.gameObject.SetActive(false);
+                return;
+            }
             _visualRoot.gameObject.SetActive(_immuneTimer <= 0f || ((int)(_immuneTimer * 18f) & 1) == 0);
             _visualRoot.localScale = new Vector3(_facing, GravDir, 1f);
             _visualRoot.localPosition = new Vector3(0f, GravDir < 0 ? Height : 0f, 0f);

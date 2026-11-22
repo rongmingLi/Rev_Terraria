@@ -143,6 +143,12 @@ namespace TerrariaMod.Player
                 _isPrimaryPressed = true;
             }
 
+            if (_player != null && _player.IsDead)
+            {
+                _isPrimaryPressed = false;
+                return;
+            }
+
             if (TerrariaInput.GetKeyDown(Key.LeftCtrl) || TerrariaInput.GetKeyDown(Key.RightCtrl))
                 ToggleSmartCursor();
 
@@ -1582,6 +1588,12 @@ namespace TerrariaMod.Player
             if (t == TileID.TeleportationPylon)
             {
                 if (Time.unscaledTime - _lastPylonTeleportTime < 0.45f) return true;
+                if ((EnemyEntity.ActiveBoss != null && EnemyEntity.ActiveBoss.IsAlive) ||
+                    (WorldEventManager.Instance != null && WorldEventManager.Instance.IsGoblinArmy))
+                {
+                    ActionToast?.Invoke(VanillaLocalization.GetPylonCannotUseDanger());
+                    return true;
+                }
                 var pylons = WiringSystem.FindPylons(_world);
                 if (pylons.Count < 2)
                 {

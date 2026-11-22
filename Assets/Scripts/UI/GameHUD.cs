@@ -150,8 +150,21 @@ namespace TerrariaMod.UI
         private Text _infoBiomeLabel;
         private Text _toastLabel;
         private float _toastTimer;
-        private Text _vanillaChatLabel;
-        private float _vanillaChatTimer;
+
+        private const int MaxVanillaChatLines = 8;
+        private struct ChatLineEntry
+        {
+            public string Text;
+            public Color BaseColor;
+            public float Remaining;
+        }
+        private readonly List<ChatLineEntry> _chatEntries = new List<ChatLineEntry>(MaxVanillaChatLines);
+        private readonly Text[] _chatSlotLabels = new Text[MaxVanillaChatLines];
+
+        private GameObject _deathOverlayPanel;
+        private Text _deathTitleText;
+        private Text _deathReasonText;
+        private Text _deathRespawnText;
 
         private WorldMinimap _minimap;
         private TerrariaResourceAndTooltipUI _resourceTooltip;
@@ -297,12 +310,8 @@ namespace TerrariaMod.UI
                 if (_toastTimer <= 0f && _toastLabel != null)
                     _toastLabel.gameObject.SetActive(false);
             }
-            if (_vanillaChatTimer > 0f)
-            {
-                _vanillaChatTimer -= Time.deltaTime;
-                if (_vanillaChatTimer <= 0f && _vanillaChatLabel != null)
-                    _vanillaChatLabel.gameObject.SetActive(false);
-            }
+            UpdateVanillaChatLines(Time.deltaTime);
+            UpdateDeathOverlay();
         }
 
         public void ShowToast(string message, float seconds = 2.5f)
@@ -315,10 +324,84 @@ namespace TerrariaMod.UI
 
         public void ShowVanillaAnnouncement(string message, float seconds = 6.0f)
         {
-            if (_vanillaChatLabel == null) return;
-            _vanillaChatLabel.text = message;
-            _vanillaChatLabel.gameObject.SetActive(true);
-            _vanillaChatTimer = seconds;
+            AddVanillaMessage(message, VanillaChatColors.WorldEvent, seconds);
+        }
+
+        /// <summary>
+        /// Vanilla Main.NewText / RemadeChatMonitor bottom-left stacked colored status feed.
+        /// </summary>
+        public void AddVanillaMessage(string message, Color color, float duration = 10.0f)
+        {
+            if (string.IsNullOrEmpty(message)) return;
+            _chatEntries.Insert(0, new ChatLineEntry
+            {
+                Text = message,
+                BaseColor = color,
+                Remaining = Mathf.Max(2f, duration)
+            });
+            while (_chatEntries.Count > MaxVanillaChatLines)
+                _chatEntries.RemoveAt(_chatEntries.Count - 1);
+            RefreshVanillaChatVisuals();
+        }
+
+        private void UpdateVanillaChatLines(float dt)
+        {
+            if (_chatEntries.Count == 0) return;
+            for (int i = _chatEntries.Count - 1; i >= 0; i--)
+            {
+                var entry = _chatEntries[i];
+                entry.Remaining -= dt;
+                if (entry.Remaining <= 0f)
+                    _chatEntries.RemoveAt(i);
+                else
+                    _chatEntries[i] = entry;
+            }
+            RefreshVanillaChatVisuals();
+        }
+
+        private void RefreshVanillaChatVisuals()
+        {
+            for (int i = 0; i < MaxVanillaChatLines; i++)
+            {
+                var lbl = _chatSlotLabels[i];
+                if (lbl == null) continue;
+                if (i < _chatEntries.Count)
+                {
+                    var e = _chatEntries[i];
+                    lbl.gameObject.SetActive(true);
+                    lbl.text = e.Text;
+                    Color c = e.BaseColor;
+                    c.a = e.Remaining < 1.5f ? Mathf.Clamp01(e.Remaining / 1.5f) : 1f;
+                    lbl.color = c;
+                }
+                else if (lbl.gameObject.activeSelf)
+                {
+                    lbl.gameObject.SetActive(false);
+                }
+            }
+        }
+
+        private void UpdateDeathOverlay()
+        {
+            if (_deathOverlayPanel == null) return;
+            bool dead = _player != null && _player.IsDead;
+            if (!dead)
+            {
+                if (_deathOverlayPanel.activeSelf)
+                    _deathOverlayPanel.SetActive(false);
+                return;
+            }
+            if (!_deathOverlayPanel.activeSelf)
+                _deathOverlayPanel.SetActive(true);
+            if (_deathTitleText != null)
+                _deathTitleText.text = VanillaLocalization.GetYouWereSlainText();
+            if (_deathReasonText != null)
+                _deathReasonText.text = _player.LastDeathMessage;
+            if (_deathRespawnText != null)
+            {
+                int sec = Mathf.Max(1, Mathf.CeilToInt(_player.RespawnTimer));
+                _deathRespawnText.text = sec.ToString();
+            }
         }
 
         private void HandleHotkeys()
@@ -1388,18 +1471,56 @@ namespace TerrariaMod.UI
             // 3c. Vanilla DrawInterface_11_IngameOptionsMenu: Centered Settings Modal
             BuildIngameOptionsMenu(canvasGo.transform);
 
-            // 4. Toast Banner (top-center) & Vanilla-style Bottom-Left Status Announcement
+            // 4. Toast Banner (top-center) & Vanilla-style Bottom-Left Multi-line Chat/Status Feed
             _toastLabel = CreateText("ToastText", canvasGo.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-200f, -16f), new Vector2(400f, 28f), 15, AmberSelect, TextAnchor.MiddleCenter);
             _toastLabel.supportRichText = true;
             _toastLabel.gameObject.SetActive(false);
 
-            _vanillaChatLabel = CreateText("VanillaAnnouncementText", canvasGo.transform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(18f, 92f), new Vector2(540f, 30f), 16, new Color(0.20f, 1f, 0.51f, 1f), TextAnchor.MiddleLeft);
-            _vanillaChatLabel.supportRichText = true;
-            _vanillaChatLabel.fontStyle = FontStyle.Bold;
-            var chatShadow = _vanillaChatLabel.gameObject.AddComponent<Outline>();
-            chatShadow.effectColor = new Color(0f, 0f, 0f, 0.92f);
-            chatShadow.effectDistance = new Vector2(1.4f, -1.4f);
-            _vanillaChatLabel.gameObject.SetActive(false);
+            for (int i = 0; i < MaxVanillaChatLines; i++)
+            {
+                var lineLbl = CreateText($"VanillaChatLine_{i}", canvasGo.transform, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(18f, 92f + i * 24f), new Vector2(640f, 24f), 15, VanillaChatColors.WorldEvent, TextAnchor.MiddleLeft);
+                lineLbl.supportRichText = true;
+                lineLbl.fontStyle = FontStyle.Bold;
+                var outline = lineLbl.gameObject.AddComponent<Outline>();
+                outline.effectColor = new Color(0f, 0f, 0f, 0.92f);
+                outline.effectDistance = new Vector2(1.4f, -1.4f);
+                lineLbl.raycastTarget = false;
+                lineLbl.gameObject.SetActive(false);
+                _chatSlotLabels[i] = lineLbl;
+            }
+
+            // 4b. Vanilla Centered Death Overlay ("你被杀死了……" + death reason + respawn countdown)
+            _deathOverlayPanel = new GameObject("VanillaDeathOverlay", typeof(RectTransform));
+            _deathOverlayPanel.transform.SetParent(canvasGo.transform, false);
+            var doRt = _deathOverlayPanel.GetComponent<RectTransform>();
+            doRt.anchorMin = new Vector2(0.5f, 0.5f);
+            doRt.anchorMax = new Vector2(0.5f, 0.5f);
+            doRt.pivot = new Vector2(0.5f, 0.5f);
+            doRt.anchoredPosition = new Vector2(0f, 24f);
+            doRt.sizeDelta = new Vector2(680f, 170f);
+
+            _deathTitleText = CreateText("DeathTitle", _deathOverlayPanel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-340f, 0f), new Vector2(680f, 64f), 46, new Color(0.90f, 0.14f, 0.14f, 1f), TextAnchor.MiddleCenter);
+            _deathTitleText.fontStyle = FontStyle.Bold;
+            _deathTitleText.raycastTarget = false;
+            var dtOut = _deathTitleText.gameObject.AddComponent<Outline>();
+            dtOut.effectColor = new Color(0f, 0f, 0f, 0.95f);
+            dtOut.effectDistance = new Vector2(2.4f, -2.4f);
+
+            _deathReasonText = CreateText("DeathReason", _deathOverlayPanel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-340f, -68f), new Vector2(680f, 32f), 18, new Color(1f, 0.85f, 0.85f, 0.96f), TextAnchor.MiddleCenter);
+            _deathReasonText.fontStyle = FontStyle.Bold;
+            _deathReasonText.raycastTarget = false;
+            var drOut = _deathReasonText.gameObject.AddComponent<Outline>();
+            drOut.effectColor = new Color(0f, 0f, 0f, 0.92f);
+            drOut.effectDistance = new Vector2(1.5f, -1.5f);
+
+            _deathRespawnText = CreateText("DeathRespawn", _deathOverlayPanel.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(-120f, -106f), new Vector2(240f, 48f), 32, new Color(0.95f, 0.95f, 0.95f, 0.95f), TextAnchor.MiddleCenter);
+            _deathRespawnText.fontStyle = FontStyle.Bold;
+            _deathRespawnText.raycastTarget = false;
+            var dcOut = _deathRespawnText.gameObject.AddComponent<Outline>();
+            dcOut.effectColor = new Color(0f, 0f, 0f, 0.95f);
+            dcOut.effectDistance = new Vector2(2.0f, -2.0f);
+
+            _deathOverlayPanel.SetActive(false);
 
             // 5. Bottom Mobile Virtual Controls
             BuildTouchControls(canvasGo.transform);
@@ -1538,7 +1659,7 @@ namespace TerrariaMod.UI
                 if (!_hadActiveBoss)
                 {
                     _hadActiveBoss = true;
-                    ShowToast($"{boss.DisplayName} 苏醒了！", 3f);
+                    AddVanillaMessage(VanillaLocalization.FormatBossAwoken(boss.DisplayName), VanillaChatColors.BossOrInvasion, 10f);
                 }
                 _bossBarPanel.SetActive(true);
                 float ratio = Mathf.Clamp01(boss.Hp / (float)Mathf.Max(1, boss.MaxHp));
@@ -1547,15 +1668,18 @@ namespace TerrariaMod.UI
                     var rt = _bossBarFill.rectTransform;
                     rt.anchorMax = new Vector2(ratio, 1f);
                 }
-                if (_bossBarText != null) _bossBarText.text = $"{boss.DisplayName}  {boss.Hp} / {boss.MaxHp}（击杀或天亮/远离结束）";
+                if (_bossBarText != null) _bossBarText.text = $"{boss.DisplayName}  {boss.Hp} / {boss.MaxHp}";
             }
             else
             {
                 if (_hadActiveBoss)
                 {
                     _hadActiveBoss = false;
-                    string bName = !string.IsNullOrEmpty(EnemyEntity.LastEndedBossName) ? EnemyEntity.LastEndedBossName : "Boss";
-                    ShowToast(EnemyEntity.LastEndedBossDefeated ? $"{bName} 已被击败！" : $"{bName} 已逃走……（天亮或远离）", 3f);
+                    if (EnemyEntity.LastEndedBossDefeated)
+                    {
+                        string bName = !string.IsNullOrEmpty(EnemyEntity.LastEndedBossName) ? EnemyEntity.LastEndedBossName : "Boss";
+                        AddVanillaMessage(VanillaLocalization.FormatBossDefeated(bName), VanillaChatColors.BossOrInvasion, 10f);
+                    }
                 }
                 if (_bossBarPanel.activeSelf)
                     _bossBarPanel.SetActive(false);
@@ -2037,12 +2161,13 @@ namespace TerrariaMod.UI
             {
                 _activeNpc.AssignHome(res.HomeX, res.HomeY);
                 RefreshNpcHeader();
-                _npcBodyText.text = $"{res.Reason}\n已将此房屋分配给{_activeNpc.RoleTitle} {_activeNpc.NpcName}（夜晚会自动回屋）。";
-                ShowToast($"{_activeNpc.RoleTitle} {_activeNpc.NpcName} 已入住该房屋！");
+                _npcBodyText.text = $"{res.Reason}\n已将此房屋分配给{_activeNpc.RoleTitle}{_activeNpc.NpcName}（夜晚会自动回屋）。";
+                AddVanillaMessage(res.Reason, VanillaChatColors.StatusInfo, 6f);
             }
             else
             {
-                _npcBodyText.text = $"房屋检测结果：{res.Reason}";
+                _npcBodyText.text = res.Reason;
+                AddVanillaMessage(res.Reason, VanillaChatColors.StatusInfo, 6f);
             }
         }
 
