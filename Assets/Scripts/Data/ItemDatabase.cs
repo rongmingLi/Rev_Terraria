@@ -126,6 +126,58 @@ namespace TerrariaMod.Data
             if (item == null) return;
             if (item.id == ID.ItemID.MinecartTrack && item.createTile < 0)
                 item.createTile = ID.TileID.MinecartTrack;
+            if (item.id == ID.ItemID.UmbrellaHat)
+                item.vanity = false;
+
+            // Fill vanilla potion flags & buff bindings omitted from compact Items.json entries
+            switch (item.id)
+            {
+                case ID.ItemID.LesserHealingPotion:
+                case ID.ItemID.HealingPotion:
+                    item.potion = true;
+                    item.consumable = true;
+                    break;
+                case ID.ItemID.RegenerationPotion:
+                    item.consumable = true;
+                    if (item.buffType <= 0) { item.buffType = ID.BuffID.Regeneration; item.buffTime = 28800; }
+                    break;
+                case ID.ItemID.SwiftnessPotion:
+                    item.consumable = true;
+                    if (item.buffType <= 0) { item.buffType = ID.BuffID.Swiftness; item.buffTime = 28800; }
+                    break;
+                case ID.ItemID.GillsPotion:
+                    item.consumable = true;
+                    if (item.buffType <= 0) { item.buffType = ID.BuffID.Gills; item.buffTime = 14400; }
+                    break;
+                case ID.ItemID.IronskinPotion:
+                    item.consumable = true;
+                    if (item.buffType <= 0) { item.buffType = ID.BuffID.Ironskin; item.buffTime = 28800; }
+                    break;
+                case ID.ItemID.ManaRegenerationPotion:
+                    item.consumable = true;
+                    if (item.buffType <= 0) { item.buffType = ID.BuffID.ManaRegeneration; item.buffTime = 28800; }
+                    break;
+                case ID.ItemID.FeatherfallPotion:
+                    item.consumable = true;
+                    if (item.buffType <= 0) { item.buffType = ID.BuffID.Featherfall; item.buffTime = 36000; }
+                    break;
+                case ID.ItemID.ShinePotion:
+                    item.consumable = true;
+                    if (item.buffType <= 0) { item.buffType = ID.BuffID.Shine; item.buffTime = 36000; }
+                    break;
+                case ID.ItemID.NightOwlPotion:
+                    item.consumable = true;
+                    if (item.buffType <= 0) { item.buffType = ID.BuffID.NightOwl; item.buffTime = 36000; }
+                    break;
+                case ID.ItemID.ArcheryPotion:
+                    item.consumable = true;
+                    if (item.buffType <= 0) { item.buffType = ID.BuffID.Archery; item.buffTime = 28800; }
+                    break;
+                case ID.ItemID.GravitationPotion:
+                    item.consumable = true;
+                    if (item.buffType <= 0) { item.buffType = ID.BuffID.Gravitation; item.buffTime = 10800; }
+                    break;
+            }
             if (item.headSlot < 0)
             {
                 switch (item.id)

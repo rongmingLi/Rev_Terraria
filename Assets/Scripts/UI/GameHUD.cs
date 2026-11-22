@@ -2161,7 +2161,7 @@ namespace TerrariaMod.UI
                 _bootstrap?.SwitchToSavedTutorial();
                 _optionsMenuPanel.SetActive(false);
             }, _spIconReload);
-            CreateActionButton("FullMapPreviewBtn", _optionsMenuPanel.transform, new Vector2(20f, -344f), new Vector2(142f, 38f), "全图地形预览(N)", () =>
+            CreateActionButton("FullMapPreviewBtn", _optionsMenuPanel.transform, new Vector2(20f, -344f), new Vector2(142f, 38f), "全图地形预览(M)", () =>
             {
                 _minimap?.OpenFullMapWithPreview();
                 _optionsMenuPanel.SetActive(false);
