@@ -41,12 +41,19 @@ namespace TerrariaMod.UI
         private GameObject _optionsMenuPanel;
         private bool _bagOpen;
         private bool _touchVisible;
+        private bool _hudVisible = true;
         private int _swapSourceIndex = -1;
         private bool _swapSourceIsChest;
         private bool _swapSourceIsEquip;
         private int _swapEquipColumn;
         private int _hoveredBagSlotIndex = -1;
         private bool _isDraggingSlot;
+        private int _rightSplitIndex = -1;
+        private bool _rightSplitIsChest;
+        private float _rightSplitHoldTimer;
+        private float _rightSplitCooldown;
+        private Image _hotbarLockBg;
+        private Text _hotbarLockText;
         private WorldChest _openChest;
 
         private const int EquipColumns = 3; // 0:Equip, 1:Vanity, 2:Dye
@@ -279,6 +286,7 @@ namespace TerrariaMod.UI
                 EventSystem.current.SetSelectedGameObject(null);
 
             HandleHotkeys();
+            UpdateRightClickSplit(Time.deltaTime);
             UpdateStatusText();
             UpdateBossBar();
             UpdateInvasionBar();
@@ -408,99 +416,144 @@ namespace TerrariaMod.UI
         {
             if (_inventory == null) return;
 
+            if (TerrariaInput.GetActionDown(InputActionId.ToggleHud))
+            {
+                ToggleHudVisibility();
+            }
+
             for (int i = 0; i < 10; i++)
             {
                 if (TerrariaInput.GetHotbarDigitDown(i))
                     _inventory.SelectedIndex = i;
             }
 
+            bool modalOpen = (_minimap != null && _minimap.IsFullMapOpen) ||
+                             (_shopPanel != null && _shopPanel.activeSelf) ||
+                             (_optionsMenuPanel != null && _optionsMenuPanel.activeSelf);
+
+            // Vanilla PC: raw mouse wheel cycles hotbar directly (unless modal/full-map open)
             float scroll = TerrariaInput.MouseScrollDeltaY;
-            if (Mathf.Abs(scroll) > 0.05f && !TerrariaInput.GetKey(Key.LeftCtrl))
+            if (!modalOpen && Mathf.Abs(scroll) > 0.05f)
             {
-                // Hold Shift + Scroll to cycle hotbar; normal scroll zooms camera in GameBootstrap
-                if (TerrariaInput.AnyShiftHeld())
-                    _inventory.SelectedIndex += scroll > 0 ? -1 : 1;
+                _inventory.SelectedIndex += scroll > 0 ? -1 : 1;
             }
 
-            if (TerrariaInput.GetKeyDown(Key.Tab) || TerrariaInput.GetKeyDown(Key.B) || TerrariaInput.GetKeyDown(Key.C) || TerrariaInput.GetKeyDown(Key.Escape))
+            // Gamepad LB / RB hotbar cycle when bag is closed
+            if (!_bagOpen && !modalOpen)
             {
-                ToggleBag();
+                if (TerrariaInput.GetActionDown(InputActionId.HotbarPrev))
+                    _inventory.SelectedIndex -= 1;
+                if (TerrariaInput.GetActionDown(InputActionId.HotbarNext))
+                    _inventory.SelectedIndex += 1;
             }
-            if (TerrariaInput.GetKeyDown(Key.T))
+
+            // Vanilla Esc / Start layered close priority: FullMap -> Options -> Shop -> NPC -> Chest -> Bag
+            if (TerrariaInput.GetActionDown(InputActionId.Inventory))
+            {
+                HandleLayeredEscapeOrBag();
+            }
+
+            if (TerrariaInput.GetActionDown(InputActionId.Throw))
+            {
+                DropActiveOrHoveredItem();
+            }
+
+            // Debug hotkeys isolated to F6/F7/F9/F10 so they never collide with vanilla T/L/B/E/M/Tab
+            if (TerrariaInput.GetActionDown(InputActionId.DebugToggleDayNight))
             {
                 _bootstrap?.ToggleDayNight();
             }
-            if (TerrariaInput.GetKeyDown(Key.L))
+            if (TerrariaInput.GetActionDown(InputActionId.DebugBuildArena))
             {
                 _bootstrap?.BuildTestWaterPoolNearPlayer();
             }
-            if (TerrariaInput.GetKeyDown(Key.F9))
+            if (TerrariaInput.GetActionDown(InputActionId.DebugToggleSpawn))
             {
                 _bootstrap?.ToggleEnemySpawn();
                 RefreshEnemySpawnButtonLabel();
             }
-            if (TerrariaInput.GetKeyDown(Key.F10))
+            if (TerrariaInput.GetActionDown(InputActionId.DebugClearEnemies))
             {
                 _bootstrap?.ClearAllEnemies();
             }
-            if (TerrariaInput.GetKeyDown(Key.Q))
+        }
+
+        private void ToggleHudVisibility()
+        {
+            _hudVisible = !_hudVisible;
+            if (_canvasRoot != null)
             {
-                DropActiveOrHoveredItem();
+                var canvas = _canvasRoot.GetComponent<Canvas>();
+                if (canvas != null)
+                    canvas.enabled = _hudVisible;
             }
+        }
+
+        private void HandleLayeredEscapeOrBag()
+        {
+            if (_minimap != null && _minimap.IsFullMapOpen)
+            {
+                _minimap.CloseFullMap();
+                SoundManager.PlayMenu(false);
+                return;
+            }
+            if (_optionsMenuPanel != null && _optionsMenuPanel.activeSelf)
+            {
+                _optionsMenuPanel.SetActive(false);
+                SoundManager.PlayMenu(false);
+                return;
+            }
+            if (_shopPanel != null && _shopPanel.activeSelf)
+            {
+                _shopPanel.SetActive(false);
+                SoundManager.PlayMenu(false);
+                return;
+            }
+            if (_npcPanel != null && _npcPanel.activeSelf)
+            {
+                CloseNpcDialogue();
+                SoundManager.PlayMenu(false);
+                return;
+            }
+            if (_openChest != null)
+            {
+                CloseChest();
+                SoundManager.PlayMenu(false);
+                return;
+            }
+            ToggleBag();
+        }
+
+        private void ReturnMouseItemOrDrop()
+        {
+            if (_inventory == null || !_inventory.HasMouseItem) return;
+            if (!_inventory.ReturnMouseItemToInventory(out var overflow) && !overflow.IsEmpty)
+            {
+                var inter = _bootstrap != null ? _bootstrap.ActiveInteraction : null;
+                inter?.DropItemFromHand(overflow.itemId, overflow.stack);
+            }
+            UpdateMouseCarriedFeedback();
         }
 
         public bool TryDropCarriedItemToWorld()
         {
-            if (_swapSourceIndex < 0 || _inventory == null) return false;
+            if (_inventory == null || !_inventory.HasMouseItem) return false;
             var inter = _bootstrap != null ? _bootstrap.ActiveInteraction : null;
             if (inter == null) return false;
 
-            if (_swapSourceIsChest && _openChest != null)
+            var held = _inventory.MouseItem;
+            if (held.favorited)
             {
-                var cSlot = _openChest.Items[_swapSourceIndex];
-                if (!cSlot.IsEmpty)
-                {
-                    inter.DropItemFromHand(cSlot.itemId, cSlot.stack);
-                    _openChest.Items[_swapSourceIndex].Clear();
-                    _swapSourceIndex = -1;
-                    _swapSourceIsChest = false;
-                    _isDraggingSlot = false;
-                    RefreshChestSlots();
-                    RefreshSlots();
-                    return true;
-                }
+                ShowToast("已收藏的物品无法丢弃", 1.2f);
+                return true;
             }
-            else if (_swapSourceIsEquip)
-            {
-                var eqSlot = _inventory.GetEquipGridSlot(_swapEquipColumn, _swapSourceIndex);
-                if (!eqSlot.IsEmpty)
-                {
-                    inter.DropItemFromHand(eqSlot.itemId, eqSlot.stack);
-                    _inventory.SetEquipGridSlot(_swapEquipColumn, _swapSourceIndex, default);
-                    _swapSourceIndex = -1;
-                    _swapSourceIsEquip = false;
-                    _swapEquipColumn = 0;
-                    _isDraggingSlot = false;
-                    RefreshEquipSlots();
-                    RefreshSlots();
-                    return true;
-                }
-            }
-            else
-            {
-                var slot = _inventory.GetSlot(_swapSourceIndex);
-                if (!slot.IsEmpty)
-                {
-                    if (slot.favorited) { ShowToast("已收藏的物品无法丢弃", 1.2f); return true; }
-                    inter.DropItemFromHand(slot.itemId, slot.stack);
-                    _inventory.SetSlot(_swapSourceIndex, default);
-                    _swapSourceIndex = -1;
-                    _isDraggingSlot = false;
-                    RefreshSlots();
-                    return true;
-                }
-            }
-            return false;
+            inter.DropItemFromHand(held.itemId, held.stack);
+            _inventory.ClearMouseItem();
+            _isDraggingSlot = false;
+            RefreshSlots();
+            RefreshEquipSlots();
+            RefreshChestSlots();
+            return true;
         }
 
         private void DropActiveOrHoveredItem()
@@ -508,35 +561,10 @@ namespace TerrariaMod.UI
             var inter = _bootstrap != null ? _bootstrap.ActiveInteraction : null;
             if (_inventory == null || inter == null) return;
 
-            if (_swapSourceIndex >= 0 && _swapSourceIsEquip)
+            if (_inventory.HasMouseItem)
             {
-                var eqSrc = _inventory.GetEquipGridSlot(_swapEquipColumn, _swapSourceIndex);
-                if (!eqSrc.IsEmpty)
-                {
-                    inter.DropItemFromHand(eqSrc.itemId, eqSrc.stack);
-                    _inventory.SetEquipGridSlot(_swapEquipColumn, _swapSourceIndex, default);
-                    _swapSourceIndex = -1;
-                    _swapSourceIsEquip = false;
-                    _swapEquipColumn = 0;
-                    _isDraggingSlot = false;
-                    RefreshEquipSlots();
-                    RefreshSlots();
-                    return;
-                }
-            }
-            else if (_swapSourceIndex >= 0 && !_swapSourceIsChest && !_swapSourceIsEquip)
-            {
-                var held = _inventory.GetSlot(_swapSourceIndex);
-                if (!held.IsEmpty)
-                {
-                    if (held.favorited) { ShowToast("已收藏的物品无法丢弃", 1.2f); return; }
-                    inter.DropItemFromHand(held.itemId, held.stack);
-                    _inventory.SetSlot(_swapSourceIndex, default);
-                    _swapSourceIndex = -1;
-                    _isDraggingSlot = false;
-                    RefreshSlots();
-                    return;
-                }
+                TryDropCarriedItemToWorld();
+                return;
             }
 
             int targetIdx = (_bagOpen && _hoveredBagSlotIndex >= 0) ? _hoveredBagSlotIndex : _inventory.SelectedIndex;
@@ -553,12 +581,14 @@ namespace TerrariaMod.UI
             _bagOpen = !_bagOpen;
             if (!_bagOpen)
             {
+                _rightSplitIndex = -1;
                 _swapSourceIndex = -1;
                 _swapSourceIsChest = false;
                 _swapSourceIsEquip = false;
                 _swapEquipColumn = 0;
                 _isDraggingSlot = false;
                 _hoveredBagSlotIndex = -1;
+                ReturnMouseItemOrDrop();
                 _resourceTooltip?.HideTooltip();
                 CloseChest();
                 if (_optionsMenuPanel != null) _optionsMenuPanel.SetActive(false);
@@ -765,9 +795,10 @@ namespace TerrariaMod.UI
                 return;
             }
 
-            if (_swapSourceIndex < 0)
+            var target = _inventory.GetSlot(index);
+            if (!_inventory.HasMouseItem)
             {
-                if (_inventory.GetSlot(index).IsEmpty)
+                if (target.IsEmpty)
                 {
                     if (index < InventoryModel.HotbarCount)
                     {
@@ -776,57 +807,60 @@ namespace TerrariaMod.UI
                     }
                     return;
                 }
-                _swapSourceIndex = index;
-                _swapSourceIsChest = false;
-                _swapSourceIsEquip = false;
+                _inventory.SetMouseItem(target);
+                _inventory.SetSlot(index, default);
                 if (index < InventoryModel.HotbarCount)
                     _inventory.SelectedIndex = index;
+                SoundManager.PlayGrab();
                 TriggerSlotPulse(index);
                 RefreshSlots();
                 RefreshEquipSlots();
                 RefreshChestSlots();
+                return;
             }
-            else if (_swapSourceIsEquip)
+
+            var mouse = _inventory.MouseItem;
+            if (!_inventory.CanSlotAccept(index, mouse.itemId))
             {
-                if (!_inventory.CanSlotAccept(index, _inventory.GetEquipGridSlot(_swapEquipColumn, _swapSourceIndex).itemId) ||
-                    !_inventory.TrySwapMainAndEquip(index, _swapSourceIndex, _swapEquipColumn))
-                    ShowToast("该物品无法放入对应装备或专槽", 1.4f);
-                else
-                    TriggerSlotPulse(index);
-                _swapSourceIndex = -1;
-                _swapSourceIsEquip = false;
-                _swapEquipColumn = 0;
-                RefreshSlots();
-                RefreshEquipSlots();
+                ShowToast("钱币/弹药专槽仅限放入对应物品", 1.4f);
+                return;
             }
-            else if (_swapSourceIsChest && _openChest != null)
+
+            if (target.IsEmpty)
             {
-                var cSlot = _openChest.Items[_swapSourceIndex];
-                if (!_inventory.CanSlotAccept(index, cSlot.itemId))
+                _inventory.SetSlot(index, mouse);
+                _inventory.ClearMouseItem();
+            }
+            else if (target.itemId == mouse.itemId && target.prefix == mouse.prefix)
+            {
+                var def = _inventory.GetItemDef(target.itemId);
+                int maxStack = def != null && def.maxStack > 0 ? def.maxStack : 9999;
+                if (target.stack < maxStack)
                 {
-                    ShowToast("钱币/弹药专槽仅限放入对应物品", 1.4f);
+                    int add = Mathf.Min(maxStack - target.stack, mouse.stack);
+                    target.stack += add;
+                    target.favorited = target.favorited || mouse.favorited;
+                    mouse.stack -= add;
+                    _inventory.SetSlot(index, target);
+                    _inventory.SetMouseItem(mouse.stack > 0 ? mouse : default);
                 }
                 else
                 {
-                    var bSlot = _inventory.GetSlot(index);
-                    _openChest.Items[_swapSourceIndex] = bSlot;
-                    _inventory.SetSlot(index, cSlot);
-                    TriggerSlotPulse(index);
+                    _inventory.SetSlot(index, mouse);
+                    _inventory.SetMouseItem(target);
                 }
-                _swapSourceIndex = -1;
-                _swapSourceIsChest = false;
-                RefreshSlots();
-                RefreshChestSlots();
             }
             else
             {
-                if (!_inventory.TrySwapSlots(_swapSourceIndex, index))
-                    ShowToast("钱币/弹药专槽仅限放入对应物品", 1.4f);
-                else
-                    TriggerSlotPulse(index);
-                _swapSourceIndex = -1;
-                RefreshSlots();
+                _inventory.SetSlot(index, mouse);
+                _inventory.SetMouseItem(target);
             }
+
+            SoundManager.PlayGrab();
+            TriggerSlotPulse(index);
+            RefreshSlots();
+            RefreshEquipSlots();
+            RefreshChestSlots();
         }
 
         private void OnSlotRightClicked(int index)
@@ -835,7 +869,8 @@ namespace TerrariaMod.UI
             var slot = _inventory.GetSlot(index);
             if (slot.IsEmpty) return;
 
-            if (_inventory.TryAutoEquipFromMainSlot(index, out _))
+            // Vanilla right-click: auto-equip armor/accessory/vanity/dye when cursor is empty
+            if (!_inventory.HasMouseItem && _inventory.TryAutoEquipFromMainSlot(index, out _))
             {
                 SoundManager.PlayMenu(true);
                 TriggerSlotPulse(index);
@@ -844,23 +879,87 @@ namespace TerrariaMod.UI
                 return;
             }
 
-            if (slot.stack > 1)
+            // Vanilla right-click stack split: take 1 onto Main.mouseItem and start hold-to-accelerate
+            if (TryTakeOneIntoMouse(index, isChest: false))
             {
-                int half = slot.stack / 2;
-                for (int i = InventoryModel.HotbarCount; i < InventoryModel.MainSlotCount; i++)
+                _rightSplitIndex = index;
+                _rightSplitIsChest = false;
+                _rightSplitHoldTimer = 0f;
+                _rightSplitCooldown = 0.28f;
+            }
+        }
+
+        private bool TryTakeOneIntoMouse(int index, bool isChest)
+        {
+            if (_inventory == null) return false;
+            InventorySlot slot;
+            if (isChest)
+            {
+                if (_openChest == null || index < 0 || index >= WorldChest.MaxSlots) return false;
+                slot = _openChest.Items[index];
+            }
+            else
+            {
+                slot = _inventory.GetSlot(index);
+            }
+            if (slot.IsEmpty) return false;
+
+            var def = _inventory.GetItemDef(slot.itemId);
+            int maxStack = def != null && def.maxStack > 0 ? def.maxStack : 9999;
+
+            var mouse = _inventory.MouseItem;
+            if (!mouse.IsEmpty && (mouse.itemId != slot.itemId || mouse.prefix != slot.prefix || mouse.stack >= maxStack))
+                return false;
+
+            if (mouse.IsEmpty)
+                mouse = new InventorySlot { itemId = slot.itemId, stack = 1, prefix = slot.prefix };
+            else
+                mouse.stack += 1;
+
+            slot.stack -= 1;
+            if (slot.stack <= 0) slot.Clear();
+
+            if (isChest)
+                _openChest.Items[index] = slot;
+            else
+                _inventory.SetSlot(index, slot);
+
+            _inventory.SetMouseItem(mouse);
+            SoundManager.PlayMenu(true);
+            if (!isChest) TriggerSlotPulse(index);
+            RefreshSlots();
+            if (isChest) RefreshChestSlots();
+            return true;
+        }
+
+        private void UpdateRightClickSplit(float dt)
+        {
+            if (_rightSplitIndex < 0) return;
+            if (!TerrariaInput.GetMouseButton(1) || !_bagOpen)
+            {
+                _rightSplitIndex = -1;
+                return;
+            }
+
+            _rightSplitHoldTimer += dt;
+            _rightSplitCooldown -= dt;
+            if (_rightSplitCooldown <= 0f)
+            {
+                int batch = _rightSplitHoldTimer > 1.8f ? 5 : (_rightSplitHoldTimer > 1.0f ? 2 : 1);
+                bool anyTaken = false;
+                for (int i = 0; i < batch; i++)
                 {
-                    if (_inventory.GetSlot(i).IsEmpty)
-                    {
-                        slot.stack -= half;
-                        _inventory.SetSlot(index, slot);
-                        _inventory.SetSlot(i, new InventorySlot { itemId = slot.itemId, stack = half, prefix = slot.prefix });
-                        TriggerSlotPulse(index);
-                        TriggerSlotPulse(i);
-                        SoundManager.PlayMenu(true);
-                        RefreshSlots();
-                        return;
-                    }
+                    if (!TryTakeOneIntoMouse(_rightSplitIndex, _rightSplitIsChest))
+                        break;
+                    anyTaken = true;
                 }
+                if (!anyTaken)
+                {
+                    _rightSplitIndex = -1;
+                    return;
+                }
+                // Vanilla RefreshStackSplitCooldown ramp: 0.28s -> 0.03s as hold duration grows
+                _rightSplitCooldown = Mathf.Lerp(0.18f, 0.03f, Mathf.Clamp01(_rightSplitHoldTimer / 1.4f));
             }
         }
 
@@ -868,92 +967,59 @@ namespace TerrariaMod.UI
         {
             if (_inventory == null) return;
             var trash = _inventory.TrashSlot;
-            if (_swapSourceIndex >= 0 && _swapSourceIsEquip)
+            if (_inventory.HasMouseItem)
             {
-                var eqSrc = _inventory.GetEquipGridSlot(_swapEquipColumn, _swapSourceIndex);
-                if (!eqSrc.IsEmpty)
-                {
-                    _inventory.SetEquipGridSlot(_swapEquipColumn, _swapSourceIndex, default);
-                    _inventory.SetTrashSlot(eqSrc);
-                    SoundManager.PlayMenu(false);
-                    RefreshEquipSlots();
-                    RefreshSlots();
-                }
-                _swapSourceIndex = -1;
-                _swapSourceIsEquip = false;
-                _swapEquipColumn = 0;
-                _isDraggingSlot = false;
-            }
-            else if (_swapSourceIndex >= 0 && !_swapSourceIsChest && !_swapSourceIsEquip)
-            {
-                var src = _inventory.GetSlot(_swapSourceIndex);
-                if (src.favorited)
+                var mouse = _inventory.MouseItem;
+                if (mouse.favorited)
                 {
                     ShowToast("已收藏的物品无法丢入垃圾桶", 1.4f);
                     return;
                 }
-                _inventory.SetSlot(_swapSourceIndex, default);
-                _inventory.SetTrashSlot(src);
-                _swapSourceIndex = -1;
+                _inventory.SetTrashSlot(mouse);
+                _inventory.ClearMouseItem();
                 _isDraggingSlot = false;
                 SoundManager.PlayMenu(false);
                 RefreshSlots();
             }
-            else if (_swapSourceIndex >= 0 && _swapSourceIsChest && _openChest != null)
-            {
-                var cSrc = _openChest.Items[_swapSourceIndex];
-                if (!cSrc.IsEmpty)
-                {
-                    _openChest.Items[_swapSourceIndex].Clear();
-                    _inventory.SetTrashSlot(cSrc);
-                    SoundManager.PlayMenu(false);
-                    RefreshChestSlots();
-                    RefreshSlots();
-                }
-                _swapSourceIndex = -1;
-                _swapSourceIsChest = false;
-                _isDraggingSlot = false;
-            }
             else if (!trash.IsEmpty)
             {
-                if (_inventory.AddItem(trash.itemId, trash.stack, trash.prefix) == 0)
-                {
-                    _inventory.SetTrashSlot(default);
-                    SoundManager.PlayMenu(true);
-                    RefreshSlots();
-                }
+                _inventory.SetMouseItem(trash);
+                _inventory.SetTrashSlot(default);
+                SoundManager.PlayGrab();
+                RefreshSlots();
             }
         }
 
         private void OnEquipSlotClicked(int equipIdx, int column = 0)
         {
             if (_inventory == null) return;
-            if (_swapSourceIndex < 0)
+            var current = _inventory.GetEquipGridSlot(column, equipIdx);
+
+            if (!_inventory.HasMouseItem)
             {
-                _swapSourceIndex = equipIdx;
-                _swapSourceIsEquip = true;
-                _swapEquipColumn = column;
-                _swapSourceIsChest = false;
+                if (current.IsEmpty) return;
+                _inventory.SetMouseItem(current);
+                _inventory.SetEquipGridSlot(column, equipIdx, default);
+                SoundManager.PlayGrab();
                 RefreshSlots();
                 RefreshEquipSlots();
+                return;
             }
-            else if (_swapSourceIsEquip)
+
+            var mouse = _inventory.MouseItem;
+            var def = _inventory.GetItemDef(mouse.itemId);
+            if (!_inventory.CanEquipAtColumn(column, equipIdx, def) ||
+                (equipIdx >= 3 && column != 2 && _inventory.HasEquippedItemInColumn(column, mouse.itemId, equipIdx)))
             {
-                _swapSourceIndex = -1;
-                _swapSourceIsEquip = false;
-                _swapEquipColumn = 0;
-                RefreshEquipSlots();
+                ShowToast("类型不匹配或不可重复穿戴同类饰品", 1.5f);
+                return;
             }
-            else if (!_swapSourceIsChest)
-            {
-                if (!_inventory.TrySwapMainAndEquip(_swapSourceIndex, equipIdx, column))
-                    ShowToast("类型不匹配或不可重复穿戴同类饰品", 1.5f);
-                _swapSourceIndex = -1;
-                _swapSourceIsEquip = false;
-                _swapEquipColumn = 0;
-                RefreshSlots();
-                RefreshEquipSlots();
-            }
+
+            _inventory.SetEquipGridSlot(column, equipIdx, mouse);
+            _inventory.SetMouseItem(current);
+            SoundManager.PlayGrab();
+            RefreshSlots();
+            RefreshEquipSlots();
         }
 
         private void RefreshEquipSlots()
@@ -1085,13 +1151,7 @@ namespace TerrariaMod.UI
         private void UpdateMouseCarriedFeedback()
         {
             if (_resourceTooltip == null || _inventory == null) return;
-            InventorySlot held = default;
-            if (_swapSourceIndex >= 0)
-            {
-                if (_swapSourceIsEquip) held = _inventory.GetEquipGridSlot(_swapEquipColumn, _swapSourceIndex);
-                else if (_swapSourceIsChest && _openChest != null) held = _openChest.Items[_swapSourceIndex];
-                else held = _inventory.GetSlot(_swapSourceIndex);
-            }
+            InventorySlot held = _inventory.MouseItem;
             Sprite sp = (!held.IsEmpty && _catalog != null) ? _catalog.GetItemSprite(held.itemId) : null;
             _resourceTooltip.SetMouseCarriedItem(sp, held.stack);
         }
@@ -1221,11 +1281,11 @@ namespace TerrariaMod.UI
             // 1. Top-Left Hotbar (slots 0..9) + Selected Item Label centered above Hotbar (vanilla PC layout)
             _selectedLabel = CreateText("SelectedItemText", canvasGo.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -2f), new Vector2(516f, 18f), 13, TextPrimary, TextAnchor.MiddleCenter);
 
-            var hotbarPanel = CreatePanel("HotbarPanel", canvasGo.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(16f, -20f), new Vector2(584f, 64f), Color.clear);
+            var hotbarPanel = CreatePanel("HotbarPanel", canvasGo.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(16f, -20f), new Vector2(636f, 64f), Color.clear);
             for (int i = 0; i < InventoryModel.HotbarCount; i++)
                 CreateSlotWidget(i, hotbarPanel.transform, new Vector2(8f + i * 52f, -8f), i == 9 ? "0" : (i + 1).ToString());
 
-            // Small vanilla-styled slot toggle button next to slot 0 for mouse/touch inventory toggle (alongside Esc/Tab)
+            // Small vanilla-styled slot toggle button next to slot 0 for mouse/touch inventory toggle (alongside Esc)
             var bagToggleGo = CreatePanel("BagToggleSlot", hotbarPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(532f, -10f), new Vector2(44f, 44f), SlateSlot);
             var bagToggleImg = bagToggleGo.GetComponent<Image>();
             if (_spBackDefault != null) { bagToggleImg.sprite = _spBackDefault; bagToggleImg.type = Image.Type.Simple; bagToggleImg.color = Color.white; }
@@ -1233,6 +1293,30 @@ namespace TerrariaMod.UI
             bagToggleBtn.navigation = new Navigation { mode = Navigation.Mode.None };
             bagToggleBtn.targetGraphic = bagToggleImg;
             bagToggleBtn.onClick.AddListener(ToggleBag);
+
+            // Vanilla Hotbar Lock toggle next to Bag Toggle
+            var lockGo = CreatePanel("HotbarLockSlot", hotbarPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(580f, -14f), new Vector2(36f, 36f), SlateSlot);
+            _hotbarLockBg = lockGo.GetComponent<Image>();
+            if (_spBackDefault != null) { _hotbarLockBg.sprite = _spBackDefault; _hotbarLockBg.type = Image.Type.Simple; _hotbarLockBg.color = new Color(0.85f, 0.88f, 0.96f, 0.88f); }
+            var lockBtn = lockGo.AddComponent<Button>();
+            lockBtn.navigation = new Navigation { mode = Navigation.Mode.None };
+            lockBtn.targetGraphic = _hotbarLockBg;
+            lockBtn.onClick.AddListener(() =>
+            {
+                if (_inventory == null) return;
+                _inventory.HotbarLocked = !_inventory.HotbarLocked;
+                if (_hotbarLockText != null)
+                    _hotbarLockText.text = _inventory.HotbarLocked ? "锁" : "开";
+                if (_hotbarLockBg != null)
+                    _hotbarLockBg.color = _inventory.HotbarLocked ? AmberSelect : new Color(0.85f, 0.88f, 0.96f, 0.88f);
+                SoundManager.PlayMenu(_inventory.HotbarLocked);
+                ShowToast(_inventory.HotbarLocked ? "快捷栏已锁定" : "快捷栏已解锁", 1.2f);
+            });
+            _hotbarLockText = CreateText("LockLbl", lockGo.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, 11, TextPrimary, TextAnchor.MiddleCenter);
+            _hotbarLockText.GetComponent<RectTransform>().offsetMin = Vector2.zero;
+            _hotbarLockText.GetComponent<RectTransform>().offsetMax = Vector2.zero;
+            _hotbarLockText.text = "开";
+            _hotbarLockText.raycastTarget = false;
             if (_spIconInventory != null)
             {
                 var btIconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
@@ -2468,21 +2552,30 @@ namespace TerrariaMod.UI
                         if (_openChest == null) return null;
                         var cSlot = _openChest.Items[captured];
                         return cSlot.IsEmpty ? null : (_inventory?.GetItemDef(cSlot.itemId), cSlot.stack, false, cSlot.prefix);
+                    }, () =>
+                    {
+                        if (TryTakeOneIntoMouse(captured, isChest: true))
+                        {
+                            _rightSplitIndex = captured;
+                            _rightSplitIsChest = true;
+                            _rightSplitHoldTimer = 0f;
+                            _rightSplitCooldown = 0.28f;
+                        }
                     });
 
                     BindSlotDragDrop(slotGo,
                         onBeginDrag: () =>
                         {
-                            if (_openChest == null || _openChest.Items[captured].IsEmpty || _swapSourceIndex >= 0) return;
-                            _swapSourceIndex = captured;
-                            _swapSourceIsChest = true;
-                            _swapSourceIsEquip = false;
+                            if (_openChest == null || _inventory == null || _openChest.Items[captured].IsEmpty || _inventory.HasMouseItem) return;
+                            _inventory.SetMouseItem(_openChest.Items[captured]);
+                            _openChest.Items[captured].Clear();
                             _isDraggingSlot = true;
                             RefreshChestSlots();
+                            RefreshSlots();
                         },
                         onDrop: () =>
                         {
-                            if (_swapSourceIndex >= 0) OnChestSlotClicked(captured);
+                            if (_inventory != null && _inventory.HasMouseItem) OnChestSlotClicked(captured);
                             _isDraggingSlot = false;
                         });
                 }
@@ -2495,41 +2588,71 @@ namespace TerrariaMod.UI
         {
             if (_openChest == null || _inventory == null) return;
 
-            if (_swapSourceIndex < 0)
+            if (TerrariaInput.AnyShiftHeld())
             {
-                if (_openChest.Items[index].IsEmpty) return;
-                _swapSourceIndex = index;
-                _swapSourceIsChest = true;
-                RefreshSlots();
-                RefreshChestSlots();
-            }
-            else if (!_swapSourceIsChest)
-            {
-                var bSlot = _inventory.GetSlot(_swapSourceIndex);
-                var cSlot = _openChest.Items[index];
-                if (!_inventory.CanSlotAccept(_swapSourceIndex, cSlot.itemId))
+                var cCur = _openChest.Items[index];
+                if (cCur.IsEmpty) return;
+                int rem = _inventory.AddItem(cCur.itemId, cCur.stack, cCur.prefix);
+                if (rem < cCur.stack)
                 {
-                    ShowToast("钱币/弹药专槽仅限放入对应物品", 1.4f);
+                    if (rem <= 0) _openChest.Items[index].Clear();
+                    else { cCur.stack = rem; _openChest.Items[index] = cCur; }
+                    SoundManager.PlayMenu(true);
+                    RefreshSlots();
+                    RefreshChestSlots();
                 }
                 else
                 {
-                    _openChest.Items[index] = bSlot;
-                    _inventory.SetSlot(_swapSourceIndex, cSlot);
+                    ShowToast("背包已满", 1.2f);
                 }
-                _swapSourceIndex = -1;
-                _swapSourceIsChest = false;
+                return;
+            }
+
+            var target = _openChest.Items[index];
+            if (!_inventory.HasMouseItem)
+            {
+                if (target.IsEmpty) return;
+                _inventory.SetMouseItem(target);
+                _openChest.Items[index].Clear();
+                SoundManager.PlayGrab();
                 RefreshSlots();
                 RefreshChestSlots();
+                return;
+            }
+
+            var mouse = _inventory.MouseItem;
+            if (target.IsEmpty)
+            {
+                _openChest.Items[index] = mouse;
+                _inventory.ClearMouseItem();
+            }
+            else if (target.itemId == mouse.itemId && target.prefix == mouse.prefix)
+            {
+                var def = _inventory.GetItemDef(target.itemId);
+                int maxStack = def != null && def.maxStack > 0 ? def.maxStack : 9999;
+                if (target.stack < maxStack)
+                {
+                    int add = Mathf.Min(maxStack - target.stack, mouse.stack);
+                    target.stack += add;
+                    mouse.stack -= add;
+                    _openChest.Items[index] = target;
+                    _inventory.SetMouseItem(mouse.stack > 0 ? mouse : default);
+                }
+                else
+                {
+                    _openChest.Items[index] = mouse;
+                    _inventory.SetMouseItem(target);
+                }
             }
             else
             {
-                var tmp = _openChest.Items[_swapSourceIndex];
-                _openChest.Items[_swapSourceIndex] = _openChest.Items[index];
-                _openChest.Items[index] = tmp;
-                _swapSourceIndex = -1;
-                _swapSourceIsChest = false;
-                RefreshChestSlots();
+                _openChest.Items[index] = mouse;
+                _inventory.SetMouseItem(target);
             }
+
+            SoundManager.PlayGrab();
+            RefreshSlots();
+            RefreshChestSlots();
         }
 
         private void RefreshChestSlots()
@@ -2835,16 +2958,19 @@ namespace TerrariaMod.UI
                 bagSlotIdx: captured,
                 onBeginDrag: () =>
                 {
-                    if (_inventory == null || _inventory.GetSlot(captured).IsEmpty || _swapSourceIndex >= 0) return;
-                    _swapSourceIndex = captured;
-                    _swapSourceIsChest = false;
-                    _swapSourceIsEquip = false;
+                    if (_inventory == null || _inventory.GetSlot(captured).IsEmpty || _inventory.HasMouseItem) return;
+                    if (!_bagOpen && _inventory.HotbarLocked && captured < InventoryModel.HotbarCount) return;
+                    if (!_bagOpen && captured < InventoryModel.HotbarCount) return;
+                    var s = _inventory.GetSlot(captured);
+                    _inventory.SetMouseItem(s);
+                    _inventory.SetSlot(captured, default);
                     _isDraggingSlot = true;
+                    SoundManager.PlayGrab();
                     RefreshSlots();
                 },
                 onDrop: () =>
                 {
-                    if (_swapSourceIndex >= 0 && !(_swapSourceIndex == captured && !_swapSourceIsChest && !_swapSourceIsEquip))
+                    if (_inventory != null && _inventory.HasMouseItem)
                         OnSlotClicked(captured);
                     _isDraggingSlot = false;
                 });

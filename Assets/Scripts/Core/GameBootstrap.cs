@@ -88,6 +88,11 @@ namespace TerrariaMod.Core
             LoadOrCreateSession(preferPersistentSave: true);
         }
 
+        private void Update()
+        {
+            TerrariaInput.Tick();
+        }
+
         private void LateUpdate()
         {
             if (mainCamera == null || _player == null) return;
@@ -109,12 +114,15 @@ namespace TerrariaMod.Core
                 }
             }
 
-            // Mouse wheel zooms view cleanly unless Shift is held to scroll hotbar
-            float scroll = TerrariaInput.MouseScrollDeltaY;
-            if (Mathf.Abs(scroll) > 0.05f && !TerrariaInput.AnyShiftHeld())
+            // Vanilla +/- camera zoom (plus Gamepad LB+DPad & Touch pinch via TerrariaInput.ConsumeZoomDelta)
+            float zoomInput = 0f;
+            if (TerrariaInput.GetAction(InputActionId.ViewZoomIn)) zoomInput += 12f * Time.deltaTime;
+            if (TerrariaInput.GetAction(InputActionId.ViewZoomOut)) zoomInput -= 12f * Time.deltaTime;
+            zoomInput += TerrariaInput.ConsumeZoomDelta();
+            if (Mathf.Abs(zoomInput) > 0.001f)
             {
                 mainCamera.orthographicSize = Mathf.Clamp(
-                    mainCamera.orthographicSize - scroll * 1.5f,
+                    mainCamera.orthographicSize - zoomInput,
                     minOrthoSize,
                     maxOrthoSize);
             }

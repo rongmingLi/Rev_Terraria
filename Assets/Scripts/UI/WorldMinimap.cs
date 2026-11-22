@@ -205,6 +205,14 @@ namespace TerrariaMod.UI
             RefreshFullMarkers();
         }
 
+        public void CloseFullMap()
+        {
+            if (!_fullOpen) return;
+            _fullOpen = false;
+            if (_fullPanel != null)
+                _fullPanel.SetActive(false);
+        }
+
         public void ToggleFullMap()
         {
             _fullOpen = !_fullOpen;
@@ -246,9 +254,9 @@ namespace TerrariaMod.UI
         {
             if (_world == null || _player == null || _mapTex == null) return;
 
-            if (TerrariaInput.GetKeyDown(Key.N))
+            if (TerrariaInput.GetActionDown(InputActionId.MapFull))
                 ToggleFullMap();
-            if (TerrariaInput.GetKeyDown(Key.M))
+            if (TerrariaInput.GetActionDown(InputActionId.MapStyle))
                 ToggleMinimap();
 
             _revealTimer -= Time.deltaTime;
@@ -408,7 +416,7 @@ namespace TerrariaMod.UI
             {
                 float pct = _fullPreviewAll ? 100f : (_exploredCount * 100f) / Mathf.Max(1, _world.Width * _world.Height);
                 string modeStr = _fullPreviewAll ? "[全图预览中]" : "[探索迷雾]";
-                _fullStatsText.text = $"{_world.WorldName} ({_world.Width}×{_world.Height})  {modeStr} {pct:F1}%  (N开全图 / M开小地图)";
+                _fullStatsText.text = $"{_world.WorldName} ({_world.Width}×{_world.Height})  {modeStr} {pct:F1}%  (M开全图 / Tab切小地图 / Esc关闭)";
             }
 
             PlaceNormalizedDot(_fullPlayerDot, _player.Center.x, -_player.Center.y, visible: true);

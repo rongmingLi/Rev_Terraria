@@ -54,6 +54,7 @@ namespace TerrariaMod.Player
         private float _useCooldown;
         private float _lastPylonTeleportTime = -10f;
         private bool _isPrimaryPressed;
+        private bool _primaryConsumedThisPress;
         private bool _wasFocused;
 
         public int HoveredTileX { get; private set; }
@@ -128,64 +129,77 @@ namespace TerrariaMod.Player
             bool pointerValid = focused && IsPointerInGameView(screen);
             bool overUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
 
-            if (!pointerValid || !TerrariaInput.GetMouseButton(0))
+            bool useHeld = TerrariaInput.GetAction(InputActionId.UseItem);
+            bool useDown = TerrariaInput.GetActionDown(InputActionId.UseItem);
+
+            if (!pointerValid || !useHeld)
             {
                 _isPrimaryPressed = false;
+                _primaryConsumedThisPress = false;
             }
-            else if (!justGainedFocus && TerrariaInput.GetMouseButtonDown(0) && !overUI)
+            else if (!justGainedFocus && useDown && !overUI)
             {
-                if (TryDropCarriedItemOverride != null && TryDropCarriedItemOverride())
+                // Vanilla Main.mouseItem: clicking in world uses usable carried items; non-usable materials drop into world.
+                if (_inventory != null && _inventory.HasMouseItem)
                 {
-                    _isPrimaryPressed = false;
-                    return;
+                    var carriedDef = _inventory.GetActiveUseItemDef();
+                    if (!IsItemWorldUsable(carriedDef) && TryDropCarriedItemOverride != null && TryDropCarriedItemOverride())
+                    {
+                        _isPrimaryPressed = false;
+                        _primaryConsumedThisPress = false;
+                        return;
+                    }
                 }
                 // Require an explicit press inside an already-focused Game View so focus clicks or OS mouse0 latch cannot mine.
                 _isPrimaryPressed = true;
+                _primaryConsumedThisPress = false;
             }
 
             if (_player != null && _player.IsDead)
             {
                 _isPrimaryPressed = false;
+                _primaryConsumedThisPress = false;
+                _inventory?.EndAutoSelect();
                 return;
             }
 
-            if (TerrariaInput.GetKeyDown(Key.LeftCtrl) || TerrariaInput.GetKeyDown(Key.RightCtrl))
+            if (TerrariaInput.GetActionDown(InputActionId.SmartCursor))
                 ToggleSmartCursor();
+
+            // Vanilla AutoSelect (Shift hold / Gamepad Y / Touch AutoSelect): auto-select Torch/Pickaxe/Axe for target tile
+            bool wantAutoSelect = TerrariaInput.GetAction(InputActionId.AutoSelect) && !overUI && _inventory != null && !_inventory.HasMouseItem;
+            if (wantAutoSelect && pointerValid)
+                UpdateAutoSelect(screen);
+            else
+                _inventory?.EndAutoSelect();
 
             UpdateCursor(pointerValid, screen);
 
-            if (!overUI && TerrariaInput.GetMouseButtonDown(1) && IsHoverInRange)
-            {
-                if (TryOpenChest(HoveredTileX, HoveredTileY) ||
-                    TryToggleDoor(HoveredTileX, HoveredTileY) ||
-                    TryTriggerWireOrPylon(HoveredTileX, HoveredTileY) ||
-                    TryInteractMinecartTrack(HoveredTileX, HoveredTileY) ||
-                    TryInteractTownNpc(pointerValid, screen))
-                    return;
-            }
-            if (TerrariaInput.GetKeyDown(Key.E))
+            if (!overUI && TerrariaInput.GetActionDown(InputActionId.Interact))
             {
                 if (IsHoverInRange && (TryOpenChest(HoveredTileX, HoveredTileY) ||
                     TryToggleDoor(HoveredTileX, HoveredTileY) ||
                     TryTriggerWireOrPylon(HoveredTileX, HoveredTileY) ||
-                    TryInteractMinecartTrack(HoveredTileX, HoveredTileY)))
+                    TryInteractMinecartTrack(HoveredTileX, HoveredTileY) ||
+                    TryInteractTownNpc(pointerValid, screen)))
                     return;
-                if (TryInteractNearby())
-                    return;
-                if (TryInteractTownNpc(false, screen))
-                    return;
+                if (TerrariaInput.ActiveMode != ActiveInputMode.KeyboardMouse)
+                {
+                    if (TryInteractNearby()) return;
+                    if (TryInteractTownNpc(false, screen)) return;
+                }
             }
 
-            if (TerrariaInput.GetKeyDown(Key.H))
+            if (TerrariaInput.GetActionDown(InputActionId.QuickHeal))
                 TryQuickHeal();
-            if (TerrariaInput.GetKeyDown(Key.J))
+            if (TerrariaInput.GetActionDown(InputActionId.QuickMana))
                 TryQuickMana();
-            if (TerrariaInput.GetKeyDown(Key.B))
+            if (TerrariaInput.GetActionDown(InputActionId.QuickBuff))
                 TryQuickBuff();
-            if (TerrariaInput.GetKeyDown(Key.R))
+            if (TerrariaInput.GetActionDown(InputActionId.QuickMount))
                 TryQuickMount();
 
-            if (TerrariaInput.GetKeyDown(Key.F))
+            if (TerrariaInput.GetActionDown(InputActionId.Grapple))
             {
                 Vector3 gWp = pointerValid
                     ? _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z))
@@ -198,30 +212,145 @@ namespace TerrariaMod.Player
 
             if (_isPrimaryPressed && !overUI && _useCooldown <= 0f)
             {
-                var def = _inventory.GetSelectedItemDef();
-                if (def != null && PlayerController2D.IsGrappleItem(def.id))
+                var def = _inventory != null ? _inventory.GetActiveUseItemDef() : null;
+                if (def == null)
+                    return;
+
+                bool allowContinuousHold = CanItemHoldReuse(def);
+                if (_primaryConsumedThisPress && !allowContinuousHold)
+                    return;
+
+                if (PlayerController2D.IsGrappleItem(def.id))
                 {
-                    if (!TerrariaInput.GetMouseButtonDown(0))
+                    if (_primaryConsumedThisPress)
                         return;
                     Vector3 gWp = pointerValid
                         ? _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z))
                         : (Vector3)(_player.Center + new Vector2(_player.Facing * 6f, 4f));
                     _useCooldown = 0.22f;
+                    _primaryConsumedThisPress = true;
                     _player.TriggerSwing(0.22f, 5, ComputeAimAngleDeg(gWp), true);
                     _player.FireGrapple(gWp, def.id);
                     return;
                 }
-                bool isWeapon = def != null && (def.useAmmo > 0 || def.shoot > 0 || (def.damage > 0 && def.pick <= 0 && def.axe <= 0 && def.hammer <= 0));
-                bool isConsumableOrUtility = def != null && !isWeapon && def.pick <= 0 && def.axe <= 0 && def.hammer <= 0 &&
+                bool isWeapon = def.useAmmo > 0 || def.shoot > 0 || (def.damage > 0 && def.pick <= 0 && def.axe <= 0 && def.hammer <= 0);
+                bool isConsumableOrUtility = !isWeapon && def.pick <= 0 && def.axe <= 0 && def.hammer <= 0 &&
                                              def.createTile < 0 && def.createWall <= 0 &&
                                              (def.healLife > 0 || def.healMana > 0 || def.buffType > 0 || def.mountType >= 0 || IsUtilityUseItem(def.id));
                 if (isWeapon)
+                {
+                    _primaryConsumedThisPress = true;
                     PerformWeaponAttack(def, pointerValid, screen);
+                }
                 else if (isConsumableOrUtility)
+                {
+                    _primaryConsumedThisPress = true;
                     TryUseConsumableItem(def);
+                }
                 else if (IsHoverInRange)
+                {
+                    _primaryConsumedThisPress = true;
                     PerformActionAt(HoveredTileX, HoveredTileY);
+                }
             }
+        }
+
+        private static bool IsItemWorldUsable(ItemDefinition def)
+        {
+            if (def == null) return false;
+            if (PlayerController2D.IsGrappleItem(def.id)) return true;
+            if (def.pick > 0 || def.axe > 0 || def.hammer > 0) return true;
+            if (def.createTile >= 0 || def.createWall > 0) return true;
+            if (def.useAmmo > 0 || def.shoot > 0 || def.damage > 0) return true;
+            if (def.healLife > 0 || def.healMana > 0 || def.buffType > 0 || def.mountType >= 0) return true;
+            if (IsUtilityUseItem(def.id)) return true;
+            return def.id == ItemID.Wrench || def.id == ItemID.BlueWrench || def.id == ItemID.GreenWrench ||
+                   def.id == ItemID.YellowWrench || def.id == ItemID.WireCutter;
+        }
+
+        private static bool CanItemHoldReuse(ItemDefinition def)
+        {
+            if (def == null) return false;
+            if (def.autoReuse || def.channel) return true;
+            if (def.pick > 0 || def.axe > 0 || def.hammer > 0) return true;
+            if (def.createTile >= 0 || def.createWall > 0) return true;
+            if (TerrariaInput.ForceAutoSwing && (def.damage > 0 || def.shoot > 0 || def.useAmmo > 0))
+                return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Vanilla Player.SmartSelectLookup (Shift AutoSelect):
+        /// picks best Axe for hovered tree, best Pickaxe for hovered mineable block,
+        /// or Torch/Glowstick when pointing at open/dark space.
+        /// </summary>
+        private void UpdateAutoSelect(Vector3 screen)
+        {
+            if (_inventory == null || _world == null || _camera == null || _player == null) return;
+            Vector3 wp = _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z));
+            int tx = WorldMap.WorldToTileX(wp.x);
+            int ty = WorldMap.WorldToTileY(wp.y);
+            int ptx = WorldMap.WorldToTileX(_player.Center.x);
+            int pty = WorldMap.WorldToTileY(_player.Center.y);
+            bool inReach = _world.InBounds(tx, ty) &&
+                           Mathf.Abs(tx - ptx) <= tileReachX + 2 &&
+                           Mathf.Abs(ty - pty) <= tileReachY + 2;
+
+            bool targetActive = inReach && _world.IsActive(tx, ty);
+            ushort tileType = targetActive ? _world.GetTileType(tx, ty) : (ushort)0;
+            bool needAxe = targetActive && TileRules.IsAxeTile(tileType);
+            bool needPick = targetActive && !needAxe && TileRules.CanKillTile(_world, tx, ty) && TileRules.IsSolid(_world, tx, ty);
+
+            int bestIdx = -1;
+            int bestScore = 0;
+
+            if (needAxe)
+            {
+                for (int i = 0; i < InventoryModel.MainSlotCount; i++)
+                {
+                    var s = _inventory.GetSlot(i);
+                    if (s.IsEmpty) continue;
+                    var d = _inventory.GetItemDef(s.itemId);
+                    if (d != null && d.axe > bestScore) { bestScore = d.axe; bestIdx = i; }
+                }
+            }
+            else if (needPick)
+            {
+                int req = TileRules.GetRequiredPickPower(tileType);
+                for (int i = 0; i < InventoryModel.MainSlotCount; i++)
+                {
+                    var s = _inventory.GetSlot(i);
+                    if (s.IsEmpty) continue;
+                    var d = _inventory.GetItemDef(s.itemId);
+                    if (d != null && d.pick >= req && d.pick > bestScore) { bestScore = d.pick; bestIdx = i; }
+                }
+            }
+            else
+            {
+                // Open space or out of reach -> prefer Torches (if dry), fallback to Glowsticks
+                for (int i = 0; i < InventoryModel.MainSlotCount; i++)
+                {
+                    var s = _inventory.GetSlot(i);
+                    if (s.IsEmpty) continue;
+                    var d = _inventory.GetItemDef(s.itemId);
+                    if (d == null) continue;
+                    if (d.createTile == TileID.Torches)
+                    {
+                        bestIdx = i;
+                        break;
+                    }
+                    if (bestIdx < 0 && !string.IsNullOrEmpty(d.internalName) &&
+                        d.internalName.IndexOf("Glowstick", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        bestIdx = i;
+                    }
+                }
+            }
+
+            if (bestIdx >= 0)
+                _inventory.BeginAutoSelect(bestIdx);
+            else
+                _inventory.EndAutoSelect();
         }
 
         private static bool IsUtilityUseItem(int itemId)
@@ -274,7 +403,7 @@ namespace TerrariaMod.Player
                 }
                 else if (bossId == NPCID.EyeofCthulhu && _world != null && _world.DayTime)
                 {
-                    ActionToast?.Invoke("克苏鲁之眼只能在夜晚召唤（按 T 键切夜）");
+                    ActionToast?.Invoke("克苏鲁之眼只能在夜晚召唤（按 F6 键切夜）");
                 }
                 else if (EnemyEntity.ActiveBoss != null && EnemyEntity.ActiveBoss.IsAlive)
                 {
@@ -291,7 +420,7 @@ namespace TerrariaMod.Player
                 }
                 else if (_world != null && _world.DayTime)
                 {
-                    ActionToast?.Invoke("血泪只能在夜晚使用（按 T 键切夜）");
+                    ActionToast?.Invoke("血泪只能在夜晚使用（按 F6 键切夜）");
                 }
                 return;
             }
@@ -494,7 +623,7 @@ namespace TerrariaMod.Player
             if (Mathf.Abs(dx) > 0.1f)
                 _player.SetFacing(dx > 0f ? 1 : -1);
 
-            var selSlot = _inventory != null ? _inventory.SelectedSlot : default(InventorySlot);
+            var selSlot = _inventory != null ? _inventory.GetActiveUseSlot() : default(InventorySlot);
             byte prefix = selSlot.prefix;
             int rawAnim = def.useAnimation > 0 ? def.useAnimation : def.useTime;
             int rawUse = def.useTime > 0 ? def.useTime : def.useAnimation;
@@ -565,9 +694,9 @@ namespace TerrariaMod.Player
 
         private void CheckMeleeHits()
         {
-            var def = _inventory != null ? _inventory.GetSelectedItemDef() : null;
+            var def = _inventory != null ? _inventory.GetActiveUseItemDef() : null;
             if (def == null || def.damage <= 0 || def.noMelee || def.useAmmo > 0) return;
-            byte prefix = _inventory.SelectedSlot.prefix;
+            byte prefix = _inventory.GetActiveUseSlot().prefix;
 
             float range = 2.8f * Mathf.Max(0.85f, PrefixUtility.GetEffectiveScale(def, prefix));
             float t = _player.SwingProgress;
@@ -677,7 +806,7 @@ namespace TerrariaMod.Player
             int ptx = WorldMap.WorldToTileX(pc.x);
             int pty = WorldMap.WorldToTileY(pc.y);
 
-            var def = _inventory != null ? _inventory.GetSelectedItemDef() : null;
+            var def = _inventory != null ? _inventory.GetActiveUseItemDef() : null;
             int boost = def != null ? def.tileBoost : 0;
             int rx = Mathf.Max(1, tileReachX + boost);
             int ry = Mathf.Max(1, tileReachY + boost);
@@ -895,7 +1024,7 @@ namespace TerrariaMod.Player
         public void PerformActionAt(int tx, int ty)
         {
             if (!_world.InBounds(tx, ty)) return;
-            var def = _inventory.GetSelectedItemDef();
+            var def = _inventory.GetActiveUseItemDef();
             if (def == null) return;
 
             float dx = WorldMap.TileToWorldX(tx) - _player.Center.x;

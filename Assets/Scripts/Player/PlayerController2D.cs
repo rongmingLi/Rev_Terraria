@@ -862,11 +862,11 @@ namespace TerrariaMod.Player
             UpdateGrapple(dt);
 
             // Latch one-shot edges so no input is dropped at high frame rates (120Hz+)
-            _pendingSpaceDown |= TerrariaInput.GetKeyDown(Key.Space) || _virtualJumpPressed;
+            _pendingSpaceDown |= TerrariaInput.GetActionDown(InputActionId.Jump) || _virtualJumpPressed;
             _virtualJumpPressed = false;
-            _pendingUpDown |= TerrariaInput.GetKeyDown(Key.W) || TerrariaInput.GetKeyDown(Key.UpArrow);
-            _pendingLeftDown |= TerrariaInput.GetKeyDown(Key.A) || TerrariaInput.GetKeyDown(Key.LeftArrow);
-            _pendingRightDown |= TerrariaInput.GetKeyDown(Key.D) || TerrariaInput.GetKeyDown(Key.RightArrow);
+            _pendingUpDown |= TerrariaInput.GetActionDown(InputActionId.Up);
+            _pendingLeftDown |= TerrariaInput.GetActionDown(InputActionId.Left);
+            _pendingRightDown |= TerrariaInput.GetActionDown(InputActionId.Right);
 
             // Fixed 60 Hz physics accumulator matching vanilla Terraria's tick-based jump & gravity integration
             _physicsAccum = Mathf.Min(_physicsAccum + dt, TerrariaPhysics.FixedTickDt * 4f);
@@ -1485,13 +1485,11 @@ namespace TerrariaMod.Player
                 DustManager.SpawnColorBurst(Center, new Color(0.68f, 0.42f, 0.98f, 0.9f), 8, 4.5f);
             }
 
-            bool upHeld = TerrariaInput.GetKey(Key.W) || TerrariaInput.GetKey(Key.UpArrow);
-            bool downHeld = TerrariaInput.GetKey(Key.S) || TerrariaInput.GetKey(Key.DownArrow) || _virtualDownHeld;
-            // When gravitation control is active, W/Up flips gravity and Space jumps (1:1 vanilla)
-            bool jumpPressed = canControlGrav ? spaceDown : (spaceDown || upDown);
-            bool jumpHeld = canControlGrav
-                ? (TerrariaInput.GetKey(Key.Space) || _virtualJumpHeld)
-                : (TerrariaInput.GetKey(Key.Space) || upHeld || _virtualJumpHeld);
+            bool upHeld = TerrariaInput.GetAction(InputActionId.Up);
+            bool downHeld = TerrariaInput.GetAction(InputActionId.Down) || _virtualDownHeld;
+            // 1:1 Vanilla Terraria: Space (or Gamepad LT/A, Touch Jump) jumps; W/Up only controls gravitation flip & featherfall
+            bool jumpPressed = spaceDown;
+            bool jumpHeld = TerrariaInput.GetAction(InputActionId.Jump) || _virtualJumpHeld;
 
             if (_grappleState == 2)
             {

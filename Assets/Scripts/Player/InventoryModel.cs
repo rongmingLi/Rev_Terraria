@@ -45,8 +45,12 @@ namespace TerrariaMod.Player
         private readonly InventorySlot[] _vanity = new InventorySlot[EquipSlotCount];
         private readonly InventorySlot[] _dyes = new InventorySlot[EquipSlotCount];
         private InventorySlot _trashSlot;
+        private InventorySlot _mouseItem;
         private readonly ItemDatabase _db;
         private int _selectedIndex;
+        private bool _autoSelectActive;
+        private int _autoSelectSlotIndex = -1;
+        private bool _hotbarLocked;
 
         public int SelectedIndex
         {
@@ -60,6 +64,80 @@ namespace TerrariaMod.Player
                     Changed?.Invoke();
                 }
             }
+        }
+
+        public bool HotbarLocked
+        {
+            get => _hotbarLocked;
+            set
+            {
+                if (_hotbarLocked != value)
+                {
+                    _hotbarLocked = value;
+                    Changed?.Invoke();
+                }
+            }
+        }
+
+        public bool IsAutoSelectActive => _autoSelectActive && _autoSelectSlotIndex >= 0 && _autoSelectSlotIndex < MainSlotCount;
+        public int EffectiveSelectedIndex => IsAutoSelectActive ? _autoSelectSlotIndex : _selectedIndex;
+
+        public InventorySlot MouseItem => _mouseItem;
+        public bool HasMouseItem => !_mouseItem.IsEmpty;
+
+        public void SetMouseItem(InventorySlot slot)
+        {
+            _mouseItem = slot.IsEmpty ? default : slot;
+            Changed?.Invoke();
+        }
+
+        public void ClearMouseItem()
+        {
+            if (!_mouseItem.IsEmpty)
+            {
+                _mouseItem.Clear();
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>
+        /// Returns Main.mouseItem back into the player's inventory (e.g. when closing bag via Esc).
+        /// Any item that cannot fit is returned in overflow so the caller can drop it into the world.
+        /// </summary>
+        public bool ReturnMouseItemToInventory(out InventorySlot overflow)
+        {
+            overflow = default;
+            if (_mouseItem.IsEmpty) return true;
+            var item = _mouseItem;
+            _mouseItem.Clear();
+            int rem = AddItem(item.itemId, item.stack, item.prefix);
+            if (rem > 0)
+            {
+                overflow = new InventorySlot { itemId = item.itemId, stack = rem, prefix = item.prefix };
+                Changed?.Invoke();
+                return false;
+            }
+            Changed?.Invoke();
+            return true;
+        }
+
+        public void BeginAutoSelect(int slotIndex)
+        {
+            if (slotIndex < 0 || slotIndex >= MainSlotCount || _slots[slotIndex].IsEmpty)
+                return;
+            if (_autoSelectActive && _autoSelectSlotIndex == slotIndex)
+                return;
+            _autoSelectActive = true;
+            _autoSelectSlotIndex = slotIndex;
+            Changed?.Invoke();
+        }
+
+        public void EndAutoSelect()
+        {
+            if (!_autoSelectActive) return;
+            _autoSelectActive = false;
+            _autoSelectSlotIndex = -1;
+            Changed?.Invoke();
         }
 
         public event Action Changed;
@@ -345,7 +423,13 @@ namespace TerrariaMod.Player
             return _slots[index];
         }
 
-        public InventorySlot SelectedSlot => GetSlot(_selectedIndex);
+        public InventorySlot SelectedSlot => GetSlot(EffectiveSelectedIndex);
+
+        public InventorySlot GetActiveUseSlot()
+        {
+            if (!_mouseItem.IsEmpty) return _mouseItem;
+            return SelectedSlot;
+        }
 
         public ItemDefinition GetItemDef(int itemId)
         {
@@ -356,6 +440,31 @@ namespace TerrariaMod.Player
         public ItemDefinition GetSelectedItemDef()
         {
             return GetItemDef(SelectedSlot.itemId);
+        }
+
+        public ItemDefinition GetActiveUseItemDef()
+        {
+            return GetItemDef(GetActiveUseSlot().itemId);
+        }
+
+        public bool ConsumeActiveUseItem(int amount = 1)
+        {
+            if (amount <= 0) return false;
+            if (!_mouseItem.IsEmpty)
+            {
+                if (_mouseItem.stack < amount) return false;
+                _mouseItem.stack -= amount;
+                if (_mouseItem.stack <= 0) _mouseItem.Clear();
+                Changed?.Invoke();
+                return true;
+            }
+            int idx = EffectiveSelectedIndex;
+            if (idx < 0 || idx >= TotalSlotCount || _slots[idx].IsEmpty || _slots[idx].stack < amount)
+                return false;
+            _slots[idx].stack -= amount;
+            if (_slots[idx].stack <= 0) _slots[idx].Clear();
+            Changed?.Invoke();
+            return true;
         }
 
         public void SetSlot(int index, InventorySlot slot)
@@ -483,14 +592,7 @@ namespace TerrariaMod.Player
 
         public bool ConsumeSelected(int amount = 1)
         {
-            if (_slots[_selectedIndex].IsEmpty || _slots[_selectedIndex].stack < amount)
-                return false;
-
-            _slots[_selectedIndex].stack -= amount;
-            if (_slots[_selectedIndex].stack <= 0)
-                _slots[_selectedIndex].Clear();
-            Changed?.Invoke();
-            return true;
+            return ConsumeActiveUseItem(amount);
         }
 
         public static bool IsAmmoItem(ItemDefinition def)
