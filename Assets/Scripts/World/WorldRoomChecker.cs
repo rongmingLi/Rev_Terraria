@@ -60,8 +60,8 @@ namespace TerrariaMod.World
                     break;
                 }
 
-                int x = idx % world.Width;
-                int y = idx / world.Width;
+                int x = idx / world.Height;
+                int y = idx % world.Height;
                 if (x < minX) minX = x;
                 if (x > maxX) maxX = x;
                 if (y < minY) minY = y;
@@ -142,7 +142,9 @@ namespace TerrariaMod.World
         {
             if (!world.IsActive(x, y)) return false;
             ushort t = world.GetTileType(x, y);
-            return TileRules.IsSolid(world, x, y) || TileRules.IsSolidTop(world, x, y) || t == TileID.ClosedDoor;
+            // Vanilla WorldGen.CheckRoom: solid blocks, platforms, and closed doors bound a room;
+            // flat-surface furniture (WorkBenches/Tables/Dressers) are interior tiles, not boundaries.
+            return TileRules.IsSolid(world, x, y) || t == TileID.Platforms || t == TileID.ClosedDoor;
         }
 
         private static bool IsLightTile(ushort t)
@@ -205,8 +207,8 @@ namespace TerrariaMod.World
             for (int i = 0; i < interior.Count; i++)
             {
                 int idx = interior[i];
-                int x = idx % world.Width;
-                int y = idx / world.Width;
+                int x = idx / world.Height;
+                int y = idx % world.Height;
                 if (!world.InBounds(x, y + 1) || !world.InBounds(x, y - 2)) continue;
                 if (!TileRules.IsSolid(world, x, y + 1) && !TileRules.IsSolidTop(world, x, y + 1)) continue;
                 if (TileRules.IsSolid(world, x, y) || TileRules.IsSolid(world, x, y - 1) || TileRules.IsSolid(world, x, y - 2)) continue;
