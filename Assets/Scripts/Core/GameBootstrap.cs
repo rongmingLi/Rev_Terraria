@@ -275,6 +275,37 @@ namespace TerrariaMod.Core
             _hud?.ShowToast("已切换至「矿车专项测试地图 (MinecartTest)」· 已发放木锤/抓钩/铁轨", 3.5f);
         }
 
+        public void SwitchToPCVerifyTestWorld()
+        {
+            if (_playerSave == null)
+                _playerSave = new PlayerSaveData { Name = "ModPlayer", StatLife = 100, StatLifeMax = 100, StatMana = 20, StatManaMax = 20 };
+
+            _world = PCVerifyTestWorldBuilder.Build(_itemDb);
+            Directory.CreateDirectory(SaveRoot);
+            Directory.CreateDirectory(WorldsDir);
+            _activeWorldFileName = "PCVerifyTest.wld";
+            WorldSaveIO.SaveWorld(_world, ActiveWorldSavePath);
+            WorldSaveIO.SaveWorld(_world, WorldSavePath);
+            File.WriteAllText(LastWorldPointerPath, _activeWorldFileName);
+            PCVerifyTestWorldBuilder.GrantTestKit(_inventory);
+            BindLoadedWorldToSystems(buildTestPool: false);
+            _hud?.ShowToast("已切换至「综合验收测试图 (PCVerifyTest)」· 全套道具与 6 大测试区已就绪", 4.0f);
+        }
+
+        public void TriggerSlimeRainForTest()
+        {
+            if (_eventMgr == null) return;
+            if (!_eventMgr.StartSlimeRain())
+                _hud?.ShowToast("史莱姆雨正在进行中", 1.8f);
+        }
+
+        public void ApplyStonedBuffForTest()
+        {
+            if (_player == null) return;
+            _player.AddBuff(ID.BuffID.Stoned, 8.0f);
+            _hud?.ShowToast("已施加石化状态 (8秒)：双倍重力与高额坠落伤害", 2.5f);
+        }
+
         public bool IsEnemySpawnEnabled => _enemyMgr == null || _enemyMgr.AutoSpawnEnabled;
 
         public bool ToggleEnemySpawn()

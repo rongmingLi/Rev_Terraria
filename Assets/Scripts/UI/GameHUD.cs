@@ -2091,7 +2091,7 @@ namespace TerrariaMod.UI
 
         private void BuildIngameOptionsMenu(Transform canvasRoot)
         {
-            _optionsMenuPanel = CreatePanel("IngameOptionsMenu", canvasRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(336f, 452f), SlateDark);
+            _optionsMenuPanel = CreatePanel("IngameOptionsMenu", canvasRoot, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(336f, 548f), SlateDark);
             var title = CreateText("MenuTitle", _optionsMenuPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(16f, -12f), new Vector2(304f, 26f), 16, AmberSelect, TextAnchor.MiddleCenter);
             title.text = "游戏设置 (Settings)";
             var tOutline = title.gameObject.AddComponent<Outline>();
@@ -2171,7 +2171,22 @@ namespace TerrariaMod.UI
                 _bootstrap?.SwitchToMinecartTestWorld();
                 _optionsMenuPanel.SetActive(false);
             });
-            CreateActionButton("CloseMenuBtn", _optionsMenuPanel.transform, new Vector2(20f, -392f), new Vector2(296f, 38f), "关闭设置菜单", () =>
+            CreateActionButton("PCVerifyTestBtn", _optionsMenuPanel.transform, new Vector2(20f, -392f), new Vector2(296f, 38f), "综合验收测试图 (重力/提示/PC控制)", () =>
+            {
+                _bootstrap?.SwitchToPCVerifyTestWorld();
+                _optionsMenuPanel.SetActive(false);
+            }, _spIconPool);
+            CreateActionButton("SlimeRainTestBtn", _optionsMenuPanel.transform, new Vector2(20f, -440f), new Vector2(142f, 38f), "触发史莱姆雨", () =>
+            {
+                _bootstrap?.TriggerSlimeRainForTest();
+                _optionsMenuPanel.SetActive(false);
+            });
+            CreateActionButton("StonedTestBtn", _optionsMenuPanel.transform, new Vector2(174f, -440f), new Vector2(142f, 38f), "施加石化 (8s)", () =>
+            {
+                _bootstrap?.ApplyStonedBuffForTest();
+                _optionsMenuPanel.SetActive(false);
+            });
+            CreateActionButton("CloseMenuBtn", _optionsMenuPanel.transform, new Vector2(20f, -488f), new Vector2(296f, 38f), "关闭设置菜单", () =>
             {
                 _optionsMenuPanel.SetActive(false);
                 SoundManager.PlayMenu(false);
