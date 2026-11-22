@@ -90,6 +90,7 @@ namespace TerrariaMod.Combat
         public int Defense => _defense;
         public float CoinValue => _coinValue;
         public Vector2 Center => new Vector2(transform.position.x, transform.position.y + _height * 0.5f);
+        public Vector2 Velocity => _vel;
         public float HalfWidth => _halfW;
         public float Height => _height;
 

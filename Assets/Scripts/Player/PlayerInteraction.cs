@@ -46,6 +46,11 @@ namespace TerrariaMod.Player
         private EnemyManager _enemyMgr;
 
         private LineRenderer _cursorBox;
+        private LineRenderer _gamepadCrosshairH;
+        private LineRenderer _gamepadCrosshairV;
+        private LockOnHelper _lockOn;
+        private Vector2 _virtualCursorScreenPos;
+        private bool _virtualCursorInitialized;
         private readonly List<HitTileEntry> _hitTiles = new List<HitTileEntry>(16);
         private readonly Stack<SpriteRenderer> _crackPool = new Stack<SpriteRenderer>(16);
         private readonly HashSet<int> _hitEnemiesThisSwing = new HashSet<int>();
@@ -61,11 +66,20 @@ namespace TerrariaMod.Player
         public int HoveredTileY { get; private set; }
         public bool IsHoverInRange { get; private set; }
         public bool SmartCursorEnabled { get; private set; }
+        public LockOnHelper LockOn => _lockOn;
 
         public event System.Action<WorldChest> ChestOpened;
         public event System.Action<TownNpcEntity> TownNpcInteracted;
         public event System.Action<string> ActionToast;
         public System.Func<bool> TryDropCarriedItemOverride { get; set; }
+        public System.Func<bool> IsWorldInputBlocked { get; set; }
+
+        public void FireGrappleAlongDirection(Vector2 dir)
+        {
+            if (_player == null || dir.sqrMagnitude < 0.04f) return;
+            Vector2 target = _player.Center + dir.normalized * 12f;
+            _player.FireGrapple(target);
+        }
 
         public void DropItemFromHand(int itemId, int stack)
         {
@@ -90,9 +104,103 @@ namespace TerrariaMod.Player
             _enemyMgr = enemyMgr;
             _isPrimaryPressed = false;
             _wasFocused = Application.isFocused;
+            _virtualCursorInitialized = false;
+            if (_lockOn == null)
+                _lockOn = GetComponent<LockOnHelper>() ?? gameObject.AddComponent<LockOnHelper>();
+            _lockOn.ClearLock();
             ClearAllHitTiles();
             EnsureCrackSprites();
             BuildCursorIndicator();
+            BuildGamepadCrosshair();
+        }
+
+        private void BuildGamepadCrosshair()
+        {
+            if (_gamepadCrosshairH != null) return;
+            Shader shader = Shader.Find("Sprites/Default");
+            Material mat = shader != null ? new Material(shader) : null;
+
+            _gamepadCrosshairH = CreateCrosshairLine("GamepadCrosshairH", mat);
+            _gamepadCrosshairV = CreateCrosshairLine("GamepadCrosshairV", mat);
+        }
+
+        private LineRenderer CreateCrosshairLine(string name, Material mat)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            var lr = go.AddComponent<LineRenderer>();
+            lr.useWorldSpace = true;
+            lr.positionCount = 2;
+            lr.widthMultiplier = 0.08f;
+            lr.sortingOrder = 46;
+            if (mat != null) lr.sharedMaterial = mat;
+            Color col = new Color(0.98f, 0.88f, 0.35f, 0.92f);
+            lr.startColor = col;
+            lr.endColor = col;
+            lr.enabled = false;
+            return lr;
+        }
+
+        private void UpdateGamepadCrosshairVisual(bool show, Vector3 worldPos)
+        {
+            if (_gamepadCrosshairH == null || _gamepadCrosshairV == null) return;
+            _gamepadCrosshairH.enabled = show;
+            _gamepadCrosshairV.enabled = show;
+            if (!show) return;
+            const float arm = 0.38f;
+            float z = -0.35f;
+            _gamepadCrosshairH.SetPosition(0, new Vector3(worldPos.x - arm, worldPos.y, z));
+            _gamepadCrosshairH.SetPosition(1, new Vector3(worldPos.x + arm, worldPos.y, z));
+            _gamepadCrosshairV.SetPosition(0, new Vector3(worldPos.x, worldPos.y - arm, z));
+            _gamepadCrosshairV.SetPosition(1, new Vector3(worldPos.x, worldPos.y + arm, z));
+        }
+
+        private void ResolveEffectivePointer(bool focused, out bool pointerValid, out Vector3 screenPos, out Vector3 aimWorldPos)
+        {
+            var mode = TerrariaInput.ActiveMode;
+            if (mode == ActiveInputMode.KeyboardMouse)
+            {
+                screenPos = TerrariaInput.MousePosition;
+                pointerValid = focused && IsPointerInGameView(screenPos);
+                aimWorldPos = pointerValid
+                    ? _camera.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, -_camera.transform.position.z))
+                    : (Vector3)(_player.Center + new Vector2(_player.Facing * 4f, 0f));
+                UpdateGamepadCrosshairVisual(false, aimWorldPos);
+                return;
+            }
+
+            pointerValid = focused;
+            Vector2 aimAxis = TerrariaInput.AimAxis;
+            if (!_virtualCursorInitialized)
+            {
+                _virtualCursorScreenPos = _camera.WorldToScreenPoint(new Vector3(_player.Center.x + _player.Facing * 3.5f, _player.Center.y, 0f));
+                _virtualCursorInitialized = true;
+            }
+
+            bool radialMode = SmartCursorEnabled || TerrariaInput.HasVirtualAim;
+            if (radialMode)
+            {
+                Vector2 dir = aimAxis.sqrMagnitude > 0.04f ? aimAxis.normalized : new Vector2(_player.Facing, 0f);
+                float dist = TerrariaInput.HasVirtualAim ? Mathf.Lerp(2.2f, 5.2f, Mathf.Clamp01(aimAxis.magnitude)) : 4.2f;
+                aimWorldPos = new Vector3(_player.Center.x + dir.x * dist, _player.Center.y + dir.y * dist, 0f);
+                screenPos = _camera.WorldToScreenPoint(aimWorldPos);
+                _virtualCursorScreenPos = screenPos;
+                bool showReticle = (mode == ActiveInputMode.Gamepad && aimAxis.sqrMagnitude > 0.04f) ||
+                                   (mode == ActiveInputMode.Touch && TerrariaInput.HasVirtualAim);
+                UpdateGamepadCrosshairVisual(showReticle && !SmartCursorEnabled, aimWorldPos);
+            }
+            else
+            {
+                if (aimAxis.sqrMagnitude > 0.04f)
+                {
+                    _virtualCursorScreenPos += aimAxis * (720f * Time.deltaTime);
+                    _virtualCursorScreenPos.x = Mathf.Clamp(_virtualCursorScreenPos.x, 8f, Mathf.Max(8f, Screen.width - 8f));
+                    _virtualCursorScreenPos.y = Mathf.Clamp(_virtualCursorScreenPos.y, 8f, Mathf.Max(8f, Screen.height - 8f));
+                }
+                screenPos = _virtualCursorScreenPos;
+                aimWorldPos = _camera.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, -_camera.transform.position.z));
+                UpdateGamepadCrosshairVisual(mode == ActiveInputMode.Gamepad, aimWorldPos);
+            }
         }
 
         private void OnApplicationFocus(bool hasFocus)
@@ -125,9 +233,37 @@ namespace TerrariaMod.Player
             bool justGainedFocus = focused && !_wasFocused;
             _wasFocused = focused;
 
-            Vector3 screen = TerrariaInput.MousePosition;
-            bool pointerValid = focused && IsPointerInGameView(screen);
-            bool overUI = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+            bool worldBlocked = IsWorldInputBlocked != null && IsWorldInputBlocked();
+            ResolveEffectivePointer(focused && !worldBlocked, out bool pointerValid, out Vector3 screen, out Vector3 aimWorldPos);
+            bool overUI = worldBlocked || (TerrariaInput.ActiveMode == ActiveInputMode.KeyboardMouse &&
+                          EventSystem.current != null && EventSystem.current.IsPointerOverGameObject());
+
+            if (_lockOn != null)
+            {
+                if (!worldBlocked && TerrariaInput.GetActionDown(InputActionId.LockOn))
+                {
+                    _lockOn.Toggle(_player, _camera, aimWorldPos);
+                    if (_lockOn.Enabled && _lockOn.AimedTarget != null)
+                        ActionToast?.Invoke($"已锁定目标：{_lockOn.AimedTarget.DisplayName}");
+                }
+                if (_lockOn.Enabled && !worldBlocked)
+                {
+                    Vector2 aimAxis = TerrariaInput.AimAxis;
+                    if (Mathf.Abs(aimAxis.x) > 0.72f)
+                        _lockOn.CycleTarget(_player, _camera, aimWorldPos, aimAxis.x > 0f ? 1 : -1);
+                }
+                _lockOn.Step(_player, _camera, aimWorldPos, Time.deltaTime);
+            }
+
+            if (worldBlocked)
+            {
+                _isPrimaryPressed = false;
+                _primaryConsumedThisPress = false;
+                _inventory?.EndAutoSelect();
+                if (_cursorBox != null) _cursorBox.enabled = false;
+                UpdateGamepadCrosshairVisual(false, aimWorldPos);
+                return;
+            }
 
             bool useHeld = TerrariaInput.GetAction(InputActionId.UseItem);
             bool useDown = TerrariaInput.GetActionDown(InputActionId.UseItem);
@@ -201,9 +337,11 @@ namespace TerrariaMod.Player
 
             if (TerrariaInput.GetActionDown(InputActionId.Grapple))
             {
-                Vector3 gWp = pointerValid
-                    ? _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z))
-                    : (Vector3)(_player.Center + new Vector2(_player.Facing * 6f, 4f));
+                Vector3 gWp = (_lockOn != null && _lockOn.Enabled)
+                    ? (Vector3)_lockOn.PredictedPosition
+                    : (pointerValid
+                        ? _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z))
+                        : (Vector3)(_player.Center + new Vector2(_player.Facing * 6f, 4f)));
                 _player.FireGrapple(gWp);
             }
 
@@ -615,9 +753,11 @@ namespace TerrariaMod.Player
 
         private void PerformWeaponAttack(ItemDefinition def, bool pointerValid, Vector3 screen)
         {
-            Vector3 wp = pointerValid
-                ? _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z))
-                : new Vector3(_player.Center.x + _player.Facing * 4f, _player.Center.y, 0f);
+            Vector3 wp = (_lockOn != null && _lockOn.Enabled)
+                ? (Vector3)_lockOn.PredictedPosition
+                : (pointerValid
+                    ? _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z))
+                    : new Vector3(_player.Center.x + _player.Facing * 4f, _player.Center.y, 0f));
 
             float dx = wp.x - _player.Center.x;
             if (Mathf.Abs(dx) > 0.1f)

@@ -62,6 +62,8 @@ namespace TerrariaMod.UI
         private bool _fullPreviewAll;
         private bool _miniVisible = true;
         private float _miniZoomTiles = 88f;
+        private float _fullMapZoom = 1f;
+        private Vector2 _fullMapCenterUV = new Vector2(0.5f, 0.5f);
 
         public bool IsFullMapOpen => _fullOpen;
         public bool IsMinimapVisible => _miniVisible;
@@ -219,7 +221,40 @@ namespace TerrariaMod.UI
             if (_fullPanel != null)
                 _fullPanel.SetActive(_fullOpen);
             if (_fullOpen)
+            {
+                _fullMapZoom = 1f;
+                _fullMapCenterUV = new Vector2(0.5f, 0.5f);
+                ApplyFullMapViewport();
                 RefreshFullMarkers();
+            }
+        }
+
+        public void PanFullMap(Vector2 deltaUV)
+        {
+            if (!_fullOpen || _fullMapZoom <= 1.01f) return;
+            float half = 0.5f / _fullMapZoom;
+            _fullMapCenterUV.x = Mathf.Clamp(_fullMapCenterUV.x + deltaUV.x, half, 1f - half);
+            _fullMapCenterUV.y = Mathf.Clamp(_fullMapCenterUV.y + deltaUV.y, half, 1f - half);
+            ApplyFullMapViewport();
+        }
+
+        public void ZoomFullMap(float deltaZoom)
+        {
+            if (!_fullOpen) return;
+            _fullMapZoom = Mathf.Clamp(_fullMapZoom + deltaZoom, 1f, 6f);
+            float half = 0.5f / _fullMapZoom;
+            _fullMapCenterUV.x = Mathf.Clamp(_fullMapCenterUV.x, half, 1f - half);
+            _fullMapCenterUV.y = Mathf.Clamp(_fullMapCenterUV.y, half, 1f - half);
+            ApplyFullMapViewport();
+        }
+
+        private void ApplyFullMapViewport()
+        {
+            if (_fullImage == null) return;
+            float size = 1f / Mathf.Max(1f, _fullMapZoom);
+            float x = Mathf.Clamp(_fullMapCenterUV.x - size * 0.5f, 0f, 1f - size);
+            float y = Mathf.Clamp(_fullMapCenterUV.y - size * 0.5f, 0f, 1f - size);
+            _fullImage.uvRect = new Rect(x, y, size, size);
         }
 
         public void ToggleFullWorldPreview()
@@ -268,7 +303,42 @@ namespace TerrariaMod.UI
 
             UpdateMiniViewport();
             if (_fullOpen)
+            {
+                HandleFullMapNavigation(Time.deltaTime);
                 RefreshFullMarkers();
+            }
+        }
+
+        private void HandleFullMapNavigation(float dt)
+        {
+            // Zoom via +/- keys, mouse wheel, or Gamepad LT/RT
+            float zoomDelta = 0f;
+            if (TerrariaInput.GetAction(InputActionId.ViewZoomIn)) zoomDelta += 2.2f * dt;
+            if (TerrariaInput.GetAction(InputActionId.ViewZoomOut)) zoomDelta -= 2.2f * dt;
+            float wheel = TerrariaInput.MouseScrollDeltaY;
+            if (Mathf.Abs(wheel) > 0.05f) zoomDelta += wheel * 0.45f;
+            var gp = Gamepad.current;
+            if (gp != null)
+            {
+                float rt = gp.rightTrigger.ReadValue();
+                float lt = gp.leftTrigger.ReadValue();
+                if (rt > 0.2f) zoomDelta += rt * 2.5f * dt;
+                if (lt > 0.2f) zoomDelta -= lt * 2.5f * dt;
+            }
+            if (Mathf.Abs(zoomDelta) > 0.0005f)
+                ZoomFullMap(zoomDelta);
+
+            // Pan when zoomed in via MoveAxis (Left Stick / WASD)
+            if (_fullMapZoom > 1.01f)
+            {
+                float mx = TerrariaInput.MoveAxisX;
+                float my = TerrariaInput.MoveAxisY;
+                if (Mathf.Abs(mx) > 0.15f || Mathf.Abs(my) > 0.15f)
+                {
+                    float speed = (0.45f / _fullMapZoom) * dt;
+                    PanFullMap(new Vector2(mx * speed, my * speed));
+                }
+            }
         }
 
         private void RevealAroundPlayer()
@@ -435,25 +505,37 @@ namespace TerrariaMod.UI
         private void PlaceNormalizedBadge(RectTransform badge, float tileX, float tileY, Vector2 pixelOffset, bool visible)
         {
             if (badge == null || _world == null) return;
-            badge.gameObject.SetActive(visible);
-            if (!visible) return;
-            float nx = Mathf.Clamp01(tileX / _world.Width);
-            float ny = Mathf.Clamp01(1f - (tileY / _world.Height));
-            badge.anchorMin = new Vector2(nx, ny);
-            badge.anchorMax = new Vector2(nx, ny);
+            if (!visible) { badge.gameObject.SetActive(false); return; }
+            Vector2 uv = MapTileToFullViewport(tileX, tileY);
+            bool inView = uv.x >= 0f && uv.x <= 1f && uv.y >= 0f && uv.y <= 1f;
+            badge.gameObject.SetActive(inView);
+            if (!inView) return;
+            badge.anchorMin = uv;
+            badge.anchorMax = uv;
             badge.anchoredPosition = pixelOffset;
         }
 
         private void PlaceNormalizedDot(RectTransform dot, float tileX, float tileY, bool visible)
         {
             if (dot == null || _world == null) return;
-            dot.gameObject.SetActive(visible);
-            if (!visible) return;
+            if (!visible) { dot.gameObject.SetActive(false); return; }
+            Vector2 uv = MapTileToFullViewport(tileX, tileY);
+            bool inView = uv.x >= 0f && uv.x <= 1f && uv.y >= 0f && uv.y <= 1f;
+            dot.gameObject.SetActive(inView);
+            if (!inView) return;
+            dot.anchorMin = uv;
+            dot.anchorMax = uv;
+            dot.anchoredPosition = Vector2.zero;
+        }
+
+        private Vector2 MapTileToFullViewport(float tileX, float tileY)
+        {
             float nx = Mathf.Clamp01(tileX / _world.Width);
             float ny = Mathf.Clamp01(1f - (tileY / _world.Height));
-            dot.anchorMin = new Vector2(nx, ny);
-            dot.anchorMax = new Vector2(nx, ny);
-            dot.anchoredPosition = Vector2.zero;
+            if (_fullImage == null || _fullMapZoom <= 1.001f)
+                return new Vector2(nx, ny);
+            Rect r = _fullImage.uvRect;
+            return new Vector2((nx - r.x) / Mathf.Max(0.001f, r.width), (ny - r.y) / Mathf.Max(0.001f, r.height));
         }
 
         private void BuildUI(Transform canvasRoot, Color panelBg, Color accentColor)

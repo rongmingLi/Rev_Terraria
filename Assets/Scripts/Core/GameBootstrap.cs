@@ -451,6 +451,7 @@ namespace TerrariaMod.Core
             _interaction.ActionToast -= OnActionToast;
             _interaction.ActionToast += OnActionToast;
             _interaction.TryDropCarriedItemOverride = () => _hud != null && _hud.TryDropCarriedItemToWorld();
+            _interaction.IsWorldInputBlocked = () => _hud != null && _hud.IsGamepadOrModalBlockingWorld;
             _hud.Initialize(this, _inventory, _itemDb, _recipeDb, catalog, _player, _world);
 
             if (mainCamera != null)

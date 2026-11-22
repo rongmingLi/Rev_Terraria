@@ -47,6 +47,19 @@ namespace TerrariaMod.UI
         private RectTransform _carriedRt;
         private Image _carriedIcon;
         private Text _carriedCount;
+        private Vector2? _virtualCursorOverride;
+
+        public void SetVirtualCursorScreenPosition(Vector2? screenPos)
+        {
+            _virtualCursorOverride = screenPos;
+        }
+
+        private Vector2 GetEffectiveCursorScreenPos()
+        {
+            if (_virtualCursorOverride.HasValue)
+                return _virtualCursorOverride.Value;
+            return TerrariaInput.MousePosition;
+        }
 
         private readonly StringBuilder _sb = new StringBuilder(256);
 
@@ -320,16 +333,16 @@ namespace TerrariaMod.UI
         private void UpdateTooltipPosition()
         {
             if (_tooltipPanel == null || !_tooltipPanel.activeSelf || _tooltipRt == null) return;
-            Vector2 m = TerrariaInput.MousePosition;
-            float x = Mathf.Min(m.x + 18f, Screen.width - 280f);
-            float y = Mathf.Max(m.y - 18f, 120f);
+            Vector2 m = GetEffectiveCursorScreenPos();
+            float x = Mathf.Clamp(m.x + 18f, 16f, Mathf.Max(16f, Screen.width - 280f));
+            float y = Mathf.Clamp(m.y - 18f, 120f, Mathf.Max(120f, Screen.height - 24f));
             _tooltipRt.position = new Vector3(x, y, 0f);
         }
 
         private void UpdateCarriedPosition()
         {
             if (_carriedRoot == null || !_carriedRoot.activeSelf || _carriedRt == null) return;
-            Vector2 m = TerrariaInput.MousePosition;
+            Vector2 m = GetEffectiveCursorScreenPos();
             _carriedRt.position = new Vector3(m.x + 14f, m.y - 14f, 0f);
         }
 
