@@ -1,3 +1,15 @@
+# Unity YAML: semantic merge (requires UnityYAMLMerge configured in git config)
+*.unity  merge=unityyamlmerge eol=lf
+*.prefab merge=unityyamlmerge eol=lf
+*.asset  merge=unityyamlmerge eol=lf
+*.mat    merge=unityyamlmerge eol=lf
+*.mixer  merge=unityyamlmerge eol=lf
+*.controller merge=unityyamlmerge eol=lf
+*.anim   merge=unityyamlmerge eol=lf
+
+# Large binary assets -> Git LFS
+*.png   filter=lfs diff=lfs merge=lfs -text
+*.ogg   filter=lfs diff=lfs merge=lfs -text
+*.bytes filter=lfs diff=lfs merge=lfs -text
 *.png filter=lfs diff=lfs merge=lfs -text
 *.ogg filter=lfs diff=lfs merge=lfs -text
-*.bytes filter=lfs diff=lfs merge=lfs -text
