@@ -328,7 +328,7 @@ namespace TerrariaMod.UI
             if (Mathf.Abs(zoomDelta) > 0.0005f)
                 ZoomFullMap(zoomDelta);
 
-            // Pan when zoomed in via MoveAxis (Left Stick / WASD)
+            // Pan when zoomed in via MoveAxis (Left Stick / WASD) or single-finger touch drag
             if (_fullMapZoom > 1.01f)
             {
                 float mx = TerrariaInput.MoveAxisX;
@@ -337,6 +337,26 @@ namespace TerrariaMod.UI
                 {
                     float speed = (0.45f / _fullMapZoom) * dt;
                     PanFullMap(new Vector2(mx * speed, my * speed));
+                }
+
+                var ts = Touchscreen.current;
+                if (ts != null)
+                {
+                    int activeTouches = 0;
+                    Vector2 deltaPx = Vector2.zero;
+                    var touches = ts.touches;
+                    for (int i = 0; i < touches.Count; i++)
+                    {
+                        if (!touches[i].press.isPressed) continue;
+                        activeTouches++;
+                        if (activeTouches == 1)
+                            deltaPx = touches[i].delta.ReadValue();
+                    }
+                    if (activeTouches == 1 && deltaPx.sqrMagnitude > 0.25f)
+                    {
+                        float denom = Mathf.Max(240f, Mathf.Min(Screen.width, Screen.height));
+                        PanFullMap(new Vector2(-deltaPx.x / (denom * _fullMapZoom), -deltaPx.y / (denom * _fullMapZoom)));
+                    }
                 }
             }
         }
