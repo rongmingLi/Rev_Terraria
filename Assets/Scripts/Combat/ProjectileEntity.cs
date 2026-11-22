@@ -300,7 +300,35 @@ namespace TerrariaMod.Combat
             else
             {
                 if (_usesGravity)
-                    _vel.y = Mathf.Max(-28f, _vel.y - 22f * dt);
+                {
+                    float projGrav = 0f;
+                    if (_aiStyle == 1)
+                    {
+                        // Vanilla arrows fly straight for 15 ticks (0.25s) before 0.1 px/tick^2 gravity kicks in
+                        if (_elapsed >= TerrariaPhysics.ArrowGravityDelaySec)
+                            projGrav = TerrariaPhysics.ArrowGravity;
+                    }
+                    else if (_aiStyle == 2)
+                    {
+                        if (_elapsed >= TerrariaPhysics.ArrowGravityDelaySec)
+                            projGrav = TerrariaPhysics.ThrownGravity;
+                    }
+                    else if (_aiStyle == 16)
+                    {
+                        projGrav = TerrariaPhysics.ExplosiveGravity;
+                    }
+                    else if (_aiStyle == 15)
+                    {
+                        projGrav = TerrariaPhysics.FlailGravity;
+                    }
+                    else
+                    {
+                        projGrav = TerrariaPhysics.ArrowGravity;
+                    }
+
+                    if (projGrav > 0f)
+                        _vel.y = Mathf.Max(-TerrariaPhysics.ProjectileMaxFallSpeed, _vel.y - projGrav * dt);
+                }
                 UpdateRotation();
             }
 

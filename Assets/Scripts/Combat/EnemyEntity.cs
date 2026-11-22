@@ -359,7 +359,7 @@ namespace TerrariaMod.Combat
                 DustManager.SpawnColorBurst(Center, new Color(0.28f, 0.56f, 0.98f, 0.9f), 16, 6f);
             }
 
-            _vel.y = Mathf.Max(-26f, _vel.y - 38f * dt);
+            ApplyNpcGravity(dt);
             if (_grounded)
             {
                 _vel.x = Mathf.MoveTowards(_vel.x, 0f, 32f * dt);
@@ -370,8 +370,8 @@ namespace TerrariaMod.Combat
                     bool megaJump = _bossDashCount == 3;
                     _aiTimer = megaJump ? 1.4f : 0.75f;
                     _facing = _player.Center.x >= transform.position.x ? 1 : -1;
-                    _vel.x = _facing * (megaJump ? 10.5f : 7.5f);
-                    _vel.y = megaJump ? 21f : 14f;
+                    _vel.x = _facing * (megaJump ? 12.5f : 8.5f);
+                    _vel.y = megaJump ? 28.0f : 18.8f;
                     _grounded = false;
                 }
             }
@@ -411,7 +411,7 @@ namespace TerrariaMod.Combat
         private void UpdateCasterAI(float dt)
         {
             // Teleporting caster (aiStyle 8: Goblin Sorcerer / Dark Caster / Fire Imp)
-            _vel.y = Mathf.Max(-22f, _vel.y - 36f * dt);
+            ApplyNpcGravity(dt);
             _vel.x = Mathf.MoveTowards(_vel.x, 0f, 25f * dt);
             MoveWithTiles(dt, autoStep: false);
 
@@ -483,7 +483,7 @@ namespace TerrariaMod.Combat
         private void UpdateTurretAI(float dt)
         {
             // Antlion stationary turret shooting falling sand
-            _vel.y = Mathf.Max(-22f, _vel.y - 38f * dt);
+            ApplyNpcGravity(dt);
             _vel.x = 0f;
             MoveWithTiles(dt, autoStep: false);
             _aiTimer -= dt;
@@ -499,7 +499,7 @@ namespace TerrariaMod.Combat
         {
             if (_bossState == 0)
             {
-                _vel.y = Mathf.Max(-22f, _vel.y - 38f * dt);
+                ApplyNpcGravity(dt);
                 _vel.x = 0f;
                 MoveWithTiles(dt, autoStep: false);
                 if (_hp < _maxHp || Vector2.Distance(Center, _player.Center) < 10f)
@@ -698,9 +698,26 @@ namespace TerrariaMod.Combat
             }
         }
 
+        private void ApplyNpcGravity(float dt)
+        {
+            float grav = TerrariaPhysics.NpcDefaultGravity;
+            float maxFall = TerrariaPhysics.NpcMaxFallSpeed;
+            if (_world != null)
+            {
+                float liqGravMult = TerrariaPhysics.SampleLiquidGravityMultiplier(
+                    _world,
+                    WorldMap.WorldToTileX(Center.x),
+                    WorldMap.WorldToTileY(Center.y),
+                    out float liqCapScale);
+                grav *= liqGravMult;
+                maxFall *= liqCapScale;
+            }
+            _vel.y = Mathf.Max(-maxFall, _vel.y - grav * dt);
+        }
+
         private void UpdateSlimeAI(float dt)
         {
-            _vel.y = Mathf.Max(-22f, _vel.y - 38f * dt);
+            ApplyNpcGravity(dt);
             if (_grounded)
             {
                 _vel.x = Mathf.MoveTowards(_vel.x, 0f, 35f * dt);
@@ -710,8 +727,8 @@ namespace TerrariaMod.Combat
                     _aiTimer = UnityEngine.Random.Range(1.0f, 1.9f);
                     _facing = _player.Center.x >= transform.position.x ? 1 : -1;
                     bool highJump = UnityEngine.Random.value < 0.25f;
-                    _vel.x = _facing * (highJump ? 7.5f : 5.5f);
-                    _vel.y = highJump ? 15.5f : 11.5f;
+                    _vel.x = _facing * (highJump ? 8.5f : 6.0f);
+                    _vel.y = highJump ? 20.6f : 15.2f;
                     _grounded = false;
                 }
             }
@@ -724,7 +741,7 @@ namespace TerrariaMod.Combat
 
         private void UpdateFighterAI(float dt)
         {
-            _vel.y = Mathf.Max(-24f, _vel.y - 40f * dt);
+            ApplyNpcGravity(dt);
             if (_unstickTimer > 0f)
                 _unstickTimer = Mathf.Max(0f, _unstickTimer - dt);
 
@@ -747,7 +764,7 @@ namespace TerrariaMod.Combat
                     TryOpenBlockingDoor(_facing);
                 if (_grounded)
                 {
-                    _vel.y = 14.2f;
+                    _vel.y = 18.8f;
                     _grounded = false;
                 }
             }

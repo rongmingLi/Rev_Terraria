@@ -22,9 +22,9 @@ namespace TerrariaMod.Player
 
         public float moveSpeed = 11.5f;
         public float acceleration = 55f;
-        public float jumpVelocity = 16.2f;
-        public float gravity = 42f;
-        public float maxFallSpeed = 26f;
+        public float jumpVelocity = TerrariaPhysics.PlayerJumpSpeed;
+        public float gravity = TerrariaPhysics.PlayerDefaultGravity;
+        public float maxFallSpeed = TerrariaPhysics.PlayerMaxFallSpeed;
 
         private WorldMap _world;
         private InventoryModel _inventory;
@@ -97,8 +97,10 @@ namespace TerrariaMod.Player
 
         public bool IsGrounded => _isGrounded;
         public int Facing => _facing;
+        public int GravDir { get; private set; } = 1;
         public bool IsWet { get; private set; }
         public bool IsInLava { get; private set; }
+        public bool IsInHoney { get; private set; }
         public bool IsSubmerged { get; private set; }
         public const int BreathMax = 200;
         public int Breath { get; private set; } = BreathMax;
@@ -124,6 +126,10 @@ namespace TerrariaMod.Player
         private bool _hasDivingHelmet;
         private bool _hasFrogLeg;
         private bool _hasBalloon;
+        private bool _hasNoFallDamage;
+        private bool _hasGravityGlobe;
+        private bool _hasUmbrellaHat;
+        private int _extraFallTiles;
         private bool _hasKnockbackShield;
         private bool _hasDashAccessory;
         private bool _hasRegenBand;
@@ -131,6 +137,17 @@ namespace TerrariaMod.Player
         private bool _hasManaFlower;
         private float _accessoryMeleeSpeedBonus;
         private float _rocketBootFlightTimer;
+
+        // 1:1 vanilla 60 Hz jump-hold window (integer tick counter = Player.jump), gravity inversion & fall-damage tracking
+        private int _jumpHoldTicks;
+        private float _physicsAccum;
+        private float _gravFlipCooldown;
+        private float _fallStartTileY;
+        private bool _hasFallStart;
+        private bool _pendingSpaceDown;
+        private bool _pendingUpDown;
+        private bool _pendingLeftDown;
+        private bool _pendingRightDown;
 
         private WingDefinition _equippedWing;
         private float _wingFlightTimer;
@@ -195,7 +212,10 @@ namespace TerrariaMod.Player
             _minecartSlopeDeg = slopeDeg;
             transform.position = new Vector3(worldX, trackY, -0.1f);
             _velocity.y = 0f;
+            _jumpHoldTicks = 0;
+            GravDir = 1;
             _isGrounded = true;
+            ResetFallStart(trackY);
             AddBuff(BuffID.Minecart, 3600f);
             SoundManager.PlayMenu(true);
         }
@@ -333,6 +353,50 @@ namespace TerrariaMod.Player
             }
             transform.position = new Vector3(sx, sy, -0.1f);
             _velocity = Vector2.zero;
+            _jumpHoldTicks = 0;
+            GravDir = 1;
+            ResetFallStart(sy);
+        }
+
+        private void ResetFallStart(float worldY)
+        {
+            _fallStartTileY = -worldY;
+            _hasFallStart = true;
+        }
+
+        private bool IsHoldingUmbrella() =>
+            _inventory != null && _inventory.SelectedSlot.itemId == ItemID.Umbrella;
+
+        private bool HasFallDamageImmunity() =>
+            _hasNoFallDamage ||
+            _equippedWing != null ||
+            _hasUmbrellaHat ||
+            IsHoldingUmbrella() ||
+            HasBuff(BuffID.Featherfall) ||
+            HasBuff(BuffID.Shimmer) ||
+            IsWet ||
+            IsInHoney ||
+            IsInShimmer;
+
+        private void ResolveLandingFallDamage(float landWorldY)
+        {
+            if (!_hasFallStart)
+            {
+                ResetFallStart(landWorldY);
+                return;
+            }
+            float curTileY = -landWorldY;
+            float fallTiles = GravDir > 0 ? (curTileY - _fallStartTileY) : (_fallStartTileY - curTileY);
+            float mountMult = ActiveMount != null ? ActiveMount.fallDamage : 1f;
+            bool isStoned = HasBuff(BuffID.Stoned);
+            int dmg = TerrariaPhysics.ComputeFallDamage(fallTiles, _extraFallTiles, HasFallDamageImmunity(), mountMult, isStoned);
+            ResetFallStart(landWorldY);
+
+            if (dmg > 0)
+            {
+                HurtPlayer(dmg, 0f, 0f);
+                DustManager.SpawnColorBurst(new Vector2(transform.position.x, landWorldY), new Color(0.85f, 0.78f, 0.68f, 0.85f), 8, 4f);
+            }
         }
 
         public void BindSaveData(PlayerSaveData save) => _saveData = save;
@@ -594,10 +658,12 @@ namespace TerrariaMod.Player
             int dmg = Mathf.Max(1, rawDamage - Mathf.CeilToInt(defense * 0.5f));
             _immuneTimer = 0.67f; // 40 vanilla ticks
             _regenDelayTimer = 5f;
-            if (!_hasKnockbackShield && !ActiveArmorSet.KnockbackImmune)
+            if (!_hasKnockbackShield && !ActiveArmorSet.KnockbackImmune &&
+                (Mathf.Abs(knockbackX) > 0.001f || Mathf.Abs(knockbackY) > 0.001f))
             {
                 _velocity = new Vector2(knockbackX, knockbackY);
                 _isGrounded = false;
+                _jumpHoldTicks = 0;
             }
             SoundManager.PlayPlayerHit();
 
@@ -727,6 +793,7 @@ namespace TerrariaMod.Player
                     float regenRate = 0.5f + ActiveArmorSet.BonusLifeRegen + (_hasRegenBand ? 1.0f : 0f);
                     if (HasBuff(BuffID.Campfire)) regenRate += 0.5f;
                     if (HasBuff(BuffID.Regeneration)) regenRate += 1.0f;
+                    if (HasBuff(BuffID.Honey)) regenRate += 1.0f;
                     if (HasBuff(BuffID.WellFed3) || HasBuff(BuffID.WellFed2) || HasBuff(BuffID.WellFed)) regenRate += 0.5f;
                     _regenAccum += dt * regenRate;
                     if (_regenAccum >= 1f)
@@ -742,7 +809,25 @@ namespace TerrariaMod.Player
             RefreshAccessoryEffects();
             UpdateLiquidState(dt);
             UpdateGrapple(dt);
-            UpdateMovement(dt);
+
+            // Latch one-shot edges so no input is dropped at high frame rates (120Hz+)
+            _pendingSpaceDown |= TerrariaInput.GetKeyDown(Key.Space) || _virtualJumpPressed;
+            _virtualJumpPressed = false;
+            _pendingUpDown |= TerrariaInput.GetKeyDown(Key.W) || TerrariaInput.GetKeyDown(Key.UpArrow);
+            _pendingLeftDown |= TerrariaInput.GetKeyDown(Key.A) || TerrariaInput.GetKeyDown(Key.LeftArrow);
+            _pendingRightDown |= TerrariaInput.GetKeyDown(Key.D) || TerrariaInput.GetKeyDown(Key.RightArrow);
+
+            // Fixed 60 Hz physics accumulator matching vanilla Terraria's tick-based jump & gravity integration
+            _physicsAccum = Mathf.Min(_physicsAccum + dt, TerrariaPhysics.FixedTickDt * 4f);
+            while (_physicsAccum >= TerrariaPhysics.FixedTickDt)
+            {
+                _physicsAccum -= TerrariaPhysics.FixedTickDt;
+                UpdateMovement(TerrariaPhysics.FixedTickDt);
+                _pendingSpaceDown = false;
+                _pendingUpDown = false;
+                _pendingLeftDown = false;
+                _pendingRightDown = false;
+            }
             CollectNearbyDrops(dt);
         }
 
@@ -762,6 +847,7 @@ namespace TerrariaMod.Player
 
             bool wet = false;
             bool lava = false;
+            bool honey = false;
             bool shimmer = false;
             bool submerged = false;
 
@@ -780,6 +866,7 @@ namespace TerrariaMod.Player
                         wet = true;
                         byte lType = _world.LiquidType[idx];
                         if (lType == 1) lava = true;
+                        else if (lType == 2) honey = true;
                         else if (lType == 3) shimmer = true;
                         if (headBottom < liqTop && pTop > tileBottom)
                             submerged = true;
@@ -794,7 +881,10 @@ namespace TerrariaMod.Player
                 DustManager.SpawnTileDust(splashX, splashY, TileID.WaterCandle, 6);
                 SoundManager.PlaySplash(wet);
                 if (wet)
-                    _velocity.y *= 0.45f;
+                {
+                    _velocity.y *= honey ? 0.25f : 0.45f;
+                    ResetFallStart(pos.y);
+                }
             }
 
             if (_shimmerExitCooldown > 0f)
@@ -802,8 +892,13 @@ namespace TerrariaMod.Player
 
             IsWet = wet;
             IsInLava = lava;
+            IsInHoney = honey;
             IsInShimmer = shimmer;
             IsSubmerged = submerged;
+            if (wet || honey || shimmer)
+                ResetFallStart(pos.y);
+            if (honey)
+                AddBuff(BuffID.Honey, 30f);
             if (shimmer && submerged && _shimmerExitCooldown <= 0f && !HasBuff(BuffID.Shimmer))
             {
                 AddBuff(BuffID.Shimmer, 5.5f);
@@ -868,6 +963,10 @@ namespace TerrariaMod.Player
             _hasDivingHelmet = false;
             _hasFrogLeg = false;
             _hasBalloon = false;
+            _hasNoFallDamage = false;
+            _hasGravityGlobe = false;
+            _hasUmbrellaHat = false;
+            _extraFallTiles = 0;
             _hasKnockbackShield = false;
             _hasDashAccessory = false;
             _hasRegenBand = false;
@@ -898,8 +997,37 @@ namespace TerrariaMod.Player
                 if (id == ItemID.CloudinaBottle || id == ItemID.BlizzardinaBottle || id == ItemID.SandstorminaBottle ||
                     id == ItemID.TsunamiInABottle || id == ItemID.FartinaJar)
                     _extraJumpCountMax++;
-                else if (id == ItemID.ShinyRedBalloon)
+                else if (id == ItemID.CloudinaBalloon || id == ItemID.BlizzardinaBalloon || id == ItemID.SandstorminaBalloon ||
+                         id == ItemID.FartInABalloon || id == ItemID.SharkronBalloon)
+                {
+                    _extraJumpCountMax++;
                     _hasBalloon = true;
+                }
+                else if (id == ItemID.BundleofBalloons)
+                {
+                    _extraJumpCountMax += 3;
+                    _hasBalloon = true;
+                }
+                else if (id == ItemID.BlueHorseshoeBalloon || id == ItemID.WhiteHorseshoeBalloon || id == ItemID.YellowHorseshoeBalloon ||
+                         id == ItemID.BalloonHorseshoeFart || id == ItemID.BalloonHorseshoeSharkron)
+                {
+                    _extraJumpCountMax++;
+                    _hasBalloon = true;
+                    _hasNoFallDamage = true;
+                }
+                else if (id == ItemID.BalloonHorseshoeHoney)
+                {
+                    _hasBalloon = true;
+                    _hasNoFallDamage = true;
+                }
+                else if (id == ItemID.ShinyRedBalloon || id == ItemID.HoneyBalloon || id == ItemID.BalloonPufferfish)
+                    _hasBalloon = true;
+                else if (id == ItemID.LuckyHorseshoe || id == ItemID.ObsidianHorseshoe)
+                    _hasNoFallDamage = true;
+                else if (id == ItemID.GravityGlobe)
+                    _hasGravityGlobe = true;
+                else if (id == ItemID.UmbrellaHat)
+                    _hasUmbrellaHat = true;
                 else if (id == ItemID.HermesBoots || id == ItemID.FlurryBoots || id == ItemID.SailfishBoots)
                     _hasSprintBoots = true;
                 else if (id == ItemID.RocketBoots)
@@ -914,7 +1042,10 @@ namespace TerrariaMod.Player
                 else if (id == ItemID.DivingHelmet)
                     _hasDivingHelmet = true;
                 else if (id == ItemID.FrogLeg)
+                {
                     _hasFrogLeg = true;
+                    _extraFallTiles += TerrariaPhysics.PlayerFrogLegExtraFall;
+                }
                 else if (id == ItemID.FeralClaws || id == ItemID.MechanicalGlove || id == ItemID.FireGauntlet)
                     _accessoryMeleeSpeedBonus += 0.12f;
                 else if (id == ItemID.BandofRegeneration)
@@ -1277,10 +1408,39 @@ namespace TerrariaMod.Player
             if (_swingTimer <= 0f && Mathf.Abs(inputX) > 0.05f)
                 _facing = inputX > 0 ? 1 : -1;
 
-            bool spaceDown = TerrariaInput.GetKeyDown(Key.Space) || _virtualJumpPressed;
-            bool jumpPressed = spaceDown || TerrariaInput.GetKeyDown(Key.W) || TerrariaInput.GetKeyDown(Key.UpArrow);
-            bool jumpHeld = TerrariaInput.GetKey(Key.Space) || TerrariaInput.GetKey(Key.W) || TerrariaInput.GetKey(Key.UpArrow) || _virtualJumpHeld;
-            _virtualJumpPressed = false;
+            bool spaceDown = _pendingSpaceDown;
+            bool upDown = _pendingUpDown;
+            bool leftJustPressed = _pendingLeftDown;
+            bool rightJustPressed = _pendingRightDown;
+
+            if (_gravFlipCooldown > 0f)
+                _gravFlipCooldown = Mathf.Max(0f, _gravFlipCooldown - dt);
+
+            bool canControlGrav = HasBuff(BuffID.Gravitation) || _hasGravityGlobe;
+            if ((!canControlGrav || IsInMinecart) && GravDir < 0)
+            {
+                GravDir = 1;
+                _jumpHoldTicks = 0;
+                ResetFallStart(transform.position.y);
+            }
+            if (canControlGrav && !IsInMinecart && _gravFlipCooldown <= 0f && upDown)
+            {
+                GravDir = -GravDir;
+                _gravFlipCooldown = 0.2f;
+                _jumpHoldTicks = 0;
+                _isGrounded = false;
+                ResetFallStart(transform.position.y);
+                SoundManager.PlayJump(true);
+                DustManager.SpawnColorBurst(Center, new Color(0.68f, 0.42f, 0.98f, 0.9f), 8, 4.5f);
+            }
+
+            bool upHeld = TerrariaInput.GetKey(Key.W) || TerrariaInput.GetKey(Key.UpArrow);
+            bool downHeld = TerrariaInput.GetKey(Key.S) || TerrariaInput.GetKey(Key.DownArrow) || _virtualDownHeld;
+            // When gravitation control is active, W/Up flips gravity and Space jumps (1:1 vanilla)
+            bool jumpPressed = canControlGrav ? spaceDown : (spaceDown || upDown);
+            bool jumpHeld = canControlGrav
+                ? (TerrariaInput.GetKey(Key.Space) || _virtualJumpHeld)
+                : (TerrariaInput.GetKey(Key.Space) || upHeld || _virtualJumpHeld);
 
             if (_grappleState == 2)
             {
@@ -1288,8 +1448,10 @@ namespace TerrariaMod.Player
                 if (spaceDown)
                 {
                     ReleaseGrapple();
-                    _velocity.y = jumpVelocity;
+                    _velocity.y = GravDir * jumpVelocity;
+                    _jumpHoldTicks = TerrariaPhysics.PlayerDefaultJumpTicks / 2;
                     _isGrounded = false;
+                    ResetFallStart(transform.position.y);
                 }
                 else
                 {
@@ -1323,7 +1485,9 @@ namespace TerrariaMod.Player
 
                     transform.position = new Vector3(feet.x, feet.y, -0.1f);
                     _velocity = pull;
-                    _isGrounded = OverlapsSolid(new Vector2(feet.x, feet.y - 0.06f));
+                    _jumpHoldTicks = 0;
+                    _isGrounded = OverlapsSolid(new Vector2(feet.x, feet.y - 0.06f * GravDir));
+                    ResetFallStart(feet.y);
                     return;
                 }
             }
@@ -1344,7 +1508,7 @@ namespace TerrariaMod.Player
             if (_dashActiveTimer > 0f) _dashActiveTimer = Mathf.Max(0f, _dashActiveTimer - dt);
             if (_hasDashAccessory && _dashCooldown <= 0f)
             {
-                if (TerrariaInput.GetKeyDown(Key.A) || TerrariaInput.GetKeyDown(Key.LeftArrow))
+                if (leftJustPressed)
                 {
                     if (Time.time - _lastLeftTapTime < 0.25f)
                     {
@@ -1354,7 +1518,7 @@ namespace TerrariaMod.Player
                     }
                     _lastLeftTapTime = Time.time;
                 }
-                if (TerrariaInput.GetKeyDown(Key.D) || TerrariaInput.GetKeyDown(Key.RightArrow))
+                if (rightJustPressed)
                 {
                     if (Time.time - _lastRightTapTime < 0.25f)
                     {
@@ -1366,15 +1530,65 @@ namespace TerrariaMod.Player
                 }
             }
 
+            // 1:1 Vanilla gravity, liquid viscosity, space low-gravity, Featherfall, Umbrella & Stoned modifiers
             float wellFedSpeed = HasBuff(BuffID.WellFed3) ? 1.40f : (HasBuff(BuffID.WellFed2) ? 1.30f : (HasBuff(BuffID.WellFed) ? 1.20f : 1f));
-            float speedMult = (IsWet ? 0.55f : 1f) * (_hasSprintBoots ? 1.42f : 1f) * (HasBuff(BuffID.Swiftness) ? 1.25f : 1f) * wellFedSpeed * (1f + _prefixMoveSpeedBonus + ActiveArmorSet.BonusMoveSpeed);
-            float gravMult = IsWet ? 0.48f : (HasBuff(BuffID.Featherfall) ? 0.35f : 1f);
-            float fallCap = IsWet ? 8.5f : (HasBuff(BuffID.Featherfall) ? 9.5f : maxFallSpeed);
-            float jumpMult = (IsWet ? 0.65f : 1f) * (_hasBalloon ? 1.25f : 1f) * (_hasFrogLeg ? 1.32f : 1f);
+            float liquidSpeedMult = IsInHoney ? 0.35f : (IsWet ? 0.55f : 1f);
+            float speedMult = liquidSpeedMult * (_hasSprintBoots ? 1.42f : 1f) * (HasBuff(BuffID.Swiftness) ? 1.25f : 1f) * wellFedSpeed * (1f + _prefixMoveSpeedBonus + ActiveArmorSet.BonusMoveSpeed);
+
+            float spaceGravMult = TerrariaPhysics.ComputeSpaceGravityMultiplier(-transform.position.y, _world.Height);
+            float gravMult = IsInHoney
+                ? TerrariaPhysics.PlayerHoneyGravityMult
+                : (IsWet ? TerrariaPhysics.PlayerWaterGravityMult : 1f);
+            float fallCap = IsInHoney
+                ? TerrariaPhysics.PlayerHoneyMaxFall
+                : (IsWet ? TerrariaPhysics.PlayerWaterMaxFall : maxFallSpeed);
+
+            gravMult *= spaceGravMult;
+
+            if (HasBuff(BuffID.Featherfall))
+            {
+                if (!downHeld)
+                {
+                    bool slowHold = (!canControlGrav && upHeld) || (jumpHeld && _velocity.y * GravDir < 0f);
+                    if (slowHold)
+                    {
+                        gravMult *= TerrariaPhysics.PlayerFeatherfallUpMult;
+                        fallCap = Mathf.Min(fallCap, TerrariaPhysics.PlayerSlowGlideMaxFall);
+                    }
+                    else
+                    {
+                        gravMult *= TerrariaPhysics.PlayerFeatherfallNeutralMult;
+                        fallCap = Mathf.Min(fallCap, TerrariaPhysics.PlayerFeatherfallNeutralMaxFall);
+                    }
+                }
+            }
+
+            if ((_hasUmbrellaHat || IsHoldingUmbrella()) && !downHeld)
+                fallCap = Mathf.Min(fallCap, TerrariaPhysics.PlayerSlowGlideMaxFall);
+
+            if (mount != null && mount.fallDamage < 1f && mount.jumpHeight >= 20)
+                fallCap = Mathf.Max(fallCap, maxFallSpeed * 2f);
+
+            if (HasBuff(BuffID.Stoned))
+            {
+                gravMult *= 2f;
+                fallCap *= 2f;
+            }
 
             float effMoveSpeed = moveSpeed * speedMult;
-            float effAccel = (_isGrounded ? acceleration : acceleration * 0.72f) * (IsWet ? 0.7f : 1f);
-            float effJumpVel = jumpVelocity * jumpMult;
+            float effAccel = (_isGrounded ? acceleration : acceleration * 0.72f) * (IsInHoney ? 0.5f : (IsWet ? 0.7f : 1f));
+            float effJumpVel = (_hasBalloon ? TerrariaPhysics.PlayerBalloonJumpSpeed : jumpVelocity)
+                               + (_hasFrogLeg ? TerrariaPhysics.PlayerFrogLegJumpBoost : 0f);
+            int effJumpTicks = _hasBalloon ? TerrariaPhysics.PlayerBalloonJumpTicks : TerrariaPhysics.PlayerDefaultJumpTicks;
+            if (IsInHoney)
+            {
+                effJumpVel *= 0.65f;
+                effJumpTicks = Mathf.Max(1, Mathf.RoundToInt(effJumpTicks * 0.7f));
+            }
+            else if (IsWet)
+            {
+                effJumpVel *= 0.85f;
+            }
 
             if (mount != null)
             {
@@ -1383,7 +1597,9 @@ namespace TerrariaMod.Player
                 if (mount.acceleration > 0f)
                     effAccel = Mathf.Max(effAccel, mount.acceleration * 180f);
                 if (mount.jumpSpeed > 0f)
-                    effJumpVel = Mathf.Max(effJumpVel, mount.jumpSpeed * 2.5f * jumpMult);
+                    effJumpVel = Mathf.Max(effJumpVel, mount.jumpSpeed * TerrariaPhysics.VelocityScale);
+                if (mount.jumpHeight > 0)
+                    effJumpTicks = Mathf.Max(effJumpTicks, mount.jumpHeight);
             }
             else if (wing != null && !_isGrounded && wing.accRunSpeedOverride > 0f)
             {
@@ -1391,7 +1607,6 @@ namespace TerrariaMod.Player
                 effAccel *= Mathf.Max(1f, wing.accRunAccelerationMult);
             }
 
-            bool downHeld = TerrariaInput.GetKey(Key.S) || TerrariaInput.GetKey(Key.DownArrow) || _virtualDownHeld;
             bool wingHovering = wing != null && wing.hasDownHoverStats && !_isGrounded && jumpHeld && downHeld && _wingFlightTimer > 0f;
             if (wingHovering)
             {
@@ -1410,81 +1625,110 @@ namespace TerrariaMod.Player
             if (_minecartExitCooldown > 0f)
                 _minecartExitCooldown = Mathf.Max(0f, _minecartExitCooldown - dt);
 
-            if (downHeld && _isGrounded && IsStandingOnPlatform(curFeetPos))
+            if (GravDir > 0 && downHeld && _isGrounded && IsStandingOnPlatform(curFeetPos))
                 _dropThroughTimer = 0.18f;
             else if (_dropThroughTimer > 0f)
                 _dropThroughTimer -= dt;
 
             bool wantsJump = jumpPressed || (((mount != null && mount.constantJump) || _hasFrogLeg) && jumpHeld && _isGrounded);
             bool usingWingOrRocket = false;
+            bool holdingVanillaJump = false;
 
             if (!IsInMinecart)
             {
+                if (!jumpHeld)
+                    _jumpHoldTicks = 0;
+
                 if (mount != null && mount.usesHover)
                 {
                     float inputY = (jumpHeld ? 1f : 0f) - (downHeld ? 1f : 0f);
                     _velocity.y = Mathf.MoveTowards(_velocity.y, inputY * effMoveSpeed * 0.85f, effAccel * dt);
                     _isGrounded = false;
+                    _jumpHoldTicks = 0;
+                    ResetFallStart(curFeetPos.y);
                 }
                 else if (wingHovering)
                 {
                     _wingFlightTimer = Mathf.Max(0f, _wingFlightTimer - dt * 0.5f);
-                    _velocity.y = Mathf.MoveTowards(_velocity.y, 0f, gravity * 2.5f * dt);
+                    _velocity.y = Mathf.MoveTowards(_velocity.y, 0f, gravity * 1.6f * dt);
+                    _jumpHoldTicks = 0;
                     usingWingOrRocket = true;
+                    ResetFallStart(curFeetPos.y);
                 }
-                else if (mount != null && mount.flightTimeMax > 0 && jumpHeld && !_isGrounded && _mountFlightTimer > 0f)
+                else if (mount != null && mount.flightTimeMax > 0 && jumpHeld && !_isGrounded && _mountFlightTimer > 0f && _jumpHoldTicks <= 0)
                 {
                     _mountFlightTimer = Mathf.Max(0f, _mountFlightTimer - dt);
-                    _velocity.y = Mathf.MoveTowards(_velocity.y, effJumpVel * 0.75f, gravity * 1.4f * dt);
+                    _velocity.y = Mathf.MoveTowards(_velocity.y, GravDir * effJumpVel * 0.82f, gravity * 1.15f * dt);
                     usingWingOrRocket = true;
+                    ResetFallStart(curFeetPos.y);
                 }
                 else if (wantsJump && _isGrounded)
                 {
-                    _velocity.y = effJumpVel;
+                    _velocity.y = GravDir * effJumpVel;
+                    _jumpHoldTicks = Mathf.Max(0, effJumpTicks - 1);
                     _isGrounded = false;
+                    holdingVanillaJump = true;
+                    ResetFallStart(curFeetPos.y);
                     SoundManager.PlayJump(false);
                 }
-                else if (jumpPressed && _hasFlipper && IsWet)
+                else if (jumpPressed && _hasFlipper && (IsWet || IsInHoney))
                 {
-                    _velocity.y = effJumpVel * 0.68f;
+                    _velocity.y = GravDir * effJumpVel * 0.72f;
+                    _jumpHoldTicks = Mathf.Max(0, Mathf.RoundToInt(effJumpTicks * 0.45f) - 1);
                     _isGrounded = false;
+                    holdingVanillaJump = true;
+                    ResetFallStart(curFeetPos.y);
                     SoundManager.PlayJump(false);
                 }
                 else if (jumpPressed && !_isGrounded && _extraJumpsRemaining > 0)
                 {
                     _extraJumpsRemaining--;
-                    _velocity.y = effJumpVel;
+                    _velocity.y = GravDir * effJumpVel;
+                    _jumpHoldTicks = Mathf.Max(0, Mathf.RoundToInt(effJumpTicks * 0.75f) - 1);
+                    holdingVanillaJump = true;
+                    ResetFallStart(curFeetPos.y);
                     SoundManager.PlayJump(true);
                     DustManager.SpawnColorBurst(transform.position, new Color(0.95f, 0.97f, 1f, 0.9f), 8, 4f);
+                }
+                else if (jumpHeld && _jumpHoldTicks > 0 && !_isGrounded)
+                {
+                    // 1:1 Vanilla Player.JumpMovement: sustain constant upward velocity for jumpHeight ticks without gravity
+                    _velocity.y = GravDir * effJumpVel;
+                    _jumpHoldTicks--;
+                    holdingVanillaJump = true;
                 }
                 else if (wing != null && jumpHeld && !_isGrounded)
                 {
                     if (_wingFlightTimer > 0f)
                     {
                         _wingFlightTimer = Mathf.Max(0f, _wingFlightTimer - dt);
-                        _velocity.y = Mathf.MoveTowards(_velocity.y, 14.5f, gravity * 1.85f * dt);
+                        _velocity.y = Mathf.MoveTowards(_velocity.y, GravDir * 18.5f, gravity * 1.35f * dt);
                         usingWingOrRocket = true;
+                        ResetFallStart(curFeetPos.y);
                     }
-                    else if (_velocity.y < -4.2f)
+                    else if (_velocity.y * GravDir < -TerrariaPhysics.PlayerSlowGlideMaxFall)
                     {
                         // Vanilla wing slow-fall glide when flight time is exhausted
-                        _velocity.y = -4.2f;
+                        _velocity.y = -GravDir * TerrariaPhysics.PlayerSlowGlideMaxFall;
                         usingWingOrRocket = true;
+                        ResetFallStart(curFeetPos.y);
                     }
                 }
                 else if (_hasRocketBoots && jumpHeld && !_isGrounded && _rocketBootFlightTimer > 0f)
                 {
                     _rocketBootFlightTimer = Mathf.Max(0f, _rocketBootFlightTimer - dt);
-                    _velocity.y = Mathf.MoveTowards(_velocity.y, 13.5f, gravity * 1.65f * dt);
+                    _velocity.y = Mathf.MoveTowards(_velocity.y, GravDir * 17.5f, gravity * 1.25f * dt);
                     usingWingOrRocket = true;
+                    ResetFallStart(curFeetPos.y);
                 }
 
-                if ((mount == null || !mount.usesHover) && !usingWingOrRocket)
+                if ((mount == null || !mount.usesHover) && !usingWingOrRocket && !holdingVanillaJump)
                 {
-                    if (!jumpHeld && _velocity.y > 4f)
-                        _velocity.y -= gravity * gravMult * 0.9f * dt;
-
-                    _velocity.y = Mathf.Max(-fallCap, _velocity.y - gravity * gravMult * dt);
+                    float effGrav = gravity * gravMult;
+                    if (GravDir > 0)
+                        _velocity.y = Mathf.Max(-fallCap, _velocity.y - effGrav * dt);
+                    else
+                        _velocity.y = Mathf.Min(fallCap, _velocity.y + effGrav * dt);
                 }
             }
 
@@ -1496,8 +1740,11 @@ namespace TerrariaMod.Player
             {
                 _velocity.x = 0f;
                 _velocity.y = -8.5f;
+                _jumpHoldTicks = 0;
+                GravDir = 1;
                 pos.y = Mathf.Clamp(pos.y + _velocity.y * dt, -(_world.Height - 4f), -2f);
                 transform.position = new Vector3(pos.x, pos.y, -0.1f);
+                ResetFallStart(pos.y);
 
                 bool hitBottom = pos.y <= -(_world.Height - 5f);
                 bool expiring = false;
@@ -1517,6 +1764,7 @@ namespace TerrariaMod.Player
                             if (!OverlapsSolid(cand))
                             {
                                 transform.position = new Vector3(cand.x, cand.y, -0.1f);
+                                ResetFallStart(cand.y);
                                 rescued = true;
                                 break;
                             }
@@ -1534,10 +1782,7 @@ namespace TerrariaMod.Player
 
             // 1:1 Vanilla Minecart TrackCollision, bumpers, slope tracking & off-track auto-dismount
             // Note: Vanilla Player.Update never auto-mounts by walking/standing onto rails; mounting requires QuickMount (R), TileInteractionsUse (Right-Click / E), or Grapple (F).
-            bool upHeld = TerrariaInput.GetKey(Key.W) || TerrariaInput.GetKey(Key.UpArrow);
-            bool spaceJumpPressed = TerrariaInput.GetKeyDown(Key.Space) || _virtualJumpPressed;
-            bool leftJustPressed = TerrariaInput.GetKeyDown(Key.A) || TerrariaInput.GetKeyDown(Key.LeftArrow);
-            bool rightJustPressed = TerrariaInput.GetKeyDown(Key.D) || TerrariaInput.GetKeyDown(Key.RightArrow);
+            bool spaceJumpPressed = spaceDown;
 
             if (IsInMinecart)
             {
@@ -1578,6 +1823,7 @@ namespace TerrariaMod.Player
                 {
                     _isGrounded = false;
                     wasGrounded = false;
+                    ResetFallStart(pos.y);
                     SoundManager.PlayJump(false);
                 }
 
@@ -1585,14 +1831,13 @@ namespace TerrariaMod.Player
                 {
                     _isGrounded = true;
                     wasGrounded = true;
+                    ResetFallStart(pos.y);
                     if (Mathf.Abs(_velocity.x) > 0.1f) SetFacing(_velocity.x > 0f ? 1 : -1);
                     if (Mathf.Abs(_velocity.x) > 8f && UnityEngine.Random.value < 0.25f)
                         DustManager.SpawnColorBurst(pos + new Vector2(-_facing * 0.4f, 0.15f), new Color(1f, 0.78f, 0.28f, 0.9f), 1, 2.5f);
                 }
                 else
                 {
-                    if (!jumpHeld && _velocity.y > 4f)
-                        _velocity.y -= gravity * gravMult * 0.9f * dt;
                     _velocity.y = Mathf.Max(-fallCap, _velocity.y - gravity * gravMult * dt);
                 }
             }
@@ -1606,7 +1851,7 @@ namespace TerrariaMod.Player
             if (!OverlapsSolid(new Vector2(targetX, pos.y)))
             {
                 pos.x = targetX;
-                if (wasGrounded && _velocity.y <= 0f)
+                if (GravDir > 0 && wasGrounded && _velocity.y <= 0f)
                 {
                     float maxStick = Mathf.Max(0.2f, Mathf.Abs(_velocity.x * dt) * 1.25f + 0.08f);
                     if (TryFindFloorInRange(pos.x, pos.y + 0.02f, pos.y - maxStick, out float stickY) &&
@@ -1616,7 +1861,8 @@ namespace TerrariaMod.Player
                     }
                 }
             }
-            else if (TryFindSlopeOrStepY(targetX, pos.y, wasGrounded ? 1.05f : 0.55f, out float climbY) &&
+            else if (GravDir > 0 &&
+                     TryFindSlopeOrStepY(targetX, pos.y, wasGrounded ? 1.05f : 0.55f, out float climbY) &&
                      !OverlapsSolid(new Vector2(targetX, climbY)))
             {
                 pos.x = targetX;
@@ -1627,14 +1873,15 @@ namespace TerrariaMod.Player
                 _velocity.x = 0f;
             }
 
-            // Swept vertical move (prevents 1-frame ground skin oscillation/jitter, respects slopes & half-bricks)
+            // Swept vertical move (respects GravDir=+1 floor landing and GravDir=-1 inverted ceiling landing)
             float targetY = pos.y + _velocity.y * dt;
             float xL = pos.x - HalfWidth + 0.04f;
             float xR = pos.x + HalfWidth - 0.04f;
             int minX = WorldMap.WorldToTileX(xL);
             int maxX = WorldMap.WorldToTileX(xR);
 
-            if (_velocity.y <= 0f)
+            bool movingDown = _velocity.y < 0f || (_velocity.y == 0f && GravDir > 0);
+            if (movingDown)
             {
                 bool hitFloor = false;
                 float bestFloorY = float.NegativeInfinity;
@@ -1655,7 +1902,7 @@ namespace TerrariaMod.Player
                                 hitFloor = true;
                             }
                         }
-                        else if (_dropThroughTimer <= 0f && pos.y >= -ty - 0.12f && TileRules.IsSolidTop(_world, tx, ty))
+                        else if (GravDir > 0 && _dropThroughTimer <= 0f && pos.y >= -ty - 0.12f && TileRules.IsSolidTop(_world, tx, ty))
                         {
                             float platY = -ty;
                             if (platY <= pos.y + 0.15f && platY >= targetY - 0.02f && platY > bestFloorY)
@@ -1671,7 +1918,20 @@ namespace TerrariaMod.Player
                 {
                     pos.y = bestFloorY;
                     _velocity.y = 0f;
-                    _isGrounded = true;
+                    if (GravDir > 0)
+                    {
+                        _isGrounded = true;
+                        if (!wasGrounded)
+                            ResolveLandingFallDamage(pos.y);
+                        else
+                            ResetFallStart(pos.y);
+                    }
+                    else
+                    {
+                        // Under inverted gravity, hitting floor acts as bumping head
+                        _jumpHoldTicks = 0;
+                        _isGrounded = false;
+                    }
                 }
                 else
                 {
@@ -1684,7 +1944,7 @@ namespace TerrariaMod.Player
                 bool hitCeil = false;
                 float bestCeilY = float.PositiveInfinity;
                 int startTy = WorldMap.WorldToTileY(pos.y + Height - 0.02f);
-                int endTy = WorldMap.WorldToTileY(targetY + Height + 0.02f);
+                int endTy = WorldMap.WorldToTileY(targetY + Height + (GravDir < 0 ? 0.04f : 0.02f));
 
                 for (int ty = startTy; ty >= endTy; ty--)
                 {
@@ -1693,7 +1953,10 @@ namespace TerrariaMod.Player
                         if (TileRules.IsSolid(_world, tx, ty))
                         {
                             GetTileVerticalBounds(tx, ty, xL, xR, out float floorY, out float ceilY);
-                            if (pos.y < floorY - 0.01f && targetY + Height > ceilY + 0.005f && ceilY < bestCeilY)
+                            bool ceilContact = GravDir < 0
+                                ? (ceilY >= pos.y + Height - 0.15f && targetY + Height >= ceilY - 0.02f && ceilY < bestCeilY)
+                                : (pos.y < floorY - 0.01f && targetY + Height > ceilY + 0.005f && ceilY < bestCeilY);
+                            if (ceilContact)
                             {
                                 bestCeilY = ceilY;
                                 hitCeil = true;
@@ -1706,12 +1969,42 @@ namespace TerrariaMod.Player
                 {
                     pos.y = Mathf.Min(pos.y, bestCeilY - Height);
                     _velocity.y = 0f;
+                    if (GravDir < 0)
+                    {
+                        _isGrounded = true;
+                        if (!wasGrounded)
+                            ResolveLandingFallDamage(pos.y);
+                        else
+                            ResetFallStart(pos.y);
+                    }
+                    else
+                    {
+                        _jumpHoldTicks = 0;
+                        _isGrounded = false;
+                    }
                 }
                 else
                 {
                     pos.y = targetY;
+                    _isGrounded = false;
                 }
-                _isGrounded = false;
+            }
+
+            // Track highest apex (in gravity-opposite direction) while airborne for accurate vanilla fallStart
+            if (!_isGrounded)
+            {
+                if (!_hasFallStart)
+                {
+                    ResetFallStart(pos.y);
+                }
+                else
+                {
+                    float curTileY = -pos.y;
+                    if (GravDir > 0 && curTileY < _fallStartTileY)
+                        _fallStartTileY = curTileY;
+                    else if (GravDir < 0 && curTileY > _fallStartTileY)
+                        _fallStartTileY = curTileY;
+                }
             }
 
             if (IsInMinecart)
@@ -1732,6 +2025,7 @@ namespace TerrariaMod.Player
                             pos.y = newTrackY;
                             _velocity.y = 0f;
                             _isGrounded = true;
+                            ResetFallStart(pos.y);
                             _minecartSlopeDeg = newSlopeDeg;
                             stillOnTrack = true;
                             break;
@@ -1755,6 +2049,15 @@ namespace TerrariaMod.Player
                 IsOnWrongGround = isWrongGround;
                 if (shouldDismountCart)
                     DismountMinecart();
+            }
+
+            // Auto-restore gravity when hitting top world sky ceiling under inverted gravity
+            if (GravDir < 0 && pos.y >= -2.5f)
+            {
+                GravDir = 1;
+                _velocity.y = 0f;
+                _jumpHoldTicks = 0;
+                ResetFallStart(pos.y);
             }
 
             pos.x = Mathf.Clamp(pos.x, 1f, _world.Width - 1f);
@@ -2160,7 +2463,8 @@ namespace TerrariaMod.Player
         {
             if (_visualRoot == null) return;
             _visualRoot.gameObject.SetActive(_immuneTimer <= 0f || ((int)(_immuneTimer * 18f) & 1) == 0);
-            _visualRoot.localScale = new Vector3(_facing, 1f, 1f);
+            _visualRoot.localScale = new Vector3(_facing, GravDir, 1f);
+            _visualRoot.localPosition = new Vector3(0f, GravDir < 0 ? Height : 0f, 0f);
 
             int bodyRow = 0;
             int frontArmCol = 2, frontArmRow = 0;

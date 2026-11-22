@@ -80,8 +80,19 @@ namespace TerrariaMod.Player
                 return;
             }
 
-            _velocity.y -= 28f * dt;
-            if (_velocity.y < -22f) _velocity.y = -22f;
+            float itemGrav = TerrariaPhysics.ItemDefaultGravity;
+            float itemMaxFall = TerrariaPhysics.ItemMaxFallSpeed;
+            if (_world != null)
+            {
+                int ltx = WorldMap.WorldToTileX(transform.position.x);
+                int lty = WorldMap.WorldToTileY(transform.position.y);
+                float liqGravMult = TerrariaPhysics.SampleLiquidGravityMultiplier(_world, ltx, lty, out float liqCapScale);
+                itemGrav *= liqGravMult;
+                itemMaxFall *= liqCapScale;
+                if (liqGravMult < 1f)
+                    _velocity.x *= Mathf.Pow(0.6f, dt * 60f * 0.15f);
+            }
+            _velocity.y = Mathf.Max(-itemMaxFall, _velocity.y - itemGrav * dt);
 
             Vector3 pos = transform.position;
             float nextX = pos.x + _velocity.x * dt;

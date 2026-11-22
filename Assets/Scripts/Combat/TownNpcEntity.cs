@@ -255,7 +255,19 @@ namespace TerrariaMod.Combat
 
         private void UpdatePhysics(float dt)
         {
-            _velocity.y = Mathf.Max(-22f, _velocity.y - 32f * dt);
+            float npcGrav = TerrariaPhysics.NpcDefaultGravity;
+            float npcMaxFall = TerrariaPhysics.NpcMaxFallSpeed;
+            if (_world != null)
+            {
+                float liqGravMult = TerrariaPhysics.SampleLiquidGravityMultiplier(
+                    _world,
+                    WorldMap.WorldToTileX(transform.position.x),
+                    WorldMap.WorldToTileY(transform.position.y + 0.5f),
+                    out float liqCapScale);
+                npcGrav *= liqGravMult;
+                npcMaxFall *= liqCapScale;
+            }
+            _velocity.y = Mathf.Max(-npcMaxFall, _velocity.y - npcGrav * dt);
             Vector2 pos = transform.position;
 
             float targetX = pos.x + _velocity.x * dt;
