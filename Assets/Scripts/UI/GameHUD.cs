@@ -27,6 +27,7 @@ namespace TerrariaMod.UI
         private ItemDatabase _itemDb;
         private RecipeDatabase _recipeDb;
         private GameContentCatalog _catalog;
+        private readonly UISpriteAssets _spriteAssets = new UISpriteAssets();
         private PlayerController2D _player;
         private WorldMap _world;
 
@@ -317,6 +318,7 @@ namespace TerrariaMod.UI
 
         private void OnDestroy()
         {
+            _spriteAssets.Dispose();
             if (_inventory != null)
                 _inventory.Changed -= RefreshSlots;
             if (_bootstrap != null && _bootstrap.ActiveInteraction != null)
@@ -699,44 +701,44 @@ namespace TerrariaMod.UI
 
         private void LoadSlotBackSprites()
         {
-            _spBackDefault = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "Inventory_Back", "Assets/Sprites/UI/Inventory_Back.png");
-            _spBackSelected = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "Inventory_Back14", "Assets/Sprites/UI/Inventory_Back14.png");
-            _spBackFavorited = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "Inventory_Back10", "Assets/Sprites/UI/Inventory_Back10.png");
-            _spBackFavoritedSelected = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "Inventory_Back17", "Assets/Sprites/UI/Inventory_Back17.png");
-            _spBackEquip = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "Inventory_Back3", "Assets/Sprites/UI/Inventory_Back3.png");
-            _spBackCraft = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "Inventory_Back4", "Assets/Sprites/UI/Inventory_Back4.png");
-            _spBackChest = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "Inventory_Back5", "Assets/Sprites/UI/Inventory_Back5.png");
-            _spBackShop = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "Inventory_Back6", "Assets/Sprites/UI/Inventory_Back6.png");
-            _spBackTrash = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "Inventory_Back7", "Assets/Sprites/UI/Inventory_Back7.png");
-            _spPanelBg = TerrariaResourceAndTooltipUI.LoadSlicedSpriteAsset(_catalog, "Chat_Back", "Assets/Sprites/UI/Chat_Back.png", new Vector4(8f, 8f, 8f, 8f));
-            _spButtonBg = TerrariaResourceAndTooltipUI.LoadSlicedSpriteAsset(_catalog, "Inventory_Back", "Assets/Sprites/UI/Inventory_Back.png", new Vector4(8f, 8f, 8f, 8f));
-            _spGoldBtnBg = TerrariaResourceAndTooltipUI.LoadSlicedSpriteAsset(_catalog, "Inventory_Back9", "Assets/Sprites/UI/Inventory_Back9.png", new Vector4(8f, 8f, 8f, 8f));
-            _spTrashIcon = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "Trash", "Assets/Sprites/Standalone/Trash.png");
-            _spIconInventory = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0xffee35bd", "Assets/Sprites/UI/UI_0xffee35bd.png");
-            _spIconSortInv = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0x7ae39604", "Assets/Sprites/UI/UI_0x7ae39604.png");
-            _spIconCrafting = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0x495a0dc1", "Assets/Sprites/UI/UI_0x495a0dc1.png");
-            _spIconCraftingSel = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0x53053df2", "Assets/Sprites/UI/UI_0x53053df2.png");
-            _spIconLootAll = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0xb99c0d31", "Assets/Sprites/UI/UI_0xb99c0d31.png");
-            _spIconQuickStack = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0x0fbe0f5a", "Assets/Sprites/UI/UI_0x0fbe0f5a.png");
-            _spIconDepositAll = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0x8ce2d91d", "Assets/Sprites/UI/UI_0x8ce2d91d.png");
-            _spIconSortChest = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0xdf41ab13", "Assets/Sprites/UI/UI_0xdf41ab13.png");
-            _spIconSettings = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0x11486bd0", "Assets/Sprites/UI/UI_0x11486bd0.png");
-            _spIconHousing = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0x33996138", "Assets/Sprites/UI/UI_0x33996138.png");
-            _spIconShop = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0xf1c173ae", "Assets/Sprites/UI/UI_0xf1c173ae.png");
-            _spIconShield = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0x2d636196", "Assets/Sprites/UI/UI_0x2d636196.png");
-            _spIconSave = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0xb98f6ae3", "Assets/Sprites/UI/UI_0xb98f6ae3.png");
-            _spIconReload = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0x1a50b7ce", "Assets/Sprites/UI/UI_0x1a50b7ce.png");
-            _spIconReset = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0x03e64688", "Assets/Sprites/UI/UI_0x03e64688.png");
-            _spIconTouch = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0x06cc406f", "Assets/Sprites/UI/UI_0x06cc406f.png");
-            _spIconTime = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0x21c812e0", "Assets/Sprites/UI/UI_0x21c812e0.png");
-            _spIconPool = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0xeb3fce89", "Assets/Sprites/UI/UI_0xeb3fce89.png");
-            _spRecLeft = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "RecLeft", "Assets/Sprites/Standalone/RecLeft.png");
-            _spRecRight = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "RecRight", "Assets/Sprites/Standalone/RecRight.png");
-            _spPortraitGuide = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0xc6518b7d", "Assets/Sprites/UI/UI_0xc6518b7d.png");
-            _spPortraitMerchant = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0x381208f5", "Assets/Sprites/UI/UI_0x381208f5.png");
-            _spInfoWatch = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0x494cb7d6", "Assets/Sprites/UI/UI_0x494cb7d6.png");
-            _spInfoDepth = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0x0eeccd06", "Assets/Sprites/UI/UI_0x0eeccd06.png");
-            _spInfoCompass = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0xbccc1116", "Assets/Sprites/UI/UI_0xbccc1116.png");
+            _spBackDefault = _spriteAssets.LoadSpriteAsset(_catalog, "Inventory_Back", "Assets/Sprites/UI/Inventory_Back.png");
+            _spBackSelected = _spriteAssets.LoadSpriteAsset(_catalog, "Inventory_Back14", "Assets/Sprites/UI/Inventory_Back14.png");
+            _spBackFavorited = _spriteAssets.LoadSpriteAsset(_catalog, "Inventory_Back10", "Assets/Sprites/UI/Inventory_Back10.png");
+            _spBackFavoritedSelected = _spriteAssets.LoadSpriteAsset(_catalog, "Inventory_Back17", "Assets/Sprites/UI/Inventory_Back17.png");
+            _spBackEquip = _spriteAssets.LoadSpriteAsset(_catalog, "Inventory_Back3", "Assets/Sprites/UI/Inventory_Back3.png");
+            _spBackCraft = _spriteAssets.LoadSpriteAsset(_catalog, "Inventory_Back4", "Assets/Sprites/UI/Inventory_Back4.png");
+            _spBackChest = _spriteAssets.LoadSpriteAsset(_catalog, "Inventory_Back5", "Assets/Sprites/UI/Inventory_Back5.png");
+            _spBackShop = _spriteAssets.LoadSpriteAsset(_catalog, "Inventory_Back6", "Assets/Sprites/UI/Inventory_Back6.png");
+            _spBackTrash = _spriteAssets.LoadSpriteAsset(_catalog, "Inventory_Back7", "Assets/Sprites/UI/Inventory_Back7.png");
+            _spPanelBg = _spriteAssets.LoadSlicedSpriteAsset(_catalog, "Chat_Back", "Assets/Sprites/UI/Chat_Back.png", new Vector4(8f, 8f, 8f, 8f));
+            _spButtonBg = _spriteAssets.LoadSlicedSpriteAsset(_catalog, "Inventory_Back", "Assets/Sprites/UI/Inventory_Back.png", new Vector4(8f, 8f, 8f, 8f));
+            _spGoldBtnBg = _spriteAssets.LoadSlicedSpriteAsset(_catalog, "Inventory_Back9", "Assets/Sprites/UI/Inventory_Back9.png", new Vector4(8f, 8f, 8f, 8f));
+            _spTrashIcon = _spriteAssets.LoadSpriteAsset(_catalog, "Trash", "Assets/Sprites/Standalone/Trash.png");
+            _spIconInventory = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0xffee35bd", "Assets/Sprites/UI/UI_0xffee35bd.png");
+            _spIconSortInv = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0x7ae39604", "Assets/Sprites/UI/UI_0x7ae39604.png");
+            _spIconCrafting = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0x495a0dc1", "Assets/Sprites/UI/UI_0x495a0dc1.png");
+            _spIconCraftingSel = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0x53053df2", "Assets/Sprites/UI/UI_0x53053df2.png");
+            _spIconLootAll = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0xb99c0d31", "Assets/Sprites/UI/UI_0xb99c0d31.png");
+            _spIconQuickStack = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0x0fbe0f5a", "Assets/Sprites/UI/UI_0x0fbe0f5a.png");
+            _spIconDepositAll = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0x8ce2d91d", "Assets/Sprites/UI/UI_0x8ce2d91d.png");
+            _spIconSortChest = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0xdf41ab13", "Assets/Sprites/UI/UI_0xdf41ab13.png");
+            _spIconSettings = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0x11486bd0", "Assets/Sprites/UI/UI_0x11486bd0.png");
+            _spIconHousing = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0x33996138", "Assets/Sprites/UI/UI_0x33996138.png");
+            _spIconShop = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0xf1c173ae", "Assets/Sprites/UI/UI_0xf1c173ae.png");
+            _spIconShield = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0x2d636196", "Assets/Sprites/UI/UI_0x2d636196.png");
+            _spIconSave = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0xb98f6ae3", "Assets/Sprites/UI/UI_0xb98f6ae3.png");
+            _spIconReload = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0x1a50b7ce", "Assets/Sprites/UI/UI_0x1a50b7ce.png");
+            _spIconReset = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0x03e64688", "Assets/Sprites/UI/UI_0x03e64688.png");
+            _spIconTouch = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0x06cc406f", "Assets/Sprites/UI/UI_0x06cc406f.png");
+            _spIconTime = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0x21c812e0", "Assets/Sprites/UI/UI_0x21c812e0.png");
+            _spIconPool = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0xeb3fce89", "Assets/Sprites/UI/UI_0xeb3fce89.png");
+            _spRecLeft = _spriteAssets.LoadSpriteAsset(_catalog, "RecLeft", "Assets/Sprites/Standalone/RecLeft.png");
+            _spRecRight = _spriteAssets.LoadSpriteAsset(_catalog, "RecRight", "Assets/Sprites/Standalone/RecRight.png");
+            _spPortraitGuide = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0xc6518b7d", "Assets/Sprites/UI/UI_0xc6518b7d.png");
+            _spPortraitMerchant = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0x381208f5", "Assets/Sprites/UI/UI_0x381208f5.png");
+            _spInfoWatch = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0x494cb7d6", "Assets/Sprites/UI/UI_0x494cb7d6.png");
+            _spInfoDepth = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0x0eeccd06", "Assets/Sprites/UI/UI_0x0eeccd06.png");
+            _spInfoCompass = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0xbccc1116", "Assets/Sprites/UI/UI_0xbccc1116.png");
 
             // Extra_54.png (102x238, 3x7 grid of 34x34 cells, 32x32 icons): 0=Helmet, 6=Breastplate, 12=Greaves, 11=Accessory
             int[] extra54Indices = { 0, 6, 12, 11 };
@@ -745,7 +747,7 @@ namespace TerrariaMod.UI
                 int idx = extra54Indices[k];
                 int col = idx % 3;
                 int row = idx / 3;
-                _spEquipWatermarks[k] = TerrariaResourceAndTooltipUI.LoadSubSpriteAsset(
+                _spEquipWatermarks[k] = _spriteAssets.LoadSubSpriteAsset(
                     _catalog, "Extra_54", "Assets/Sprites/UI/Extra_54.png", col * 34, row * 34, 32, 32);
             }
 
@@ -1307,7 +1309,7 @@ namespace TerrariaMod.UI
                 return cached;
             string key = $"Buff_{buffType}";
             string path = $"Assets/Sprites/Buff/{key}.png";
-            Sprite sp = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, key, path);
+            Sprite sp = _spriteAssets.LoadSpriteAsset(_catalog, key, path);
             _buffSpriteCache[buffType] = sp;
             return sp;
         }

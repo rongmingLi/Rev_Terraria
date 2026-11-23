@@ -36,6 +36,7 @@ namespace TerrariaMod.Combat
         private Sprite _arrowSprite;
         private readonly Dictionary<int, Sprite[]> _npcFrameCache = new Dictionary<int, Sprite[]>();
         private readonly Dictionary<int, Sprite> _projSpriteCache = new Dictionary<int, Sprite>();
+        private readonly RuntimeSpriteCache _runtimeSprites = new RuntimeSpriteCache();
         private float _spawnTimer = 2f;
 
         private static readonly Dictionary<int, int> KnownNpcFrameCounts = new Dictionary<int, int>
@@ -66,6 +67,11 @@ namespace TerrariaMod.Combat
             _servantFrames = LoadVerticalFrames("NPC_5", "Assets/Sprites/NPC/NPC_5.png", 2);
             _eyeBossFrames = LoadVerticalFrames("NPC_4", "Assets/Sprites/NPC/NPC_4.png", 6);
             _arrowSprite = LoadSingleSprite("Projectile_1", "Assets/Sprites/Projectile/Projectile_1.png");
+        }
+
+        private void OnDestroy()
+        {
+            _runtimeSprites.Dispose();
         }
 
         private static readonly SceneMetrics SharedMetrics = new SceneMetrics();
@@ -407,7 +413,7 @@ namespace TerrariaMod.Combat
             for (int i = 0; i < frameCount; i++)
             {
                 int yFromBot = tex.height - (i + 1) * fh;
-                arr[i] = Sprite.Create(tex, new Rect(0, yFromBot, tex.width, fh), new Vector2(0.5f, 0f), 16f);
+                arr[i] = _runtimeSprites.GetOrCreate(tex, new Rect(0, yFromBot, tex.width, fh), new Vector2(0.5f, 0f), 16f);
             }
             return arr;
         }
@@ -416,7 +422,7 @@ namespace TerrariaMod.Combat
         {
             Texture2D tex = ResolveTexture(key, editorAssetPath);
             if (tex == null) return null;
-            return Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 16f);
+            return _runtimeSprites.GetOrCreate(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 16f);
         }
     }
 }

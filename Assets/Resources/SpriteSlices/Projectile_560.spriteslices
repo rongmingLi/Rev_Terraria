@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "textureGuid": "04edce6fafaba44e181c800300d92cf4",
+  "width": 10,
+  "height": 10,
+  "slices": [
+    {"x":0,"y":0,"width":10,"height":10,"pivotX":0.5,"pivotY":0.5,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_84937513b7e1e97314167b0a"}
+  ]
+}

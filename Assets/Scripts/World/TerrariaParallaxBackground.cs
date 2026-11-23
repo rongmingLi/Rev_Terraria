@@ -51,6 +51,18 @@ namespace TerrariaMod.World
                 Tris.Clear();
             }
 
+            public void Dispose()
+            {
+                if (Renderer != null)
+                {
+                    Renderer.sharedMaterial = null;
+                    var filter = Renderer.GetComponent<MeshFilter>();
+                    if (filter != null) filter.sharedMesh = null;
+                }
+                if (Mesh != null) UnityEngine.Object.Destroy(Mesh);
+                if (Material != null) UnityEngine.Object.Destroy(Material);
+            }
+
             public void AddQuad(float x0, float y0, float w, float h, float z, float u0, float v0, float u1, float v1, Color32 col)
             {
                 AddGradientQuad(x0, y0, w, h, z, u0, v0, u1, v1, col, col);
@@ -129,6 +141,22 @@ namespace TerrariaMod.World
 
         private float _surfaceAnchorY;
         private bool _built;
+
+        private void OnDestroy()
+        {
+            _skyLayer?.Dispose();
+            _bloodSkyLayer?.Dispose();
+            _moonLayer?.Dispose();
+            _surface0?.Dispose();
+            _surface1?.Dispose();
+            _surface2?.Dispose();
+            _surface3?.Dispose();
+            _surfaceFill?.Dispose();
+            _ugTransition?.Dispose();
+            _ugDirt?.Dispose();
+            _cavernTransition?.Dispose();
+            _cavernRock?.Dispose();
+        }
 
         public void Initialize(WorldMap world, GameContentCatalog catalog, Camera cam)
         {

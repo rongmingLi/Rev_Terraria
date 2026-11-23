@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TerrariaMod.Core;
 using TerrariaMod.Player;
 using UnityEngine;
 
@@ -203,23 +204,11 @@ namespace TerrariaMod.Combat
             rootGo.transform.SetParent(transform, false);
             _reticleRoot = rootGo.transform;
 
-            Shader shader = Shader.Find("Sprites/Default");
-            Material mat = shader != null ? new Material(shader) : null;
             _cornerLines = new LineRenderer[4];
 
             for (int i = 0; i < 4; i++)
             {
-                var go = new GameObject($"LockCorner_{i}");
-                go.transform.SetParent(_reticleRoot, false);
-                var lr = go.AddComponent<LineRenderer>();
-                lr.useWorldSpace = true;
-                lr.positionCount = 3;
-                lr.loop = false;
-                lr.widthMultiplier = 0.11f;
-                lr.sortingOrder = 45;
-                if (mat != null) lr.sharedMaterial = mat;
-                lr.enabled = false;
-                _cornerLines[i] = lr;
+                _cornerLines[i] = InteractionVisualPrefabs.CreateLine("LockCorner", _reticleRoot, $"LockCorner_{i}");
             }
         }
 

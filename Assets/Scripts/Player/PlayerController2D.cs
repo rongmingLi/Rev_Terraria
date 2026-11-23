@@ -16,7 +16,7 @@ namespace TerrariaMod.Player
     /// Terraria-tuned 2D character controller using swept AABB tile collision
     /// (supports 1-tile auto-step, one-way platform drop-through, keyboard + mobile virtual input).
     /// </summary>
-    public class PlayerController2D : MonoBehaviour
+    public partial class PlayerController2D : MonoBehaviour
     {
         // Hitbox size in world tile units (20px x 42px @ 16 PPU)
         public const float HalfWidth = 0.625f;
@@ -316,6 +316,7 @@ namespace TerrariaMod.Player
         {
             if (_inventory != null)
                 _inventory.Changed -= RefreshHeldItemSprite;
+            _runtimeSprites.Dispose();
         }
 
         public void SetVirtualMove(float moveX) => _virtualMoveX = Mathf.Clamp(moveX, -1f, 1f);
@@ -1304,7 +1305,7 @@ namespace TerrariaMod.Player
             {
                 Texture2D chainTex = LoadProjectileTexture("Chain");
                 if (chainTex != null)
-                    _grappleChainSprite = Sprite.Create(chainTex, new Rect(0, 0, chainTex.width, chainTex.height), new Vector2(0.5f, 0.5f), 16f);
+                    _grappleChainSprite = _runtimeSprites.GetOrCreate(chainTex, new Rect(0, 0, chainTex.width, chainTex.height), new Vector2(0.5f, 0.5f), 16f);
             }
 
             if (_grappleHookSr == null)
@@ -1323,7 +1324,7 @@ namespace TerrariaMod.Player
             Texture2D tex = LoadProjectileTexture($"Projectile_{_grappleProjId}") ?? LoadProjectileTexture("Projectile_13");
             if (tex != null)
             {
-                _grappleHookSr.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 16f);
+                _grappleHookSr.sprite = _runtimeSprites.GetOrCreate(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 16f);
             }
         }
 
@@ -2452,38 +2453,6 @@ namespace TerrariaMod.Player
             return sr;
         }
 
-        private static void SliceVerticalFrames(Texture2D tex, List<Sprite> dst)
-        {
-            dst.Clear();
-            if (tex == null) return;
-            int rows = (tex.height + 55) / 56;
-            for (int r = 0; r < rows; r++)
-                dst.Add(SliceCell(tex, 0, r));
-        }
-
-        private static Sprite[,] SliceSheetGrid(Texture2D tex, int cols, int rows)
-        {
-            var grid = new Sprite[cols, rows];
-            if (tex == null) return grid;
-            for (int c = 0; c < cols; c++)
-                for (int r = 0; r < rows; r++)
-                    grid[c, r] = SliceCell(tex, c, r);
-            return grid;
-        }
-
-        private static Sprite SliceCell(Texture2D tex, int col, int row)
-        {
-            if (tex == null) return null;
-            int x = col * 40;
-            int yFromTop = row * 56;
-            if (x < 0 || x + 40 > tex.width || yFromTop >= tex.height) return null;
-            int h = Mathf.Min(56, tex.height - yFromTop);
-            int yFromBot = tex.height - yFromTop - h;
-            if (yFromBot < 0 || h <= 0) return null;
-            // Align shoe-bottom pixel row (y=54 from cell top) cleanly to local y=0
-            float pivotY = Mathf.Clamp01((h - 54f) / h);
-            return Sprite.Create(tex, new Rect(x, yFromBot, 40, h), new Vector2(0.5f, pivotY), 16f);
-        }
 
         private void RefreshHeldItemSprite()
         {
@@ -2613,20 +2582,6 @@ namespace TerrariaMod.Player
                 tex = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Sprites/Player/{key}.png");
 #endif
             return tex;
-        }
-
-        private static void SliceMinecartFrames(Texture2D tex, List<Sprite> dst)
-        {
-            dst.Clear();
-            if (tex == null) return;
-            int rows = Math.Max(1, tex.height / 34);
-            for (int r = 0; r < rows; r++)
-            {
-                int yBot = tex.height - (r + 1) * 34;
-                if (yBot < 0) break;
-                // Wheel bottom pixels end 3px from frame bottom in 50x34 Mount_Minecart cells
-                dst.Add(Sprite.Create(tex, new Rect(0, yBot, Mathf.Min(50, tex.width), 34), new Vector2(0.5f, 3f / 34f), 16f));
-            }
         }
 
         private List<Sprite> GetOrLoadArmorHeadFrames(int headSlot)

@@ -25,6 +25,7 @@ namespace TerrariaMod.UI
         private GameBootstrap _bootstrap;
         private PlayerController2D _player;
         private GameContentCatalog _catalog;
+        private readonly UISpriteAssets _spriteAssets = new UISpriteAssets();
 
         private Sprite _heartSprite;
         private Sprite _goldHeartSprite;
@@ -63,52 +64,16 @@ namespace TerrariaMod.UI
 
         private readonly StringBuilder _sb = new StringBuilder(256);
 
-        public static Sprite LoadSpriteAsset(GameContentCatalog catalog, string key, string editorAssetPath)
-        {
-#if UNITY_EDITOR
-            var sp = UnityEditor.AssetDatabase.LoadAssetAtPath<Sprite>(editorAssetPath);
-            if (sp != null) return sp;
-#endif
-            Texture2D tex = LoadTextureAsset(catalog, key, editorAssetPath);
-            if (tex == null) return null;
-            return Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 16f);
-        }
-
-        public static Sprite LoadSlicedSpriteAsset(GameContentCatalog catalog, string key, string editorAssetPath, Vector4 border)
-        {
-            Texture2D tex = LoadTextureAsset(catalog, key, editorAssetPath);
-            if (tex == null) return null;
-            return Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, border);
-        }
-
-        public static Sprite LoadSubSpriteAsset(GameContentCatalog catalog, string key, string editorAssetPath, int x, int yFromTop, int w, int h)
-        {
-            Texture2D tex = LoadTextureAsset(catalog, key, editorAssetPath);
-            if (tex == null) return null;
-            int y = Mathf.Clamp(tex.height - (yFromTop + h), 0, Mathf.Max(0, tex.height - h));
-            return Sprite.Create(tex, new Rect(x, y, w, h), new Vector2(0.5f, 0.5f), 16f);
-        }
-
-        private static Texture2D LoadTextureAsset(GameContentCatalog catalog, string key, string editorAssetPath)
-        {
-            Texture2D tex = catalog != null ? catalog.GetPlayerTexture(key) : null;
-#if UNITY_EDITOR
-            if (tex == null)
-                tex = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(editorAssetPath);
-#endif
-            return tex;
-        }
-
         public void Initialize(GameBootstrap bootstrap, PlayerController2D player, GameContentCatalog catalog, Transform canvasRoot, Color panelBg, Font font)
         {
             _bootstrap = bootstrap;
             _player = player;
             _catalog = catalog;
 
-            _heartSprite = LoadSpriteAsset(_catalog, "Heart", "Assets/Sprites/UI/Heart.png");
-            _goldHeartSprite = LoadSpriteAsset(_catalog, "Heart2", "Assets/Sprites/UI/Heart2.png");
-            _manaSprite = LoadSpriteAsset(_catalog, "Mana", "Assets/Sprites/UI/Mana.png");
-            _bubbleSprite = LoadSpriteAsset(_catalog, "Bubble", "Assets/Sprites/Standalone/Bubble.png");
+            _heartSprite = _spriteAssets.LoadSpriteAsset(_catalog, "Heart", "Assets/Sprites/UI/Heart.png");
+            _goldHeartSprite = _spriteAssets.LoadSpriteAsset(_catalog, "Heart2", "Assets/Sprites/UI/Heart2.png");
+            _manaSprite = _spriteAssets.LoadSpriteAsset(_catalog, "Mana", "Assets/Sprites/UI/Mana.png");
+            _bubbleSprite = _spriteAssets.LoadSpriteAsset(_catalog, "Bubble", "Assets/Sprites/Standalone/Bubble.png");
 
             var oldRes = canvasRoot.Find("ResourceBarsRoot");
             if (oldRes != null) Destroy(oldRes.gameObject);
@@ -120,6 +85,11 @@ namespace TerrariaMod.UI
             BuildResourceBars(canvasRoot, font);
             BuildTooltipCard(canvasRoot, panelBg, font);
             BuildCarriedCursorWidget(canvasRoot, font);
+        }
+
+        private void OnDestroy()
+        {
+            _spriteAssets.Dispose();
         }
 
         private void Update()
@@ -464,7 +434,7 @@ namespace TerrariaMod.UI
             _tooltipRt.pivot = new Vector2(0f, 1f);
             _tooltipRt.sizeDelta = new Vector2(272f, 112f);
             var bg = _tooltipPanel.GetComponent<Image>();
-            var panelSp = LoadSlicedSpriteAsset(_catalog, "Chat_Back", "Assets/Sprites/UI/Chat_Back.png", new Vector4(8f, 8f, 8f, 8f));
+            var panelSp = _spriteAssets.LoadSlicedSpriteAsset(_catalog, "Chat_Back", "Assets/Sprites/UI/Chat_Back.png", new Vector4(8f, 8f, 8f, 8f));
             if (panelSp != null)
             {
                 bg.sprite = panelSp;

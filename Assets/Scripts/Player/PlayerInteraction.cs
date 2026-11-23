@@ -55,6 +55,7 @@ namespace TerrariaMod.Player
         private readonly Stack<SpriteRenderer> _crackPool = new Stack<SpriteRenderer>(16);
         private readonly HashSet<int> _hitEnemiesThisSwing = new HashSet<int>();
         private Sprite[,] _crackSprites;
+        private readonly RuntimeSpriteCache _crackSpriteCache = new RuntimeSpriteCache();
         private Transform _crackRoot;
         private float _useCooldown;
         private float _lastPylonTeleportTime = -10f;
@@ -117,28 +118,8 @@ namespace TerrariaMod.Player
         private void BuildGamepadCrosshair()
         {
             if (_gamepadCrosshairH != null) return;
-            Shader shader = Shader.Find("Sprites/Default");
-            Material mat = shader != null ? new Material(shader) : null;
-
-            _gamepadCrosshairH = CreateCrosshairLine("GamepadCrosshairH", mat);
-            _gamepadCrosshairV = CreateCrosshairLine("GamepadCrosshairV", mat);
-        }
-
-        private LineRenderer CreateCrosshairLine(string name, Material mat)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(transform, false);
-            var lr = go.AddComponent<LineRenderer>();
-            lr.useWorldSpace = true;
-            lr.positionCount = 2;
-            lr.widthMultiplier = 0.08f;
-            lr.sortingOrder = 46;
-            if (mat != null) lr.sharedMaterial = mat;
-            Color col = new Color(0.98f, 0.88f, 0.35f, 0.92f);
-            lr.startColor = col;
-            lr.endColor = col;
-            lr.enabled = false;
-            return lr;
+            _gamepadCrosshairH = InteractionVisualPrefabs.CreateLine("GamepadCrosshair", transform, "GamepadCrosshairH");
+            _gamepadCrosshairV = InteractionVisualPrefabs.CreateLine("GamepadCrosshair", transform, "GamepadCrosshairV");
         }
 
         private void UpdateGamepadCrosshairVisual(bool show, Vector3 worldPos)
@@ -212,6 +193,12 @@ namespace TerrariaMod.Player
         private void OnDisable()
         {
             _isPrimaryPressed = false;
+        }
+
+        private void OnDestroy()
+        {
+            _crackSpriteCache.Dispose();
+            _crackSprites = null;
         }
 
         private static bool IsPointerInGameView(Vector3 screenPos)
@@ -1454,7 +1441,7 @@ namespace TerrariaMod.Player
                     int px = col * 18;
                     int pyFromBot = tex.height - row * 18 - 16;
                     if (px + 16 <= tex.width && pyFromBot >= 0)
-                        _crackSprites[col, row] = Sprite.Create(tex, new Rect(px, pyFromBot, 16, 16), new Vector2(0.5f, 0.5f), 16f);
+                        _crackSprites[col, row] = _crackSpriteCache.GetOrCreate(tex, new Rect(px, pyFromBot, 16, 16), new Vector2(0.5f, 0.5f), 16f);
                 }
             }
         }
@@ -2016,16 +2003,8 @@ namespace TerrariaMod.Player
 
         private void BuildCursorIndicator()
         {
-            var go = new GameObject("TileCursorBox");
-            go.transform.SetParent(transform, false);
-            _cursorBox = go.AddComponent<LineRenderer>();
-            _cursorBox.loop = true;
-            _cursorBox.positionCount = 4;
-            _cursorBox.useWorldSpace = true;
-            _cursorBox.startWidth = 0.07f;
-            _cursorBox.endWidth = 0.07f;
-            _cursorBox.material = new Material(Shader.Find("Sprites/Default"));
-            _cursorBox.sortingOrder = 25;
+            if (_cursorBox != null) return;
+            _cursorBox = InteractionVisualPrefabs.CreateLine("TileCursorBox", transform, "TileCursorBox");
         }
     }
 }

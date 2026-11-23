@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "textureGuid": "577a3794d37d447728a862188b11cf9f",
+  "width": 40,
+  "height": 414,
+  "slices": [
+    {"x":0,"y":0,"width":40,"height":46,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_04d0b5f236362e5061f0f6d6"},
+    {"x":0,"y":138,"width":40,"height":46,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_adb059fb086dc828524a3db4"},
+    {"x":0,"y":184,"width":40,"height":46,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_b4561327a487bca3d2ff7329"},
+    {"x":0,"y":230,"width":40,"height":46,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_a057a2dd8ebfc98e6a9a3644"},
+    {"x":0,"y":276,"width":40,"height":46,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_64c9607a73e9b403e1893160"},
+    {"x":0,"y":322,"width":40,"height":46,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_f498f7d250a88d848520c95b"},
+    {"x":0,"y":368,"width":40,"height":46,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_2f9d1b511820a9a5feea7a80"},
+    {"x":0,"y":46,"width":40,"height":46,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_a6911be7f3ab7d30a783a423"},
+    {"x":0,"y":92,"width":40,"height":46,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_62c5649482878cce4136d400"}
+  ]
+}

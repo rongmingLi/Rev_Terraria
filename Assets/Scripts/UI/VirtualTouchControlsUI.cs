@@ -188,8 +188,8 @@ namespace TerrariaMod.UI
         private bool _worldTouchActive;
         private int _worldTouchId = int.MinValue;
 
-        private static Sprite _circleSprite;
-        private static Sprite _ringSprite;
+        private Sprite _circleSprite;
+        private Sprite _ringSprite;
 
         public bool AimAndUse => _aimAndUse;
         public LeftStickJumpMode JumpMode => _jumpMode;
@@ -209,7 +209,7 @@ namespace TerrariaMod.UI
             _camera = cam;
             _toastCallback = toastCallback;
 
-            EnsureProceduralSprites();
+            LoadSpriteAssets();
             BuildLayout(parentRoot, font);
         }
 
@@ -588,43 +588,12 @@ namespace TerrariaMod.UI
             return go.GetComponent<VirtualTouchButton>();
         }
 
-        private static void EnsureProceduralSprites()
+        private void LoadSpriteAssets()
         {
-            if (_circleSprite != null && _ringSprite != null) return;
-            const int sz = 64;
-            float half = (sz - 1) * 0.5f;
-
-            var circleTex = new Texture2D(sz, sz, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear };
-            var ringTex = new Texture2D(sz, sz, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear };
-            var cPix = new Color32[sz * sz];
-            var rPix = new Color32[sz * sz];
-
-            for (int y = 0; y < sz; y++)
-            {
-                for (int x = 0; x < sz; x++)
-                {
-                    float dx = (x - half) / half;
-                    float dy = (y - half) / half;
-                    float d = Mathf.Sqrt(dx * dx + dy * dy);
-
-                    float cAlpha = Mathf.Clamp01((1f - d) * 14f);
-                    cPix[y * sz + x] = new Color32(255, 255, 255, (byte)(cAlpha * 255f));
-
-                    // Soft filled disc with brighter outer rim for joystick base
-                    float innerFill = d <= 0.96f ? 0.65f : 0f;
-                    float rim = (d >= 0.86f && d <= 0.99f) ? 1.0f : innerFill;
-                    float edge = Mathf.Clamp01((1f - d) * 16f);
-                    rPix[y * sz + x] = new Color32(255, 255, 255, (byte)(rim * edge * 255f));
-                }
-            }
-
-            circleTex.SetPixels32(cPix);
-            circleTex.Apply(false, true);
-            ringTex.SetPixels32(rPix);
-            ringTex.Apply(false, true);
-
-            _circleSprite = Sprite.Create(circleTex, new Rect(0, 0, sz, sz), new Vector2(0.5f, 0.5f), 64f);
-            _ringSprite = Sprite.Create(ringTex, new Rect(0, 0, sz, sz), new Vector2(0.5f, 0.5f), 64f);
+            _circleSprite = Resources.Load<Sprite>("TouchControls/Circle");
+            _ringSprite = Resources.Load<Sprite>("TouchControls/Ring");
+            if (_circleSprite == null || _ringSprite == null)
+                throw new InvalidOperationException("Missing touch-control sprite assets in Resources/TouchControls.");
         }
     }
 }

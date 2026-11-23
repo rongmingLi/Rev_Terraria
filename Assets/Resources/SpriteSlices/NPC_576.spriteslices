@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "textureGuid": "7e9426d5cd80f4e5ba59789a5a89f4d0",
+  "width": 1162,
+  "height": 1740,
+  "slices": [
+    {"x":0,"y":0,"width":1162,"height":174,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_276748a970569287060bca82"},
+    {"x":0,"y":1044,"width":1162,"height":174,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_7e21abae4075f578593249d9"},
+    {"x":0,"y":1218,"width":1162,"height":174,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_c2e478a230e71a66d1dcaea1"},
+    {"x":0,"y":1392,"width":1162,"height":174,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_d33cc50e3521e6fa04c8e616"},
+    {"x":0,"y":1566,"width":1162,"height":174,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_1bf35de1f8b5358923c919b4"},
+    {"x":0,"y":174,"width":1162,"height":174,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_dba66fb0408e42b333e490e1"},
+    {"x":0,"y":348,"width":1162,"height":174,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_1e0717d26a41eafc912029b0"},
+    {"x":0,"y":522,"width":1162,"height":174,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_554c623e6bc135607173e31b"},
+    {"x":0,"y":696,"width":1162,"height":174,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_355838b4e75f9a273ece0b80"},
+    {"x":0,"y":870,"width":1162,"height":174,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_210202d79c86e371ec1c66ff"}
+  ]
+}

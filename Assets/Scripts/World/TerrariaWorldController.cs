@@ -43,6 +43,7 @@ namespace TerrariaMod.World
         private readonly List<long> _recycleScratch = new List<long>();
         private readonly List<TerrariaChunkRenderer> _prewarmQueue = new List<TerrariaChunkRenderer>();
         private Material _baseSpriteMat;
+        private bool _ownsBaseSpriteMat;
 
         private int _lastPoolMinCx = int.MinValue, _lastPoolMaxCx, _lastPoolMinCy, _lastPoolMaxCy;
         private int _viewMinCx, _viewMaxCx, _viewMinCy, _viewMaxCy;
@@ -93,6 +94,7 @@ namespace TerrariaMod.World
                 _baseSpriteMat = shader != null
                     ? new Material(shader)
                     : Resources.GetBuiltinResource<Material>("Sprites-Default.mat");
+                _ownsBaseSpriteMat = shader != null;
             }
 
             ClearActiveChunks();
@@ -107,6 +109,11 @@ namespace TerrariaMod.World
         {
             if (_world != null)
                 _world.ChunkDirty -= OnChunkDirty;
+            foreach (var material in _materialCache.Values)
+                if (material != null) Destroy(material);
+            _materialCache.Clear();
+            if (_ownsBaseSpriteMat && _baseSpriteMat != null) Destroy(_baseSpriteMat);
+            _baseSpriteMat = null;
         }
 
         public void SetPlayerLightSource(Transform playerTransform, InventoryModel inventory)

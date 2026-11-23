@@ -22,6 +22,7 @@ namespace TerrariaMod.UI
         private WorldMap _world;
         private PlayerController2D _player;
         private GameContentCatalog _catalog;
+        private readonly UISpriteAssets _spriteAssets = new UISpriteAssets();
 
         private Texture2D _mapTex;
         private Color32[] _pixels;
@@ -129,6 +130,7 @@ namespace TerrariaMod.UI
 
         private void OnDestroy()
         {
+            _spriteAssets.Dispose();
             if (_miniImage != null) _miniImage.texture = null;
             if (_fullImage != null) _fullImage.texture = null;
             if (_mapTex != null)
@@ -589,11 +591,11 @@ namespace TerrariaMod.UI
             miniRawGo.GetComponent<Button>().onClick.AddListener(ToggleFullMap);
 
             if (_spawnIconSp == null)
-                _spawnIconSp = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "UI_0x03e64688", "Assets/Sprites/UI/UI_0x03e64688.png");
+                _spawnIconSp = _spriteAssets.LoadSpriteAsset(_catalog, "UI_0x03e64688", "Assets/Sprites/UI/UI_0x03e64688.png");
             if (_guideHeadSp == null)
-                _guideHeadSp = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "NPC_Head_1", "Assets/Sprites/MiniMap/NPC_Head_1.png");
+                _guideHeadSp = _spriteAssets.LoadSpriteAsset(_catalog, "NPC_Head_1", "Assets/Sprites/MiniMap/NPC_Head_1.png");
             if (_bossHeadSp == null)
-                _bossHeadSp = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "NPC_Head_Boss_0", "Assets/Sprites/MiniMap/NPC_Head_Boss_0.png");
+                _bossHeadSp = _spriteAssets.LoadSpriteAsset(_catalog, "NPC_Head_Boss_0", "Assets/Sprites/MiniMap/NPC_Head_Boss_0.png");
 
             _miniPlayerDot = CreateMarker("PlayerDot", miniRawGo.transform, _guideHeadSp, new Color(1f, 1f, 1f, 1f), _guideHeadSp != null ? 14f : 7f);
 
@@ -608,7 +610,7 @@ namespace TerrariaMod.UI
             var bgImg = frameGo.GetComponent<Image>();
             bgImg.raycastTarget = false;
             if (_frameSp == null)
-                _frameSp = TerrariaResourceAndTooltipUI.LoadSpriteAsset(_catalog, "MiniMapFrame", "Assets/Sprites/Standalone/MiniMapFrame.png");
+                _frameSp = _spriteAssets.LoadSpriteAsset(_catalog, "MiniMapFrame", "Assets/Sprites/Standalone/MiniMapFrame.png");
             if (_frameSp != null)
             {
                 bgImg.sprite = _frameSp;
@@ -634,7 +636,7 @@ namespace TerrariaMod.UI
             fRt.offsetMax = new Vector2(-48f, -48f);
             var fullBgImg = _fullPanel.GetComponent<Image>();
             if (_slicedChatSp == null)
-                _slicedChatSp = TerrariaResourceAndTooltipUI.LoadSlicedSpriteAsset(_catalog, "Chat_Back", "Assets/Sprites/UI/Chat_Back.png", new Vector4(8f, 8f, 8f, 8f));
+                _slicedChatSp = _spriteAssets.LoadSlicedSpriteAsset(_catalog, "Chat_Back", "Assets/Sprites/UI/Chat_Back.png", new Vector4(8f, 8f, 8f, 8f));
             if (_slicedChatSp != null)
             {
                 fullBgImg.sprite = _slicedChatSp;

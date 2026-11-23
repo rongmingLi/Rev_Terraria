@@ -1,0 +1,59 @@
+using System;
+using System.Collections.Generic;
+using TerrariaMod.Core;
+using UnityEngine;
+
+namespace TerrariaMod.Player
+{
+    public partial class PlayerController2D
+    {
+        private readonly RuntimeSpriteCache _runtimeSprites = new RuntimeSpriteCache();
+
+        private void SliceVerticalFrames(Texture2D tex, List<Sprite> dst)
+        {
+            dst.Clear();
+            if (tex == null) return;
+            int rows = (tex.height + 55) / 56;
+            for (int r = 0; r < rows; r++)
+                dst.Add(SliceCell(tex, 0, r));
+        }
+
+        private Sprite[,] SliceSheetGrid(Texture2D tex, int cols, int rows)
+        {
+            var grid = new Sprite[cols, rows];
+            if (tex == null) return grid;
+            for (int c = 0; c < cols; c++)
+                for (int r = 0; r < rows; r++)
+                    grid[c, r] = SliceCell(tex, c, r);
+            return grid;
+        }
+
+        private Sprite SliceCell(Texture2D tex, int col, int row)
+        {
+            if (tex == null) return null;
+            int x = col * 40;
+            int yFromTop = row * 56;
+            if (x < 0 || x + 40 > tex.width || yFromTop >= tex.height) return null;
+            int h = Mathf.Min(56, tex.height - yFromTop);
+            int yFromBot = tex.height - yFromTop - h;
+            if (yFromBot < 0 || h <= 0) return null;
+            // Align shoe-bottom pixel row (y=54 from cell top) cleanly to local y=0
+            float pivotY = Mathf.Clamp01((h - 54f) / h);
+            return _runtimeSprites.GetOrCreate(tex, new Rect(x, yFromBot, 40, h), new Vector2(0.5f, pivotY), 16f);
+        }
+
+        private void SliceMinecartFrames(Texture2D tex, List<Sprite> dst)
+        {
+            dst.Clear();
+            if (tex == null) return;
+            int rows = Math.Max(1, tex.height / 34);
+            for (int r = 0; r < rows; r++)
+            {
+                int yBot = tex.height - (r + 1) * 34;
+                if (yBot < 0) break;
+                // Wheel bottom pixels end 3px from frame bottom in 50x34 Mount_Minecart cells
+                dst.Add(_runtimeSprites.GetOrCreate(tex, new Rect(0, yBot, Mathf.Min(50, tex.width), 34), new Vector2(0.5f, 3f / 34f), 16f));
+            }
+        }
+    }
+}

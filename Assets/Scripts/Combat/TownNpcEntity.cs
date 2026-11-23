@@ -85,6 +85,7 @@ namespace TerrariaMod.Combat
         private SpriteRenderer _frontArmSr, _frontSleeveSr, _frontHandSr, _backSleeveSr, _backHandSr;
 
         private readonly List<Sprite> _headFrames = new List<Sprite>();
+        private readonly RuntimeSpriteCache _runtimeSprites = new RuntimeSpriteCache();
         private readonly List<Sprite> _eyeWhiteFrames = new List<Sprite>();
         private readonly List<Sprite> _eyeIrisFrames = new List<Sprite>();
         private readonly List<Sprite> _legFrames = new List<Sprite>();
@@ -127,6 +128,11 @@ namespace TerrariaMod.Combat
         private void OnDisable()
         {
             ActiveTownNpcs.Remove(this);
+        }
+
+        private void OnDestroy()
+        {
+            _runtimeSprites.Dispose();
         }
 
         public void Initialize(WorldMap world, GameContentCatalog catalog, TownNpcKind kind = TownNpcKind.Guide, int spawnOffsetX = 4)
@@ -359,24 +365,27 @@ namespace TerrariaMod.Combat
 
         private void BuildVisuals()
         {
-            _visualRoot = new GameObject("Visuals").transform;
-            _visualRoot.SetParent(transform, false);
-            _bobRoot = new GameObject("BobRoot").transform;
-            _bobRoot.SetParent(_visualRoot, false);
+            if (_visualRoot == null)
+            {
+                _visualRoot = new GameObject("Visuals").transform;
+                _visualRoot.SetParent(transform, false);
+                _bobRoot = new GameObject("BobRoot").transform;
+                _bobRoot.SetParent(_visualRoot, false);
 
-            _backHandSr = CreateLayer("BackHand", _bobRoot, 4);
-            _backSleeveSr = CreateLayer("BackSleeve", _bobRoot, 5);
-            _legsSr = CreateLayer("Legs", _visualRoot, 6);
-            _shoesSr = CreateLayer("Shoes", _visualRoot, 6);
-            _underTorsoSr = CreateLayer("UnderTorso", _bobRoot, 7);
-            _torsoSr = CreateLayer("Torso", _bobRoot, 7);
-            _headSr = CreateLayer("Head", _visualRoot, 8);
-            _eyeWhiteSr = CreateLayer("EyeWhite", _visualRoot, 8);
-            _eyeIrisSr = CreateLayer("EyeIris", _visualRoot, 8);
-            _hairSr = CreateLayer("Hair", _bobRoot, 9);
-            _frontArmSr = CreateLayer("FrontArm", _bobRoot, 9);
-            _frontSleeveSr = CreateLayer("FrontSleeve", _bobRoot, 9);
-            _frontHandSr = CreateLayer("FrontHand", _bobRoot, 9);
+                _backHandSr = CreateLayer("BackHand", _bobRoot, 4);
+                _backSleeveSr = CreateLayer("BackSleeve", _bobRoot, 5);
+                _legsSr = CreateLayer("Legs", _visualRoot, 6);
+                _shoesSr = CreateLayer("Shoes", _visualRoot, 6);
+                _underTorsoSr = CreateLayer("UnderTorso", _bobRoot, 7);
+                _torsoSr = CreateLayer("Torso", _bobRoot, 7);
+                _headSr = CreateLayer("Head", _visualRoot, 8);
+                _eyeWhiteSr = CreateLayer("EyeWhite", _visualRoot, 8);
+                _eyeIrisSr = CreateLayer("EyeIris", _visualRoot, 8);
+                _hairSr = CreateLayer("Hair", _bobRoot, 9);
+                _frontArmSr = CreateLayer("FrontArm", _bobRoot, 9);
+                _frontSleeveSr = CreateLayer("FrontSleeve", _bobRoot, 9);
+                _frontHandSr = CreateLayer("FrontHand", _bobRoot, 9);
+            }
 
             if (_catalog != null)
             {
@@ -465,7 +474,7 @@ namespace TerrariaMod.Combat
             return sr;
         }
 
-        private static void SliceVertical(Texture2D tex, List<Sprite> dst)
+        private void SliceVertical(Texture2D tex, List<Sprite> dst)
         {
             dst.Clear();
             if (tex == null) return;
@@ -474,7 +483,7 @@ namespace TerrariaMod.Combat
                 dst.Add(SliceCell(tex, 0, r));
         }
 
-        private static Sprite[,] SliceGrid(Texture2D tex, int cols, int rows)
+        private Sprite[,] SliceGrid(Texture2D tex, int cols, int rows)
         {
             var grid = new Sprite[cols, rows];
             if (tex == null) return grid;
@@ -484,7 +493,7 @@ namespace TerrariaMod.Combat
             return grid;
         }
 
-        private static Sprite SliceCell(Texture2D tex, int col, int row)
+        private Sprite SliceCell(Texture2D tex, int col, int row)
         {
             if (tex == null) return null;
             int x = col * 40;
@@ -494,7 +503,7 @@ namespace TerrariaMod.Combat
             int yFromBot = tex.height - yFromTop - h;
             if (yFromBot < 0 || h <= 0) return null;
             float pivotY = Mathf.Clamp01((h - 54f) / h);
-            return Sprite.Create(tex, new Rect(x, yFromBot, 40, h), new Vector2(0.5f, pivotY), 16f);
+            return _runtimeSprites.GetOrCreate(tex, new Rect(x, yFromBot, 40, h), new Vector2(0.5f, pivotY), 16f);
         }
 
         private static void SetFrame(SpriteRenderer sr, List<Sprite> frames, int idx)

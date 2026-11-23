@@ -43,6 +43,12 @@ namespace TerrariaMod.Core
             _pixelSprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 16f);
         }
 
+        private void OnDestroy()
+        {
+            if (_pixelSprite != null) Destroy(_pixelSprite);
+            if (Instance == this) Instance = null;
+        }
+
         private void Update()
         {
             float dt = Mathf.Min(Time.deltaTime, 0.04f);

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "textureGuid": "a2fe14a0a194a4665b0ac1aff3311d43",
+  "width": 38,
+  "height": 144,
+  "slices": [
+    {"x":0,"y":0,"width":38,"height":48,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_65909203e3bf798f5fd95af5"},
+    {"x":0,"y":48,"width":38,"height":48,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_e548014be5b3deb8fd85bb0c"},
+    {"x":0,"y":96,"width":38,"height":48,"pivotX":0.5,"pivotY":0.0,"pixelsPerUnit":16,"borderLeft":0,"borderBottom":0,"borderRight":0,"borderTop":0,"meshType":1,"name":"slice_d2257866a0e74b04dc5536ee"}
+  ]
+}
