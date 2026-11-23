@@ -56,7 +56,8 @@ namespace TerrariaMod.Core
         DebugBuildArena = 31,
         DebugToggleSpawn = 32,
         DebugClearEnemies = 33,
-        Count = 34
+        DebugApplyStoned = 34,
+        Count = 35
     }
 
     /// <summary>
@@ -562,11 +563,13 @@ namespace TerrariaMod.Core
                 case InputActionId.DebugToggleDayNight:
                     return GetKey(Key.F6);
                 case InputActionId.DebugBuildArena:
-                    return GetKey(Key.F7);
+                    return GetKey(Key.F5);
                 case InputActionId.DebugToggleSpawn:
                     return GetKey(Key.F9);
                 case InputActionId.DebugClearEnemies:
                     return GetKey(Key.F10);
+                case InputActionId.DebugApplyStoned:
+                    return GetKey(Key.F12);
                 default:
                     return false;
             }
@@ -652,11 +655,13 @@ namespace TerrariaMod.Core
                 case InputActionId.DebugToggleDayNight:
                     return GetKeyDown(Key.F6);
                 case InputActionId.DebugBuildArena:
-                    return GetKeyDown(Key.F7);
+                    return GetKeyDown(Key.F5);
                 case InputActionId.DebugToggleSpawn:
                     return GetKeyDown(Key.F9);
                 case InputActionId.DebugClearEnemies:
                     return GetKeyDown(Key.F10);
+                case InputActionId.DebugApplyStoned:
+                    return GetKeyDown(Key.F12);
                 default:
                     return false;
             }

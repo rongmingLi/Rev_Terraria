@@ -110,7 +110,7 @@ namespace TerrariaMod.UI
                 _bootstrap?.TriggerSlimeRainForTest();
                 _optionsMenuPanel.SetActive(false);
             });
-            CreateActionButton("StonedTestBtn", _optionsMenuPanel.transform, new Vector2(174f, -440f), new Vector2(142f, 38f), "施加石化 (F8)", () =>
+            CreateActionButton("StonedTestBtn", _optionsMenuPanel.transform, new Vector2(174f, -440f), new Vector2(142f, 38f), "施加石化 (F12)", () =>
             {
                 _bootstrap?.ApplyStonedBuffForTest();
                 _optionsMenuPanel.SetActive(false);

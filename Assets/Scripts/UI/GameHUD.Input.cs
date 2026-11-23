@@ -64,7 +64,7 @@ namespace TerrariaMod.UI
                 DropActiveOrHoveredItem();
             }
 
-            // Debug hotkeys isolated to F6/F7/F9/F10 so they never collide with vanilla T/L/B/E/M/Tab
+            // Debug hotkeys isolated to F5/F6/F9/F10/F12 (keeping F7=SpawnEnemy, F8=SummonBoss in EnemyManager conflict-free)
             if (TerrariaInput.GetActionDown(InputActionId.DebugToggleDayNight))
             {
                 _bootstrap?.ToggleDayNight();
@@ -73,7 +73,7 @@ namespace TerrariaMod.UI
             {
                 _bootstrap?.BuildTestWaterPoolNearPlayer();
             }
-            if (TerrariaInput.GetKeyDown(Key.F8))
+            if (TerrariaInput.GetActionDown(InputActionId.DebugApplyStoned))
             {
                 _bootstrap?.ApplyStonedBuffForTest();
             }
