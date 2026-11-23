@@ -1,0 +1,465 @@
+using System;
+using System.Collections.Generic;
+using TerrariaMod.Combat;
+using TerrariaMod.Core;
+using TerrariaMod.Data;
+using TerrariaMod.ID;
+using TerrariaMod.SaveIO;
+using TerrariaMod.UI;
+using TerrariaMod.World;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace TerrariaMod.Player
+{
+    public partial class PlayerController2D
+    {
+
+        public int GetDefense()
+        {
+            int def = _prefixDefenseBonus + ActiveArmorSet.BonusDefense;
+            if (_inventory != null)
+            {
+                for (int i = 0; i < InventoryModel.EquipSlotCount; i++)
+                {
+                    var eq = _inventory.GetEquipSlot(i);
+                    if (eq.IsEmpty) continue;
+                    var itemDef = _inventory.GetItemDef(eq.itemId);
+                    if (itemDef != null)
+                        def += itemDef.defense;
+                }
+            }
+            if (HasBuff(BuffID.Ironskin)) def += 8;
+            if (HasBuff(BuffID.WellFed3)) def += 4;
+            else if (HasBuff(BuffID.WellFed2)) def += 3;
+            else if (HasBuff(BuffID.WellFed)) def += 2;
+            return def;
+        }
+
+        public float GetDamageMultiplier(bool isBow = false)
+        {
+            float mult = 1f + _prefixDamageBonus + ActiveArmorSet.BonusDamageMult;
+            if (HasBuff(BuffID.Wrath)) mult += 0.10f;
+            if (HasBuff(BuffID.WellFed3)) mult += 0.10f;
+            else if (HasBuff(BuffID.WellFed2)) mult += 0.075f;
+            else if (HasBuff(BuffID.WellFed)) mult += 0.05f;
+            if (isBow && HasBuff(BuffID.Archery)) mult *= 1.10f;
+            return mult;
+        }
+
+        public int GetBonusCrit()
+        {
+            int c = _prefixCritBonus + ActiveArmorSet.BonusCrit;
+            if (HasBuff(BuffID.Rage)) c += 10;
+            if (HasBuff(BuffID.WellFed3)) c += 4;
+            else if (HasBuff(BuffID.WellFed2)) c += 3;
+            else if (HasBuff(BuffID.WellFed)) c += 2;
+            return c;
+        }
+
+        public float GetMeleeSpeedMultiplier()
+        {
+            float mult = 1f + _prefixMeleeSpeedBonus + _accessoryMeleeSpeedBonus + ActiveArmorSet.BonusMeleeSpeed;
+            if (HasBuff(BuffID.WellFed3)) mult += 0.10f;
+            else if (HasBuff(BuffID.WellFed2)) mult += 0.075f;
+            else if (HasBuff(BuffID.WellFed)) mult += 0.05f;
+            return mult;
+        }
+
+        public float GetManaCostMultiplier()
+        {
+            float m = ActiveArmorSet.ManaCostMult > 0f ? ActiveArmorSet.ManaCostMult : 1f;
+            if (_hasManaFlower) m *= 0.92f;
+            return m;
+        }
+
+        public float GetMiningSpeedMultiplier()
+        {
+            return ActiveArmorSet.MiningSpeedMult > 0f ? ActiveArmorSet.MiningSpeedMult : 1f;
+        }
+
+        public int GetEffectiveMaxMana()
+        {
+            int baseMax = _saveData != null ? _saveData.StatManaMax : 20;
+            return baseMax + _prefixManaBonus;
+        }
+
+        public bool HasBuff(int buffType)
+        {
+            if (buffType <= 0) return false;
+            for (int i = 0; i < MaxBuffs; i++)
+                if (BuffType[i] == buffType && BuffTime[i] > 0f) return true;
+            return false;
+        }
+
+        public void AddBuff(int buffType, float seconds)
+        {
+            if (buffType <= 0 || seconds <= 0f) return;
+            for (int i = 0; i < MaxBuffs; i++)
+            {
+                if (BuffType[i] == buffType)
+                {
+                    if (seconds > BuffTime[i]) BuffTime[i] = seconds;
+                    return;
+                }
+            }
+            for (int i = 0; i < MaxBuffs; i++)
+            {
+                if (BuffType[i] <= 0)
+                {
+                    BuffType[i] = buffType;
+                    BuffTime[i] = seconds;
+                    return;
+                }
+            }
+        }
+
+        public static bool IsDebuff(int buffType)
+        {
+            if (buffType <= 0) return false;
+            if (GameDataRegistry.IsInitialized)
+            {
+                var def = GameDataRegistry.Buffs.GetById(buffType);
+                if (def != null) return def.isDebuff;
+            }
+            return buffType == BuffID.PotionSickness ||
+                   buffType == BuffID.ManaSickness ||
+                   buffType == BuffID.OnFire ||
+                   buffType == BuffID.Poisoned ||
+                   buffType == BuffID.OnFire3;
+        }
+
+        public static bool IsBuffNoTimeDisplay(int buffType)
+        {
+            if (buffType == BuffID.Campfire) return true;
+            if (GameDataRegistry.IsInitialized)
+            {
+                var def = GameDataRegistry.Buffs.GetById(buffType);
+                if (def != null) return def.noTimeDisplay || def.vanityPet || def.lightPet;
+            }
+            return false;
+        }
+
+        public void ClearBuff(int slotIndex)
+        {
+            if (slotIndex < 0 || slotIndex >= MaxBuffs) return;
+            int bt = BuffType[slotIndex];
+            if (bt <= 0 || IsDebuff(bt) || bt == BuffID.Campfire) return;
+            if (bt == BuffID.Minecart && IsInMinecart)
+            {
+                DismountMinecart();
+                return;
+            }
+            if (ActiveMount != null && ActiveMount.buff == bt)
+            {
+                Dismount();
+                return;
+            }
+            RemoveBuffAt(slotIndex);
+        }
+
+        private void RemoveBuffAt(int slotIndex)
+        {
+            for (int i = slotIndex; i < MaxBuffs - 1; i++)
+            {
+                BuffType[i] = BuffType[i + 1];
+                BuffTime[i] = BuffTime[i + 1];
+            }
+            BuffType[MaxBuffs - 1] = 0;
+            BuffTime[MaxBuffs - 1] = 0f;
+        }
+
+        private void UpdateBuffs(float dt)
+        {
+            _campfireScanTimer -= dt;
+            if (_campfireScanTimer <= 0f && _world != null)
+            {
+                _campfireScanTimer = 0.5f;
+                int ptx = WorldMap.WorldToTileX(Center.x);
+                int pty = WorldMap.WorldToTileY(Center.y);
+                int minX = Mathf.Max(0, ptx - 40);
+                int maxX = Mathf.Min(_world.Width - 1, ptx + 40);
+                int minY = Mathf.Max(0, pty - 30);
+                int maxY = Mathf.Min(_world.Height - 1, pty + 30);
+                bool nearCampfire = false;
+                for (int x = minX; x <= maxX && !nearCampfire; x++)
+                {
+                    for (int y = minY; y <= maxY; y++)
+                    {
+                        if (_world.IsActive(x, y) && _world.GetTileType(x, y) == TileID.Campfire)
+                        {
+                            nearCampfire = true;
+                            break;
+                        }
+                    }
+                }
+                if (nearCampfire)
+                    AddBuff(BuffID.Campfire, 2.0f);
+            }
+
+            if (PotionDelay > 0f)
+                AddBuff(BuffID.PotionSickness, PotionDelay);
+
+            for (int i = MaxBuffs - 1; i >= 0; i--)
+            {
+                if (BuffType[i] <= 0) continue;
+                BuffTime[i] -= dt;
+                if (BuffTime[i] <= 0f)
+                    RemoveBuffAt(i);
+            }
+        }
+
+        public bool HurtPlayer(int rawDamage, float knockbackX, float knockbackY, PlayerDeathReason? deathReason = null)
+        {
+            if (IsDead || _immuneTimer > 0f || rawDamage <= 0) return false;
+
+            int defense = GetDefense();
+            int dmg = Mathf.Max(1, rawDamage - Mathf.CeilToInt(defense * 0.5f));
+            _immuneTimer = 0.67f; // 40 vanilla ticks
+            _regenDelayTimer = 5f;
+            if (!_hasKnockbackShield && !ActiveArmorSet.KnockbackImmune &&
+                (Mathf.Abs(knockbackX) > 0.001f || Mathf.Abs(knockbackY) > 0.001f))
+            {
+                _velocity = new Vector2(knockbackX, knockbackY);
+                _isGrounded = false;
+                _jumpHoldTicks = 0;
+            }
+            SoundManager.PlayPlayerHit();
+            PopupTextManager.SpawnCombatPlayerHurt(dmg, Center);
+
+            if (_saveData != null)
+            {
+                _saveData.StatLife = Mathf.Max(0, _saveData.StatLife - dmg);
+                if (_saveData.StatLife <= 0)
+                    HandleDeath(deathReason ?? PlayerDeathReason.Generic());
+            }
+            return true;
+        }
+
+        private void HandleDeath(PlayerDeathReason reason)
+        {
+            if (_saveData == null || IsDead) return;
+            IsDead = true;
+            bool bossAlive = EnemyEntity.ActiveBoss != null && EnemyEntity.ActiveBoss.IsAlive;
+            RespawnTimer = bossAlive ? 10f : 5f;
+
+            string playerName = !string.IsNullOrWhiteSpace(_saveData.Name) ? _saveData.Name : "玩家";
+            LastDeathMessage = VanillaLocalization.FormatDeathMessage(playerName, reason);
+
+            SoundManager.PlayPlayerKilled();
+            DustManager.SpawnColorBurst(Center, new Color(0.82f, 0.14f, 0.14f, 1f), 20, 7.5f);
+            ReleaseGrapple();
+            Dismount();
+            for (int i = MaxBuffs - 1; i >= 0; i--)
+                if (BuffType[i] > 0) RemoveBuffAt(i);
+            _velocity = Vector2.zero;
+            _jumpHoldTicks = 0;
+            GravDir = 1;
+            if (_visualRoot != null)
+                _visualRoot.gameObject.SetActive(false);
+
+            Died?.Invoke(LastDeathMessage);
+        }
+
+        private void CompleteRespawn()
+        {
+            IsDead = false;
+            RespawnTimer = 0f;
+            if (_saveData != null)
+                _saveData.StatLife = Mathf.Max(100, _saveData.StatLifeMax);
+            Breath = BreathMax;
+            _immuneTimer = 1.0f;
+            TeleportToSpawn();
+            if (_visualRoot != null)
+                _visualRoot.gameObject.SetActive(true);
+        }
+
+        public bool TryHealLife(int amount, bool applyPotionDelay)
+        {
+            if (IsDead || _saveData == null || amount <= 0 || _saveData.StatLife >= _saveData.StatLifeMax) return false;
+            if (applyPotionDelay && PotionDelay > 0f) return false;
+
+            int before = _saveData.StatLife;
+            _saveData.StatLife = Mathf.Min(_saveData.StatLifeMax, _saveData.StatLife + amount);
+            int healed = _saveData.StatLife - before;
+            if (healed > 0)
+                PopupTextManager.SpawnCombatHeal(healed, Center);
+            if (applyPotionDelay)
+            {
+                PotionDelay = 60f;
+                AddBuff(BuffID.PotionSickness, 60f);
+            }
+            SoundManager.PlayMenu(true);
+            DustManager.SpawnTileDust(WorldMap.WorldToTileX(Center.x), WorldMap.WorldToTileY(Center.y), TileID.Heart, 6);
+            return true;
+        }
+
+        public bool TryHealMana(int amount)
+        {
+            if (IsDead || _saveData == null || amount <= 0 || _saveData.StatMana >= _saveData.StatManaMax) return false;
+            int before = _saveData.StatMana;
+            _saveData.StatMana = Mathf.Min(_saveData.StatManaMax, _saveData.StatMana + amount);
+            int gained = _saveData.StatMana - before;
+            if (gained > 0)
+                PopupTextManager.SpawnCombatMana(gained, Center);
+            SoundManager.PlayMenu(true);
+            return true;
+        }
+
+        public bool TryUseLifeCrystal()
+        {
+            if (_saveData == null || _saveData.StatLifeMax >= 400) return false;
+            _saveData.StatLifeMax = Mathf.Min(400, _saveData.StatLifeMax + 20);
+            _saveData.StatLife = Mathf.Min(_saveData.StatLifeMax, _saveData.StatLife + 20);
+            SoundManager.PlayMenu(true);
+            DustManager.SpawnTileDust(WorldMap.WorldToTileX(Center.x), WorldMap.WorldToTileY(Center.y), TileID.Heart, 10);
+            return true;
+        }
+
+        public bool TryUseManaCrystal()
+        {
+            if (_saveData == null || _saveData.StatManaMax >= 200) return false;
+            _saveData.StatManaMax = Mathf.Min(200, _saveData.StatManaMax + 20);
+            _saveData.StatMana = Mathf.Min(_saveData.StatManaMax, _saveData.StatMana + 20);
+            SoundManager.PlayMenu(true);
+            return true;
+        }
+
+        public void RecallToSpawn()
+        {
+            DustManager.SpawnTileDust(WorldMap.WorldToTileX(Center.x), WorldMap.WorldToTileY(Center.y), TileID.Sapphire, 10);
+            TeleportToSpawn();
+            SoundManager.PlayMenu(true);
+            DustManager.SpawnTileDust(WorldMap.WorldToTileX(Center.x), WorldMap.WorldToTileY(Center.y), TileID.Sapphire, 10);
+        }
+
+        private void RefreshAccessoryEffects()
+        {
+            _extraJumpCountMax = 0;
+            _hasSprintBoots = false;
+            _hasRocketBoots = false;
+            _hasFlipper = false;
+            _hasDivingHelmet = false;
+            _hasFrogLeg = false;
+            _hasBalloon = false;
+            _hasNoFallDamage = false;
+            _hasGravityGlobe = false;
+            _hasUmbrellaHat = false;
+            _extraFallTiles = 0;
+            _hasKnockbackShield = false;
+            _hasDashAccessory = false;
+            _hasRegenBand = false;
+            _hasManaRegenBand = false;
+            _hasManaFlower = false;
+            _accessoryMeleeSpeedBonus = 0f;
+            _equippedWing = null;
+            _prefixDefenseBonus = 0;
+            _prefixCritBonus = 0;
+            _prefixManaBonus = 0;
+            _prefixDamageBonus = 0f;
+            _prefixMoveSpeedBonus = 0f;
+            _prefixMeleeSpeedBonus = 0f;
+            if (_inventory == null) return;
+
+            int headId = _inventory.GetEquipSlot(0).itemId;
+            int bodyId = _inventory.GetEquipSlot(1).itemId;
+            int legId = _inventory.GetEquipSlot(2).itemId;
+            ActiveArmorSet = ArmorSetBonusResolver.Evaluate(headId, bodyId, legId);
+
+            for (int i = 0; i < InventoryModel.EquipSlotCount; i++)
+            {
+                var eq = _inventory.GetEquipSlot(i);
+                if (eq.IsEmpty) continue;
+                int id = eq.itemId;
+                var idef = _inventory.GetItemDef(id);
+
+                if (id == ItemID.CloudinaBottle || id == ItemID.BlizzardinaBottle || id == ItemID.SandstorminaBottle ||
+                    id == ItemID.TsunamiInABottle || id == ItemID.FartinaJar)
+                    _extraJumpCountMax++;
+                else if (id == ItemID.CloudinaBalloon || id == ItemID.BlizzardinaBalloon || id == ItemID.SandstorminaBalloon ||
+                         id == ItemID.FartInABalloon || id == ItemID.SharkronBalloon)
+                {
+                    _extraJumpCountMax++;
+                    _hasBalloon = true;
+                }
+                else if (id == ItemID.BundleofBalloons)
+                {
+                    _extraJumpCountMax += 3;
+                    _hasBalloon = true;
+                }
+                else if (id == ItemID.BlueHorseshoeBalloon || id == ItemID.WhiteHorseshoeBalloon || id == ItemID.YellowHorseshoeBalloon ||
+                         id == ItemID.BalloonHorseshoeFart || id == ItemID.BalloonHorseshoeSharkron)
+                {
+                    _extraJumpCountMax++;
+                    _hasBalloon = true;
+                    _hasNoFallDamage = true;
+                }
+                else if (id == ItemID.BalloonHorseshoeHoney)
+                {
+                    _hasBalloon = true;
+                    _hasNoFallDamage = true;
+                }
+                else if (id == ItemID.ShinyRedBalloon || id == ItemID.HoneyBalloon || id == ItemID.BalloonPufferfish)
+                    _hasBalloon = true;
+                else if (id == ItemID.LuckyHorseshoe || id == ItemID.ObsidianHorseshoe)
+                    _hasNoFallDamage = true;
+                else if (id == ItemID.GravityGlobe)
+                    _hasGravityGlobe = true;
+                else if (id == ItemID.UmbrellaHat)
+                    _hasUmbrellaHat = true;
+                else if (id == ItemID.HermesBoots || id == ItemID.FlurryBoots || id == ItemID.SailfishBoots)
+                    _hasSprintBoots = true;
+                else if (id == ItemID.RocketBoots)
+                    _hasRocketBoots = true;
+                else if (id == ItemID.SpectreBoots || id == ItemID.LightningBoots || id == ItemID.FrostsparkBoots || id == ItemID.TerrasparkBoots)
+                {
+                    _hasSprintBoots = true;
+                    _hasRocketBoots = true;
+                }
+                else if (id == ItemID.Flipper)
+                    _hasFlipper = true;
+                else if (id == ItemID.DivingHelmet)
+                    _hasDivingHelmet = true;
+                else if (id == ItemID.FrogLeg)
+                {
+                    _hasFrogLeg = true;
+                    _extraFallTiles += TerrariaPhysics.PlayerFrogLegExtraFall;
+                }
+                else if (id == ItemID.FeralClaws || id == ItemID.MechanicalGlove || id == ItemID.FireGauntlet)
+                    _accessoryMeleeSpeedBonus += 0.12f;
+                else if (id == ItemID.BandofRegeneration)
+                    _hasRegenBand = true;
+                else if (id == ItemID.ManaRegenerationBand)
+                    _hasManaRegenBand = true;
+                else if (id == ItemID.ManaFlower)
+                    _hasManaFlower = true;
+                else if (id == ItemID.EoCShield || id == ItemID.Tabi || id == ItemID.MasterNinjaGear)
+                    _hasDashAccessory = true;
+                else if (id == ItemID.CobaltShield || id == ItemID.ObsidianShield || id == ItemID.AnkhShield)
+                    _hasKnockbackShield = true;
+
+                if (idef != null)
+                {
+                    if (idef.shieldSlot > 0 && id != ItemID.EoCShield)
+                        _hasKnockbackShield = true;
+                    if (idef.wingSlot > 0 && GameDataRegistry.IsInitialized)
+                    {
+                        var wdef = GameDataRegistry.Wings.GetById(idef.wingSlot);
+                        if (wdef != null) _equippedWing = wdef;
+                    }
+                }
+
+                var pref = PrefixUtility.GetPrefix(eq.prefix);
+                if (pref != null && pref.category == "Accessory")
+                {
+                    _prefixDefenseBonus += pref.defenseBonus;
+                    _prefixCritBonus += pref.critBonus;
+                    _prefixManaBonus += pref.manaBonus;
+                    _prefixDamageBonus += pref.damageBonus;
+                    _prefixMoveSpeedBonus += pref.moveSpeedBonus;
+                    _prefixMeleeSpeedBonus += pref.meleeSpeedBonus;
+                }
+            }
+        }
+    }
+}

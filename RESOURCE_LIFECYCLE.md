@@ -73,3 +73,7 @@ python3 Tools/bake_sprite_slices.py --check
 - `TerrariaMod → Validation → Runtime Resource Lifecycle (Play Mode)`
 
 此前从受限 shell 单独启动 Unity batchmode 被 UPM socket EPERM 拦截；2026-11-23 获得 Unity CLI 连接授权后，已通过正在运行的编辑器完成以上原生校验。后续应优先使用固定 worktree 目标的 Unity CLI，不再把脚本编译替代验证当成原生导入结果。
+
+## 后续大文件拆分
+
+三个大组件的 partial 拆分、行数和单独验证范围见 [REFACTOR_SPLIT.md](REFACTOR_SPLIT.md)。资源生命周期测试已在拆分后重新运行通过。
