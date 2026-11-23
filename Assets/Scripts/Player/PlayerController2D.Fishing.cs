@@ -428,9 +428,10 @@ namespace TerrariaMod.Player
             FishingSystem.ReduceRemainingChumsInPool(_world, btx, bty);
 
             // 2. PullBobber resolution (`ItemCheck_CheckFishingBobber_PullBobber`, RVA 0x1404B28)
+            EnemyManager resolvedEnemyMgr = enemyMgr != null ? enemyMgr : bobber.BobberEnemyMgr;
             if (baitUsed == 2673 && catchCode != 0) // Truffle Worm -> Duke Fishron (370)
             {
-                SpawnFishedEnemy(NPCID.DukeFishron, bobber.transform.position, enemyMgr);
+                SpawnFishedEnemy(NPCID.DukeFishron, bobber.transform.position, resolvedEnemyMgr);
                 bobber.TriggerBobberSnapOrEnemyExit();
                 return;
             }
@@ -438,12 +439,12 @@ namespace TerrariaMod.Player
             if (catchCode < 0) // Blood Moon fished enemy (-npcId)
             {
                 int npcId = -catchCode;
-                if (npcId == 682)
+                if (npcId == NPCID.TownSlimeRed)
                     FishingSystem.UnlockedSlimeRedSpawn = true;
                 Vector2 spawnPos = bobber.transform.position;
-                if (npcId == 618) // Dreadnautilus (+64px = -4 tiles in Unity Y)
+                if (npcId == NPCID.BloodNautilus) // Dreadnautilus (+64px = +4 tiles in Unity +Y)
                     spawnPos.y += 2f;
-                SpawnFishedEnemy(npcId, spawnPos, enemyMgr);
+                SpawnFishedEnemy(npcId, spawnPos, resolvedEnemyMgr);
                 bobber.TriggerBobberSnapOrEnemyExit();
                 return;
             }
@@ -504,9 +505,11 @@ namespace TerrariaMod.Player
 
         private void SpawnFishedEnemy(int npcId, Vector2 bobberPos, EnemyManager enemyMgr)
         {
+            if (enemyMgr == null)
+                enemyMgr = UnityEngine.Object.FindAnyObjectByType<EnemyManager>();
             if (enemyMgr != null)
             {
-                enemyMgr.SpawnNpcById(npcId, bobberPos + new Vector2(0f, 1.5f));
+                enemyMgr.SpawnFishedEnemyById(npcId, bobberPos + new Vector2(0f, 1.5f));
                 SoundManager.PlayBossRoar();
             }
         }

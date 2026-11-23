@@ -46,6 +46,7 @@ namespace TerrariaMod.Combat
         public float BobberAi1 => _bobberAi1;
         public float BobberLocalAi1 => _bobberLocalAi1;
         public float BobberLocalAi2 => _bobberLocalAi2;
+        public EnemyManager BobberEnemyMgr => _bobberEnemyMgr;
 
         /// <summary>
         /// Returns true if a projectile is a fishing bobber (`aiStyle == 61` or vanilla bobber ProjectileIDs).

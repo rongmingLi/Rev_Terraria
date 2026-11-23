@@ -148,9 +148,35 @@ namespace TerrariaMod.Player
             }
         }
 
+        public static float GetPerEntityMinionSlots(int projId)
+        {
+            if (projId == ProjectileID.StardustDragon1 || projId == ProjectileID.StardustDragon3 ||
+                projId == ProjectileID.StardustDragon4 || projId == ProjectileID.StardustGuardian ||
+                projId == ProjectileID.StormTigerGem || projId == ProjectileID.AbigailCounter)
+                return 0f;
+            if (projId == ProjectileID.Retanimini || projId == ProjectileID.Spazmamini)
+                return 0.5f;
+            if (projId == ProjectileID.VenomSpider || projId == ProjectileID.JumperSpider || projId == ProjectileID.DangerousSpider)
+                return 0.75f;
+            return 1.0f;
+        }
+
         public static float GetStaffMinionSlotsRequired(int itemId)
         {
-            // ItemID.Sets.StaffMinionSlotsRequired (+0x260) default 1.0f
+            // Fractional & paired minion staves (Spider Staff = 0.75f, Optic Staff = 0.5f + 0.5f twin pair)
+            if (itemId == ItemID.SpiderStaff)
+                return 0.75f;
+            if (itemId == ItemID.OpticStaff)
+                return GetPerEntityMinionSlots(ProjectileID.Retanimini) + GetPerEntityMinionSlots(ProjectileID.Spazmamini);
+
+            if (GameDataRegistry.IsInitialized && GameDataRegistry.Items != null &&
+                GameDataRegistry.Items.TryGet(itemId, out var def) && def != null && def.shoot > 0)
+            {
+                int projId = ResolveSummonProjectileId(def);
+                float perProj = GetPerEntityMinionSlots(projId);
+                if (perProj > 0f)
+                    return perProj;
+            }
             return 1.0f;
         }
 
@@ -291,7 +317,7 @@ namespace TerrariaMod.Player
             for (int i = 0; i < ProjectileEntity.ActiveProjectiles.Count; i++)
             {
                 var p = ProjectileEntity.ActiveProjectiles[i];
-                if (p == null || p.Owner != this || !p.IsMinion) continue;
+                if (p == null || p.IsMinionKilled || p.Owner != this || !p.IsMinion) continue;
                 totalSlots += p.MinionSlots;
                 if (p.ProjId == ProjectileID.StardustGuardian ||
                     p.ProjId == ProjectileID.StardustDragon1 ||
@@ -302,7 +328,11 @@ namespace TerrariaMod.Player
                 ownedMinions.Add(p);
             }
 
-            ownedMinions.Sort((a, b) => a.MinionSlots.CompareTo(b.MinionSlots));
+            ownedMinions.Sort((a, b) =>
+            {
+                int cmp = a.MinionSlots.CompareTo(b.MinionSlots);
+                return cmp != 0 ? cmp : a.ProjUuid.CompareTo(b.ProjUuid);
+            });
             if (dragonTailPrev != null && ownedMinions.Remove(dragonTailPrev))
                 ownedMinions.Add(dragonTailPrev);
 
@@ -313,15 +343,15 @@ namespace TerrariaMod.Player
                 if (totalSlots - freedSlots <= MaxMinions - neededSlots + 0.0001f)
                     break;
                 var victim = ownedMinions[i];
-                if (victim == null) continue;
+                if (victim == null || victim.IsMinionKilled) continue;
                 freedSlots += victim.MinionSlots;
-                // Twin Eyes (387 / 388) paired sacrifice
+                // Twin Eyes (387 / 388) paired 0.5 + 0.5 sacrifice
                 if (victim.ProjId == ProjectileID.Retanimini || victim.ProjId == ProjectileID.Spazmamini)
                 {
                     int pairType = victim.ProjId == ProjectileID.Retanimini ? ProjectileID.Spazmamini : ProjectileID.Retanimini;
                     for (int j = i + 1; j < ownedMinions.Count; j++)
                     {
-                        if (ownedMinions[j] != null && ownedMinions[j].ProjId == pairType)
+                        if (ownedMinions[j] != null && !ownedMinions[j].IsMinionKilled && ownedMinions[j].ProjId == pairType)
                         {
                             freedSlots += ownedMinions[j].MinionSlots;
                             ownedMinions[j].KillMinionWithChainStitch();
@@ -364,7 +394,10 @@ namespace TerrariaMod.Player
                 var oldest = sentries[oldestIdx];
                 sentries.RemoveAt(oldestIdx);
                 if (oldest != null)
+                {
+                    oldest.gameObject.SetActive(false);
                     Destroy(oldest.gameObject);
+                }
             }
         }
 
@@ -379,6 +412,7 @@ namespace TerrariaMod.Player
                 var p = ProjectileEntity.ActiveProjectiles[i];
                 if (p != null && p.Owner == this && p.IsSentry)
                 {
+                    p.gameObject.SetActive(false);
                     Destroy(p.gameObject);
                     killed++;
                 }
@@ -552,7 +586,9 @@ namespace TerrariaMod.Player
             {
                 var p = ProjectileEntity.ActiveProjectiles[i];
                 if (p != null && p.Owner == this && p.ProjId == projId)
-                    Destroy(p.gameObject);
+                {
+                    p.KillMinionWithChainStitch();
+                }
             }
         }
 
@@ -563,7 +599,9 @@ namespace TerrariaMod.Player
             {
                 var p = ProjectileEntity.ActiveProjectiles[i];
                 if (p != null && p.Owner == this && p.IsMinion && p.AssociatedBuffId == buffType)
-                    Destroy(p.gameObject);
+                {
+                    p.KillMinionWithChainStitch();
+                }
             }
         }
     }

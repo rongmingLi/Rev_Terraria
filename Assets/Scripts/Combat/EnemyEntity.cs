@@ -392,9 +392,9 @@ namespace TerrariaMod.Combat
                 case 19: UpdateTurretAI(dt); break;
                 case 25: UpdateMimicAI(dt); break;
                 case 1: UpdateSlimeAI(dt); break;
-                case 2: case 5: case 10: case 14: case 17: case 22: case 44: case 63: case 74:
+                case 2: case 5: case 10: case 14: case 17: case 22: case 44: case 63: case 69: case 74: case 117:
                     UpdateFlyerAI(dt); break;
-                case 3: case 26: case 38:
+                case 3: case 26: case 38: case 107:
                     UpdateFighterAI(dt); break;
                 default:
                     if (_noGravity || _noTileCollide) UpdateFlyerAI(dt);

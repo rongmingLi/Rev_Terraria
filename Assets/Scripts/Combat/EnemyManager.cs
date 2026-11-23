@@ -49,7 +49,10 @@ namespace TerrariaMod.Combat
             { NPCID.QueenBee, 12 }, { NPCID.BrainofCthulhu, 8 }, { NPCID.SkeletronHead, 2 },
             { NPCID.SkeletronHand, 2 }, { NPCID.WallofFlesh, 2 }, { NPCID.WallofFleshEye, 2 },
             { NPCID.TheHungry, 6 }, { NPCID.TheHungryII, 3 }, { NPCID.Retinazer, 6 },
-            { NPCID.Spazmatism, 6 }, { NPCID.SkeletronPrime, 6 }, { NPCID.Probe, 1 }
+            { NPCID.Spazmatism, 6 }, { NPCID.SkeletronPrime, 6 }, { NPCID.Probe, 1 },
+            { NPCID.ZombieMerman, 14 }, { NPCID.EyeballFlyingFish, 4 }, { NPCID.BloodNautilus, 4 },
+            { NPCID.BloodSquid, 6 }, { NPCID.GoblinShark, 21 }, { NPCID.BloodEelHead, 1 },
+            { NPCID.DukeFishron, 8 }
         };
 
         public void Initialize(
@@ -327,6 +330,7 @@ namespace TerrariaMod.Combat
             var def = GameDataRegistry.IsInitialized ? GameDataRegistry.NPCs.GetById(npcId) : null;
             int spriteNpcId = (def != null && def.baseNpcId > 0) ? def.baseNpcId : npcId;
             if (spriteNpcId == NPCID.VileSpitEaterOfWorlds) spriteNpcId = NPCID.VileSpit;
+            if (spriteNpcId == NPCID.TownSlimeRed) spriteNpcId = NPCID.BlueSlime;
 
             string key = $"NPC_{spriteNpcId}";
             string path = $"Assets/Sprites/NPC/{key}.png";
@@ -357,6 +361,19 @@ namespace TerrariaMod.Combat
             var enemy = go.AddComponent<EnemyEntity>();
             enemy.InitializeFromNpcId(npcId, _world, _worldCtrl, _player, GetNpcFrames(npcId), this, tintOverride);
             return enemy;
+        }
+
+        /// <summary>
+        /// Routes fished enemies (Blood Moon ZombieMerman/EyeballFlyingFish/GoblinShark/BloodEelHead/Dreadnautilus/SurlySlime &amp; Duke Fishron).
+        /// </summary>
+        public EnemyEntity SpawnFishedEnemyById(int npcId, Vector2 worldPos)
+        {
+            if (_world == null || _player == null || npcId <= 0) return null;
+            if (npcId == NPCID.BloodEelHead)
+                return SpawnWormChain(NPCID.BloodEelHead, NPCID.BloodEelBody, NPCID.BloodEelTail, 14, worldPos, sharedRealLife: true);
+            if (npcId == NPCID.TownSlimeRed)
+                return SpawnNpcById(npcId, worldPos, new Color(0.86f, 0.22f, 0.25f, 0.92f));
+            return SpawnNpcById(npcId, worldPos);
         }
 
         public int ClearAllEnemies()

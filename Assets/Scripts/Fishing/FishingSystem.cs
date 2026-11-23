@@ -348,6 +348,15 @@ namespace TerrariaMod.Fishing
             for (int i = minX; i <= maxX; i++)
             {
                 if (i < 0 || i >= world.Width) continue;
+
+                // Walk upward to find the liquid surface of column i and check for solid overhang/lid capping directly above it.
+                // Platforms (solidTop, !solid) and high cavern ceilings (air at topY - 1) remain fishable.
+                int topY = startY;
+                while (topY > 1 && world.Liquid[world.Index(i, topY - 1)] > 0 && !TileRules.IsSolid(world, i, topY - 1))
+                    topY--;
+                if (topY > 0 && TileRules.IsSolid(world, i, topY - 1))
+                    continue;
+
                 int j = startY;
                 while (j >= 0 && j < maxTileY)
                 {
@@ -372,7 +381,7 @@ namespace TerrariaMod.Fishing
         }
 
         /// <summary>
-        /// Full two-phase pond scan + sky atmosphere scaling + water quality penalty calculation.
+        /// Full two-phase pond scan + surface normalization + overhang lid truncation + sky atmosphere scaling.
         /// </summary>
         public static PondScanResult ScanFishingPond(WorldMap world, int startX, int startY)
         {
@@ -388,14 +397,19 @@ namespace TerrariaMod.Fishing
             if (world == null || !world.InBounds(startX, startY))
                 return res;
 
-            GetFishingPondWidth(world, startX, startY, out res.MinX, out res.MaxX);
-            GetFishingPondState(world, res.MinX, res.MaxX, startY,
+            // Normalize startY up to the actual liquid surface row at startX so casts slightly below surface cannot bypass a surface lid
+            int surfaceY = startY;
+            while (surfaceY > 10 && world.Liquid[world.Index(startX, surfaceY - 1)] > 0 && !TileRules.IsSolid(world, startX, surfaceY - 1))
+                surfaceY--;
+
+            GetFishingPondWidth(world, startX, surfaceY, out res.MinX, out res.MaxX);
+            GetFishingPondState(world, res.MinX, res.MaxX, surfaceY,
                 out res.Lava, out res.Honey, out res.Shimmer, out res.NumWaters, out res.ChumCount);
 
             float worldScale = (world.Width / 4200f) * (world.Width / 4200f);
             float surface = world.SurfaceLayer > 10 ? (float)world.SurfaceLayer : world.Height * 0.28f;
             float denom = Mathf.Max(1f, surface / 6f);
-            float rawAtmo = (startY - (60f + 10f * worldScale)) / denom;
+            float rawAtmo = (surfaceY - (60f + 10f * worldScale)) / denom;
             res.Atmo = Mathf.Clamp(rawAtmo, 0.25f, 1.0f);
             res.WaterNeededToFish = Mathf.Clamp((int)(BaseFullPondWaterTiles * res.Atmo), MinWaterTilesToFish, BaseFullPondWaterTiles);
 
@@ -418,15 +432,28 @@ namespace TerrariaMod.Fishing
         /// Rain x1.2, Cloud x1.1, Dawn/Dusk x1.3, Noon x0.8, Midnight x0.8,
         /// 8-phase Moon (1.1 / 1.05 / 1.0 / 0.95 / 0.9), Blood Moon x1.1.
         /// </summary>
+        private static bool TryGetWorldEventManager(out WorldEventManager ev)
+        {
+            ev = WorldEventManager.Instance;
+            return !ReferenceEquals(ev, null) && ev != null;
+        }
+
+        private static bool IsBloodMoonFlagActive()
+        {
+            return (TryGetWorldEventManager(out var ev) && ev.IsBloodMoon)
+                || WorldLighting.IsBloodMoonActive
+                || SharedContext.IsBloodMoon;
+        }
+
         public static float GetPowerMultiplier(WorldMap world, int moonPhaseOverride = -1, float cloudAlphaOverride = -1f)
         {
             float mult = 1.0f;
-            var ev = WorldEventManager.Instance;
-            bool isRaining = ev != null && ev.IsRaining;
-            bool isBloodMoon = ev != null && ev.IsBloodMoon && (world == null || !world.DayTime);
+            bool hasEv = TryGetWorldEventManager(out var ev);
+            bool isRaining = hasEv && ev.IsRaining;
+            bool isBloodMoon = IsBloodMoonFlagActive() && (world == null || !world.DayTime);
             float cloudAlpha = cloudAlphaOverride >= 0f
                 ? cloudAlphaOverride
-                : (ev != null ? ev.RainStrength : 0f);
+                : (hasEv ? ev.RainStrength : 0f);
 
             if (isRaining)
                 mult *= 1.2f;
@@ -508,10 +535,28 @@ namespace TerrariaMod.Fishing
             fisher.legendary = r.Next(Math.Max(6, 4500 / lvl)) == 0;
         }
 
+        private static readonly int[] BloodMoonPreHardmodePool = { NPCID.ZombieMerman, NPCID.EyeballFlyingFish };
+        private static readonly int[] BloodMoonHardmodePool = { NPCID.GoblinShark, NPCID.BloodEelHead, NPCID.ZombieMerman, NPCID.EyeballFlyingFish };
+
+        public static bool IsBloodMoonFishingEnemy(int npcId)
+        {
+            return npcId == NPCID.ZombieMerman ||
+                   npcId == NPCID.EyeballFlyingFish ||
+                   npcId == NPCID.GoblinShark ||
+                   npcId == NPCID.BloodEelHead ||
+                   npcId == NPCID.BloodNautilus ||
+                   npcId == NPCID.TownSlimeRed;
+        }
+
         /// <summary>
         /// 1:1 Vanilla `Projectile.FishingCheck_RollEnemySpawns` (RVA 0x151610C) + Truffle Worm Ocean Duke Fishron check.
         /// </summary>
-        public static void RollEnemySpawns(ref FishingAttempt fisher, WorldMap world, int poleItemType, System.Random rng = null)
+        public static void RollEnemySpawns(
+            ref FishingAttempt fisher,
+            WorldMap world,
+            int poleItemType,
+            System.Random rng = null,
+            bool? isBloodMoonOverride = null)
         {
             var r = rng ?? SharedRng;
             fisher.rolledEnemySpawn = 0;
@@ -530,8 +575,8 @@ namespace TerrariaMod.Fishing
                 return;
             }
 
-            // 2. Blood Moon Night enemy fishing
-            bool isBloodMoon = WorldEventManager.Instance != null && WorldEventManager.Instance.IsBloodMoon;
+            // 2. Blood Moon Night enemy fishing (checks WorldEventManager, WorldLighting, SharedContext, or explicit override)
+            bool isBloodMoon = isBloodMoonOverride ?? IsBloodMoonFlagActive();
             if (fisher.inLava || fisher.inHoney || !isBloodMoon || world.DayTime)
                 return;
 
@@ -541,7 +586,7 @@ namespace TerrariaMod.Fishing
 
             if (!UnlockedSlimeRedSpawn && r.Next(5) == 0)
             {
-                fisher.rolledEnemySpawn = 682; // TownSlimeRed (Surly Slime)
+                fisher.rolledEnemySpawn = NPCID.TownSlimeRed; // 682 (Surly Slime)
                 return;
             }
 
@@ -549,16 +594,15 @@ namespace TerrariaMod.Fishing
             {
                 // Hardmode pool: GoblinShark (620), BloodEelHead (621), ZombieMerman (586), EyeballFlyingFish (587)
                 // Plus 1/10 override for Dreadnautilus (618)
-                int[] hmPool = { 620, 621, 586, 587 };
-                int picked = hmPool[r.Next(hmPool.Length)];
+                int picked = BloodMoonHardmodePool[r.Next(BloodMoonHardmodePool.Length)];
                 if (r.Next(10) == 0)
-                    picked = 618; // BloodNautilus
+                    picked = NPCID.BloodNautilus; // 618
                 fisher.rolledEnemySpawn = picked;
             }
             else
             {
-                // Pre-Hardmode pool: Wandering Eye Fish (587 / 619) or Zombie Merman (586 / 620)
-                fisher.rolledEnemySpawn = r.Next(2) == 0 ? 586 : 587;
+                // Pre-Hardmode pool: ZombieMerman (586) or EyeballFlyingFish (587)
+                fisher.rolledEnemySpawn = BloodMoonPreHardmodePool[r.Next(BloodMoonPreHardmodePool.Length)];
             }
         }
 
@@ -638,7 +682,8 @@ namespace TerrariaMod.Fishing
             ctx.Fisher = fisher;
             ctx.HardMode = HardMode;
             ctx.DownedBoss3 = DownedBoss3;
-            ctx.IsBloodMoon = WorldEventManager.Instance != null && WorldEventManager.Instance.IsBloodMoon && (world == null || !world.DayTime);
+            bool bloodActive = IsBloodMoonFlagActive();
+            ctx.IsBloodMoon = bloodActive && (world == null || !world.DayTime);
 
             SharedMetrics.Evaluate(world, fisher.X, fisher.Y);
             ctx.Metrics = SharedMetrics;

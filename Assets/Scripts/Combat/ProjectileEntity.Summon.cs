@@ -44,6 +44,7 @@ namespace TerrariaMod.Combat
         public bool IsMinionShot { get; set; }
         public bool IsSentryShot { get; set; }
         public bool IsWhip { get; set; }
+        public bool IsMinionKilled { get; private set; }
         public bool IsSummonOrSentryOrShot => IsMinion || IsSentry || IsMinionShot || IsSentryShot;
 
         public float MinionSlots { get; set; }
@@ -247,6 +248,8 @@ namespace TerrariaMod.Combat
 
         private bool PreUpdateSummonAndSlots(float dt)
         {
+            if (IsMinionKilled)
+                return false;
             AdvanceGlobalTickIfNeeded(dt);
 
             if ((IsMinion || IsSentry) && _player != null)
@@ -297,6 +300,8 @@ namespace TerrariaMod.Combat
 
         public void KillMinionWithChainStitch()
         {
+            if (IsMinionKilled) return;
+            IsMinionKilled = true;
             // Stitch Stardust Dragon segments if a body piece (626/627) is culled (@ 0x1501950)
             if (_projId == ProjectileID.StardustDragon2 || _projId == ProjectileID.StardustDragon3)
             {
@@ -307,7 +312,12 @@ namespace TerrariaMod.Combat
                         p.Ai0 = Ai0;
                 }
             }
-            Destroy(gameObject);
+            ActiveProjectiles.Remove(this);
+            if (gameObject != null)
+            {
+                gameObject.SetActive(false);
+                Destroy(gameObject);
+            }
         }
 
         private void TickThreeTierImmunity(float dt)
