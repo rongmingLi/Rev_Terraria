@@ -20,10 +20,51 @@ namespace TerrariaMod.Player
             _player.FireGrapple(target);
         }
 
+        /// <summary>
+        /// 17.1.4 &amp; 17.2.1 Right-click altFunctionUse for Minion Staffs (MinionNPCTargetAim @ 0x13e91f0)
+        /// and Sentry Staffs (ItemCheck_TurretAltFeatureUse @ 0x13e9088).
+        /// </summary>
+        private bool TryUseSummonOrSentryAltFunction(bool pointerValid, Vector3 screen)
+        {
+            if (_inventory == null || _player == null) return false;
+            var def = _inventory.GetActiveUseItemDef();
+            if (def == null) return false;
+
+            int projId = PlayerController2D.ResolveSummonProjectileId(def);
+            if (WhipTagCatalog.IsWhipItem(def.id) || WhipTagCatalog.IsWhipProjectile(projId))
+                return false;
+
+            if (def.sentry || PlayerController2D.IsSentryProjectile(projId))
+            {
+                int dismissed = _player.DismissAllSentries();
+                if (dismissed > 0)
+                {
+                    SoundManager.PlayMenuTick();
+                    ActionToast?.Invoke($"已解散全部哨兵 ({dismissed})");
+                }
+                return true;
+            }
+
+            if (def.summon || PlayerController2D.IsMinionProjectile(projId))
+            {
+                Vector3 wp = pointerValid && _camera != null
+                    ? _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z))
+                    : (Vector3)_player.Center;
+                if (_player.MinionNPCTargetAim(wp, doNotDisableIfTheSame: false))
+                {
+                    var target = _player.GetMinionAttackTargetEnemy();
+                    ActionToast?.Invoke(target != null ? $"召唤物锁定：{target.DisplayName}" : "已取消召唤物锁定");
+                }
+                return true;
+            }
+            return false;
+        }
+
         private static bool IsItemWorldUsable(ItemDefinition def)
         {
             if (def == null) return false;
             if (PlayerController2D.IsGrappleItem(def.id)) return true;
+            if (PlayerController2D.IsFishingPoleOrChumItem(def)) return true;
             if (def.pick > 0 || def.axe > 0 || def.hammer > 0) return true;
             if (def.createTile >= 0 || def.createWall > 0) return true;
             if (def.useAmmo > 0 || def.shoot > 0 || def.damage > 0) return true;

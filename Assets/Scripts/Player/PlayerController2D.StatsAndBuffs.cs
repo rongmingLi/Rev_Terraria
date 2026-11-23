@@ -66,6 +66,21 @@ namespace TerrariaMod.Player
             return mult;
         }
 
+        public float GetSummonDamageMultiplier()
+        {
+            return GetDamageMultiplier(false) + SummonDamageBonus;
+        }
+
+        /// <summary>
+        /// 17.2.3 Player.CapAttackSpeeds (@ 0x1390d0c):
+        /// Whip attack speed combines meleeSpeed + summonerWeaponSpeedBonus, capped at 3.0f.
+        /// </summary>
+        public float GetWhipAttackSpeedMultiplier()
+        {
+            float combined = GetMeleeSpeedMultiplier() + SummonerWeaponSpeedBonus;
+            return Mathf.Clamp(combined, 0.25f, 3.0f);
+        }
+
         public float GetManaCostMultiplier()
         {
             float m = ActiveArmorSet.ManaCostMult > 0f ? ActiveArmorSet.ManaCostMult : 1f;
@@ -131,13 +146,23 @@ namespace TerrariaMod.Player
 
         public static bool IsBuffNoTimeDisplay(int buffType)
         {
-            if (buffType == BuffID.Campfire) return true;
+            if (buffType == BuffID.Campfire || IsTimeLeftDoesNotDecreaseBuff(buffType)) return true;
             if (GameDataRegistry.IsInitialized)
             {
                 var def = GameDataRegistry.Buffs.GetById(buffType);
                 if (def != null) return def.noTimeDisplay || def.vanityPet || def.lightPet;
             }
             return false;
+        }
+
+        public void RemoveBuffByType(int buffType)
+        {
+            if (buffType <= 0) return;
+            for (int i = MaxBuffs - 1; i >= 0; i--)
+            {
+                if (BuffType[i] == buffType)
+                    RemoveBuffAt(i);
+            }
         }
 
         public void ClearBuff(int slotIndex)
@@ -156,6 +181,7 @@ namespace TerrariaMod.Player
                 return;
             }
             RemoveBuffAt(slotIndex);
+            DestroyMinionsForBuff(bt);
         }
 
         private void RemoveBuffAt(int slotIndex)
@@ -202,7 +228,11 @@ namespace TerrariaMod.Player
 
             for (int i = MaxBuffs - 1; i >= 0; i--)
             {
-                if (BuffType[i] <= 0) continue;
+                int bt = BuffType[i];
+                if (bt <= 0) continue;
+                // 17.1.5 BuffID.Sets.TimeLeftDoesNotDecrease (@ 0x134adbc): summon/pet buffs never decrement
+                if (IsTimeLeftDoesNotDecreaseBuff(bt))
+                    continue;
                 BuffTime[i] -= dt;
                 if (BuffTime[i] <= 0f)
                     RemoveBuffAt(i);
@@ -359,12 +389,30 @@ namespace TerrariaMod.Player
             _prefixDamageBonus = 0f;
             _prefixMoveSpeedBonus = 0f;
             _prefixMeleeSpeedBonus = 0f;
+
+            // 17.1.1 & 17.2.3 Reset summon & whip stats to vanilla base values
+            MaxMinions = 1;
+            MaxTurrets = 1;
+            SummonDamageBonus = 0f;
+            SummonerWeaponSpeedBonus = 0f;
+            WhipRangeMultiplier = 1f;
+            HasApprenticeSetBonus = false;
+            ResetFishingEquipStats();
+
+            if (HasBuff(BuffID.Summoning)) MaxMinions += 1;
+            if (HasBuff(BuffID.Bewitched)) MaxMinions += 1;
+            if (HasBuff(BuffID.WarTable)) MaxTurrets += 1;
+            if (HasBuff(BuffID.ThornWhipPlayerBuff)) SummonerWeaponSpeedBonus += 0.12f;
+            if (HasBuff(BuffID.SwordWhipPlayerBuff)) SummonerWeaponSpeedBonus += 0.25f;
+            if (HasBuff(BuffID.ScytheWhipPlayerBuff)) SummonerWeaponSpeedBonus += 0.35f;
+
             if (_inventory == null) return;
 
             int headId = _inventory.GetEquipSlot(0).itemId;
             int bodyId = _inventory.GetEquipSlot(1).itemId;
             int legId = _inventory.GetEquipSlot(2).itemId;
             ActiveArmorSet = ArmorSetBonusResolver.Evaluate(headId, bodyId, legId);
+            ApplySummonArmorBonuses(headId, bodyId, legId, ActiveArmorSet.BenefitKey);
 
             for (int i = 0; i < InventoryModel.EquipSlotCount; i++)
             {
@@ -372,6 +420,7 @@ namespace TerrariaMod.Player
                 if (eq.IsEmpty) continue;
                 int id = eq.itemId;
                 var idef = _inventory.GetItemDef(id);
+                EvaluateFishingEquipItem(id);
 
                 if (id == ItemID.CloudinaBottle || id == ItemID.BlizzardinaBottle || id == ItemID.SandstorminaBottle ||
                     id == ItemID.TsunamiInABottle || id == ItemID.FartinaJar)
@@ -437,6 +486,28 @@ namespace TerrariaMod.Player
                     _hasDashAccessory = true;
                 else if (id == ItemID.CobaltShield || id == ItemID.ObsidianShield || id == ItemID.AnkhShield)
                     _hasKnockbackShield = true;
+                else if (id == ItemID.PygmyNecklace)
+                    MaxMinions += 1;
+                else if (id == ItemID.NecromanticScroll)
+                {
+                    MaxMinions += 1;
+                    SummonDamageBonus += 0.10f;
+                }
+                else if (id == ItemID.PapyrusScarab)
+                {
+                    MaxMinions += 1;
+                    SummonDamageBonus += 0.15f;
+                }
+                else if (id == ItemID.HerculesBeetle || id == ItemID.SummonerEmblem)
+                    SummonDamageBonus += 0.15f;
+                else if (id == ItemID.AvengerEmblem)
+                    SummonDamageBonus += 0.12f;
+                else if (id == ItemID.ApprenticeScarf || id == ItemID.SquireShield ||
+                         id == ItemID.HuntressBuckler || id == ItemID.MonkBelt)
+                {
+                    MaxTurrets += 1;
+                    SummonDamageBonus += 0.10f;
+                }
 
                 if (idef != null)
                 {
@@ -459,6 +530,69 @@ namespace TerrariaMod.Player
                     _prefixMoveSpeedBonus += pref.moveSpeedBonus;
                     _prefixMeleeSpeedBonus += pref.meleeSpeedBonus;
                 }
+            }
+        }
+
+        private void ApplySummonArmorBonuses(int headId, int bodyId, int legId, string setKey)
+        {
+            // Individual armor pieces (+maxMinions / +maxTurrets / +summonDamage / +whipRange)
+            if (bodyId == ItemID.FlinxFurCoat) { MaxMinions += 1; SummonDamageBonus += 0.05f; }
+            if (headId == ItemID.BeeHeadgear) { MaxMinions += 1; SummonDamageBonus += 0.04f; }
+            if (bodyId == ItemID.BeeBreastplate) { MaxMinions += 1; SummonDamageBonus += 0.04f; }
+            if (legId == ItemID.BeeGreaves) { SummonDamageBonus += 0.05f; }
+
+            if (headId == ItemID.ObsidianHelm) { SummonDamageBonus += 0.08f; }
+            if (bodyId == ItemID.ObsidianShirt) { MaxMinions += 1; }
+            if (legId == ItemID.ObsidianPants) { SummonDamageBonus += 0.08f; }
+
+            if (headId == ItemID.SpiderMask) { MaxMinions += 1; SummonDamageBonus += 0.06f; }
+            if (bodyId == ItemID.SpiderBreastplate) { MaxMinions += 1; SummonDamageBonus += 0.06f; }
+            if (legId == ItemID.SpiderGreaves) { MaxMinions += 1; SummonDamageBonus += 0.06f; }
+
+            if (headId == ItemID.HallowedHood || headId == ItemID.AncientHallowedHood) { MaxMinions += 1; SummonDamageBonus += 0.10f; }
+            if (headId == ItemID.TikiMask) { MaxMinions += 1; SummonDamageBonus += 0.10f; WhipRangeMultiplier += 0.10f; }
+            if (bodyId == ItemID.TikiShirt) { MaxMinions += 1; SummonDamageBonus += 0.10f; }
+            if (legId == ItemID.TikiPants) { MaxMinions += 1; SummonDamageBonus += 0.10f; }
+
+            if (headId == ItemID.SpookyHelmet) { MaxMinions += 1; SummonDamageBonus += 0.11f; }
+            if (bodyId == ItemID.SpookyBreastplate) { MaxMinions += 2; SummonDamageBonus += 0.11f; }
+            if (legId == ItemID.SpookyLeggings) { MaxMinions += 1; SummonDamageBonus += 0.11f; }
+
+            if (headId == ItemID.StardustHelmet) { MaxMinions += 1; SummonDamageBonus += 0.22f; }
+            if (bodyId == ItemID.StardustBreastplate) { MaxMinions += 2; SummonDamageBonus += 0.22f; WhipRangeMultiplier += 0.15f; }
+            if (legId == ItemID.StardustLeggings) { MaxMinions += 2; SummonDamageBonus += 0.22f; WhipRangeMultiplier += 0.15f; }
+
+            // Tavernkeep / DD2 Sentry Armor pieces
+            if (headId == ItemID.ApprenticeHat || headId == ItemID.SquireGreatHelm ||
+                headId == ItemID.HuntressWig || headId == ItemID.MonkBrows)
+                MaxTurrets += 1;
+            if (headId == ItemID.ApprenticeAltHead || headId == ItemID.SquireAltHead ||
+                headId == ItemID.HuntressAltHead || headId == ItemID.MonkAltHead)
+                MaxTurrets += 1;
+            if (bodyId == ItemID.ApprenticeAltShirt || bodyId == ItemID.SquireAltShirt ||
+                bodyId == ItemID.HuntressAltShirt || bodyId == ItemID.MonkAltShirt)
+                MaxTurrets += 1;
+
+            bool isApprenticeT2 = headId == ItemID.ApprenticeHat && bodyId == ItemID.ApprenticeRobe && legId == ItemID.ApprenticeTrousers;
+            bool isApprenticeT3 = headId == ItemID.ApprenticeAltHead && bodyId == ItemID.ApprenticeAltShirt && legId == ItemID.ApprenticeAltPants;
+            if (isApprenticeT2 || isApprenticeT3)
+            {
+                HasApprenticeSetBonus = true;
+                MaxTurrets += 1;
+            }
+
+            // Armor Set Bonuses (+maxMinions / +whipRange / +summonerSpeed)
+            switch (setKey)
+            {
+                case "Bee": MaxMinions += 1; break;
+                case "ObsidianOutlaw": MaxMinions += 1; WhipRangeMultiplier += 0.30f; SummonerWeaponSpeedBonus += 0.15f; break;
+                case "Spider": MaxMinions += 1; break;
+                case "Forbidden": MaxMinions += 2; break;
+                case "HallowedSummoner": MaxMinions += 2; break;
+                case "ChlorophyteSummon": MaxMinions += 2; break;
+                case "Tiki": MaxMinions += 1; WhipRangeMultiplier += 0.20f; break;
+                case "Spooky": MaxMinions += 1; break;
+                case "Stardust": MaxMinions += 1; break;
             }
         }
     }

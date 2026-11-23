@@ -31,9 +31,16 @@ namespace TerrariaMod.Player
             int rawUse = def.useTime > 0 ? def.useTime : def.useAnimation;
             int effAnimTicks = PrefixUtility.GetEffectiveUseTime(rawAnim, prefix);
             int effUseTicks = PrefixUtility.GetEffectiveUseTime(rawUse, prefix);
-            float meleeSpdMult = (def.melee && def.useAmmo <= 0) ? _player.GetMeleeSpeedMultiplier() : 1f;
-            float animSec = GetItemSeconds(effAnimTicks, 0.28f) / Mathf.Max(0.25f, meleeSpdMult);
-            float useSec = GetItemSeconds(effUseTicks, animSec) / Mathf.Max(0.25f, meleeSpdMult);
+            int resolvedSummonProj = PlayerController2D.ResolveSummonProjectileId(def);
+            bool isWhipWeapon = WhipTagCatalog.IsWhipItem(def.id) || WhipTagCatalog.IsWhipProjectile(resolvedSummonProj);
+            bool isMinionStaff = !isWhipWeapon && PlayerController2D.IsMinionProjectile(resolvedSummonProj);
+            bool isSentryStaff = !isWhipWeapon && (def.sentry || PlayerController2D.IsSentryProjectile(resolvedSummonProj));
+
+            float spdMult = isWhipWeapon
+                ? _player.GetWhipAttackSpeedMultiplier()
+                : ((def.melee && def.useAmmo <= 0) ? _player.GetMeleeSpeedMultiplier() : 1f);
+            float animSec = GetItemSeconds(effAnimTicks, 0.28f) / Mathf.Max(0.25f, spdMult);
+            float useSec = GetItemSeconds(effUseTicks, animSec) / Mathf.Max(0.25f, spdMult);
             _useCooldown = def.useAmmo > 0 ? useSec : animSec;
             _hitEnemiesThisSwing.Clear();
             float aimDeg = ComputeAimAngleDeg(wp);
@@ -53,6 +60,52 @@ namespace TerrariaMod.Player
             Vector2 aimDir = ((Vector2)wp - _player.Center).normalized;
             if (aimDir.sqrMagnitude < 0.01f) aimDir = new Vector2(_player.Facing, 0f);
             int critChance = PrefixUtility.GetEffectiveCrit(def, prefix) + _player.GetBonusCrit();
+            float totalKb = PrefixUtility.GetEffectiveKnockBack(def, prefix);
+
+            // 17.1.3 Minion Staff: FreeUpPetsAndMinions -> apply buff -> SpawnMinionOnCursor with originalDamage
+            if (isMinionStaff)
+            {
+                SoundManager.Play("Item_44", 0.6f, 0.06f);
+                _player.FreeUpPetsAndMinions(def);
+                int baseSummonDmg = Mathf.Max(1, PrefixUtility.GetEffectiveDamage(def, prefix));
+                _player.SpawnMinionOnCursor(def, wp, baseSummonDmg, totalKb, _enemyMgr);
+                return;
+            }
+
+            // 17.1.4 & 17.4.5 Sentry Staff: FindSentryRestingSpot -> spawn sentry with originalDamage -> UpdateMaxTurrets FIFO
+            if (isSentryStaff)
+            {
+                SoundManager.Play("Item_44", 0.6f, 0.06f);
+                Vector2 sentryPos = _player.FindSentryRestingSpot(wp, def.id);
+                int baseSentryDmg = Mathf.Max(1, PrefixUtility.GetEffectiveDamage(def, prefix));
+                int dynSentryDmg = Mathf.Max(1, (int)(baseSentryDmg * _player.GetSummonDamageMultiplier() + 5e-6f));
+                var projGo = new GameObject($"Sentry_{resolvedSummonProj}");
+                var proj = projGo.AddComponent<ProjectileEntity>();
+                Sprite projSp = _enemyMgr != null ? _enemyMgr.GetProjectileSprite(resolvedSummonProj) : null;
+                proj.SourceItemId = def.id;
+                proj.InitializeFromDef(resolvedSummonProj, _world, _worldCtrl, _player, projSp, sentryPos, Vector2.zero, dynSentryDmg, totalKb, 0, 0, forceFriendly: true);
+                proj.OriginalDamage = baseSentryDmg;
+                proj.IsSentry = true;
+                _player.UpdateMaxTurrets();
+                return;
+            }
+
+            // 17.2.2 Whip: DefaultToWhip + tagDamageBonus from prefix + SummonDamageMultiplier
+            if (isWhipWeapon)
+            {
+                SoundManager.Play("Item_152", 0.55f, 0.06f);
+                int baseWhipDmg = PrefixUtility.GetEffectiveDamage(def, prefix);
+                int totalWhipDmg = Mathf.Max(1, (int)(baseWhipDmg * _player.GetSummonDamageMultiplier() + 5e-6f));
+                var pref = PrefixUtility.GetPrefix(prefix);
+                var projGo = new GameObject($"Whip_{resolvedSummonProj}");
+                var proj = projGo.AddComponent<ProjectileEntity>();
+                Sprite projSp = _enemyMgr != null ? _enemyMgr.GetProjectileSprite(resolvedSummonProj) : null;
+                proj.SourceItemId = def.id;
+                proj.BonusTagDamage = pref != null ? pref.tagDamageBonus : 0;
+                proj.InitializeFromDef(resolvedSummonProj, _world, _worldCtrl, _player, projSp, _player.Center, aimDir, totalWhipDmg, totalKb, 0, 0, forceFriendly: true);
+                proj.RemainingLifeSec = animSec;
+                return;
+            }
 
             if (def.useAmmo > 0)
             {
@@ -64,13 +117,13 @@ namespace TerrariaMod.Player
                     float speed = (baseShootSpd > 0f ? baseShootSpd : 6.5f) * 3.2f * (isBow && _player.HasBuff(BuffID.Archery) ? 1.2f : 1f);
                     int baseWeaponDmg = PrefixUtility.GetEffectiveDamage(def, prefix);
                     int totalDmg = Mathf.Max(1, Mathf.RoundToInt((baseWeaponDmg + (ammoDef != null ? ammoDef.damage : 0)) * _player.GetDamageMultiplier(isBow)));
-                    float totalKb = PrefixUtility.GetEffectiveKnockBack(def, prefix) + (ammoDef != null ? ammoDef.knockBack : 0f);
+                    float ammoTotalKb = totalKb + (ammoDef != null ? ammoDef.knockBack : 0f);
                     int projId = (ammoDef != null && ammoDef.shoot > 0) ? ammoDef.shoot : (def.shoot > 0 ? def.shoot : ProjectileID.WoodenArrowFriendly);
 
                     var projGo = new GameObject($"Projectile_{projId}");
                     var proj = projGo.AddComponent<ProjectileEntity>();
                     Sprite projSp = _enemyMgr != null ? _enemyMgr.GetProjectileSprite(projId) : null;
-                    proj.InitializeFromDef(projId, _world, _worldCtrl, _player, projSp, _player.Center + aimDir * 0.8f, aimDir * speed, totalDmg, totalKb, critChance, ammoDef != null ? ammoDef.id : 0, forceFriendly: true);
+                    proj.InitializeFromDef(projId, _world, _worldCtrl, _player, projSp, _player.Center + aimDir * 0.8f, aimDir * speed, totalDmg, ammoTotalKb, critChance, ammoDef != null ? ammoDef.id : 0, forceFriendly: true);
                 }
             }
             else if (def.shoot > 0)
@@ -79,7 +132,6 @@ namespace TerrariaMod.Player
                 float baseShootSpd = PrefixUtility.GetEffectiveShootSpeed(def, prefix);
                 float speed = (baseShootSpd > 0f ? baseShootSpd : 9f) * 2.8f;
                 int totalDmg = Mathf.Max(1, Mathf.RoundToInt(PrefixUtility.GetEffectiveDamage(def, prefix) * _player.GetDamageMultiplier()));
-                float totalKb = PrefixUtility.GetEffectiveKnockBack(def, prefix);
 
                 var projGo = new GameObject($"Projectile_{def.shoot}");
                 var proj = projGo.AddComponent<ProjectileEntity>();

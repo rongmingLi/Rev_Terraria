@@ -220,6 +220,8 @@ namespace TerrariaMod.Player
                     if (TryInteractNearby()) return;
                     if (TryInteractTownNpc(false, screen)) return;
                 }
+                if (TryUseSummonOrSentryAltFunction(pointerValid, screen))
+                    return;
             }
 
             if (TerrariaInput.GetActionDown(InputActionId.QuickHeal))
@@ -266,6 +268,20 @@ namespace TerrariaMod.Player
                     _player.TriggerSwing(0.22f, 5, ComputeAimAngleDeg(gWp), true);
                     _player.FireGrapple(gWp, def.id);
                     return;
+                }
+                if (PlayerController2D.IsFishingPoleOrChumItem(def))
+                {
+                    if (_primaryConsumedThisPress)
+                        return;
+                    Vector3 fWp = pointerValid
+                        ? _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z))
+                        : (Vector3)(_player.Center + new Vector2(_player.Facing * 6f, 2f));
+                    if (_player.TryUseFishingPoleOrChum(def, fWp, _worldCtrl, _enemyMgr))
+                    {
+                        _useCooldown = 0.25f;
+                        _primaryConsumedThisPress = true;
+                        return;
+                    }
                 }
                 bool isWeapon = def.useAmmo > 0 || def.shoot > 0 || (def.damage > 0 && def.pick <= 0 && def.axe <= 0 && def.hammer <= 0);
                 bool isConsumableOrUtility = !isWeapon && def.pick <= 0 && def.axe <= 0 && def.hammer <= 0 &&

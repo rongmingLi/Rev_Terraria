@@ -22,7 +22,7 @@ namespace TerrariaMod.Combat
     /// - aiStyle 99: Yoyos (follow cursor within tether range, multi-hit)
     /// - aiStyle 165: Whips (arc swing + multi-hit)
     /// </summary>
-    public class ProjectileEntity : MonoBehaviour
+    public partial class ProjectileEntity : MonoBehaviour
     {
         public static readonly List<ProjectileEntity> ActiveProjectiles = new List<ProjectileEntity>();
 
@@ -36,6 +36,7 @@ namespace TerrariaMod.Combat
         private Vector2 _vel;
         private Vector2 _initialDir = Vector2.right;
         private int _damage;
+        private int _originalDamage;
         private float _knockBack;
         private int _critChance = 4;
         private int _dropItemId;
@@ -44,6 +45,7 @@ namespace TerrariaMod.Combat
         private float _maxLife = 6f;
         private float _elapsed;
         private int _penetrate = 1;
+        private int _maxPenetrate = 1;
         private float _hitRadius = 0.4f;
         private bool _tileCollide = true;
         private bool _friendly = true;
@@ -169,6 +171,9 @@ namespace TerrariaMod.Combat
                 float a = Mathf.Clamp(1f - def.alpha / 255f, 0.25f, 1f);
                 sr.color = new Color(1f, 1f, 1f, a);
             }
+            _originalDamage = _damage;
+            _maxPenetrate = _penetrate;
+            InitializeSummonDefaults(def);
             UpdateRotation();
         }
 
@@ -181,6 +186,9 @@ namespace TerrariaMod.Combat
             }
 
             float dt = Mathf.Min(Time.deltaTime, 0.04f);
+            if (!PreUpdateSummonAndSlots(dt))
+                return;
+
             _life -= dt;
             _elapsed += dt;
             if (_life <= 0f)
@@ -192,6 +200,7 @@ namespace TerrariaMod.Combat
             }
 
             TickHitCooldowns(dt);
+            TickThreeTierImmunity(dt);
 
             int subSteps = 1 + _extraUpdates;
             float subDt = dt / subSteps;
@@ -204,6 +213,9 @@ namespace TerrariaMod.Combat
 
         private bool StepSimulation(float dt)
         {
+            if (_isBobber || IsFishingBobber(_projId, _aiStyle))
+                return StepFishingBobberSimulation(dt);
+
             Vector3 cur = transform.position;
 
             if (_aiStyle == 3) // Boomerang
@@ -265,18 +277,9 @@ namespace TerrariaMod.Combat
                     return true;
                 }
             }
-            else if (_aiStyle == 165) // Whip arc swing
+            else if (_aiStyle == 165) // Whip arc swing (AI_165_Whip)
             {
-                if (_player != null)
-                {
-                    float frac = Mathf.Clamp01(_elapsed / Mathf.Max(0.05f, _maxLife));
-                    float ext = Mathf.Sin(frac * Mathf.PI) * 7.5f;
-                    float arcY = Mathf.Sin(frac * Mathf.PI * 2f) * 1.1f;
-                    transform.position = new Vector3(_player.Center.x + _initialDir.x * ext, _player.Center.y + _initialDir.y * ext + arcY, -0.15f);
-                    UpdateRotation();
-                    CheckHitsAt(transform.position);
-                    return true;
-                }
+                return StepWhipAI(dt);
             }
             else if (_aiStyle == 99) // Yoyo
             {
@@ -304,18 +307,9 @@ namespace TerrariaMod.Combat
                 }
                 transform.Rotate(0f, 0f, 900f * dt);
             }
-            else if (_aiStyle == 26 || _aiStyle == 62 || _aiStyle == 66) // Summon minion
+            else if (IsMinion || IsSentry || _aiStyle == 26 || _aiStyle == 62 || _aiStyle == 66 || _aiStyle == 67 || _aiStyle == 121 || _aiStyle == 130 || _aiStyle == 134 || _aiStyle == 137 || _aiStyle == 138 || _aiStyle == 53 || _aiStyle == 123)
             {
-                if (_player == null) { Destroy(gameObject); return false; }
-                EnemyEntity nearest = FindNearestEnemy(_player.Center, 26f);
-                Vector2 targetPos = nearest != null
-                    ? nearest.Center
-                    : _player.Center + new Vector2(-_player.Facing * 2.2f, 2.5f + Mathf.Sin(Time.time * 4f) * 0.6f);
-                Vector2 delta = targetPos - (Vector2)cur;
-                float maxSpd = nearest != null ? 16f : 11f;
-                _vel = Vector2.MoveTowards(_vel, delta.sqrMagnitude > 0.2f ? delta.normalized * maxSpd : Vector2.zero, 42f * dt);
-                if (Vector2.Distance(cur, _player.Center) > 45f)
-                    transform.position = new Vector3(_player.Center.x, _player.Center.y + 2f, -0.15f);
+                return StepSummonOrSentryAI(dt);
             }
             else
             {
@@ -417,42 +411,8 @@ namespace TerrariaMod.Combat
         {
             if (_friendly)
             {
-                for (int i = EnemyEntity.ActiveEnemies.Count - 1; i >= 0; i--)
-                {
-                    var enemy = EnemyEntity.ActiveEnemies[i];
-                    if (enemy == null || !enemy.IsAlive) continue;
-                    if (_hitTimers.ContainsKey(enemy.EntityId)) continue;
-
-                    Vector2 ec = enemy.Center;
-                    if (Mathf.Abs(pos.x - ec.x) <= enemy.HalfWidth + _hitRadius &&
-                        Mathf.Abs(pos.y - ec.y) <= enemy.Height * 0.5f + _hitRadius)
-                    {
-                        if (_aiStyle == 16)
-                        {
-                            Explode();
-                            Destroy(gameObject);
-                            return false;
-                        }
-                        bool isCrit = Random.value < (_critChance * 0.01f);
-                        int finalDmg = Mathf.Max(1, Mathf.RoundToInt(_damage * Random.Range(0.85f, 1.15f))) * (isCrit ? 2 : 1);
-                        float kbDir = _vel.x >= 0f ? 1f : -1f;
-                        enemy.TakeDamage(finalDmg, kbDir, _knockBack, isCrit);
-                        _hitTimers[enemy.EntityId] = _hitCooldownSec;
-
-                        if (_aiStyle == 3)
-                            _returning = true;
-
-                        if (_penetrate > 0)
-                        {
-                            _penetrate--;
-                            if (_penetrate <= 0)
-                            {
-                                Destroy(gameObject);
-                                return false;
-                            }
-                        }
-                    }
-                }
+                if (!CheckFriendlyHitsWithThreeTierImmunity(pos))
+                    return false;
             }
 
             if (_hostile && _player != null)
@@ -564,6 +524,237 @@ namespace TerrariaMod.Combat
             Vector2 dir = _vel.sqrMagnitude > 0.01f ? _vel : _initialDir;
             float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
             transform.rotation = Quaternion.Euler(0f, 0f, angle);
+        }
+
+        // =====================================================================
+        // 17.2.2 AI_165_Whip & FillWhipControlPoints (Quadratic Bezier Curve)
+        // =====================================================================
+
+        private bool StepWhipAI(float dt)
+        {
+            if (_player == null)
+            {
+                Destroy(gameObject);
+                return false;
+            }
+
+            WhipTagCatalog.GetWhipSettings(_projId, out int segments, out float rangeMult);
+            float timeToFlyOut = Mathf.Max(12f, (_extraUpdates + 1) * (_maxLife * 60f));
+            Ai0 += dt * 60f * (_extraUpdates + 1);
+            if (Ai0 >= timeToFlyOut)
+            {
+                Destroy(gameObject);
+                return false;
+            }
+
+            FillWhipControlPoints(Ai0, timeToFlyOut, segments, rangeMult);
+            Vector2 tip = _whipControlPoints.Count > 0 ? _whipControlPoints[_whipControlPoints.Count - 1] : _player.Center;
+            transform.position = new Vector3(tip.x, tip.y, -0.15f);
+
+            // Crack sound & dust burst at exact swing midpoint (@ 0x1551468)
+            if (!_whipCrackPlayed && Ai0 >= timeToFlyOut * 0.5f)
+            {
+                _whipCrackPlayed = true;
+                SoundManager.Play("Item_153", 0.65f, 0.06f);
+                DustManager.SpawnColorBurst(tip, new Color(1f, 0.92f, 0.72f, 0.9f), 6, 4.5f);
+            }
+
+            UpdateRotation();
+            CheckHitsAt(transform.position);
+            return true;
+        }
+
+        /// <summary>
+        /// Vanilla Projectile.FillWhipControlPoints (@ 0x14eaf90):
+        /// Generates 3-point quadratic Bezier curve along whip swing arc scaled by player.WhipRangeMultiplier.
+        /// </summary>
+        public void FillWhipControlPoints(float currentTick, float timeToFlyOut, int segments, float rangeMultiplier)
+        {
+            _whipControlPoints.Clear();
+            if (_player == null) return;
+
+            float t = Mathf.Clamp01(currentTick / Mathf.Max(1f, timeToFlyOut));
+            float effectiveRange = 8.5f * rangeMultiplier * _player.WhipRangeMultiplier;
+            Vector2 origin = _player.Center;
+            Vector2 forward = _initialDir.sqrMagnitude > 0.001f ? _initialDir.normalized : new Vector2(_player.Facing, 0f);
+            Vector2 perp = new Vector2(-forward.y, forward.x) * _player.Facing;
+
+            float reach = Mathf.Sin(t * Mathf.PI) * effectiveRange;
+            float curlAngle = (1f - Mathf.Clamp01(t * 1.5f)) * Mathf.PI * 0.85f;
+            Vector2 p0 = origin;
+            Vector2 p1 = origin + forward * (reach * 0.55f) + perp * (Mathf.Sin(curlAngle) * effectiveRange * 0.32f);
+            Vector2 p2 = origin + forward * reach + perp * (Mathf.Sin((t - 0.5f) * Mathf.PI) * effectiveRange * 0.18f);
+
+            int count = Mathf.Max(6, segments);
+            for (int i = 0; i <= count; i++)
+            {
+                float u = i / (float)count;
+                float omt = 1f - u;
+                Vector2 pt = omt * omt * p0 + 2f * omt * u * p1 + u * u * p2;
+                _whipControlPoints.Add(pt);
+            }
+        }
+
+        // 17.4.5 Paradigm 4: Sentry Turrets (AI_130 Flameburst / AI_137 Lightning Aura / AI_053 Sentry Targeting)
+        private bool StepSentryAI(float dt)
+        {
+            _vel = Vector2.zero;
+            Vector2 cur = transform.position;
+
+            // AI_137 Lightning Aura continuous area damage (@ 0x15b1c5c)
+            if (_aiStyle == 137 || (_projId >= ProjectileID.DD2LightningAuraT1 && _projId <= ProjectileID.DD2LightningAuraT3))
+            {
+                _hitRadius = 4.2f;
+                CheckHitsAt(transform.position);
+                return true;
+            }
+
+            // AI_130 Flameburst Tower T1/T2/T3 (@ 0x15acbd8 & 0x15ae514)
+            bool isFlameTower = _projId == ProjectileID.DD2FlameBurstTowerT1 ||
+                                _projId == ProjectileID.DD2FlameBurstTowerT2 ||
+                                _projId == ProjectileID.DD2FlameBurstTowerT3;
+            bool hasApprenticeSet = _player.HasApprenticeSetBonus;
+            float maxRange = isFlameTower ? (hasApprenticeSet ? 84.375f : 56.25f) : 50f; // 1350px vs 900px
+
+            EnemyEntity target = Sentry_FindTarget(cur, maxRange);
+            if (Ai1 > 0f) Ai1 -= dt * 60f;
+            if (target != null && Ai1 <= 0f)
+            {
+                float cooldownTicks = 60f;
+                int shotId = ProjectileID.FrostBlastFriendly;
+                float shotSpd = 34f;
+
+                if (_projId == ProjectileID.DD2FlameBurstTowerT1)
+                {
+                    cooldownTicks = 80f; shotId = ProjectileID.DD2FlameBurstTowerT1Shot; shotSpd = 32f;
+                }
+                else if (_projId == ProjectileID.DD2FlameBurstTowerT2)
+                {
+                    cooldownTicks = 70f; shotId = ProjectileID.DD2FlameBurstTowerT2Shot; shotSpd = 36f;
+                }
+                else if (_projId == ProjectileID.DD2FlameBurstTowerT3)
+                {
+                    cooldownTicks = 60f; shotId = ProjectileID.DD2FlameBurstTowerT3Shot; shotSpd = 40f;
+                }
+                else if (_projId == ProjectileID.SpiderHiver)
+                {
+                    cooldownTicks = 75f; shotId = ProjectileID.SpiderEgg; shotSpd = 28f;
+                }
+                else if (_projId >= ProjectileID.DD2BallistraTowerT1 && _projId <= ProjectileID.DD2BallistraTowerT3)
+                {
+                    cooldownTicks = 96f; shotId = ProjectileID.DD2BallistraProj; shotSpd = 46f;
+                }
+
+                if (isFlameTower && hasApprenticeSet)
+                    shotSpd *= 1.4f; // @ 0x15adfcc
+
+                Ai1 = cooldownTicks;
+                Vector2 dir = (target.Center - cur).normalized;
+                var shot = _player.SpawnSubProjectile(shotId, cur + new Vector2(0f, 0.5f), dir * shotSpd, _damage, _knockBack);
+                if (shot != null)
+                    shot.IsSentryShot = true;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// 17.4.5 Projectile.AI_053_HandleSentryNPCTargeting (@ 0x152706c):
+        /// Locked target priority + Manhattan distance (|dx| + |dy|) with line-of-sight check.
+        /// </summary>
+        private EnemyEntity Sentry_FindTarget(Vector2 sentryPos, float maxRangeTiles)
+        {
+            EnemyEntity locked = _player != null ? _player.GetMinionAttackTargetEnemy() : null;
+            if (locked != null && locked.IsAlive && Vector2.Distance(locked.Center, sentryPos) <= maxRangeTiles && CanHitLine(sentryPos, locked.Center))
+                return locked;
+
+            EnemyEntity best = null;
+            float bestManhattan = maxRangeTiles * 1.5f;
+            for (int i = 0; i < EnemyEntity.ActiveEnemies.Count; i++)
+            {
+                var e = EnemyEntity.ActiveEnemies[i];
+                if (e == null || !e.IsAlive) continue;
+                float manhattan = Mathf.Abs(e.Center.x - sentryPos.x) + Mathf.Abs(e.Center.y - sentryPos.y);
+                if (manhattan < bestManhattan && Vector2.Distance(e.Center, sentryPos) <= maxRangeTiles && CanHitLine(sentryPos, e.Center))
+                {
+                    bestManhattan = manhattan;
+                    best = e;
+                }
+            }
+            return best;
+        }
+
+        // 17.4.4 Paradigm 3: Stardust Dragon Multi-Segment Linked Chain (AI_121_StardustDragon @ 0x1536180)
+        private bool StepAI_121_StardustDragon(float dt)
+        {
+            _tileCollide = false;
+            Vector2 cur = transform.position;
+            Vector2 ownerCenter = _player.Center;
+
+            if (_projId == ProjectileID.StardustDragon1)
+            {
+                // Head AI (@ 0x15367f0..0x1537144): teleport if > 2000 px (125 tiles)
+                if (Vector2.Distance(cur, ownerCenter) > 125f)
+                {
+                    transform.position = new Vector3(ownerCenter.x, ownerCenter.y, -0.15f);
+                    cur = ownerCenter;
+                }
+
+                // 3-tier targeting distances: locked <= 1400px (87.5t), auto <= 1000px (62.5t) from owner & <= 700px (43.75t) from head
+                EnemyEntity target = null;
+                EnemyEntity locked = _player.GetMinionAttackTargetEnemy();
+                if (locked != null && Vector2.Distance(locked.Center, ownerCenter) <= 87.5f)
+                {
+                    target = locked;
+                }
+                else
+                {
+                    float bestD = 43.75f;
+                    for (int i = 0; i < EnemyEntity.ActiveEnemies.Count; i++)
+                    {
+                        var e = EnemyEntity.ActiveEnemies[i];
+                        if (e == null || !e.IsAlive) continue;
+                        if (Vector2.Distance(e.Center, ownerCenter) > 62.5f) continue;
+                        float dHead = Vector2.Distance(e.Center, cur);
+                        if (dHead < bestD) { bestD = dHead; target = e; }
+                    }
+                }
+
+                Vector2 goal = target != null
+                    ? target.Center
+                    : ownerCenter + new Vector2(Mathf.Cos(Time.time * 2.4f) * 5.5f, 4.2f + Mathf.Sin(Time.time * 2.4f) * 2.5f);
+                Vector2 toGoal = goal - cur;
+                float targetSpeed = target != null ? 38f : 22f;
+                _vel = Vector2.Lerp(_vel, toGoal.sqrMagnitude > 0.1f ? toGoal.normalized * targetSpeed : _vel, Mathf.Clamp01(dt * 7.5f));
+                UpdateRotation();
+                return true;
+            }
+
+            // Body (626/627) & Tail (628) follow predecessor by UUID in Ai0 (@ 0x1536594..0x1537204)
+            int parentUuid = Mathf.RoundToInt(Ai0);
+            ProjectileEntity parent = FindProjectileByUuid(parentUuid);
+            if (parent == null || parent.Owner != _player ||
+                parent.ProjId < ProjectileID.StardustDragon1 || parent.ProjId > ProjectileID.StardustDragon4)
+            {
+                Destroy(gameObject);
+                return false;
+            }
+
+            ScaleMultiplier = parent.ScaleMultiplier;
+            transform.localScale = Vector3.one * Mathf.Clamp(ScaleMultiplier, 0.8f, 1.8f);
+            float segmentSpacing = 1.0f * ScaleMultiplier; // 16.0f * scale px = 1.0 * scale tiles
+            Vector2 parentPos = parent.transform.position;
+            Vector2 delta = parentPos - cur;
+            float dist = delta.magnitude;
+            if (dist > 0.001f)
+            {
+                Vector2 dir = delta / dist;
+                Vector2 newPos = parentPos - dir * segmentSpacing;
+                transform.position = new Vector3(newPos.x, newPos.y, -0.15f);
+                float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
+                transform.rotation = Quaternion.Euler(0f, 0f, angle);
+            }
+            _vel = Vector2.zero;
+            return true;
         }
     }
 }

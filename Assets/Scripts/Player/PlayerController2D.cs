@@ -370,6 +370,7 @@ namespace TerrariaMod.Player
 
             UpdateBuffs(dt);
             RefreshAccessoryEffects();
+            BeginFrameSummonResetAndTick(dt);
             UpdateLiquidState(dt);
             UpdateGrapple(dt);
 
