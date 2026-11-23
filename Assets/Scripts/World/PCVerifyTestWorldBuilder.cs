@@ -110,20 +110,24 @@ namespace TerrariaMod.World
                     world.SetTile(ladderX - 2, y - 1, TileID.Torches, active: true, frameX: 0, frameY: 0);
             }
 
-            // Ledge 1: 24 tiles above ground (PHY-04 safe drop: 0 fall damage)
-            BuildJumpOffLedge(world, ladderX + 2, ladderX + 6, groundY - 24);
-            // Ledge 2: 35 tiles above ground (PHY-04: ~100 fall damage; PHY-05/PHY-09 immunity test)
-            BuildJumpOffLedge(world, ladderX - 7, ladderX - 3, groundY - 35);
+            // Ledge 1: 24 tiles above ground (PHY-04 safe drop: 0 fall damage) -> X = ladderX+2..ladderX+5 (358..361)
+            BuildJumpOffLedge(world, ladderX + 2, ladderX + 5, groundY - 24);
+            // Ledge 2: 35 tiles above ground (PHY-04: ~100 fall damage; PHY-05/PHY-09 immunity test) -> X = ladderX-6..ladderX-3 (350..353)
+            BuildJumpOffLedge(world, ladderX - 6, ladderX - 3, groundY - 35);
             // Ledge 3: 65 tiles above ground (MSG-02 lethal drop -> "{0}发明了重力。")
-            BuildJumpOffLedge(world, ladderX + 2, ladderX + 6, groundY - 65);
+            // Platform bridge extends WEST past Ledge 2 to an unobstructed solid jump-off ledge at ladderX-11..ladderX-7 (345..349),
+            // completely clear of Ledge 1 (358..361), Ledge 2 (350..353), Ore Wall (336..340), and Zone A Ceiling (366..387)!
+            for (int x = ladderX - 6; x <= ladderX - 2; x++)
+                world.SetTile(x, groundY - 65, TileID.Platforms, active: true, frameX: 0, frameY: 0);
+            BuildJumpOffLedge(world, ladderX - 11, ladderX - 7, groundY - 65);
 
             // Space Low-Gravity Deck (y = 28, ty < 57 -> 0.25x gravity, PHY-06)
             for (int x = ladderX - 10; x <= ladderX + 10; x++)
                 world.SetTile(x, 28, TileID.Stone, active: true);
             world.SetTile(ladderX - 10, 27, TileID.Torches, active: true, frameX: 0, frameY: 0);
             world.SetTile(ladderX + 10, 27, TileID.Torches, active: true, frameX: 0, frameY: 0);
-            // Clear landing pad under ledges
-            for (int x = cx - 54; x <= cx - 36; x++)
+            // Clear wide stone landing pad under all 3 ledges (341..365)
+            for (int x = cx - 59; x <= cx - 35; x++)
                 world.SetTile(x, groundY, TileID.Stone, active: true);
 
             // =========================================================================
