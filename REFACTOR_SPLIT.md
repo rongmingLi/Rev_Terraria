@@ -1,5 +1,7 @@
 # 大文件 partial 拆分
 
+> 证据复核（2026-11-23）：本页独立 Player 玩法、跨尺寸切换及 203 帧性能数字来自此前完成报告；原始 `/tmp/rl` 目录当前不存在，本轮未重新执行这些测试，不能视为已独立复核。已保全资料、缺失清单和合并前审查结论见 [验证归档](Docs/Verification/resource-lifecycle-2026-11-23/README.md)。
+
 分支：`fix/resource-lifecycle`。本轮只处理 GameHUD、PlayerController2D、PlayerInteraction，在已有资源生命周期修改之上进行物理拆分。
 
 ## 文件边界
@@ -48,5 +50,5 @@ macOS StandaloneOSX Player 原生构建成功，0 warnings / 0 errors，用时�
   - **战斗**：近战挥砍命中与远程/魔法飞弹（`aiStyle 9`）/悠悠球（`aiStyle 99`）弹幕命中击杀通过。
   - **挖掘与放置**：石块渐进挖掘、裂纹覆盖层显示与回收、掉落物生成、方块放置与背包扣减通过。
   - **背包与交互面板**：背包开关、右键拆分堆叠与放回、右键自动穿戴装备、宝箱打开与关闭、合成配方环境扫描通过。
-  - **跨尺寸世界切换**：在 `PCVerifyTest`（`800×360`）、`MinecartTest`（`600×240`）、`Tutorial`（`4200×1200`）与 `Terraria Small`（`4200×1200`）之间连续切换 7 次，`Sprite`（6485）、`Texture2D`（10116）、`Material`（84）、`Mesh`（134~135）计数稳定无泄漏，切图后残留 `ProjectileEntity` 为 0。
+  - **跨尺寸世界切换**：在 `PCVerifyTest`（`800×360`）、`MinecartTest`（`600×240`）、`Tutorial`（`4200×1200`）与 `Terraria Small`（`4200×1200`）之间连续切换 7 次，`Sprite`（6485）、`Texture2D`（10116）、`Material`（84）、`Mesh`（134~135）计数在所报告样本中稳定（不能据此认定零泄漏），切图后残留 `ProjectileEntity` 为 0。
 - Profiler 实机采样测量与 GC.Alloc / 帧耗时优化、Catalog 生成说明、相机缓存与弹丸注册表落地，以及 `asmdef` 暂缓结论详见 [RESOURCE_LIFECYCLE.md](RESOURCE_LIFECYCLE.md)。

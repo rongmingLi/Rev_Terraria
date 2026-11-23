@@ -1,0 +1,30 @@
+{
+  "Assets/Scripts/UI/GameHUD.cs": {
+    "Inventory": ["LoadSlotBackSprites","TriggerSlotPulse","UpdateSlotAnimations","OnSlotClicked","OnSlotRightClicked","TryTakeOneIntoMouse","UpdateRightClickSplit","OnTrashSlotClicked","RefreshSlots","UpdateMouseCarriedFeedback","ReturnMouseItemOrDrop","TryDropCarriedItemToWorld","DropActiveOrHoveredItem","ToggleBag"],
+    "Input": ["HandleHotkeys","ToggleHudVisibility","HandleLayeredEscapeOrBag","BuildGamepadUiOverlays","UpdateGamepadPromptStrip","UpdateGamepadUiNavigation","ReadGamepadUiNavDirection","IsFocusRegionAvailable","CycleGamepadFocusRegion","GetRegionGridDims","StepGamepadFocus","ClampGamepadFocusCoords","ResolveFocusedBagSlotIndex","SyncGamepadFocusVisualAndTooltip","ExecuteGamepadFocusAction"],
+    "Layout": ["BuildCanvas","CreateSlotWidget","BindSlotDragDrop","BindTooltipEvents","CreatePanel","CreateText","CreateActionButton","CreateHoldButton","ResolveFont"],
+    "Status": ["ShowToast","ShowVanillaAnnouncement","AddVanillaMessage","UpdateVanillaChatLines","RefreshVanillaChatVisuals","UpdateDeathOverlay","UpdateStatusText","UpdateBuffBar","GetBuffSprite","BuildBossBar","UpdateBossBar","BuildInvasionBar","UpdateInvasionBar"],
+    "Equipment": ["BuildEquipPanel","OnEquipSlotClicked","RefreshEquipSlots"],
+    "Chest": ["OpenChest","CloseChest","BuildChestPanel","OnChestSlotClicked","RefreshChestSlots"],
+    "NpcShop": ["BuildNpcPanel","BuildShopPanel","ChangeShopPage","OpenMerchantShop","SelectShopItem","RefreshShopView","BuySelectedShopItem","OnNpcSpecialAction","OpenNpcDialogue","CloseNpcDialogue","RefreshNpcHeader","CheckCurrentHousing"],
+    "Crafting": ["BuildCraftingPanel","ChangeRecipePage","OnCraftSlotClicked","CraftSelectedRecipe","RefreshCrafting"],
+    "Settings": ["BuildIngameOptionsMenu","RefreshEnemySpawnButtonLabel"],
+    "Touch": ["ToggleTouchControls","BuildTouchControls","UpdateTouchBagActionBar"]
+  },
+  "Assets/Scripts/Player/PlayerController2D.cs": {
+    "StatsAndBuffs": ["GetDefense","GetDamageMultiplier","GetBonusCrit","GetMeleeSpeedMultiplier","GetManaCostMultiplier","GetMiningSpeedMultiplier","GetEffectiveMaxMana","HasBuff","AddBuff","IsDebuff","IsBuffNoTimeDisplay","ClearBuff","RemoveBuffAt","UpdateBuffs","HurtPlayer","HandleDeath","CompleteRespawn","TryHealLife","TryHealMana","TryUseLifeCrystal","TryUseManaCrystal","RecallToSpawn","RefreshAccessoryEffects"],
+    "Mounts": ["EnterMinecartAt","TryMountMinecartAt","DismountMinecart","ToggleMinecart","TryMountNearestTrackInRange","FindMountByBuff","ToggleMount","DismountMountOnly","Dismount"],
+    "Grapple": ["HasAnyGrapple","TryFindQuickGrappleItem","IsGrappleItem","GetGrappleProfile","FireGrapple","ReleaseGrapple","CanTileBeLatchedOnTo","LoadProjectileTexture","EnsureGrappleRenderers","UpdateGrappleHookSprite","GetOrCreateChainLink","UpdateGrapple"],
+    "Movement": ["UpdateMovement"],
+    "Environment": ["ResetFallStart","IsHoldingUmbrella","HasFallDamageImmunity","ResolveLandingFallDamage","UpdateLiquidState","GetTileVerticalBounds","TryFindSlopeOrStepY","TryFindFloorInRange","IsStandingOnPlatform","ResolveTileOverlap","OverlapsSolid"],
+    "Rendering": ["BuildCharacterVisuals","CreateLayerRenderer","RefreshHeldItemSprite","UpdateVisuals","LoadExtraPlayerTexture","GetOrLoadArmorHeadFrames","GetOrLoadArmorLegsFrames","GetDyeTint","UpdateArmorDyeAndMinecartVisuals","UpdateSwingPose","SetListFrame","SetGridFrame"]
+  },
+  "Assets/Scripts/Player/PlayerInteraction.cs": {
+    "Pointer": ["BuildGamepadCrosshair","UpdateGamepadCrosshairVisual","ResolveEffectivePointer","IsPointerInGameView","UpdateAutoSelect","UpdateCursor","TryFindSmartCursorTarget","ScoreAlongRay","IsOreTile","HasTorchAnchor","HasNearbyTorch","BuildCursorIndicator"],
+    "ItemUse": ["FireGrappleAlongDirection","IsItemWorldUsable","CanItemHoldReuse","IsUtilityUseItem","GetBossIdForSummonItem","TryUseConsumableItem","TryQuickMana","TryQuickBuff","TryQuickMount","TryQuickHeal","GetItemSeconds"],
+    "Combat": ["PerformWeaponAttack","CheckMeleeHits","ComputeAimAngleDeg"],
+    "Mining": ["TryMineTile","KillTileInternal","CheckTileSurvivalCascade","CheckTorchAnchor","AddHitTileDamage","ClearHitTileAt","PruneHitTiles","ClearAllHitTiles","EnsureCrackSprites","UpdateCrackVisual","CreateCrackRenderer","RecycleCrackOverlay","FellTreeFrom","ClearTreeBranchIfAttached","IsSeparateTreeTrunk","TryMineWall","HasOpenWallEdge","IsWallEmptyOrOut"],
+    "Placement": ["TryResolveMultiTilePlacement","TryResolveDoorPlacement","CanPlaceMultiTileAt","TryPlace","HasAnchorNeighbor","HasMinecartTrackAnchor","OverlapsPlayer"],
+    "WorldInteraction": ["DropItemFromHand","TryInteractTownNpc","TryInteractNearby","TryInteractMinecartTrack","TryUseWiringTool","TryTriggerWireOrPylon","TryOpenChest","TryToggleDoor"]
+  }
+}

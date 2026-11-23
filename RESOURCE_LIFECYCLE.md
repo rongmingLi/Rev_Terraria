@@ -1,5 +1,7 @@
 # 资源生命周期改造
 
+> 证据复核（2026-11-23）：本页独立 Player 玩法、跨尺寸切换及 203 帧性能数字来自此前完成报告；原始 `/tmp/rl` 目录当前不存在，本轮未重新执行这些测试，不能视为已独立复核。已保全资料、缺失清单和合并前审查结论见 [验证归档](Docs/Verification/resource-lifecycle-2026-11-23/README.md)。
+
 分支：`fix/resource-lifecycle`，起点：`ea61d6a2`。工作目录：`ResourceLifecycleWorktree`。原 `ExportedProject` 工作区保留。
 
 ## 当前验证结果（2026-11-23）
@@ -23,7 +25,7 @@ Player 构建与独立实机验收：
   - **放置**：从快捷栏在已挖掘空位放置石块，锚点判定、图块激活、邻域重帧与背包数量扣减（`20 → 19`）通过。
   - **战斗**：近战铁阔剑挥砍命中史莱姆扣血（`25 → 13`），远程木箭、鼠标引导魔法飞弹（`aiStyle 9`）与木悠悠球（`aiStyle 99`）弹幕命中并击杀目标通过。
   - **背包**：背包面板展开、右键拆分堆叠（`50 → 49 + 鼠标 1`）与放回、右键自动穿戴头盔至装备槽、宝箱打开与关闭、周围环境配方扫描（4 项可合成配方）全部通过。
-  - **跨尺寸世界切换**：在独立 `OSXPlayer` 中连续执行 7 次跨世界切换，覆盖 3 种不同尺寸世界（`PCVerifyTest` `800×360` → `MinecartTest` `600×240` → `Tutorial` `4200×1200` → `Terraria Small` `4200×1200` → `PCVerifyTest` `800×360` → `MinecartTest` `600×240` → `PCVerifyTest` `800×360`），每次等待 3 帧完成延迟销毁后采样：运行时 `Sprite=6485`、`Texture2D=10116` 全程恒定无增长，区块贴图材质缓存预热后稳定在 `Material=84`，区块池网格稳定在 `Mesh=134~135`，跨世界残留弹幕 `ProjectileEntity=0`。
+  - **跨尺寸世界切换**：在独立 `OSXPlayer` 中连续执行 7 次跨世界切换，覆盖 3 种不同尺寸世界（`PCVerifyTest` `800×360` → `MinecartTest` `600×240` → `Tutorial` `4200×1200` → `Terraria Small` `4200×1200` → `PCVerifyTest` `800×360` → `MinecartTest` `600×240` → `PCVerifyTest` `800×360`），每次等待 3 帧完成延迟销毁后采样：运行时 `Sprite=6485`、`Texture2D=10116` 在所报告样本中恒定无增长（原始记录当前缺失，待复核），区块贴图材质缓存预热后稳定在 `Material=84`，区块池网格稳定在 `Mesh=134~135`，跨世界残留弹幕 `ProjectileEntity=0`。
   - 独立 Player 实机截图：`/tmp/rl/player-boot.png`、`/tmp/rl/player-bag-open.png`、`/tmp/rl/player-minecart-world.png`、`/tmp/rl/player-tutorial-world.png`。
 
 构建期间 Unity 自动序列化了三个 URP 设置资产；这三份构建副作用已备份到 `/private/tmp/terraria-resource-build-side-effects` 并恢复至构建前的基线，不混入此次代码改造。
@@ -122,7 +124,7 @@ python3 Tools/bake_sprite_slices.py --check
 | `GameBootstrap.LateUpdate()` 帧均耗时 | 1.081 ms | **0.621 ms** | **-42.6%** |
 | `GameHUD.Update()` 帧均耗时 | 0.246 ms | **0.032 ms** | **-87.0%** |
 | `TerrariaWorldController.LateUpdate()` 帧均 / 峰值耗时 | 2.601 ms / 19.183 ms | **1.734 ms / 13.030 ms** | **-33.3% / -32.1%** |
-| Main Thread Active 耗时（中位数 / 均值 / P95 / 峰值） | 2.489 / 6.227 / 19.626 / 33.796 ms | **1.460 / 3.661 / 13.031 / 17.134 ms** | **均值 -41.2%，P95 降至 16.67ms 预算内** |
+| Main Thread Active 耗时（中位数 / 均值 / P95 / 峰值） | 2.489 / 6.227 / 19.626 / 33.796 ms | **1.460 / 3.661 / 13.031 / 17.134 ms** | **本次报告样本均值 -41.2%；不代表长期稳定 60 FPS** |
 
 ## 后续大文件拆分与方案收尾状态
 

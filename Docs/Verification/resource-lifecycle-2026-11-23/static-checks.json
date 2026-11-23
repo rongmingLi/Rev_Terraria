@@ -1,0 +1,150 @@
+[
+  {
+    "command": [
+      "python3",
+      "Tools/bake_sprite_slices.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "output": "PASS: 2749 texture sets, 17289 slice definitions; 0 files updated\n"
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check",
+      "ea61d6a2..16a58a81",
+      "--",
+      "*.cs",
+      "*.py",
+      "*.md"
+    ],
+    "exit_code": 0,
+    "output": ""
+  },
+  {
+    "check": "current partial file size and metadata pairing",
+    "passed": true,
+    "files": [
+      {
+        "path": "Assets/Scripts/UI/GameHUD.Chest.cs",
+        "lines": 292
+      },
+      {
+        "path": "Assets/Scripts/UI/GameHUD.Crafting.cs",
+        "lines": 411
+      },
+      {
+        "path": "Assets/Scripts/UI/GameHUD.Equipment.cs",
+        "lines": 168
+      },
+      {
+        "path": "Assets/Scripts/UI/GameHUD.Input.cs",
+        "lines": 545
+      },
+      {
+        "path": "Assets/Scripts/UI/GameHUD.Inventory.cs",
+        "lines": 547
+      },
+      {
+        "path": "Assets/Scripts/UI/GameHUD.Layout.cs",
+        "lines": 682
+      },
+      {
+        "path": "Assets/Scripts/UI/GameHUD.NpcShop.cs",
+        "lines": 376
+      },
+      {
+        "path": "Assets/Scripts/UI/GameHUD.Settings.cs",
+        "lines": 134
+      },
+      {
+        "path": "Assets/Scripts/UI/GameHUD.Status.cs",
+        "lines": 342
+      },
+      {
+        "path": "Assets/Scripts/UI/GameHUD.Touch.cs",
+        "lines": 159
+      },
+      {
+        "path": "Assets/Scripts/UI/GameHUD.cs",
+        "lines": 384
+      },
+      {
+        "path": "Assets/Scripts/Player/PlayerController2D.Environment.cs",
+        "lines": 354
+      },
+      {
+        "path": "Assets/Scripts/Player/PlayerController2D.Grapple.cs",
+        "lines": 329
+      },
+      {
+        "path": "Assets/Scripts/Player/PlayerController2D.Mounts.cs",
+        "lines": 164
+      },
+      {
+        "path": "Assets/Scripts/Player/PlayerController2D.Movement.cs",
+        "lines": 707
+      },
+      {
+        "path": "Assets/Scripts/Player/PlayerController2D.Rendering.cs",
+        "lines": 462
+      },
+      {
+        "path": "Assets/Scripts/Player/PlayerController2D.SpriteSlices.cs",
+        "lines": 59
+      },
+      {
+        "path": "Assets/Scripts/Player/PlayerController2D.StatsAndBuffs.cs",
+        "lines": 465
+      },
+      {
+        "path": "Assets/Scripts/Player/PlayerController2D.cs",
+        "lines": 423
+      },
+      {
+        "path": "Assets/Scripts/Player/PlayerInteraction.Combat.cs",
+        "lines": 199
+      },
+      {
+        "path": "Assets/Scripts/Player/PlayerInteraction.ItemUse.cs",
+        "lines": 312
+      },
+      {
+        "path": "Assets/Scripts/Player/PlayerInteraction.Mining.cs",
+        "lines": 371
+      },
+      {
+        "path": "Assets/Scripts/Player/PlayerInteraction.Placement.cs",
+        "lines": 178
+      },
+      {
+        "path": "Assets/Scripts/Player/PlayerInteraction.Pointer.cs",
+        "lines": 405
+      },
+      {
+        "path": "Assets/Scripts/Player/PlayerInteraction.WorldInteraction.cs",
+        "lines": 281
+      },
+      {
+        "path": "Assets/Scripts/Player/PlayerInteraction.cs",
+        "lines": 360
+      }
+    ]
+  },
+  {
+    "command": [
+      "/Applications/Unity/Hub/Editor/6000.6.9f1/Unity.app/Contents/Resources/Scripting/DotNetSdk/dotnet",
+      "/private/tmp/terraria-partial-refactor/Splitter.dll",
+      "/var/folders/q7/pgy7p_ps4q9147s8znd4rl1r0000gn/T/terraria-split-review-ljef7i3l",
+      "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Docs/Verification/resource-lifecycle-2026-11-23/scripts/groups.json",
+      "verify"
+    ],
+    "exit_code": 0,
+    "output": "PASS: all class members unchanged; field/property order and component GUIDs preserved.\n"
+  },
+  {
+    "check": "archived pre-split main sources equal f25f2fe6",
+    "passed": true
+  }
+]
