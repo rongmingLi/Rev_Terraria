@@ -180,7 +180,8 @@ namespace TerrariaMod.Editor
 
             AddDirectoryPattern("Assets/Sprites/Player", "Player_0_*.png");
             AddDirectoryPattern("Assets/Sprites/Player", "Player_Hair_*.png", @"^Player_Hair_([1-9]|1[0-9])$");
-            AddNamedTexture("Mount_Minecart", "Assets/Sprites/Player/Mount_Minecart.png");
+            AddDirectoryPattern("Assets/Sprites/Player", "Mount_*.png");
+            AddDirectoryPattern("Assets/Sprites/Player", "Wings_*.png", @"^Wings_\d+$");
             AddDirectoryPattern("Assets/Sprites/Player", "Armor_Head_*.png", @"^Armor_Head_\d+$");
             AddDirectoryPattern("Assets/Sprites/Player", "Armor_Legs_*.png", @"^Armor_Legs_\d+$");
             AddDirectoryPattern("Assets/Sprites/Trees", "Tree_*.png");

@@ -31,7 +31,9 @@ namespace TerrariaMod.Player
             _bobRoot.SetParent(_riderRoot, false);
             _bobRoot.localPosition = Vector3.zero;
 
-            // Render order: legs/shoes (10..12) sit inside minecart (13); torso/head/arms (14..24) remain visible above cart rim
+            // Render order: wings (7) behind body; legs/shoes (10..12) sit inside minecart/mount (13); torso/head/arms (14..24) remain visible above rim
+            _wingsSr = CreateLayerRenderer("Wings", _bobRoot, 7);
+            _wingsSr.enabled = false;
             _backHandSr = CreateLayerRenderer("BackHand", _bobRoot, 8);
             _backSleeveSr = CreateLayerRenderer("BackSleeve", _bobRoot, 9);
             _legsSr = CreateLayerRenderer("Legs", _riderRoot, 10);
@@ -39,6 +41,8 @@ namespace TerrariaMod.Player
             _armorLegsSr = CreateLayerRenderer("ArmorLegs", _riderRoot, 12);
             _minecartSr = CreateLayerRenderer("MinecartMount", _visualRoot, 13);
             _minecartSr.enabled = false;
+            _mountSr = CreateLayerRenderer("Mount", _visualRoot, 13);
+            _mountSr.enabled = false;
             _underTorsoSr = CreateLayerRenderer("UnderTorso", _bobRoot, 14);
             _torsoSr = CreateLayerRenderer("Torso", _bobRoot, 15);
             _headSr = CreateLayerRenderer("Head", _riderRoot, 16);
@@ -128,19 +132,22 @@ namespace TerrariaMod.Player
             var def = _inventory.GetSelectedItemDef();
             bool smallBlock = def != null && (def.createTile >= 0 || def.createWall > 0) && def.pick <= 0 && def.axe <= 0;
             bool holdFront = def != null && (def.holdStyle == 1 || def.createTile == TileID.Torches);
-            float itemScale = (smallBlock && !holdFront) ? 0.65f : (def != null && def.scale > 0.05f ? def.scale : 1f);
+            bool holdUp = def != null && (def.holdStyle == 2 || def.id == ItemID.Umbrella);
+            float itemScale = (smallBlock && !holdFront && !holdUp) ? 0.65f : (def != null && def.scale > 0.05f ? def.scale : 1f);
             _heldItemSr.transform.localScale = new Vector3(itemScale, itemScale, 1f);
 
             // Anchor bottom-left handle of the held sprite directly at _heldPivot (player's palm)
             if (_heldItemSr.sprite != null)
             {
                 Vector3 ext = _heldItemSr.sprite.bounds.extents;
-                if (def != null && def.useStyle == 5 && def.useAmmo > 0)
+                if (holdUp)
+                    _heldItemSr.transform.localPosition = new Vector3(0.06f, ext.y * itemScale * 0.78f, 0f);
+                else if (def != null && def.useStyle == 5 && def.useAmmo > 0)
                     _heldItemSr.transform.localPosition = new Vector3(ext.x * itemScale * 0.4f, 0f, 0f);
                 else
                     _heldItemSr.transform.localPosition = new Vector3(ext.x * itemScale * 0.78f, ext.y * itemScale * 0.78f, 0f);
             }
-            _heldItemSr.enabled = _heldItemSr.sprite != null && (_swingTimer > 0f || holdFront);
+            _heldItemSr.enabled = _heldItemSr.sprite != null && (_swingTimer > 0f || holdFront || holdUp);
         }
 
         private void UpdateVisuals(float dt)
@@ -155,75 +162,106 @@ namespace TerrariaMod.Player
             _visualRoot.localScale = new Vector3(_facing, GravDir, 1f);
             _visualRoot.localPosition = new Vector3(0f, GravDir < 0 ? Height : 0f, 0f);
 
+            bool isStoned = HasBuff(BuffID.Stoned);
             int bodyRow = 0;
             int frontArmCol = 2, frontArmRow = 0;
             int backArmCol = 2, backArmRow = 0;
 
-            if (IsInMinecart)
+            if (isStoned)
             {
-                bodyRow = 0;
-                frontArmCol = 2; frontArmRow = 0;
-                backArmCol = 2; backArmRow = 0;
-            }
-            else if (!_isGrounded)
-            {
-                bodyRow = 5;
-                frontArmCol = 2; frontArmRow = 1;
-                backArmCol = 2; backArmRow = 1;
-            }
-            else if (Mathf.Abs(_velocity.x) > 0.35f)
-            {
-                _walkAnimTime += dt * Mathf.Abs(_velocity.x) * 1.45f;
-                int walkStep = (int)_walkAnimTime % 14;
-                bodyRow = 6 + walkStep;
-
-                // Alternate swinging arm frames smoothly across forward/back stride phases
-                if (bodyRow >= 7 && bodyRow <= 9)
-                {
-                    frontArmCol = 7;
-                    backArmCol = 8;
-                }
-                else if (bodyRow >= 14 && bodyRow <= 16)
-                {
-                    frontArmCol = 8;
-                    backArmCol = 7;
-                }
+                // Vanilla BuffID.Stoned: freeze character pose in place as a stone statue
+                bodyRow = _stonedFrozenBodyRow;
+                frontArmCol = _stonedFrozenFrontArmCol;
+                frontArmRow = _stonedFrozenFrontArmRow;
+                backArmCol = _stonedFrozenBackArmCol;
+                backArmRow = _stonedFrozenBackArmRow;
+                _bobRoot.localPosition = new Vector3(0f, ((bodyRow >= 7 && bodyRow <= 9) || (bodyRow >= 14 && bodyRow <= 16)) ? (2f / 16f) : 0f, 0f);
             }
             else
             {
-                _walkAnimTime = 0f;
-                bodyRow = 0;
-            }
-
-            // Rows 7..9 and 14..16 shift head 2px higher inside Player_0_0..0_2; sync torso/hair/arms
-            bool bobUp = (bodyRow >= 7 && bodyRow <= 9) || (bodyRow >= 14 && bodyRow <= 16);
-            _bobRoot.localPosition = new Vector3(0f, bobUp ? (2f / 16f) : 0f, 0f);
-
-            if (_swingTimer > 0f)
-            {
-                _swingTimer = Mathf.Max(0f, _swingTimer - dt);
-                float t = 1f - (_swingTimer / _swingDuration);
-                UpdateSwingPose(t, out frontArmCol, out frontArmRow);
-                _heldItemSr.enabled = _heldItemSr.sprite != null;
-            }
-            else
-            {
-                var def = _inventory != null ? _inventory.GetSelectedItemDef() : null;
-                bool holdFront = def != null && (def.holdStyle == 1 || def.createTile == TileID.Torches);
-                if (holdFront && _heldItemSr.sprite != null)
+                if (IsInMinecart || IsMounted)
                 {
-                    frontArmCol = 5;
-                    frontArmRow = 0;
-                    _heldPivot.localPosition = new Vector3(0.56f, 1.38f, -0.05f);
-                    _heldPivot.localRotation = Quaternion.Euler(0f, 0f, -15f);
-                    _heldItemSr.enabled = true;
+                    bodyRow = 0;
+                    frontArmCol = 2; frontArmRow = 0;
+                    backArmCol = 2; backArmRow = 0;
+                }
+                else if (!_isGrounded)
+                {
+                    bodyRow = 5;
+                    frontArmCol = 2; frontArmRow = 1;
+                    backArmCol = 2; backArmRow = 1;
+                }
+                else if (Mathf.Abs(_velocity.x) > 0.35f)
+                {
+                    _walkAnimTime += dt * Mathf.Abs(_velocity.x) * 1.45f;
+                    int walkStep = (int)_walkAnimTime % 14;
+                    bodyRow = 6 + walkStep;
+
+                    // Alternate swinging arm frames smoothly across forward/back stride phases
+                    if (bodyRow >= 7 && bodyRow <= 9)
+                    {
+                        frontArmCol = 7;
+                        backArmCol = 8;
+                    }
+                    else if (bodyRow >= 14 && bodyRow <= 16)
+                    {
+                        frontArmCol = 8;
+                        backArmCol = 7;
+                    }
                 }
                 else
                 {
-                    _heldPivot.localRotation = Quaternion.identity;
-                    _heldItemSr.enabled = false;
+                    _walkAnimTime = 0f;
+                    bodyRow = 0;
                 }
+
+                // Rows 7..9 and 14..16 shift head 2px higher inside Player_0_0..0_2; sync torso/hair/arms
+                bool bobUp = (bodyRow >= 7 && bodyRow <= 9) || (bodyRow >= 14 && bodyRow <= 16);
+                _bobRoot.localPosition = new Vector3(0f, bobUp ? (2f / 16f) : 0f, 0f);
+
+                if (_swingTimer > 0f)
+                {
+                    _swingTimer = Mathf.Max(0f, _swingTimer - dt);
+                    float t = 1f - (_swingTimer / _swingDuration);
+                    UpdateSwingPose(t, out frontArmCol, out frontArmRow);
+                    _heldItemSr.enabled = _heldItemSr.sprite != null;
+                }
+                else
+                {
+                    var def = _inventory != null ? _inventory.GetSelectedItemDef() : null;
+                    bool holdFront = def != null && (def.holdStyle == 1 || def.createTile == TileID.Torches);
+                    bool holdUp = def != null && (def.holdStyle == 2 || def.id == ItemID.Umbrella);
+                    if (holdUp && _heldItemSr.sprite != null)
+                    {
+                        // Vanilla ItemHoldStyleID.HoldUp (Umbrella): arm raised holding canopy overhead
+                        frontArmCol = 4;
+                        frontArmRow = 0;
+                        _heldPivot.localPosition = new Vector3(0.20f, 1.98f, -0.05f);
+                        _heldPivot.localRotation = Quaternion.identity;
+                        _heldItemSr.enabled = true;
+                    }
+                    else if (holdFront && _heldItemSr.sprite != null)
+                    {
+                        frontArmCol = 5;
+                        frontArmRow = 0;
+                        _heldPivot.localPosition = new Vector3(0.56f, 1.38f, -0.05f);
+                        _heldPivot.localRotation = Quaternion.Euler(0f, 0f, -15f);
+                        _heldItemSr.enabled = true;
+                    }
+                    else
+                    {
+                        _heldPivot.localRotation = Quaternion.identity;
+                        _heldItemSr.enabled = false;
+                    }
+                }
+
+                _stonedFrozenBodyRow = bodyRow;
+                _stonedFrozenFrontArmCol = frontArmCol;
+                _stonedFrozenFrontArmRow = frontArmRow;
+                _stonedFrozenBackArmCol = backArmCol;
+                _stonedFrozenBackArmRow = backArmRow;
             }
+            _wasStonedLastFrame = isStoned;
 
             SetListFrame(_headSr, _headFrames, bodyRow);
             SetListFrame(_eyeWhiteSr, _eyeWhiteFrames, bodyRow);
@@ -237,7 +275,7 @@ namespace TerrariaMod.Player
             SetGridFrame(_backSleeveSr, _backSleeveGrid, backArmCol, backArmRow);
             SetGridFrame(_backHandSr, _backHandGrid, backArmCol, backArmRow);
 
-            UpdateArmorDyeAndMinecartVisuals(bodyRow);
+            UpdateArmorDyeAndMinecartVisuals(bodyRow, dt, isStoned);
         }
 
         private Texture2D LoadExtraPlayerTexture(string key)
@@ -297,8 +335,45 @@ namespace TerrariaMod.Player
             }
         }
 
-        private void UpdateArmorDyeAndMinecartVisuals(int bodyRow)
+        private List<Sprite> GetOrLoadWingsFrames(int wingSlot)
         {
+            if (wingSlot <= 0) return null;
+            if (!_wingsCache.TryGetValue(wingSlot, out var list))
+            {
+                list = new List<Sprite>();
+                SliceWingsFrames(LoadExtraPlayerTexture($"Wings_{wingSlot}"), list);
+                _wingsCache[wingSlot] = list;
+            }
+            return list;
+        }
+
+        private List<Sprite> GetOrLoadMountFrames(MountDefinition mount)
+        {
+            if (mount == null) return null;
+            string key = IsSlimeMount(mount)
+                ? "Mount_Slime"
+                : (!string.IsNullOrEmpty(mount.internalName) ? $"Mount_{mount.internalName}" : null);
+            if (string.IsNullOrEmpty(key)) return null;
+
+            if (!_mountFrameCache.TryGetValue(key, out var list))
+            {
+                list = new List<Sprite>();
+                var tex = LoadExtraPlayerTexture(key);
+                int frames = mount.totalFrames > 0 ? mount.totalFrames : 4;
+                float pivotY = tex != null ? (3f / Mathf.Max(1f, tex.height / (float)frames)) : 0.06f;
+                SliceMountFrames(tex, frames, pivotY, list);
+                _mountFrameCache[key] = list;
+            }
+            return list;
+        }
+
+        private void UpdateArmorDyeAndMinecartVisuals(int bodyRow, float dt, bool isStoned)
+        {
+            Color skinCol = new Color(1f, 0.82f, 0.69f, 1f);
+            Color eyeCol = new Color(0.20f, 0.30f, 0.52f, 1f);
+            Color eyeWhiteCol = Color.white;
+            Color heldCol = Color.white;
+
             if (_inventory != null)
             {
                 int headItemId = _inventory.GetVanitySlot(0).itemId > 0 ? _inventory.GetVanitySlot(0).itemId : _inventory.GetEquipSlot(0).itemId;
@@ -359,30 +434,176 @@ namespace TerrariaMod.Player
                 }
                 if (_legsSr != null) _legsSr.color = new Color(0.25f, 0.37f, 0.65f, 1f) * legsDye;
                 if (_shoesSr != null) _shoesSr.color = new Color(0.30f, 0.22f, 0.18f, 1f) * legsDye;
+
+                // Back Wings layer (Vanity accessories 3..7 take visual precedence over Equip accessories 3..7)
+                if (_wingsSr != null)
+                {
+                    int wingSlot = 0;
+                    int wingDyeItemId = 0;
+                    for (int i = 3; i < InventoryModel.EquipSlotCount; i++)
+                    {
+                        var vDef = _inventory.GetItemDef(_inventory.GetVanitySlot(i).itemId);
+                        if (vDef != null && vDef.wingSlot > 0)
+                        {
+                            wingSlot = vDef.wingSlot;
+                            wingDyeItemId = _inventory.GetDyeSlot(i).itemId;
+                            break;
+                        }
+                    }
+                    if (wingSlot <= 0)
+                    {
+                        for (int i = 3; i < InventoryModel.EquipSlotCount; i++)
+                        {
+                            var eDef = _inventory.GetItemDef(_inventory.GetEquipSlot(i).itemId);
+                            if (eDef != null && eDef.wingSlot > 0)
+                            {
+                                wingSlot = eDef.wingSlot;
+                                wingDyeItemId = _inventory.GetDyeSlot(i).itemId;
+                                break;
+                            }
+                        }
+                    }
+                    if (wingSlot <= 0 && _equippedWing != null)
+                        wingSlot = _equippedWing.wingSlot;
+
+                    var wingFrames = wingSlot > 0 ? GetOrLoadWingsFrames(wingSlot) : null;
+                    if (wingFrames != null && wingFrames.Count > 0 && !IsInMinecart)
+                    {
+                        _wingsSr.enabled = true;
+                        int wingFrame = 0;
+                        if (isStoned)
+                        {
+                            wingFrame = _isGrounded ? 0 : 1;
+                        }
+                        else if (_isWingFlying)
+                        {
+                            _wingAnimTime += dt * 14f;
+                            int cycle = (int)_wingAnimTime % 4;
+                            wingFrame = cycle == 0 ? 1 : (cycle == 1 ? 2 : (cycle == 2 ? 3 : 2));
+                        }
+                        else if (_isWingGliding)
+                        {
+                            wingFrame = 2;
+                        }
+                        else if (!_isGrounded)
+                        {
+                            wingFrame = 1;
+                        }
+                        else
+                        {
+                            _wingAnimTime = 0f;
+                            wingFrame = 0;
+                        }
+                        SetListFrame(_wingsSr, wingFrames, wingFrame);
+                        _wingsSr.transform.localPosition = new Vector3(-0.34f, 1.50f, 0.02f);
+                        _wingsSr.color = GetDyeTint(wingDyeItemId);
+                    }
+                    else
+                    {
+                        _wingsSr.enabled = false;
+                    }
+                }
             }
 
-            if (_minecartSr != null)
+            if (_headSr != null) _headSr.color = skinCol;
+            if (_backHandSr != null) _backHandSr.color = skinCol;
+            if (_frontArmSkinSr != null) _frontArmSkinSr.color = skinCol;
+            if (_frontHandSr != null) _frontHandSr.color = skinCol;
+            if (_eyeWhiteSr != null) _eyeWhiteSr.color = eyeWhiteCol;
+            if (_eyeIrisSr != null) _eyeIrisSr.color = eyeCol;
+            if (_heldItemSr != null) _heldItemSr.color = heldCol;
+
+            var activeMount = ActiveMount;
+            if (IsInMinecart && _minecartSr != null && _minecartFrames.Count > 0)
             {
-                if (IsInMinecart && _minecartFrames.Count > 0)
+                _minecartSr.enabled = true;
+                if (_mountSr != null) _mountSr.enabled = false;
+                int cartFrame = (!isStoned && Mathf.Abs(_velocity.x) > 1.5f) ? (((int)(Time.time * 12f)) % _minecartFrames.Count) : 0;
+                _minecartSr.sprite = _minecartFrames[cartFrame];
+                _minecartSr.transform.localPosition = new Vector3(0f, -0.02f, -0.02f);
+                _minecartSr.transform.localScale = new Vector3(0.88f, 0.88f, 1f);
+                _minecartSr.transform.localRotation = Quaternion.identity;
+                if (_riderRoot != null)
+                    _riderRoot.localPosition = new Vector3(0f, 0.56f, 0f);
+                _visualRoot.localRotation = Quaternion.Euler(0f, 0f, _minecartSlopeDeg);
+            }
+            else if (IsMounted && activeMount != null && _mountSr != null)
+            {
+                if (_minecartSr != null) _minecartSr.enabled = false;
+                var mountFrames = GetOrLoadMountFrames(activeMount);
+                if (mountFrames != null && mountFrames.Count > 0)
                 {
-                    _minecartSr.enabled = true;
-                    int cartFrame = Mathf.Abs(_velocity.x) > 1.5f ? (((int)(Time.time * 12f)) % _minecartFrames.Count) : 0;
-                    _minecartSr.sprite = _minecartFrames[cartFrame];
-                    _minecartSr.transform.localPosition = new Vector3(0f, -0.02f, -0.02f);
-                    _minecartSr.transform.localScale = new Vector3(0.88f, 0.88f, 1f);
-                    _minecartSr.transform.localRotation = Quaternion.identity;
-                    if (_riderRoot != null)
-                        _riderRoot.localPosition = new Vector3(0f, 0.56f, 0f);
-                    _visualRoot.localRotation = Quaternion.Euler(0f, 0f, _minecartSlopeDeg);
+                    _mountSr.enabled = true;
+                    int frameIdx = 0;
+                    if (!isStoned)
+                    {
+                        if (!_isGrounded)
+                        {
+                            frameIdx = mountFrames.Count > 2 ? (_velocity.y * GravDir > 0f ? 2 : mountFrames.Count - 1) : 0;
+                        }
+                        else if (Mathf.Abs(_velocity.x) > 0.35f)
+                        {
+                            _mountAnimTime += dt * (4.5f + Mathf.Abs(_velocity.x) * 0.65f);
+                            frameIdx = (int)_mountAnimTime % mountFrames.Count;
+                        }
+                        else
+                        {
+                            _mountAnimTime = 0f;
+                            frameIdx = 0;
+                        }
+                    }
+                    SetListFrame(_mountSr, mountFrames, frameIdx);
+                    _mountSr.transform.localPosition = new Vector3(0f, -0.04f, -0.02f);
+                    _mountSr.transform.localScale = Vector3.one;
+                    _mountSr.color = Color.white;
                 }
                 else
                 {
+                    _mountSr.enabled = false;
+                }
+                float liftY = activeMount.heightBoost > 0 ? (activeMount.heightBoost / 16f) : 1.0f;
+                if (_riderRoot != null)
+                    _riderRoot.localPosition = new Vector3(0f, liftY, 0f);
+                _visualRoot.localRotation = Quaternion.identity;
+            }
+            else
+            {
+                if (_minecartSr != null)
+                {
                     _minecartSr.enabled = false;
                     _minecartSr.transform.localRotation = Quaternion.identity;
-                    if (_riderRoot != null)
-                        _riderRoot.localPosition = Vector3.zero;
-                    _visualRoot.localRotation = Quaternion.identity;
                 }
+                if (_mountSr != null)
+                    _mountSr.enabled = false;
+                if (_riderRoot != null)
+                    _riderRoot.localPosition = Vector3.zero;
+                _visualRoot.localRotation = Quaternion.identity;
+            }
+
+            // Vanilla BuffID.Stoned: stone-gray statue overlay tint across all character layers
+            if (isStoned)
+            {
+                Color stoneLight = new Color(0.68f, 0.70f, 0.73f, 1f);
+                Color stoneMid = new Color(0.54f, 0.56f, 0.59f, 1f);
+                Color stoneDark = new Color(0.42f, 0.44f, 0.47f, 1f);
+                if (_headSr != null) _headSr.color = stoneLight;
+                if (_backHandSr != null) _backHandSr.color = stoneMid;
+                if (_frontArmSkinSr != null) _frontArmSkinSr.color = stoneLight;
+                if (_frontHandSr != null) _frontHandSr.color = stoneLight;
+                if (_eyeWhiteSr != null) _eyeWhiteSr.color = stoneLight;
+                if (_eyeIrisSr != null) _eyeIrisSr.color = stoneDark;
+                if (_hairSr != null) _hairSr.color = stoneDark;
+                if (_torsoSr != null) _torsoSr.color = stoneMid;
+                if (_frontSleeveSr != null) _frontSleeveSr.color = stoneMid;
+                if (_underTorsoSr != null) _underTorsoSr.color = stoneDark;
+                if (_backSleeveSr != null) _backSleeveSr.color = stoneDark;
+                if (_legsSr != null) _legsSr.color = stoneDark;
+                if (_shoesSr != null) _shoesSr.color = stoneDark;
+                if (_armorHeadSr != null) _armorHeadSr.color = stoneMid;
+                if (_armorLegsSr != null) _armorLegsSr.color = stoneMid;
+                if (_wingsSr != null) _wingsSr.color = stoneMid;
+                if (_heldItemSr != null) _heldItemSr.color = stoneMid;
+                if (_mountSr != null && _mountSr.enabled) _mountSr.color = stoneMid;
             }
         }
 

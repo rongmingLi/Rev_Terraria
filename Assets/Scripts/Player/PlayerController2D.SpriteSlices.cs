@@ -55,5 +55,33 @@ namespace TerrariaMod.Player
                 dst.Add(_runtimeSprites.GetOrCreate(tex, new Rect(0, yBot, Mathf.Min(50, tex.width), 34), new Vector2(0.5f, 3f / 34f), 16f));
             }
         }
+
+        private void SliceWingsFrames(Texture2D tex, List<Sprite> dst)
+        {
+            dst.Clear();
+            if (tex == null) return;
+            const int frameCount = 4;
+            int frameH = Mathf.Max(1, tex.height / frameCount);
+            for (int r = 0; r < frameCount; r++)
+            {
+                int yBot = tex.height - (r + 1) * frameH;
+                if (yBot < 0) break;
+                dst.Add(_runtimeSprites.GetOrCreate(tex, new Rect(0, yBot, tex.width, frameH), new Vector2(0.5f, 0.5f), 16f));
+            }
+        }
+
+        private void SliceMountFrames(Texture2D tex, int frameCount, float pivotY, List<Sprite> dst)
+        {
+            dst.Clear();
+            if (tex == null) return;
+            int count = Mathf.Max(1, frameCount);
+            int frameH = Mathf.Max(1, tex.height / count);
+            for (int r = 0; r < count; r++)
+            {
+                int yBot = tex.height - (r + 1) * frameH;
+                if (yBot < 0) break;
+                dst.Add(_runtimeSprites.GetOrCreate(tex, new Rect(0, yBot, tex.width, frameH), new Vector2(0.5f, pivotY), 16f));
+            }
+        }
     }
 }

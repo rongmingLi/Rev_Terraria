@@ -20171,3 +20171,157 @@ MonoBehaviour:
     texture: {fileID: 2800000, guid: f25787c24fa48414bb4a45dde97eead6, type: 3}
   - key: NPC_Head_Boss_0
     texture: {fileID: 2800000, guid: f5ef9983bbb2642fc926252b4958d249, type: 3}
+  - key: Mount_Basilisk
+    texture: {fileID: 2800000, guid: ae3b89e53a3f04406ab865e43c14ddf0, type: 3}
+  - key: Mount_Bee
+    texture: {fileID: 2800000, guid: c9064c668236a4543a9d355154319de1, type: 3}
+  - key: Mount_BeeWings
+    texture: {fileID: 2800000, guid: 7bf8e1ab2fddc46008f5449899521d20, type: 3}
+  - key: Mount_Bunny
+    texture: {fileID: 2800000, guid: 2d4dde9a1a5ae49f7b3158e4029a8bc1, type: 3}
+  - key: Mount_CuteFishron1
+    texture: {fileID: 2800000, guid: 3022eaa5d559c4ff8934d5d454471907, type: 3}
+  - key: Mount_CuteFishron2
+    texture: {fileID: 2800000, guid: a7eb15e4b29f041319adb3d5e4211212, type: 3}
+  - key: Mount_DrillDiode
+    texture: {fileID: 2800000, guid: 74c2b372fde4141a99674930d9c98eca, type: 3}
+  - key: Mount_DrillRing
+    texture: {fileID: 2800000, guid: 739726d2d6211412d9a1b3a8a26ade07, type: 3}
+  - key: Mount_DrillSeat
+    texture: {fileID: 2800000, guid: db6cdd6d3f38d46e9a2e9674765253f5, type: 3}
+  - key: Mount_Glow_DrillDiode
+    texture: {fileID: 2800000, guid: 9893b81e3fda64b6b8d78c9e172db4e3, type: 3}
+  - key: Mount_Glow_DrillRing
+    texture: {fileID: 2800000, guid: 919ee0d2a71bb49b9a20dfac11ffc30e, type: 3}
+  - key: Mount_Glow_DrillSeat
+    texture: {fileID: 2800000, guid: 870d78d7eeaa94d68a658fd37f2d895a, type: 3}
+  - key: Mount_MinecartDesert
+    texture: {fileID: 2800000, guid: 72972c70b74d347e7aa9021e8cf3e7a9, type: 3}
+  - key: Mount_MinecartMech
+    texture: {fileID: 2800000, guid: 93a39a9997afe49d4adc3d6fc273955d, type: 3}
+  - key: Mount_MinecartMechGlow
+    texture: {fileID: 2800000, guid: 0d5562b86d1e149f1ab5d43f49ed8d1e, type: 3}
+  - key: Mount_MinecartMineCarp
+    texture: {fileID: 2800000, guid: 9a05f1481593c42abab54a4616f02ebc, type: 3}
+  - key: Mount_MinecartWood
+    texture: {fileID: 2800000, guid: 35a9a111485a646459b34c1489aa6e59, type: 3}
+  - key: Mount_Pigron
+    texture: {fileID: 2800000, guid: 89a91571f8fae4e81a523b1f08db9f9b, type: 3}
+  - key: Mount_Scutlix
+    texture: {fileID: 2800000, guid: d3c7d8a03e3e44c309f7fa9a57d7b0f1, type: 3}
+  - key: Mount_ScutlixEyeGlow
+    texture: {fileID: 2800000, guid: 22913df22a13e4bc6b3d9b8a3c93d07d, type: 3}
+  - key: Mount_ScutlixEyes
+    texture: {fileID: 2800000, guid: e4a696f04e5e94012a94db7ca64d5c8b, type: 3}
+  - key: Mount_Slime
+    texture: {fileID: 2800000, guid: 842817663b9c14c74a91661003596bcb, type: 3}
+  - key: Mount_Turtle
+    texture: {fileID: 2800000, guid: f431087487d3d48978824bf645061767, type: 3}
+  - key: Mount_UFO
+    texture: {fileID: 2800000, guid: 009c4a5e50a114a01850722b29059ece, type: 3}
+  - key: Mount_UFOGlow
+    texture: {fileID: 2800000, guid: df356fd23dd994d8a9fc3db79e124573, type: 3}
+  - key: Mount_Unicorn
+    texture: {fileID: 2800000, guid: e03bca41fba8b415bb923d238c94ea60, type: 3}
+  - key: Wings_1
+    texture: {fileID: 2800000, guid: f73db60c0e93a41c18f78d3be5775b00, type: 3}
+  - key: Wings_10
+    texture: {fileID: 2800000, guid: 619dd0ae3f39c4124b0ae87a384eb268, type: 3}
+  - key: Wings_11
+    texture: {fileID: 2800000, guid: 2f2ea603c69b74c14ac5ab4a5e39cbb4, type: 3}
+  - key: Wings_12
+    texture: {fileID: 2800000, guid: 06495c21e4bed4829a266cbd02ecd50f, type: 3}
+  - key: Wings_13
+    texture: {fileID: 2800000, guid: 97631b25c3fb142b3a219d743c6d5fd0, type: 3}
+  - key: Wings_14
+    texture: {fileID: 2800000, guid: 4abeb049f793344e1986edf3c024e5df, type: 3}
+  - key: Wings_15
+    texture: {fileID: 2800000, guid: 966f634bf04fa40bcac1fa6fab7ac936, type: 3}
+  - key: Wings_16
+    texture: {fileID: 2800000, guid: f44d1125f160e4065b8cad6abea51aa6, type: 3}
+  - key: Wings_17
+    texture: {fileID: 2800000, guid: 490babcd2eecb4d7ba33eb7560389a07, type: 3}
+  - key: Wings_18
+    texture: {fileID: 2800000, guid: 905767ab98db54641a9c20300a4cb6ac, type: 3}
+  - key: Wings_19
+    texture: {fileID: 2800000, guid: 43d23277a1255468f9c1afd9101cf69c, type: 3}
+  - key: Wings_2
+    texture: {fileID: 2800000, guid: 688ca87f0be174e0c8851aaaeb53bdd7, type: 3}
+  - key: Wings_20
+    texture: {fileID: 2800000, guid: 9f3ce5fa28ee7465ab94e36541007cd7, type: 3}
+  - key: Wings_21
+    texture: {fileID: 2800000, guid: 31ff0b16bf5844e7f9c3ee892ffb9e93, type: 3}
+  - key: Wings_22
+    texture: {fileID: 2800000, guid: d8f9f09e46b994c1daae2cb5fc9cb6a0, type: 3}
+  - key: Wings_23
+    texture: {fileID: 2800000, guid: 744db2bc4e2634b6ca7d179d6328317b, type: 3}
+  - key: Wings_24
+    texture: {fileID: 2800000, guid: e6649e2af50834284ba83e7a3ac5858a, type: 3}
+  - key: Wings_25
+    texture: {fileID: 2800000, guid: e7ab3e39b876842f4b56e4f7366feed3, type: 3}
+  - key: Wings_26
+    texture: {fileID: 2800000, guid: ecd69684c53bb4b3bb8c72b25009e35e, type: 3}
+  - key: Wings_27
+    texture: {fileID: 2800000, guid: 77d74fd2c64204b4ab6f9d33b003daf1, type: 3}
+  - key: Wings_28
+    texture: {fileID: 2800000, guid: b8d526b7261934a8d95bd4f64c76cd56, type: 3}
+  - key: Wings_29
+    texture: {fileID: 2800000, guid: e14574bf1168743e6a3b1a9c26602145, type: 3}
+  - key: Wings_3
+    texture: {fileID: 2800000, guid: 50fe58aaeba6e465dac5c8e330ea5de2, type: 3}
+  - key: Wings_30
+    texture: {fileID: 2800000, guid: 413f8456f3453422985520b502669590, type: 3}
+  - key: Wings_31
+    texture: {fileID: 2800000, guid: b5dc680952d204f938e9f18b7191d074, type: 3}
+  - key: Wings_32
+    texture: {fileID: 2800000, guid: 2664ebce22ac54470980743bad860f6e, type: 3}
+  - key: Wings_33
+    texture: {fileID: 2800000, guid: 16b1f7ef3d45c4a3b9ad52ff875604de, type: 3}
+  - key: Wings_34
+    texture: {fileID: 2800000, guid: c34994050159d44eaa8137fc374dbc32, type: 3}
+  - key: Wings_35
+    texture: {fileID: 2800000, guid: 3efeebb42172742ae9cb6c7d8a3475e2, type: 3}
+  - key: Wings_36
+    texture: {fileID: 2800000, guid: 258e469c2e7df47b9a21b11692b35d1c, type: 3}
+  - key: Wings_37
+    texture: {fileID: 2800000, guid: b5204592283d14bde90a96c6ced76a64, type: 3}
+  - key: Wings_38
+    texture: {fileID: 2800000, guid: 1e13b4fac6ad7488793625faafafbf14, type: 3}
+  - key: Wings_39
+    texture: {fileID: 2800000, guid: 253650922214a451796417cda3dfee38, type: 3}
+  - key: Wings_4
+    texture: {fileID: 2800000, guid: 15d06b5ea0a5c40528b01b8bab715446, type: 3}
+  - key: Wings_40
+    texture: {fileID: 2800000, guid: af9dd02480c624b6e895891973c9b054, type: 3}
+  - key: Wings_41
+    texture: {fileID: 2800000, guid: 135e40342cd4e4a4cbc6f973147b9a8d, type: 3}
+  - key: Wings_42
+    texture: {fileID: 2800000, guid: e1ee3ff8d7f234e569f3dea7cd27f221, type: 3}
+  - key: Wings_43
+    texture: {fileID: 2800000, guid: b4acaf46164c047cda0493cc74722350, type: 3}
+  - key: Wings_44
+    texture: {fileID: 2800000, guid: 2ade4961a9f794861bf539d1c9bd42ef, type: 3}
+  - key: Wings_45
+    texture: {fileID: 2800000, guid: 78f67867dccfb4bbda34682f0b488cd7, type: 3}
+  - key: Wings_46
+    texture: {fileID: 2800000, guid: 9b45bc283a35b469ba6c64434ef7dd6b, type: 3}
+  - key: Wings_47
+    texture: {fileID: 2800000, guid: fe3beea4f3a2f46a187dc8088e5c00e0, type: 3}
+  - key: Wings_48
+    texture: {fileID: 2800000, guid: db4928132d30b4dfdb9d7ba7a4fb9d15, type: 3}
+  - key: Wings_49
+    texture: {fileID: 2800000, guid: 9fd19a8b43b8a4388b7f69809675bef1, type: 3}
+  - key: Wings_5
+    texture: {fileID: 2800000, guid: 30ffac91f707149939dc159f5116a307, type: 3}
+  - key: Wings_50
+    texture: {fileID: 2800000, guid: 483054b92caaf4b478a944dbc357ae80, type: 3}
+  - key: Wings_51
+    texture: {fileID: 2800000, guid: d22b3d9eb250c48fbb09f383d877ea28, type: 3}
+  - key: Wings_6
+    texture: {fileID: 2800000, guid: 6fc5340ed58894307acdcd26c9c41162, type: 3}
+  - key: Wings_7
+    texture: {fileID: 2800000, guid: c90b4609a41034b9ba7a470d6048cdd9, type: 3}
+  - key: Wings_8
+    texture: {fileID: 2800000, guid: ef273d5ac3fad41069f1dc53d03f17b0, type: 3}
+  - key: Wings_9
+    texture: {fileID: 2800000, guid: 170b5bcb709c54865a1649e98d906caa, type: 3}

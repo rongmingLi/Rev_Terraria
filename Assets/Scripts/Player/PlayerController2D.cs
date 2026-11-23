@@ -76,7 +76,9 @@ namespace TerrariaMod.Player
         private SpriteRenderer _heldItemSr;
         private SpriteRenderer _armorHeadSr;
         private SpriteRenderer _armorLegsSr;
+        private SpriteRenderer _wingsSr;
         private SpriteRenderer _minecartSr;
+        private SpriteRenderer _mountSr;
         private Transform _heldPivot;
 
         private readonly List<Sprite> _headFrames = new List<Sprite>();
@@ -87,6 +89,18 @@ namespace TerrariaMod.Player
         private readonly List<Sprite> _minecartFrames = new List<Sprite>();
         private readonly Dictionary<int, List<Sprite>> _armorHeadCache = new Dictionary<int, List<Sprite>>();
         private readonly Dictionary<int, List<Sprite>> _armorLegsCache = new Dictionary<int, List<Sprite>>();
+        private readonly Dictionary<int, List<Sprite>> _wingsCache = new Dictionary<int, List<Sprite>>();
+        private readonly Dictionary<string, List<Sprite>> _mountFrameCache = new Dictionary<string, List<Sprite>>();
+        private float _wingAnimTime;
+        private float _mountAnimTime;
+        private bool _isWingFlying;
+        private bool _isWingGliding;
+        private bool _wasStonedLastFrame;
+        private int _stonedFrozenBodyRow;
+        private int _stonedFrozenFrontArmCol = 2;
+        private int _stonedFrozenFrontArmRow;
+        private int _stonedFrozenBackArmCol = 2;
+        private int _stonedFrozenBackArmRow;
 
         private Sprite[,] _frontArmSkinGrid;
         private Sprite[,] _frontSleeveGrid;

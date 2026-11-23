@@ -44,7 +44,9 @@ namespace TerrariaMod.Player
             }
             float curTileY = -landWorldY;
             float fallTiles = GravDir > 0 ? (curTileY - _fallStartTileY) : (_fallStartTileY - curTileY);
-            float mountMult = ActiveMount != null ? ActiveMount.fallDamage : 1f;
+            float mountMult = ActiveMount != null
+                ? (IsSlimeMount(ActiveMount) ? Mathf.Min(ActiveMount.fallDamage, 0.5f) : ActiveMount.fallDamage)
+                : 1f;
             bool isStoned = HasBuff(BuffID.Stoned);
             int dmg = TerrariaPhysics.ComputeFallDamage(fallTiles, _extraFallTiles, HasFallDamageImmunity(), mountMult, isStoned);
             ResetFallStart(landWorldY);

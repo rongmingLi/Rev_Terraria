@@ -100,6 +100,26 @@ def build_recipes():
         if y >= 0:
             recipes.add(path, (0, y, min(50, source['width']), 34), (0.5, f32(3 / 34)))
 
+    # Mount_Slime (4 frames stacked vertically)
+    slime_mount = sprites / 'Player/Mount_Slime.png'
+    if slime_mount.exists():
+        s_src = recipes.source(slime_mount)
+        fh = max(1, s_src['height'] // 4)
+        for row in range(4):
+            y = s_src['height'] - (row + 1) * fh
+            if y >= 0:
+                recipes.add(slime_mount, (0, y, s_src['width'], fh), (0.5, f32(3 / fh)))
+
+    # Back Wings sheets (4 frames stacked vertically)
+    for wpath in sorted((sprites / 'Player').glob('Wings_*.png')):
+        if re.fullmatch(r'Wings_\d+', wpath.stem):
+            w_src = recipes.source(wpath)
+            fh = max(1, w_src['height'] // 4)
+            for row in range(4):
+                y = w_src['height'] - (row + 1) * fh
+                if y >= 0:
+                    recipes.add(wpath, (0, y, w_src['width'], fh), (0.5, 0.5))
+
     manager = (ROOT / 'Assets/Scripts/Combat/EnemyManager.cs').read_text()
     ids = {name: int(value) for name, value in re.findall(r'public const \w+ (\w+) = (-?\d+);',
            (ROOT / 'Assets/Scripts/GeneratedIDs/NPCID.cs').read_text())}

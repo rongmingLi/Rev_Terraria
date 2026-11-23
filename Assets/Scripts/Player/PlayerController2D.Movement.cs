@@ -15,6 +15,14 @@ namespace TerrariaMod.Player
     public partial class PlayerController2D
     {
 
+        private static bool IsSlimeMount(MountDefinition mount)
+        {
+            if (mount == null) return false;
+            return mount.id == 3 || mount.id == 43 || mount.id == 50 ||
+                   (!string.IsNullOrEmpty(mount.internalName) &&
+                    mount.internalName.IndexOf("Slime", StringComparison.OrdinalIgnoreCase) >= 0);
+        }
+
         private void UpdateMovement(float dt)
         {
             float inputX = TerrariaInput.HorizontalAxisRaw();
@@ -179,8 +187,14 @@ namespace TerrariaMod.Player
             if ((_hasUmbrellaHat || IsHoldingUmbrella()) && !downHeld)
                 fallCap = Mathf.Min(fallCap, TerrariaPhysics.PlayerSlowGlideMaxFall);
 
-            if (mount != null && mount.fallDamage < 1f && mount.jumpHeight >= 20)
+            bool isSlimeMount = IsSlimeMount(mount);
+            if (isSlimeMount || (mount != null && mount.fallDamage < 1f && mount.jumpHeight >= 20))
+            {
                 fallCap = Mathf.Max(fallCap, maxFallSpeed * 2f);
+                // Vanilla Slime Mount doubles downward fall acceleration as well as terminal velocity
+                if (_velocity.y * GravDir <= 0f)
+                    gravMult *= 2f;
+            }
 
             if (HasBuff(BuffID.Stoned))
             {
@@ -247,6 +261,8 @@ namespace TerrariaMod.Player
             bool usingWingOrRocket = false;
             bool holdingVanillaJump = false;
 
+            _isWingFlying = false;
+            _isWingGliding = false;
             if (!IsInMinecart)
             {
                 if (!jumpHeld)
@@ -266,6 +282,7 @@ namespace TerrariaMod.Player
                     _velocity.y = Mathf.MoveTowards(_velocity.y, 0f, gravity * 1.6f * dt);
                     _jumpHoldTicks = 0;
                     usingWingOrRocket = true;
+                    _isWingFlying = true;
                     ResetFallStart(curFeetPos.y);
                 }
                 else if (mount != null && mount.flightTimeMax > 0 && jumpHeld && !_isGrounded && _mountFlightTimer > 0f && _jumpHoldTicks <= 0)
@@ -317,6 +334,7 @@ namespace TerrariaMod.Player
                         _wingFlightTimer = Mathf.Max(0f, _wingFlightTimer - dt);
                         _velocity.y = Mathf.MoveTowards(_velocity.y, GravDir * 18.5f, gravity * 1.35f * dt);
                         usingWingOrRocket = true;
+                        _isWingFlying = true;
                         ResetFallStart(curFeetPos.y);
                     }
                     else if (_velocity.y * GravDir < -TerrariaPhysics.PlayerSlowGlideMaxFall)
@@ -324,7 +342,12 @@ namespace TerrariaMod.Player
                         // Vanilla wing slow-fall glide when flight time is exhausted
                         _velocity.y = -GravDir * TerrariaPhysics.PlayerSlowGlideMaxFall;
                         usingWingOrRocket = true;
+                        _isWingGliding = true;
                         ResetFallStart(curFeetPos.y);
+                    }
+                    else
+                    {
+                        _isWingGliding = true;
                     }
                 }
                 else if (_hasRocketBoots && jumpHeld && !_isGrounded && _rocketBootFlightTimer > 0f)
@@ -474,8 +497,8 @@ namespace TerrariaMod.Player
                     }
                 }
             }
-            else if (GravDir > 0 &&
-                     TryFindSlopeOrStepY(targetX, pos.y, wasGrounded ? 1.05f : 0.55f, out float climbY) &&
+            else if (GravDir > 0 && wasGrounded &&
+                     TryFindSlopeOrStepY(targetX, pos.y, 1.05f, out float climbY) &&
                      !OverlapsSolid(new Vector2(targetX, climbY)))
             {
                 pos.x = targetX;
