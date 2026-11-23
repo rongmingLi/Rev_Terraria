@@ -83,5 +83,10 @@ namespace TerrariaMod.Player
                 dst.Add(_runtimeSprites.GetOrCreate(tex, new Rect(0, yBot, tex.width, frameH), new Vector2(0.5f, pivotY), 16f));
             }
         }
+        private Sprite SliceWholeBottomAnchored(Texture2D tex)
+        {
+            if (tex == null) return null;
+            return _runtimeSprites.GetOrCreate(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0f), 16f);
+        }
     }
 }

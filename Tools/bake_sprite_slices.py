@@ -120,6 +120,12 @@ def build_recipes():
                 if y >= 0:
                     recipes.add(wpath, (0, y, w_src['width'], fh), (0.5, 0.5))
 
+    # Vanilla Stoned petrified statue sprite (Extra_37, bottom-anchored)
+    extra37 = sprites / 'Standalone/Extra_37.png'
+    if extra37.exists():
+        e_src = recipes.source(extra37)
+        recipes.add(extra37, (0, 0, e_src['width'], e_src['height']), (0.5, 0.0))
+
     manager = (ROOT / 'Assets/Scripts/Combat/EnemyManager.cs').read_text()
     ids = {name: int(value) for name, value in re.findall(r'public const \w+ (\w+) = (-?\d+);',
            (ROOT / 'Assets/Scripts/GeneratedIDs/NPCID.cs').read_text())}

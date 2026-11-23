@@ -64,8 +64,10 @@ namespace TerrariaMod.Player
             _frontSleeveSr = CreateLayerRenderer("FrontSleeve", _bobRoot, 22);
             _frontHandSr = CreateLayerRenderer("FrontHand", _bobRoot, 23);
             _armorHeadSr = CreateLayerRenderer("ArmorHead", _riderRoot, 24);
+            _stonedSr = CreateLayerRenderer("StonedStatue", _riderRoot, 26);
             _armorLegsSr.enabled = false;
             _armorHeadSr.enabled = false;
+            _stonedSr.enabled = false;
 
             if (_catalog != null)
             {
@@ -75,6 +77,7 @@ namespace TerrariaMod.Player
                 SliceVerticalFrames(_catalog.GetPlayerTexture("Player_0_10"), _legFrames);
                 SliceVerticalFrames(_catalog.GetPlayerTexture("Player_0_12"), _shoeFrames);
                 SliceMinecartFrames(LoadExtraPlayerTexture("Mount_Minecart"), _minecartFrames);
+                _stonedSprite = SliceWholeBottomAnchored(LoadStandaloneExtraTexture("Extra_37"));
 
                 _underTorsoSprite = SliceCell(_catalog.GetPlayerTexture("Player_0_6"), 0, 0);
                 _torsoSprite = SliceCell(_catalog.GetPlayerTexture("Player_0_3"), 0, 0);
@@ -288,6 +291,16 @@ namespace TerrariaMod.Player
             return tex;
         }
 
+        private Texture2D LoadStandaloneExtraTexture(string key)
+        {
+            Texture2D tex = _catalog != null ? _catalog.GetPlayerTexture(key) : null;
+#if UNITY_EDITOR
+            if (tex == null)
+                tex = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Sprites/Standalone/{key}.png");
+#endif
+            return tex;
+        }
+
         private List<Sprite> GetOrLoadArmorHeadFrames(int headSlot)
         {
             if (headSlot <= 0) return null;
@@ -477,7 +490,8 @@ namespace TerrariaMod.Player
                         }
                         else if (_isWingFlying)
                         {
-                            _wingAnimTime += dt * 14f;
+                            // Vanilla Player.WingFrame: 60Hz / 4 ticks = 15 FPS
+                            _wingAnimTime += dt * 15f;
                             int cycle = (int)_wingAnimTime % 4;
                             wingFrame = cycle == 0 ? 1 : (cycle == 1 ? 2 : (cycle == 2 ? 3 : 2));
                         }
@@ -580,8 +594,21 @@ namespace TerrariaMod.Player
                 _visualRoot.localRotation = Quaternion.identity;
             }
 
-            // Vanilla BuffID.Stoned: stone-gray statue overlay tint across all character layers
-            if (isStoned)
+            // Vanilla BuffID.Stoned: render official Extra_37 petrified stone statue over player (with gray-stone fallback)
+            bool showStatue = isStoned && _stonedSr != null && _stonedSprite != null;
+            if (_stonedSr != null)
+            {
+                _stonedSr.enabled = showStatue;
+                if (showStatue)
+                {
+                    _stonedSr.sprite = _stonedSprite;
+                    _stonedSr.transform.localPosition = new Vector3(0f, 0f, -0.04f);
+                    _stonedSr.color = Color.white;
+                }
+            }
+            SetBodyLayersVisible(!showStatue);
+
+            if (isStoned && !showStatue)
             {
                 Color stoneLight = new Color(0.68f, 0.70f, 0.73f, 1f);
                 Color stoneMid = new Color(0.54f, 0.56f, 0.59f, 1f);
@@ -604,6 +631,30 @@ namespace TerrariaMod.Player
                 if (_wingsSr != null) _wingsSr.color = stoneMid;
                 if (_heldItemSr != null) _heldItemSr.color = stoneMid;
                 if (_mountSr != null && _mountSr.enabled) _mountSr.color = stoneMid;
+            }
+        }
+
+        private void SetBodyLayersVisible(bool visible)
+        {
+            if (_headSr != null) _headSr.enabled = visible;
+            if (_eyeWhiteSr != null) _eyeWhiteSr.enabled = visible;
+            if (_eyeIrisSr != null) _eyeIrisSr.enabled = visible;
+            if (_torsoSr != null) _torsoSr.enabled = visible;
+            if (_underTorsoSr != null) _underTorsoSr.enabled = visible;
+            if (_legsSr != null) _legsSr.enabled = visible;
+            if (_shoesSr != null) _shoesSr.enabled = visible;
+            if (_frontArmSkinSr != null) _frontArmSkinSr.enabled = visible;
+            if (_frontSleeveSr != null) _frontSleeveSr.enabled = visible;
+            if (_frontHandSr != null) _frontHandSr.enabled = visible;
+            if (_backSleeveSr != null) _backSleeveSr.enabled = visible;
+            if (_backHandSr != null) _backHandSr.enabled = visible;
+            if (!visible)
+            {
+                if (_hairSr != null) _hairSr.enabled = false;
+                if (_armorHeadSr != null) _armorHeadSr.enabled = false;
+                if (_armorLegsSr != null) _armorLegsSr.enabled = false;
+                if (_wingsSr != null) _wingsSr.enabled = false;
+                if (_heldItemSr != null) _heldItemSr.enabled = false;
             }
         }
 

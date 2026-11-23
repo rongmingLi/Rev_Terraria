@@ -20325,3 +20325,5 @@ MonoBehaviour:
     texture: {fileID: 2800000, guid: ef273d5ac3fad41069f1dc53d03f17b0, type: 3}
   - key: Wings_9
     texture: {fileID: 2800000, guid: 170b5bcb709c54865a1649e98d906caa, type: 3}
+  - key: Extra_37
+    texture: {fileID: 2800000, guid: ef594bec6c27549839d78a84589b66a7, type: 3}

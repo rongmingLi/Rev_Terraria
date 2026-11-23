@@ -25,21 +25,28 @@ namespace TerrariaMod.Player
 
         private void UpdateMovement(float dt)
         {
-            float inputX = TerrariaInput.HorizontalAxisRaw();
-            if (Mathf.Abs(_virtualMoveX) > 0.05f) inputX = _virtualMoveX;
+            bool isStoned = HasBuff(BuffID.Stoned);
+            float inputX = isStoned ? 0f : TerrariaInput.HorizontalAxisRaw();
+            if (!isStoned && Mathf.Abs(_virtualMoveX) > 0.05f) inputX = _virtualMoveX;
 
-            if (_swingTimer <= 0f && Mathf.Abs(inputX) > 0.05f)
+            if (!isStoned && _swingTimer <= 0f && Mathf.Abs(inputX) > 0.05f)
                 _facing = inputX > 0 ? 1 : -1;
 
-            bool spaceDown = _pendingSpaceDown;
-            bool upDown = _pendingUpDown;
-            bool leftJustPressed = _pendingLeftDown;
-            bool rightJustPressed = _pendingRightDown;
+            bool spaceDown = !isStoned && _pendingSpaceDown;
+            bool upDown = !isStoned && _pendingUpDown;
+            bool leftJustPressed = !isStoned && _pendingLeftDown;
+            bool rightJustPressed = !isStoned && _pendingRightDown;
+
+            if (isStoned)
+            {
+                if (_grappleState != 0) ReleaseGrapple();
+                _jumpHoldTicks = 0;
+            }
 
             if (_gravFlipCooldown > 0f)
                 _gravFlipCooldown = Mathf.Max(0f, _gravFlipCooldown - dt);
 
-            bool canControlGrav = HasBuff(BuffID.Gravitation) || _hasGravityGlobe;
+            bool canControlGrav = !isStoned && (HasBuff(BuffID.Gravitation) || _hasGravityGlobe);
             if ((!canControlGrav || IsInMinecart) && GravDir < 0)
             {
                 GravDir = 1;
@@ -57,11 +64,11 @@ namespace TerrariaMod.Player
                 DustManager.SpawnColorBurst(Center, new Color(0.68f, 0.42f, 0.98f, 0.9f), 8, 4.5f);
             }
 
-            bool upHeld = TerrariaInput.GetAction(InputActionId.Up);
-            bool downHeld = TerrariaInput.GetAction(InputActionId.Down) || _virtualDownHeld;
+            bool upHeld = !isStoned && TerrariaInput.GetAction(InputActionId.Up);
+            bool downHeld = !isStoned && (TerrariaInput.GetAction(InputActionId.Down) || _virtualDownHeld);
             // 1:1 Vanilla Terraria: Space (or Gamepad LT/A, Touch Jump) jumps; W/Up only controls gravitation flip & featherfall
             bool jumpPressed = spaceDown;
-            bool jumpHeld = TerrariaInput.GetAction(InputActionId.Jump) || _virtualJumpHeld;
+            bool jumpHeld = !isStoned && (TerrariaInput.GetAction(InputActionId.Jump) || _virtualJumpHeld);
 
             if (_grappleState == 2)
             {

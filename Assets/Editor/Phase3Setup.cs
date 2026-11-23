@@ -214,6 +214,7 @@ namespace TerrariaMod.Editor
             string[] uiAndExtraPaths =
             {
                 "Dust|Assets/Sprites/Standalone/Dust.png",
+                "Extra_37|Assets/Sprites/Standalone/Extra_37.png",
                 "Bubble|Assets/Sprites/Standalone/Bubble.png",
                 "Trash|Assets/Sprites/Standalone/Trash.png",
                 "RecLeft|Assets/Sprites/Standalone/RecLeft.png",

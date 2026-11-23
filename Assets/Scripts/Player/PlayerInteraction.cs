@@ -187,7 +187,7 @@ namespace TerrariaMod.Player
                 _primaryConsumedThisPress = false;
             }
 
-            if (_player != null && _player.IsDead)
+            if (_player != null && (_player.IsDead || _player.IsStoned))
             {
                 _isPrimaryPressed = false;
                 _primaryConsumedThisPress = false;

@@ -73,6 +73,10 @@ namespace TerrariaMod.UI
             {
                 _bootstrap?.BuildTestWaterPoolNearPlayer();
             }
+            if (TerrariaInput.GetKeyDown(Key.F8))
+            {
+                _bootstrap?.ApplyStonedBuffForTest();
+            }
             if (TerrariaInput.GetActionDown(InputActionId.DebugToggleSpawn))
             {
                 _bootstrap?.ToggleEnemySpawn();

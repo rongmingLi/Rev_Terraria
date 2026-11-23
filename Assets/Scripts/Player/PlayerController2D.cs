@@ -79,6 +79,8 @@ namespace TerrariaMod.Player
         private SpriteRenderer _wingsSr;
         private SpriteRenderer _minecartSr;
         private SpriteRenderer _mountSr;
+        private SpriteRenderer _stonedSr;
+        private Sprite _stonedSprite;
         private Transform _heldPivot;
 
         private readonly List<Sprite> _headFrames = new List<Sprite>();
@@ -115,6 +117,7 @@ namespace TerrariaMod.Player
         public int Facing => _facing;
         public int GravDir { get; private set; } = 1;
         public bool IsDead { get; private set; }
+        public bool IsStoned => HasBuff(BuffID.Stoned);
         public float RespawnTimer { get; private set; }
         public string LastDeathMessage { get; private set; } = string.Empty;
         public bool IsWet { get; private set; }
