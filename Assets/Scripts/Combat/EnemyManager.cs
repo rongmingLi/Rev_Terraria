@@ -10,10 +10,10 @@ using UnityEngine.InputSystem;
 namespace TerrariaMod.Combat
 {
     /// <summary>
-    /// Vanilla-aligned enemy spawner + combat sprite cache:
-    /// - Daytime: Green / Blue Slimes on surface
-    /// - Nighttime: Zombies & Demon Eyes around player
-    /// - Press M to spawn a test enemy on demand.
+    /// Vanilla-aligned enemy spawner + multi-part Boss assembler + combat sprite cache:
+    /// - Assembles full ParentPart/ChildPart worm chains (EoW 65/70 segments, Destroyer 80 segments with RealLifeHost)
+    /// - Assembles Brain of Cthulhu + 20 Creepers, Skeletron + 2 Hands, Skeletron Prime + 4 Arms, Wall of Flesh + 2 Eyes + Tethered Hungry
+    /// - Daytime/Nighttime/Biome data-driven regular enemy spawning.
     /// </summary>
     public class EnemyManager : MonoBehaviour
     {
@@ -45,7 +45,11 @@ namespace TerrariaMod.Combat
             { NPCID.ServantofCthulhu, 2 }, { NPCID.EaterofSouls, 2 }, { NPCID.Skeleton, 15 },
             { NPCID.CaveBat, 5 }, { NPCID.KingSlime, 6 }, { NPCID.JungleBat, 5 }, { NPCID.Antlion, 5 },
             { NPCID.IceSlime, 2 }, { NPCID.SpikedIceSlime, 2 }, { NPCID.ZombieEskimo, 3 },
-            { NPCID.Crimera, 2 }, { NPCID.FaceMonster, 15 }, { NPCID.Hellbat, 5 }, { NPCID.LavaSlime, 2 }
+            { NPCID.Crimera, 2 }, { NPCID.FaceMonster, 15 }, { NPCID.Hellbat, 5 }, { NPCID.LavaSlime, 2 },
+            { NPCID.QueenBee, 12 }, { NPCID.BrainofCthulhu, 8 }, { NPCID.SkeletronHead, 2 },
+            { NPCID.SkeletronHand, 2 }, { NPCID.WallofFlesh, 2 }, { NPCID.WallofFleshEye, 2 },
+            { NPCID.TheHungry, 6 }, { NPCID.TheHungryII, 3 }, { NPCID.Retinazer, 6 },
+            { NPCID.Spazmatism, 6 }, { NPCID.SkeletronPrime, 6 }, { NPCID.Probe, 1 }
         };
 
         public void Initialize(
@@ -94,7 +98,7 @@ namespace TerrariaMod.Combat
             go.transform.position = new Vector3(_player.Center.x + 12f, _player.Center.y + 18f, -0.08f);
             var boss = go.AddComponent<EnemyEntity>();
             boss.Initialize(EnemyKind.EyeOfCthulhu, _world, _worldCtrl, _player, _eyeBossFrames, this);
-            TerrariaMod.Core.SoundManager.PlayBossRoar();
+            SoundManager.PlayBossRoar();
             return true;
         }
 
@@ -107,37 +111,181 @@ namespace TerrariaMod.Combat
         {
             if (_world == null || _player == null) return false;
             if ((bossNpcId == NPCID.EyeofCthulhu || bossNpcId == NPCID.SkeletronHead ||
-                 bossNpcId == NPCID.Retinazer || bossNpcId == NPCID.TheDestroyer || bossNpcId == NPCID.SkeletronPrime) && _world.DayTime)
+                 bossNpcId == NPCID.Retinazer || bossNpcId == NPCID.Spazmatism ||
+                 bossNpcId == NPCID.TheDestroyer || bossNpcId == NPCID.SkeletronPrime) && _world.DayTime)
                 return false;
             if (EnemyEntity.ActiveBoss != null && EnemyEntity.ActiveBoss.IsAlive) return false;
 
             if (bossNpcId == NPCID.EyeofCthulhu)
                 return TrySummonEyeOfCthulhu();
 
-            Vector2 offset = new Vector2(14f, 8f);
-            Color? tint = bossNpcId == NPCID.KingSlime ? new Color(0.28f, 0.56f, 0.98f, 0.90f) : (Color?)null;
-            SpawnNpcById(bossNpcId, _player.Center + offset, tint);
-            TerrariaMod.Core.SoundManager.PlayBossRoar();
+            Vector2 spawnPos = _player.Center + new Vector2(14f, 8f);
+            bool isExpert = GameDifficultyLevel.FromWorldGameMode(_world.GameMode) >= GameDifficultyLevel.Expert;
 
-            // Companion parts for multi-part bosses (Twins / Skeletron Hands / Brain Creepers)
-            if (bossNpcId == NPCID.Retinazer)
-                SpawnNpcById(NPCID.Spazmatism, _player.Center + new Vector2(-14f, 8f));
-            else if (bossNpcId == NPCID.SkeletronHead)
+            if (bossNpcId == NPCID.EaterofWorldsHead)
             {
-                SpawnNpcById(NPCID.SkeletronHand, _player.Center + new Vector2(10f, 4f));
-                SpawnNpcById(NPCID.SkeletronHand, _player.Center + new Vector2(18f, 4f));
+                // GetEaterOfWorldsSegmentsCount @ RVA 0x12CFAE8: Classic 65 body segments, Expert/Master 70 body segments
+                int bodyCount = isExpert ? 70 : 65;
+                SpawnWormChain(NPCID.EaterofWorldsHead, NPCID.EaterofWorldsBody, NPCID.EaterofWorldsTail, bodyCount, spawnPos, sharedRealLife: false);
+            }
+            else if (bossNpcId == NPCID.TheDestroyer)
+            {
+                // GetDestroyerSegmentsCount @ RVA 0x12CFA1C: 1 Head + 80 Body + 1 Tail sharing RealLifeHost = head
+                SpawnWormChain(NPCID.TheDestroyer, NPCID.TheDestroyerBody, NPCID.TheDestroyerTail, 80, spawnPos, sharedRealLife: true);
             }
             else if (bossNpcId == NPCID.BrainofCthulhu)
             {
-                for (int i = 0; i < 6; i++)
+                // Brain + 20 Creepers (GetBrainOfCthuluCreepersCount @ RVA 0x124E7B8)
+                var brain = SpawnNpcById(NPCID.BrainofCthulhu, spawnPos);
+                if (brain != null)
                 {
-                    float ang = i * Mathf.PI * 2f / 6f;
-                    SpawnNpcById(NPCID.Creeper, _player.Center + offset + new Vector2(Mathf.Cos(ang) * 4f, Mathf.Sin(ang) * 4f));
+                    brain.DontTakeDamage = true;
+                    for (int i = 0; i < 20; i++)
+                    {
+                        float ang = i * Mathf.PI * 2f / 20f;
+                        var creeper = SpawnNpcById(NPCID.Creeper, spawnPos + new Vector2(Mathf.Cos(ang) * 4.5f, Mathf.Sin(ang) * 4.5f));
+                        if (creeper != null)
+                        {
+                            creeper.ParentPart = brain;
+                            creeper.AI[0] = i * 0.35f;
+                            brain.CompanionParts.Add(creeper);
+                        }
+                    }
+                }
+            }
+            else if (bossNpcId == NPCID.SkeletronHead)
+            {
+                var head = SpawnNpcById(NPCID.SkeletronHead, spawnPos);
+                if (head != null)
+                {
+                    float[] sides = { -1f, 1f };
+                    for (int i = 0; i < sides.Length; i++)
+                    {
+                        var hand = SpawnNpcById(NPCID.SkeletronHand, spawnPos + new Vector2(sides[i] * -6f, -3f));
+                        if (hand != null)
+                        {
+                            hand.ParentPart = head;
+                            hand.ArmSide = sides[i];
+                            head.CompanionParts.Add(hand);
+                        }
+                    }
+                }
+            }
+            else if (bossNpcId == NPCID.SkeletronPrime)
+            {
+                var head = SpawnNpcById(NPCID.SkeletronPrime, spawnPos);
+                if (head != null)
+                {
+                    int[] armTypes = { NPCID.PrimeCannon, NPCID.PrimeSaw, NPCID.PrimeVice, NPCID.PrimeLaser };
+                    float[] armSides = { -1f, -1f, 1f, 1f };
+                    for (int i = 0; i < armTypes.Length; i++)
+                    {
+                        var arm = SpawnNpcById(armTypes[i], spawnPos + new Vector2(armSides[i] * 6f, (i % 2 == 0) ? 3f : -3f));
+                        if (arm != null)
+                        {
+                            arm.ParentPart = head;
+                            arm.ArmSide = armSides[i];
+                            head.CompanionParts.Add(arm);
+                        }
+                    }
+                }
+            }
+            else if (bossNpcId == NPCID.WallofFlesh)
+            {
+                SpawnWallOfFleshBoss();
+            }
+            else if (bossNpcId == NPCID.Retinazer || bossNpcId == NPCID.Spazmatism)
+            {
+                var ret = SpawnNpcById(NPCID.Retinazer, _player.Center + new Vector2(-14f, 8f));
+                var spaz = SpawnNpcById(NPCID.Spazmatism, _player.Center + new Vector2(14f, 8f));
+                if (ret != null && spaz != null)
+                {
+                    ret.CompanionParts.Add(spaz);
+                    spaz.CompanionParts.Add(ret);
+                }
+            }
+            else
+            {
+                Color? tint = bossNpcId == NPCID.KingSlime ? new Color(0.28f, 0.56f, 0.98f, 0.90f) : (Color?)null;
+                SpawnNpcById(bossNpcId, spawnPos, tint);
+            }
+
+            SoundManager.PlayBossRoar();
+            return true;
+        }
+
+        public EnemyEntity SpawnWormChain(int headId, int bodyId, int tailId, int bodyCount, Vector2 headPos, bool sharedRealLife)
+        {
+            EnemyEntity head = SpawnNpcById(headId, headPos);
+            if (head == null) return null;
+
+            EnemyEntity prev = head;
+            for (int i = 0; i < bodyCount; i++)
+            {
+                Vector2 segPos = headPos - new Vector2(0f, (i + 1) * 0.85f);
+                EnemyEntity body = SpawnNpcById(bodyId, segPos);
+                if (body == null) continue;
+                body.ParentPart = prev;
+                prev.ChildPart = body;
+                if (sharedRealLife)
+                {
+                    body.RealLifeHost = head;
+                    head.CompanionParts.Add(body);
+                }
+                prev = body;
+            }
+
+            Vector2 tailPos = headPos - new Vector2(0f, (bodyCount + 1) * 0.85f);
+            EnemyEntity tail = SpawnNpcById(tailId, tailPos);
+            if (tail != null)
+            {
+                tail.ParentPart = prev;
+                prev.ChildPart = tail;
+                if (sharedRealLife)
+                {
+                    tail.RealLifeHost = head;
+                    head.CompanionParts.Add(tail);
+                }
+            }
+            return head;
+        }
+
+        private void SpawnWallOfFleshBoss()
+        {
+            float sideDir = _player.Center.x > (_world.Width * 0.5f) ? 1f : -1f;
+            Vector2 mouthPos = new Vector2(
+                Mathf.Clamp(_player.Center.x - sideDir * 22f, 44f, _world.Width - 44f),
+                _player.Center.y);
+
+            var mouth = SpawnNpcById(NPCID.WallofFlesh, mouthPos);
+            if (mouth == null) return;
+
+            // Upper & lower eyes sharing RealLifeHost = mouth with independent eye defense (0 Classic / 6 Expert)
+            float[] eyeSides = { 1f, -1f };
+            for (int i = 0; i < eyeSides.Length; i++)
+            {
+                var eye = SpawnNpcById(NPCID.WallofFleshEye, mouthPos + new Vector2(0f, eyeSides[i] * 5.5f));
+                if (eye != null)
+                {
+                    eye.RealLifeHost = mouth;
+                    eye.ParentPart = mouth;
+                    eye.ArmSide = eyeSides[i];
+                    mouth.CompanionParts.Add(eye);
                 }
             }
 
-            TerrariaMod.Core.SoundManager.PlayNpcKilled();
-            return true;
+            // Spawn 8 tethered TheHungry (115) along the wall
+            for (int i = 0; i < 8; i++)
+            {
+                float yOff = -10.5f + i * 3.0f;
+                var hungry = SpawnNpcById(NPCID.TheHungry, mouthPos + new Vector2(sideDir * 2f, yOff));
+                if (hungry != null)
+                {
+                    hungry.ParentPart = mouth;
+                    hungry.ArmSide = yOff;
+                    mouth.CompanionParts.Add(hungry);
+                }
+            }
         }
 
         public void SpawnHostileProjectile(int projId, Vector2 pos, Vector2 velocity, int damage)
@@ -178,6 +326,8 @@ namespace TerrariaMod.Combat
 
             var def = GameDataRegistry.IsInitialized ? GameDataRegistry.NPCs.GetById(npcId) : null;
             int spriteNpcId = (def != null && def.baseNpcId > 0) ? def.baseNpcId : npcId;
+            if (spriteNpcId == NPCID.VileSpitEaterOfWorlds) spriteNpcId = NPCID.VileSpit;
+
             string key = $"NPC_{spriteNpcId}";
             string path = $"Assets/Sprites/NPC/{key}.png";
             Texture2D tex = ResolveTexture(key, path);
@@ -222,6 +372,7 @@ namespace TerrariaMod.Combat
                 }
             }
             EnemyEntity.ActiveEnemies.Clear();
+            EnemyEntity.ActiveBosses.Clear();
             return count;
         }
 
@@ -278,7 +429,6 @@ namespace TerrariaMod.Combat
             int dist = forceNear ? Random.Range(10, 16) : Random.Range(22, 36);
             int sx = Mathf.Clamp(ptx + dir * dist, 5, _world.Width - 6);
 
-            // Find ground surface near pty with at least 3 tiles of vertical headroom
             int groundY = -1;
             for (int y = Mathf.Max(5, pty - 14); y <= Mathf.Min(_world.Height - 4, pty + 18); y++)
             {
@@ -293,7 +443,6 @@ namespace TerrariaMod.Combat
             }
             if (groundY < 0) return;
 
-            // Biome + depth + day/night data-driven spawn pool (NPCs.json)
             string env = EvaluateEnvironment(_world, sx, groundY);
             bool underworld = groundY >= _world.Height - 40;
             bool underground = groundY >= _world.SurfaceLayer + 16;
@@ -311,7 +460,7 @@ namespace TerrariaMod.Combat
             else if (ev != null && ev.IsSlimeRain && !underground && !underworld)
             {
                 npcId = Random.value < 0.25f ? NPCID.PurpleSlime : NPCID.BlueSlime;
-                groundY = Mathf.Max(6, groundY - 12); // drop from sky
+                groundY = Mathf.Max(6, groundY - 12);
             }
             else if (ev != null && ev.IsBloodMoon && !_world.DayTime && !underground && !underworld && Random.value < 0.72f)
             {
@@ -391,7 +540,11 @@ namespace TerrariaMod.Combat
             if (isFlyingSpawn)
                 groundY = Mathf.Max(6, groundY - 5);
 
-            SpawnNpcById(npcId, new Vector2(sx + 0.5f, -groundY), tintOverride);
+            Vector2 pos = new Vector2(sx + 0.5f, -groundY);
+            if (npcId == NPCID.DevourerHead)
+                SpawnWormChain(NPCID.DevourerHead, NPCID.DevourerBody, NPCID.DevourerTail, 8, pos, sharedRealLife: true);
+            else
+                SpawnNpcById(npcId, pos, tintOverride);
         }
 
         private Texture2D ResolveTexture(string key, string editorAssetPath)
