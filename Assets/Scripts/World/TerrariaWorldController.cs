@@ -169,18 +169,22 @@ namespace TerrariaMod.World
                         : new Color(0.39f * sky.r, 0.62f * sky.g, 0.94f * sky.b, 1f);
                 }
 
+                int simMinX = _viewMinCx * WorldMap.ChunkSize - 8;
+                int simMaxX = (_viewMaxCx + 1) * WorldMap.ChunkSize + 8;
+                int simMinY = _viewMinCy * WorldMap.ChunkSize - 8;
+                int simMaxY = (_viewMaxCy + 1) * WorldMap.ChunkSize + 8;
+
                 _liquidTimer += Time.deltaTime;
                 if (_liquidTimer >= 0.066f)
                 {
                     _liquidTimer = 0f;
-                    int lMinX = _viewMinCx * WorldMap.ChunkSize - 8;
-                    int lMaxX = (_viewMaxCx + 1) * WorldMap.ChunkSize + 8;
-                    int lMinY = _viewMinCy * WorldMap.ChunkSize - 8;
-                    int lMaxY = (_viewMaxCy + 1) * WorldMap.ChunkSize + 8;
-                    LiquidSim.StepRegion(_world, lMinX, lMaxX, lMinY, lMaxY, _onTileWashedDelegate ?? OnTileWashedByLiquid);
+                    LiquidSim.StepRegion(_world, simMinX, simMaxX, simMinY, simMaxY, _onTileWashedDelegate ?? OnTileWashedByLiquid);
                 }
 
-                WiringSystem.UpdateTimers(_world, Time.deltaTime, _playerController, _notifyLightingDelegate ?? NotifyLightingChangedAround);
+                var lightingCb = _notifyLightingDelegate ?? NotifyLightingChangedAround;
+                WiringSystem.UpdateTimers(_world, Time.deltaTime, _playerController, lightingCb);
+                WiringSystem.UpdateLogicSensors(_world, simMinX, simMaxX, simMinY, simMaxY, Time.deltaTime, _playerController, lightingCb);
+                WiringSystem.UpdatePressurePlates(_world, _playerController, lightingCb);
 
                 _evolutionTimer += Time.deltaTime;
                 if (_evolutionTimer >= 0.4f)

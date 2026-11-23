@@ -38,6 +38,44 @@ namespace TerrariaMod.World
             TileID.PalmTree, TileID.TreeAmber, TileID.TreeAmethyst, TileID.TreeDiamond,
             TileID.TreeEmerald, TileID.TreeRuby, TileID.TreeSapphire, TileID.TreeTopaz,
             TileID.TreeAsh, TileID.VanityTreeSakura, TileID.VanityTreeYellowWillow,
+            TileID.Bubble,
+            TileID.LogicGateLamp, TileID.LogicGate, TileID.LogicSensor, TileID.WirePipe,
+            TileID.WeightedPressurePlate, TileID.WireBulb, TileID.ProjectilePressurePad,
+            TileID.GeyserTrap, TileID.PixelBox, TileID.LandMine, TileID.InletPump, TileID.OutletPump,
+        };
+
+        private static readonly HashSet<int> NotReallySolidTiles = new HashSet<int>
+        {
+            TileID.Platforms, TileID.PlanterBox, TileID.Teleporter, TileID.Bubble,
+            TileID.TrapdoorOpen, TileID.TallGateOpen,
+            TileID.TeamBlockRedPlatform, TileID.TeamBlockGreenPlatform,
+            TileID.TeamBlockBluePlatform, TileID.TeamBlockYellowPlatform,
+            TileID.TeamBlockPinkPlatform, TileID.TeamBlockWhitePlatform,
+        };
+
+        private static readonly HashSet<int> ActuatorBlacklistTiles = new HashSet<int>
+        {
+            TileID.MinecartTrack,
+            TileID.Bubble,
+            TileID.TrapdoorOpen,
+            TileID.TrapdoorClosed,
+            TileID.TallGateClosed,
+            TileID.TallGateOpen,
+            TileID.GolfHole,
+        };
+
+        private static readonly HashSet<int> PreventsActuationUnderTiles = new HashSet<int>
+        {
+            TileID.Trees, TileID.PalmTree, TileID.Cactus, TileID.MushroomTrees,
+            TileID.TreeAmber, TileID.TreeAmethyst, TileID.TreeDiamond, TileID.TreeEmerald,
+            TileID.TreeRuby, TileID.TreeSapphire, TileID.TreeTopaz, TileID.TreeAsh,
+            TileID.VanityTreeSakura, TileID.VanityTreeYellowWillow,
+            TileID.Containers, TileID.Containers2, TileID.Dressers,
+            TileID.DemonAltar, TileID.LihzahrdAltar, TileID.TeleportationPylon,
+            TileID.ClosedDoor, TileID.OpenDoor, TileID.TallGateClosed, TileID.TallGateOpen,
+            TileID.Mannequin, TileID.Womannequin, TileID.DisplayDoll, TileID.HatRack,
+            TileID.ItemFrame, TileID.WeaponsRack, TileID.WeaponsRack2, TileID.FoodPlatter,
+            TileID.DefendersForge, TileID.PiggyBank, TileID.Safes, TileID.TrashCan, TileID.VoidVault,
         };
 
         private static readonly HashSet<int> SolidTopTiles = new HashSet<int>
@@ -113,7 +151,65 @@ namespace TerrariaMod.World
         {
             if (world == null || !world.InBounds(tx, ty)) return true; // world border acts solid
             if (!world.IsActive(tx, ty) || world.IsInActive(tx, ty)) return false;
-            return IsSolidForFraming(world.GetTileType(tx, ty));
+            ushort type = world.GetTileType(tx, ty);
+            if (type == TileID.Bubble) return false; // TileID.Bubble (379): entities pass through, blocks liquids
+            if (type == TileID.Grate) return true;   // TileID.Grate (546): solid to entities, liquids pass through
+            return IsSolidForFraming(type);
+        }
+
+        public static bool IsSolidForLiquid(WorldMap world, int tx, int ty, bool grateIsSolid = false)
+        {
+            if (world == null || !world.InBounds(tx, ty)) return true;
+            if (!world.IsActive(tx, ty) || world.IsInActive(tx, ty)) return false;
+            ushort type = world.GetTileType(tx, ty);
+            if (type == TileID.Bubble) return true;  // Bubble blocks all liquids
+            if (type == TileID.Grate) return grateIsSolid; // Grate allows liquid flow, except during merge block placement
+            return IsSolidForFraming(type);
+        }
+
+        public static bool IsFullSolidBlockForLiquidMerge(WorldMap world, int tx, int ty)
+        {
+            if (world == null || !world.InBounds(tx, ty)) return true;
+            if (!world.IsActive(tx, ty) || world.IsInActive(tx, ty)) return false;
+            // Vanilla (sHeader & 0x7460) == 0x0020: HalfBricks and Slopes do NOT block liquid merge check
+            if (world.IsHalfBrick(tx, ty) || world.GetSlope(tx, ty) != 0) return false;
+            ushort type = world.GetTileType(tx, ty);
+            if (type == TileID.Bubble) return true;
+            if (type == TileID.Grate) return false;
+            return IsSolidForFraming(type);
+        }
+
+        public static bool IsNotReallySolid(ushort type) => NotReallySolidTiles.Contains(type);
+
+        public static bool IsActuatorBlacklisted(ushort type) => ActuatorBlacklistTiles.Contains(type);
+
+        public static bool PreventsActuationUnder(ushort aboveType) => PreventsActuationUnderTiles.Contains(aboveType);
+
+        public static bool IsContainerTile(ushort type) =>
+            type == TileID.Containers || type == TileID.Containers2 || type == TileID.Dressers;
+
+        public static bool IsNonEmptyContainerAt(WorldMap world, int tx, int ty)
+        {
+            if (world == null || !world.InBounds(tx, ty) || !world.IsActive(tx, ty))
+                return false;
+            ushort type = world.GetTileType(tx, ty);
+            if (type == TileID.Containers || type == TileID.Containers2)
+            {
+                int idx = world.Index(tx, ty);
+                int dx = (world.FrameX[idx] / 18) % 2;
+                int dy = (world.FrameY[idx] / 18) % 2;
+                var chest = world.FindChest(tx - dx, ty - dy);
+                return chest != null && !chest.IsEmpty();
+            }
+            if (type == TileID.Dressers)
+            {
+                int idx = world.Index(tx, ty);
+                int dx = (world.FrameX[idx] / 18) % 3;
+                int dy = (world.FrameY[idx] / 18) % 2;
+                var chest = world.FindChest(tx - dx, ty - dy);
+                return chest != null && !chest.IsEmpty();
+            }
+            return false;
         }
 
         public static bool IsSolidTop(WorldMap world, int tx, int ty)
@@ -178,9 +274,25 @@ namespace TerrariaMod.World
 
         public static bool IsDirtFamily(ushort type)
         {
-            return type == TileID.Dirt || type == TileID.Grass ||
-                   type == TileID.CorruptGrass || type == TileID.CrimsonGrass ||
-                   type == TileID.HallowedGrass;
+            return type == TileID.Dirt || IsDirtGrassTile(type);
+        }
+
+        public static bool IsDirtGrassTile(ushort type)
+        {
+            return type == TileID.Grass ||
+                   type == TileID.CorruptGrass ||
+                   type == TileID.HallowedGrass ||
+                   type == TileID.CrimsonGrass ||
+                   type == TileID.GolfGrass ||
+                   type == TileID.GolfGrassHallowed;
+        }
+
+        public static bool IsMudGrassTile(ushort type)
+        {
+            return type == TileID.JungleGrass ||
+                   type == TileID.MushroomGrass ||
+                   type == TileID.CorruptJungleGrass ||
+                   type == TileID.CrimsonJungleGrass;
         }
 
         public static bool IsMergeDirtTile(ushort type)
@@ -202,26 +314,32 @@ namespace TerrariaMod.World
                 return false;
 
             ushort type = world.GetTileType(tx, ty);
-            bool selfIsTree = type == TileID.Trees || type == TileID.PalmTree;
+            // Protect Demon/Crimson Altars (26) and Lihzahrd Altar (237) from liquid/explosion/unqualified destruction
+            if (type == TileID.DemonAltar || type == TileID.LihzahrdAltar)
+                return false;
 
-            if (type == TileID.Containers || type == TileID.Containers2)
-            {
-                int idx = world.Index(tx, ty);
-                int dx = (world.FrameX[idx] / 18) % 2;
-                int dy = (world.FrameY[idx] / 18) % 2;
-                var chest = world.FindChest(tx - dx, ty - dy);
-                if (chest != null && !chest.IsEmpty())
-                    return false;
-            }
+            if (IsNonEmptyContainerAt(world, tx, ty))
+                return false;
+
+            bool selfIsTree = type == TileID.Trees || type == TileID.PalmTree || type == TileID.MushroomTrees ||
+                              type == TileID.TreeAmber || type == TileID.TreeAmethyst || type == TileID.TreeDiamond ||
+                              type == TileID.TreeEmerald || type == TileID.TreeRuby || type == TileID.TreeSapphire ||
+                              type == TileID.TreeTopaz || type == TileID.TreeAsh ||
+                              type == TileID.VanityTreeSakura || type == TileID.VanityTreeYellowWillow;
 
             // Vanilla WorldGen.CanKillTile: protect blocks directly beneath active containers/altars or living trees
             if (world.InBounds(tx, ty - 1) && world.IsActive(tx, ty - 1))
             {
                 ushort above = world.GetTileType(tx, ty - 1);
                 if (above == TileID.Containers || above == TileID.Containers2 ||
-                    above == TileID.Dressers || above == TileID.DemonAltar)
+                    above == TileID.Dressers || above == TileID.DemonAltar || above == TileID.LihzahrdAltar)
                     return false;
-                if (!selfIsTree && (above == TileID.Trees || above == TileID.PalmTree))
+                bool aboveIsTree = above == TileID.Trees || above == TileID.PalmTree || above == TileID.MushroomTrees ||
+                                   above == TileID.TreeAmber || above == TileID.TreeAmethyst || above == TileID.TreeDiamond ||
+                                   above == TileID.TreeEmerald || above == TileID.TreeRuby || above == TileID.TreeSapphire ||
+                                   above == TileID.TreeTopaz || above == TileID.TreeAsh ||
+                                   above == TileID.VanityTreeSakura || above == TileID.VanityTreeYellowWillow;
+                if (!selfIsTree && aboveIsTree)
                     return false;
             }
             return true;
@@ -419,6 +537,153 @@ namespace TerrariaMod.World
             return placeStyle == 8 || placeStyle == 11 || placeStyle == 17 || placeStyle == 23;
         }
 
+        public static bool IsLavaSafeFurnitureStyle(ushort tileType, short frameX, short frameY)
+        {
+            // Vanilla TileObjectData: Obsidian / Hellstone furniture styles have LavaDeath = false
+            switch (tileType)
+            {
+                case TileID.Torches:
+                {
+                    int style = frameY / 22;
+                    return IsWaterSafeTorchStyle(style) || style == 7; // Demon Torch (7) + water-safe torches
+                }
+                case TileID.Platforms:
+                {
+                    int style = frameY / 18;
+                    return style == 13 || style == 46; // Obsidian Platform (13), Stone/Ash Platform (46)
+                }
+                case TileID.WorkBenches:
+                {
+                    int style = frameX / 36;
+                    return style == 15 || style == 40; // Obsidian Work Bench (15), Ash Wood (40)
+                }
+                case TileID.Chairs:
+                {
+                    int style = frameY / 40;
+                    return style == 16 || style == 45; // Obsidian Chair (16), Ash Wood (45)
+                }
+                case TileID.Tables:
+                {
+                    int style = frameX / 54;
+                    return style == 13; // Obsidian Table (13)
+                }
+                case TileID.ClosedDoor:
+                {
+                    int style = frameY / 54;
+                    return style == 19 || style == 46; // Obsidian Door (19), Ash Wood (46)
+                }
+                case TileID.OpenDoor:
+                {
+                    int style = frameY / 54;
+                    return style == 19 || style == 46;
+                }
+                case TileID.Beds:
+                {
+                    int style = frameY / 36;
+                    return style == 8 || style == 39; // Obsidian Bed (8)
+                }
+                case TileID.Bookcases:
+                {
+                    int style = frameX / 54;
+                    return style == 9 || style == 38; // Obsidian Bookcase (9)
+                }
+                case TileID.Pianos:
+                {
+                    int style = frameX / 54;
+                    return style == 9 || style == 37; // Obsidian Piano (9)
+                }
+                case TileID.Dressers:
+                {
+                    int style = frameX / 54;
+                    return style == 11 || style == 39; // Obsidian Dresser (11)
+                }
+                case TileID.Candles:
+                {
+                    int style = frameY / 22;
+                    return style == 9 || style == 37; // Obsidian Candle (9)
+                }
+                case TileID.Lamps:
+                {
+                    int style = frameY / 54;
+                    return style == 9 || style == 37; // Obsidian Lamp (9)
+                }
+                case TileID.Chandeliers:
+                {
+                    int style = frameY / 54;
+                    return style == 15 || style == 43; // Obsidian Chandelier (15)
+                }
+                case TileID.HangingLanterns:
+                {
+                    int style = frameY / 36;
+                    return style == 17 || style == 44; // Obsidian Lantern (17)
+                }
+                case TileID.Candelabras:
+                {
+                    int style = frameY / 36;
+                    return style == 9 || style == 37; // Obsidian Candelabra (9)
+                }
+                case TileID.Bathtubs:
+                {
+                    int style = frameY / 36;
+                    return style == 8 || style == 36; // Obsidian Bathtub (8)
+                }
+                case TileID.Sinks:
+                {
+                    int style = frameY / 36;
+                    return style == 9 || style == 38; // Obsidian Sink (9)
+                }
+                case TileID.GrandfatherClocks:
+                {
+                    int style = frameX / 36;
+                    return style == 12 || style == 40; // Obsidian Clock (12)
+                }
+                case TileID.Benches:
+                {
+                    int style = frameX / 54;
+                    return style == 12 || style == 38; // Obsidian Sofa (12)
+                }
+                case TileID.Toilets:
+                {
+                    int style = frameY / 40;
+                    return style == 16 || style == 45; // Obsidian Toilet (16)
+                }
+                case TileID.Containers:
+                {
+                    int style = frameX / 36;
+                    return style == 4 || style == 44; // Shadow Chest (4), Obsidian Chest (44)
+                }
+                case TileID.Hellforge:
+                case TileID.WaterCandle:
+                case TileID.ShadowCandle:
+                case TileID.Obsidian:
+                case TileID.ObsidianBrick:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        public static bool CheckWaterDeath(WorldMap world, int tx, int ty)
+        {
+            if (world == null || !world.InBounds(tx, ty) || !world.IsActive(tx, ty))
+                return false;
+            int idx = world.Index(tx, ty);
+            ushort tileType = world.TileType[idx];
+            short frameY = world.FrameY[idx];
+            return IsWaterDeathTile(tileType, frameY);
+        }
+
+        public static bool CheckLavaDeath(WorldMap world, int tx, int ty)
+        {
+            if (world == null || !world.InBounds(tx, ty) || !world.IsActive(tx, ty))
+                return false;
+            int idx = world.Index(tx, ty);
+            ushort tileType = world.TileType[idx];
+            short frameX = world.FrameX[idx];
+            short frameY = world.FrameY[idx];
+            return IsLavaDeathTile(tileType, frameY, frameX);
+        }
+
         public static bool IsWaterDeathTile(ushort tileType, short frameY)
         {
             if (tileType == TileID.Torches)
@@ -438,8 +703,11 @@ namespace TerrariaMod.World
                    tileType == TileID.Saplings;
         }
 
-        public static bool IsLavaDeathTile(ushort tileType, short frameY)
+        public static bool IsLavaDeathTile(ushort tileType, short frameY, short frameX = 0)
         {
+            if (IsLavaSafeFurnitureStyle(tileType, frameX, frameY))
+                return false;
+
             var def = GetTileDef(tileType);
             if (def != null)
                 return def.lavaDeath || IsWaterDeathTile(tileType, frameY);
@@ -449,6 +717,17 @@ namespace TerrariaMod.World
                    tileType == TileID.Platforms ||
                    tileType == TileID.Bottles ||
                    tileType == TileID.Pots;
+        }
+
+        public static bool IsObsidianKillTile(WorldMap world, int tx, int ty)
+        {
+            if (world == null || !world.InBounds(tx, ty) || !world.IsActive(tx, ty))
+                return true;
+            ushort type = world.GetTileType(tx, ty);
+            if (!CanKillTile(world, tx, ty))
+                return false;
+            int idx = world.Index(tx, ty);
+            return IsCuttablePlant(type) || IsLavaDeathTile(type, world.FrameY[idx], world.FrameX[idx]);
         }
 
         public static int GetDropItemForTile(ushort tileType)
