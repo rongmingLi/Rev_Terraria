@@ -52,7 +52,16 @@ namespace TerrariaMod.World
         private readonly WorldLighting _lighting = new WorldLighting();
         private readonly WindGrid _windGrid = new WindGrid();
         private Transform _playerTransform;
+        private PlayerController2D _playerController;
         private InventoryModel _inventory;
+        private System.Func<int, Texture2D> _getTileTexDelegate;
+        private System.Func<int, Texture2D> _getWallTexDelegate;
+        private System.Func<string, Texture2D> _getSpecialTexDelegate;
+        private System.Func<Texture2D, int, Material> _getMaterialDelegate;
+        private System.Action<int, int> _notifyLightingDelegate;
+        private System.Action<int, int, ushort> _onTileWashedDelegate;
+        private System.Comparison<TerrariaChunkRenderer> _prewarmSortComparison;
+        private int _sortCenterCx, _sortCenterCy;
         private float _liquidTimer;
         private float _evolutionTimer;
         private float _lastWindPlayerX;
@@ -67,6 +76,16 @@ namespace TerrariaMod.World
 
         public void Initialize(WorldMap world, GameContentCatalog catalog, ItemDatabase itemDb, Camera cam)
         {
+            if (_getTileTexDelegate == null)
+            {
+                _getTileTexDelegate = GetTileTex;
+                _getWallTexDelegate = GetWallTex;
+                _getSpecialTexDelegate = GetSpecialTex;
+                _getMaterialDelegate = GetMaterialForTexture;
+                _notifyLightingDelegate = NotifyLightingChangedAround;
+                _onTileWashedDelegate = OnTileWashedByLiquid;
+                _prewarmSortComparison = ComparePrewarmChunks;
+            }
             if (_world != null)
                 _world.ChunkDirty -= OnChunkDirty;
 
@@ -119,6 +138,7 @@ namespace TerrariaMod.World
         public void SetPlayerLightSource(Transform playerTransform, InventoryModel inventory)
         {
             _playerTransform = playerTransform;
+            _playerController = playerTransform != null ? playerTransform.GetComponent<PlayerController2D>() : null;
             _inventory = inventory;
         }
 
@@ -157,10 +177,10 @@ namespace TerrariaMod.World
                     int lMaxX = (_viewMaxCx + 1) * WorldMap.ChunkSize + 8;
                     int lMinY = _viewMinCy * WorldMap.ChunkSize - 8;
                     int lMaxY = (_viewMaxCy + 1) * WorldMap.ChunkSize + 8;
-                    LiquidSim.StepRegion(_world, lMinX, lMaxX, lMinY, lMaxY, OnTileWashedByLiquid);
+                    LiquidSim.StepRegion(_world, lMinX, lMaxX, lMinY, lMaxY, _onTileWashedDelegate ?? OnTileWashedByLiquid);
                 }
 
-                WiringSystem.UpdateTimers(_world, Time.deltaTime, _playerTransform != null ? _playerTransform.GetComponent<TerrariaMod.Player.PlayerController2D>() : null, NotifyLightingChangedAround);
+                WiringSystem.UpdateTimers(_world, Time.deltaTime, _playerController, _notifyLightingDelegate ?? NotifyLightingChangedAround);
 
                 _evolutionTimer += Time.deltaTime;
                 if (_evolutionTimer >= 0.4f)
@@ -316,7 +336,7 @@ namespace TerrariaMod.World
             foreach (var chunk in _activeChunks.Values)
             {
                 if (!chunk.IsDirty) continue;
-                chunk.Rebuild(_world, GetTileTex, GetWallTex, GetSpecialTex, GetMaterialForTexture, _lighting, _showWires);
+                chunk.Rebuild(_world, _getTileTexDelegate ?? GetTileTex, _getWallTexDelegate ?? GetWallTex, _getSpecialTexDelegate ?? GetSpecialTex, _getMaterialDelegate ?? GetMaterialForTexture, _lighting, _showWires);
             }
         }
 
@@ -431,7 +451,7 @@ namespace TerrariaMod.World
                 if (inView && forceAllOnScreen)
                 {
                     EnsureLightingCoversChunk(chunk);
-                    chunk.Rebuild(_world, GetTileTex, GetWallTex, GetSpecialTex, GetMaterialForTexture, _lighting, _showWires);
+                    chunk.Rebuild(_world, _getTileTexDelegate ?? GetTileTex, _getWallTexDelegate ?? GetWallTex, _getSpecialTexDelegate ?? GetSpecialTex, _getMaterialDelegate ?? GetMaterialForTexture, _lighting, _showWires);
                 }
                 else
                     _prewarmQueue.Add(chunk);
@@ -439,21 +459,23 @@ namespace TerrariaMod.World
 
             if (_prewarmQueue.Count == 0) return;
 
-            int centerCx = (_viewMinCx + _viewMaxCx) >> 1;
-            int centerCy = (_viewMinCy + _viewMaxCy) >> 1;
-            _prewarmQueue.Sort((a, b) =>
-            {
-                int da = Mathf.Abs(a.ChunkX - centerCx) + Mathf.Abs(a.ChunkY - centerCy);
-                int db = Mathf.Abs(b.ChunkX - centerCx) + Mathf.Abs(b.ChunkY - centerCy);
-                return da.CompareTo(db);
-            });
+            _sortCenterCx = (_viewMinCx + _viewMaxCx) >> 1;
+            _sortCenterCy = (_viewMinCy + _viewMaxCy) >> 1;
+            _prewarmQueue.Sort(_prewarmSortComparison ?? ComparePrewarmChunks);
 
             int budget = Mathf.Min(maxPrewarmRebuildsPerFrame, _prewarmQueue.Count);
             for (int i = 0; i < budget; i++)
             {
                 EnsureLightingCoversChunk(_prewarmQueue[i]);
-                _prewarmQueue[i].Rebuild(_world, GetTileTex, GetWallTex, GetSpecialTex, GetMaterialForTexture, _lighting, _showWires);
+                _prewarmQueue[i].Rebuild(_world, _getTileTexDelegate ?? GetTileTex, _getWallTexDelegate ?? GetWallTex, _getSpecialTexDelegate ?? GetSpecialTex, _getMaterialDelegate ?? GetMaterialForTexture, _lighting, _showWires);
             }
+        }
+
+        private int ComparePrewarmChunks(TerrariaChunkRenderer a, TerrariaChunkRenderer b)
+        {
+            int da = Mathf.Abs(a.ChunkX - _sortCenterCx) + Mathf.Abs(a.ChunkY - _sortCenterCy);
+            int db = Mathf.Abs(b.ChunkX - _sortCenterCx) + Mathf.Abs(b.ChunkY - _sortCenterCy);
+            return da.CompareTo(db);
         }
 
         private void OnChunkDirty(int cx, int cy)

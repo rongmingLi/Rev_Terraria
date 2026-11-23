@@ -63,12 +63,16 @@ namespace TerrariaMod.UI
         }
 
         private readonly StringBuilder _sb = new StringBuilder(256);
+        private int _lastLifeHp = int.MinValue;
+        private int _lastLifeMaxHp = int.MinValue;
 
         public void Initialize(GameBootstrap bootstrap, PlayerController2D player, GameContentCatalog catalog, Transform canvasRoot, Color panelBg, Font font)
         {
             _bootstrap = bootstrap;
             _player = player;
             _catalog = catalog;
+            _lastLifeHp = int.MinValue;
+            _lastLifeMaxHp = int.MinValue;
 
             _heartSprite = _spriteAssets.LoadSpriteAsset(_catalog, "Heart", "Assets/Sprites/UI/Heart.png");
             _goldHeartSprite = _spriteAssets.LoadSpriteAsset(_catalog, "Heart2", "Assets/Sprites/UI/Heart2.png");
@@ -232,10 +236,12 @@ namespace TerrariaMod.UI
             int mana = save != null ? save.StatMana : 20;
             int maxMana = _player != null ? Mathf.Max(20, _player.GetEffectiveMaxMana()) : (save != null ? Mathf.Max(20, save.StatManaMax) : 20);
 
-            if (_lifeHeaderText != null)
+            if (_lifeHeaderText != null && (hp != _lastLifeHp || maxHp != _lastLifeMaxHp))
+            {
+                _lastLifeHp = hp;
+                _lastLifeMaxHp = maxHp;
                 _lifeHeaderText.text = $"生命: {hp}/{maxHp}";
-            if (_manaHeaderText != null)
-                _manaHeaderText.text = "魔力";
+            }
 
             float pulse = 1f + Mathf.Sin(Time.time * 5.5f) * 0.08f;
             int activeHearts = Mathf.Clamp(Mathf.CeilToInt(Mathf.Min(maxHp, 400) / 20f), 1, MaxHearts);

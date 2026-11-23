@@ -35,6 +35,9 @@ namespace TerrariaMod.World
         public bool ZoneSkyHeight { get; private set; }
 
         private bool _isCompactWorld;
+        private string _cachedPrimaryBiome;
+        private string _cachedLayer;
+        private string _cachedLocation = "森林 · 地表";
 
         public bool ZoneCorrupt => EvilTiles >= (_isCompactWorld ? 100 : 180);
         public bool ZoneCrimson => BloodTiles >= (_isCompactWorld ? 100 : 180);
@@ -224,7 +227,18 @@ namespace TerrariaMod.World
             return "地表";
         }
 
-        public string FormatLocation() => $"{GetPrimaryBiomeName()} · {GetLayerName()}";
+        public string FormatLocation()
+        {
+            string b = GetPrimaryBiomeName();
+            string l = GetLayerName();
+            if (!ReferenceEquals(b, _cachedPrimaryBiome) || !ReferenceEquals(l, _cachedLayer))
+            {
+                _cachedPrimaryBiome = b;
+                _cachedLayer = l;
+                _cachedLocation = $"{b} · {l}";
+            }
+            return _cachedLocation;
+        }
 
         private static bool IsDungeonWall(ushort wall)
         {

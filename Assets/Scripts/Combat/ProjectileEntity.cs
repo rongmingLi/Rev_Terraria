@@ -24,9 +24,12 @@ namespace TerrariaMod.Combat
     /// </summary>
     public class ProjectileEntity : MonoBehaviour
     {
+        public static readonly List<ProjectileEntity> ActiveProjectiles = new List<ProjectileEntity>();
+
         private WorldMap _world;
         private TerrariaWorldController _worldCtrl;
         private PlayerController2D _player;
+        private Camera _camera;
 
         private int _projId = ProjectileID.WoodenArrowFriendly;
         private int _aiStyle = 1;
@@ -53,6 +56,17 @@ namespace TerrariaMod.Combat
 
         private readonly Dictionary<int, float> _hitTimers = new Dictionary<int, float>();
         private static readonly List<int> TempKeys = new List<int>();
+
+        private void OnEnable()
+        {
+            if (!ActiveProjectiles.Contains(this))
+                ActiveProjectiles.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            ActiveProjectiles.Remove(this);
+        }
 
         public void Initialize(
             WorldMap world,
@@ -98,6 +112,7 @@ namespace TerrariaMod.Combat
             _world = world;
             _worldCtrl = worldCtrl;
             _player = player;
+            _camera = Camera.main;
             _vel = velocity;
             _initialDir = velocity.sqrMagnitude > 0.001f ? velocity.normalized : Vector2.right;
             _damage = Mathf.Max(1, damage);
@@ -211,10 +226,11 @@ namespace TerrariaMod.Combat
             }
             else if (_aiStyle == 9) // Mouse-guided Magic Missile
             {
-                if (TerrariaInput.GetMouseButton(0) && Camera.main != null)
+                if (_camera == null) _camera = Camera.main;
+                if (TerrariaInput.GetMouseButton(0) && _camera != null)
                 {
                     Vector2 mousePos = TerrariaInput.MousePosition;
-                    Vector3 mp = Camera.main.ScreenToWorldPoint(new Vector3(mousePos.x, mousePos.y, -Camera.main.transform.position.z));
+                    Vector3 mp = _camera.ScreenToWorldPoint(new Vector3(mousePos.x, mousePos.y, -_camera.transform.position.z));
                     Vector2 toM = (Vector2)mp - (Vector2)cur;
                     if (toM.sqrMagnitude > 0.25f)
                         _vel = Vector2.MoveTowards(_vel, toM.normalized * 18f, 55f * dt);
@@ -272,15 +288,19 @@ namespace TerrariaMod.Combat
                     if (toP.magnitude < 1.1f) { Destroy(gameObject); return false; }
                     _vel = toP.normalized * 26f;
                 }
-                else if (Camera.main != null)
+                else
                 {
-                    Vector2 mousePos = TerrariaInput.MousePosition;
-                    Vector3 mp = Camera.main.ScreenToWorldPoint(new Vector3(mousePos.x, mousePos.y, -Camera.main.transform.position.z));
-                    Vector2 target = mp;
-                    Vector2 offset = target - _player.Center;
-                    if (offset.magnitude > 14f) target = _player.Center + offset.normalized * 14f;
-                    Vector2 delta = target - (Vector2)cur;
-                    _vel = Vector2.ClampMagnitude(delta * 10f, 22f);
+                    if (_camera == null) _camera = Camera.main;
+                    if (_camera != null)
+                    {
+                        Vector2 mousePos = TerrariaInput.MousePosition;
+                        Vector3 mp = _camera.ScreenToWorldPoint(new Vector3(mousePos.x, mousePos.y, -_camera.transform.position.z));
+                        Vector2 target = mp;
+                        Vector2 offset = target - _player.Center;
+                        if (offset.magnitude > 14f) target = _player.Center + offset.normalized * 14f;
+                        Vector2 delta = target - (Vector2)cur;
+                        _vel = Vector2.ClampMagnitude(delta * 10f, 22f);
+                    }
                 }
                 transform.Rotate(0f, 0f, 900f * dt);
             }

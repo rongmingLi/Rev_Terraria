@@ -116,19 +116,28 @@ namespace TerrariaMod.UI
             int ty = _player != null ? World.WorldMap.WorldToTileY(_player.Center.y) : 0;
 
             // Row 1: Watch (GameUI.TimeAtMorning / TimePastMorning + 12h clock)
-            _statusLabel.text = WorldLighting.FormatVanillaClock(world);
+            int clockKey = WorldLighting.GetVanillaClockMinuteKey(world);
+            if (clockKey != _lastClockMinuteKey)
+            {
+                _lastClockMinuteKey = clockKey;
+                _statusLabel.text = WorldLighting.FormatVanillaClock(world);
+            }
 
             // Row 2: Compass (1 tile = 2 ft from world center; CompassEast / CompassWest / CompassCenter)
             if (_infoCoordLabel != null)
             {
                 int centerX = world != null ? world.Width / 2 : tx;
                 int dxFeet = (tx - centerX) * 2;
-                if (dxFeet == 0)
-                    _infoCoordLabel.text = "中心";
-                else if (dxFeet > 0)
-                    _infoCoordLabel.text = $"{dxFeet}英尺 东";
-                else
-                    _infoCoordLabel.text = $"{-dxFeet}英尺 西";
+                if (dxFeet != _lastCoordDxFeet)
+                {
+                    _lastCoordDxFeet = dxFeet;
+                    if (dxFeet == 0)
+                        _infoCoordLabel.text = "中心";
+                    else if (dxFeet > 0)
+                        _infoCoordLabel.text = $"{dxFeet}英尺 东";
+                    else
+                        _infoCoordLabel.text = $"{-dxFeet}英尺 西";
+                }
             }
 
             // Row 3: Biome + Vanilla Depth Meter (地上 / 水平面 / 地下 + 群系)
@@ -138,10 +147,16 @@ namespace TerrariaMod.UI
                 int dyFeet = (surfY - ty) * 2;
                 string loc = _bootstrap.ActiveMetrics != null ? _bootstrap.ActiveMetrics.FormatLocation() : "森林 · 地表";
                 bool bloodActive = WorldEventManager.Instance != null && WorldEventManager.Instance.IsBloodMoon && world != null && !world.DayTime;
-                string depthStr = dyFeet == 0
-                    ? "水平面"
-                    : (dyFeet > 0 ? $"{dyFeet}英尺 地面上" : $"{-dyFeet}英尺 地面下");
-                _infoBiomeLabel.text = bloodActive ? $"{depthStr} · {loc} · 血月" : $"{depthStr} · {loc}";
+                if (dyFeet != _lastBiomeDyFeet || bloodActive != _lastBiomeBlood || !ReferenceEquals(loc, _lastBiomeLoc))
+                {
+                    _lastBiomeDyFeet = dyFeet;
+                    _lastBiomeBlood = bloodActive;
+                    _lastBiomeLoc = loc;
+                    string depthStr = dyFeet == 0
+                        ? "水平面"
+                        : (dyFeet > 0 ? $"{dyFeet}英尺 地面上" : $"{-dyFeet}英尺 地面下");
+                    _infoBiomeLabel.text = bloodActive ? $"{depthStr} · {loc} · 血月" : $"{depthStr} · {loc}";
+                }
             }
 
             // Vanilla Buff / Debuff Bar (Main.DrawInterface_26_Buffs): 11 icons per row below Hotbar
@@ -186,12 +201,21 @@ namespace TerrariaMod.UI
 
                 if (PlayerController2D.IsBuffNoTimeDisplay(bt))
                 {
-                    _buffSlotText[i].text = string.Empty;
+                    if (_lastBuffDisplayKey[i] != 0)
+                    {
+                        _lastBuffDisplayKey[i] = 0;
+                        _buffSlotText[i].text = string.Empty;
+                    }
                 }
                 else
                 {
                     int ceilSec = Mathf.CeilToInt(sec);
-                    _buffSlotText[i].text = ceilSec >= 60 ? $"{ceilSec / 60} m" : $"{ceilSec} s";
+                    int displayKey = ceilSec >= 60 ? -(ceilSec / 60) : ceilSec;
+                    if (displayKey != _lastBuffDisplayKey[i])
+                    {
+                        _lastBuffDisplayKey[i] = displayKey;
+                        _buffSlotText[i].text = ceilSec >= 60 ? $"{ceilSec / 60} m" : $"{ceilSec} s";
+                    }
                 }
             }
         }

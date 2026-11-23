@@ -459,9 +459,12 @@ namespace TerrariaMod.Core
             _enemyMgr?.ClearAllEnemies();
             _worldCtrl?.ClearAllDrops();
             WiringSystem.ClearTimers();
-            var projs = FindObjectsByType<ProjectileEntity>();
-            for (int i = 0; i < projs.Length; i++)
-                if (projs[i] != null) Destroy(projs[i].gameObject);
+            for (int i = ProjectileEntity.ActiveProjectiles.Count - 1; i >= 0; i--)
+            {
+                var proj = ProjectileEntity.ActiveProjectiles[i];
+                if (proj != null) Destroy(proj.gameObject);
+            }
+            ProjectileEntity.ActiveProjectiles.Clear();
             _hud?.CloseChest();
         }
 

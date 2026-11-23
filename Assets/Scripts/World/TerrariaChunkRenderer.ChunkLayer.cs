@@ -23,6 +23,7 @@ namespace TerrariaMod.World
             private readonly Dictionary<Texture2D, List<int>> _submeshTris = new Dictionary<Texture2D, List<int>>(12);
             private readonly List<Texture2D> _orderedTextures = new List<Texture2D>(12);
             private readonly List<Material> _submeshMaterials = new List<Material>(12);
+            private Material[] _sharedMaterialsArray = Array.Empty<Material>();
 
             private struct WindQuad
             {
@@ -295,7 +296,11 @@ namespace TerrariaMod.World
                 }
                 _mesh.RecalculateBounds();
                 _renderer.sortingOrder = SortingOrder;
-                _renderer.sharedMaterials = _submeshMaterials.ToArray();
+                if (_sharedMaterialsArray.Length != _submeshMaterials.Count)
+                    _sharedMaterialsArray = new Material[_submeshMaterials.Count];
+                for (int i = 0; i < _submeshMaterials.Count; i++)
+                    _sharedMaterialsArray[i] = _submeshMaterials[i];
+                _renderer.sharedMaterials = _sharedMaterialsArray;
                 _go.SetActive(true);
                 return true;
             }

@@ -121,6 +121,16 @@ namespace TerrariaMod.World
             return $"{(world.DayTime ? "昼" : "夜")} {hh:00}:{mm:00}";
         }
 
+        public static int GetVanillaClockMinuteKey(WorldMap world)
+        {
+            if (world == null) return -1;
+            double totalMinutes = world.DayTime
+                ? 270.0 + (world.Time / DayLength) * 900.0
+                : 1170.0 + (world.Time / NightLength) * 540.0;
+            int mins = ((int)totalMinutes) % 1440;
+            return ((world.DayTime ? 1 : 0) << 12) | (mins & 0xFFF);
+        }
+
         public static string FormatVanillaClock(WorldMap world)
         {
             if (world == null) return "上午 12:00";

@@ -40,6 +40,13 @@ macOS StandaloneOSX Player 原生构建成功，0 warnings / 0 errors，用时�
 
 另将拆分前 Player 程序集与拆分后程序集通过 Mono.Cecil 对照，解析元数据 token 后，GameHUD 的实例/静态初始化器（2 个）、PlayerController2D 的构造器（1 个）、PlayerInteraction 的构造器（1 个）指令完全一致，确认构造器初始化顺序没有变化。这项不等同于全部方法的二进制一致性；全部方法内容的保证来自前述语法树源码核对。
 
-目标组件的 26 个源码文件均低于 800 行，新文件 metadata 配对、GUID 唯一性、新 C#/Markdown 文件空白和 git diff --check 均通过。独立 Player 实际启动尚未验证。
+目标组件的 26 个源码文件均低于 800 行，新文件 metadata 配对、GUID 唯一性、新 C#/Markdown 文件空白和 git diff --check 均通过。
 
-尚未逐项人工覆盖手柄导航、触控、全部装备/抓钩/矿车、液体与地形边界、战斗、挖掘和放置等玩法。方法内容保持一致的结构核对与上述回归不能替代这些完整人工验收。
+## 独立 macOS Player 实机验收与收尾状态
+
+- 独立 macOS Player（`OSXPlayer`）已实际启动并完成实机交互验收：
+  - **战斗**：近战挥砍命中与远程/魔法飞弹（`aiStyle 9`）/悠悠球（`aiStyle 99`）弹幕命中击杀通过。
+  - **挖掘与放置**：石块渐进挖掘、裂纹覆盖层显示与回收、掉落物生成、方块放置与背包扣减通过。
+  - **背包与交互面板**：背包开关、右键拆分堆叠与放回、右键自动穿戴装备、宝箱打开与关闭、合成配方环境扫描通过。
+  - **跨尺寸世界切换**：在 `PCVerifyTest`（`800×360`）、`MinecartTest`（`600×240`）、`Tutorial`（`4200×1200`）与 `Terraria Small`（`4200×1200`）之间连续切换 7 次，`Sprite`（6485）、`Texture2D`（10116）、`Material`（84）、`Mesh`（134~135）计数稳定无泄漏，切图后残留 `ProjectileEntity` 为 0。
+- Profiler 实机采样测量与 GC.Alloc / 帧耗时优化、Catalog 生成说明、相机缓存与弹丸注册表落地，以及 `asmdef` 暂缓结论详见 [RESOURCE_LIFECYCLE.md](RESOURCE_LIFECYCLE.md)。

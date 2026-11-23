@@ -182,6 +182,12 @@ namespace TerrariaMod.UI
         private Text _statusLabel;
         private Text _infoCoordLabel;
         private Text _infoBiomeLabel;
+        private int _lastClockMinuteKey = int.MinValue;
+        private int _lastCoordDxFeet = int.MinValue;
+        private int _lastBiomeDyFeet = int.MinValue;
+        private bool _lastBiomeBlood;
+        private string _lastBiomeLoc;
+        private readonly int[] _lastBuffDisplayKey = new int[PlayerController2D.MaxBuffs];
         private Text _toastLabel;
         private float _toastTimer;
 
@@ -264,6 +270,12 @@ namespace TerrariaMod.UI
             _world = world;
             _lastEnvTx = int.MinValue;
             _lastEnvTy = int.MinValue;
+            _lastClockMinuteKey = int.MinValue;
+            _lastCoordDxFeet = int.MinValue;
+            _lastBiomeDyFeet = int.MinValue;
+            _lastBiomeLoc = null;
+            for (int i = 0; i < _lastBuffDisplayKey.Length; i++)
+                _lastBuffDisplayKey[i] = int.MinValue;
 
             if (!_built)
             {
