@@ -255,12 +255,17 @@ namespace TerrariaMod.Player
                     _player.RequestContinuousToolSwing();
                     if (!_player.IsSwingingItem(holdDef.id))
                     {
-                        float animSec = GetItemSeconds(holdDef.useAnimation > 0 ? holdDef.useAnimation : holdDef.useTime, 0.25f);
+                        byte toolPrefix = _inventory.GetActiveUseSlot().prefix;
+                        int effAnimTicks = PrefixUtility.GetEffectiveUseTime(holdDef.useAnimation > 0 ? holdDef.useAnimation : holdDef.useTime, toolPrefix);
+                        float meleeSpd = Mathf.Max(0.25f, _player.GetMeleeSpeedMultiplier());
+                        float animSec = GetItemSeconds(effAnimTicks, 0.25f) / meleeSpd;
                         int toolStyle = holdDef.useStyle > 0 ? holdDef.useStyle : 1;
                         _hitEnemiesThisSwing.Clear();
                         Vector3 wpAim = pointerValid
                             ? _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z))
                             : (Vector3)(_player.Center + new Vector2(_player.Facing * 3f, 0f));
+                        if (Mathf.Abs(wpAim.x - _player.Center.x) > 0.25f)
+                            _player.SetFacing(wpAim.x > _player.Center.x ? 1 : -1);
                         _player.TriggerSwing(animSec, toolStyle, ComputeAimAngleDeg(wpAim));
                     }
                 }
@@ -332,17 +337,23 @@ namespace TerrariaMod.Player
             var def = _inventory.GetActiveUseItemDef();
             if (def == null) return;
 
-            float dx = WorldMap.TileToWorldX(tx) - _player.Center.x;
-            if (Mathf.Abs(dx) > 0.25f)
-                _player.SetFacing(dx > 0f ? 1 : -1);
-
-            float useSec = GetItemSeconds(def.useTime > 0 ? def.useTime : def.useAnimation, 0.25f);
-            float animSec = GetItemSeconds(def.useAnimation > 0 ? def.useAnimation : def.useTime, useSec);
-            _useCooldown = useSec;
+            byte prefix = _inventory.GetActiveUseSlot().prefix;
+            int rawUse = def.useTime > 0 ? def.useTime : def.useAnimation;
+            int rawAnim = def.useAnimation > 0 ? def.useAnimation : def.useTime;
+            int effUseTicks = PrefixUtility.GetEffectiveUseTime(rawUse, prefix);
+            int effAnimTicks = PrefixUtility.GetEffectiveUseTime(rawAnim, prefix);
             bool isTool = def.pick > 0 || def.axe > 0 || def.hammer > 0;
+            float meleeSpd = Mathf.Max(0.25f, _player.GetMeleeSpeedMultiplier());
+            float mineSpd = isTool ? Mathf.Max(0.25f, _player.GetMiningSpeedMultiplier()) : 1f;
+            float useSec = GetItemSeconds(effUseTicks, 0.25f) / (isTool ? Mathf.Max(meleeSpd, mineSpd) : 1f);
+            float animSec = GetItemSeconds(effAnimTicks, useSec) / meleeSpd;
+            _useCooldown = useSec;
             int effectiveStyle = def.useStyle > 0 ? def.useStyle : (isTool ? 1 : 0);
             if (!_player.IsSwingingItem(def.id))
             {
+                float dx = WorldMap.TileToWorldX(tx) - _player.Center.x;
+                if (Mathf.Abs(dx) > 0.25f)
+                    _player.SetFacing(dx > 0f ? 1 : -1);
                 _hitEnemiesThisSwing.Clear();
                 Vector2 targetWorld = new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty));
                 _player.TriggerSwing(animSec, effectiveStyle, ComputeAimAngleDeg(targetWorld));

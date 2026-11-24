@@ -154,7 +154,14 @@ namespace TerrariaMod.Player
             bool smallBlock = def != null && (def.createTile >= 0 || def.createWall > 0) && def.pick <= 0 && def.axe <= 0;
             bool holdFront = def != null && (def.holdStyle == 1 || def.createTile == TileID.Torches);
             bool holdUp = def != null && (def.holdStyle == 2 || def.id == ItemID.Umbrella);
-            float itemScale = (smallBlock && !holdFront && !holdUp) ? 0.65f : (def != null && def.scale > 0.05f ? def.scale : 1f);
+            float itemScale = (smallBlock && !holdFront && !holdUp)
+                ? 0.65f
+                : Mathf.Max(0.25f, PrefixUtility.GetEffectiveScale(def, slot.prefix));
+            if (!smallBlock && (def == null || def.scale <= 0.05f))
+            {
+                var pref = PrefixUtility.GetPrefix(slot.prefix);
+                itemScale = pref != null && pref.scaleMult > 0f ? pref.scaleMult : 1f;
+            }
             _heldItemSr.transform.localScale = new Vector3(itemScale, itemScale, 1f);
 
             // The child offset defines where the sprite sits relative to its rotation pivot.

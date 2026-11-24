@@ -189,19 +189,19 @@ namespace TerrariaMod.Player
             {
                 // Vanilla useStyle 1: hand grips each of the 3 native arm frames (1 -> 2 -> 3)
                 // while tool rotation sweeps at a uniform angular velocity across the full swing.
+                // Vanilla useStyle 1 poses & sweep matching PlayerItemPose.Swing:
+                // Position tracks the native 3 arm frames (Y=2.00 at start/mid, 1.38 at follow-through)
+                // and angle sweeps (remaining - 0.5) * 3.5 + 0.3 rad (+117.5 deg -> -83.1 deg total angle).
                 int swingFrame = _swingUseStyle == 1 ? bodyRow : PlayerAnimationState.SwingBodyFrame(t);
                 if (swingFrame == 1)
-                    handPos = new Vector2(-0.56f, 2.22f);
+                    handPos = new Vector2(-0.44f, 2.00f);
                 else if (swingFrame == 2)
-                    handPos = new Vector2(0.44f, 2.20f);
+                    handPos = new Vector2(0.25f, 2.00f);
                 else
-                    handPos = new Vector2(0.56f, 1.38f);
+                    handPos = new Vector2(0.44f, 1.38f);
 
-                // Vanilla useStyle 1 semicircle sweep: starts 30 deg behind upright (75 + 45 = 120 deg)
-                // and sweeps a full 180 deg semicircle to 30 deg past downward (-105 + 45 = -60 deg).
-                // Keep front arm in standard 3-frame swing pose while allowing smooth tool sweep.
                 SetCompositeArmFront(false, PlayerAnimationState.CompositeArmStretch.Full, 0f);
-                toolAngle = Mathf.Lerp(75f, -105f, t);
+                toolAngle = Mathf.Lerp(72.5f, -128.1f, t);
             }
 
             _heldPivot.localPosition = new Vector3(handPos.x, handPos.y, -0.05f);
