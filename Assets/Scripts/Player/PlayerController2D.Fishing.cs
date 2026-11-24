@@ -338,6 +338,7 @@ namespace TerrariaMod.Player
             int polePower = FishingSystem.GetPolePower(def.id);
             if (polePower <= 0)
                 return false;
+            int poleAnimationTicks = def.useAnimation > 0 ? def.useAnimation : def.useTime;
 
             float dx = targetWorld.x - Center.x;
             if (Mathf.Abs(dx) > 0.1f)
@@ -358,7 +359,7 @@ namespace TerrariaMod.Player
 
             if (hadActiveBobber)
             {
-                TriggerSwing(0.25f, 1);
+                TriggerSwing(poleAnimationTicks > 0 ? poleAnimationTicks / 60f : 0.25f, 1);
                 SoundManager.PlaySwing();
                 return true;
             }
@@ -385,7 +386,7 @@ namespace TerrariaMod.Player
             Sprite sp = enemyMgr != null ? enemyMgr.GetProjectileSprite(bobberProjId) : null;
             bobber.InitializeFishingBobber(bobberProjId, def.id, _world, worldCtrl, this, enemyMgr, sp, Center + new Vector2(_facing * 0.6f, 0.4f), shootVel);
 
-            TriggerSwing(0.28f, 1);
+            TriggerSwing(poleAnimationTicks > 0 ? poleAnimationTicks / 60f : 0.28f, 1);
             SoundManager.PlaySwing();
             return true;
         }

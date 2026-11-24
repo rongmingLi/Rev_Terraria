@@ -17,6 +17,7 @@ namespace TerrariaMod.Player
 
         private void EnterMinecartAt(int tx, int ty, float worldX)
         {
+            ExitFurnitureAndRopePose();
             DismountMountOnly();
             IsInMinecart = true;
             IsOnTrack = true;
@@ -123,6 +124,7 @@ namespace TerrariaMod.Player
             if (mountId < 0 || !GameDataRegistry.IsInitialized) return false;
             var def = GameDataRegistry.Mounts.GetById(mountId);
             if (def == null) return false;
+            ExitFurnitureAndRopePose();
 
             if (ActiveMountId == mountId)
             {

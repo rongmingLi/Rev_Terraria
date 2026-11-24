@@ -209,7 +209,8 @@ namespace TerrariaMod.Player
 
             if (!overUI && TerrariaInput.GetActionDown(InputActionId.Interact))
             {
-                if (IsHoverInRange && (TryOpenChest(HoveredTileX, HoveredTileY) ||
+                if (IsHoverInRange && (_player.TryInteractFurniture(HoveredTileX, HoveredTileY) ||
+                    TryOpenChest(HoveredTileX, HoveredTileY) ||
                     TryToggleDoor(HoveredTileX, HoveredTileY) ||
                     TryTriggerWireOrPylon(HoveredTileX, HoveredTileY) ||
                     TryInteractMinecartTrack(HoveredTileX, HoveredTileY) ||
@@ -263,9 +264,10 @@ namespace TerrariaMod.Player
                     Vector3 gWp = pointerValid
                         ? _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z))
                         : (Vector3)(_player.Center + new Vector2(_player.Facing * 6f, 4f));
-                    _useCooldown = 0.22f;
+                    float grappleAnimation = GetItemSeconds(def.useAnimation, 0.22f);
+                    _useCooldown = GetItemSeconds(def.useTime, grappleAnimation);
                     _primaryConsumedThisPress = true;
-                    _player.TriggerSwing(0.22f, 5, ComputeAimAngleDeg(gWp), true);
+                    _player.TriggerSwing(grappleAnimation, 5, ComputeAimAngleDeg(gWp), true);
                     _player.FireGrapple(gWp, def.id);
                     return;
                 }
@@ -278,7 +280,7 @@ namespace TerrariaMod.Player
                         : (Vector3)(_player.Center + new Vector2(_player.Facing * 6f, 2f));
                     if (_player.TryUseFishingPoleOrChum(def, fWp, _worldCtrl, _enemyMgr))
                     {
-                        _useCooldown = 0.25f;
+                        _useCooldown = GetItemSeconds(def.useTime > 0 ? def.useTime : def.useAnimation, 0.25f);
                         _primaryConsumedThisPress = true;
                         return;
                     }
@@ -318,7 +320,7 @@ namespace TerrariaMod.Player
             float useSec = GetItemSeconds(def.useTime > 0 ? def.useTime : def.useAnimation, 0.25f);
             float animSec = GetItemSeconds(def.useAnimation > 0 ? def.useAnimation : def.useTime, useSec);
             _useCooldown = useSec;
-            if (!_player.IsSwinging)
+            if (!_player.IsSwingingItem(def.id))
             {
                 _hitEnemiesThisSwing.Clear();
                 Vector2 targetWorld = new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty));

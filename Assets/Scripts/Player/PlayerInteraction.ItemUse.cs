@@ -349,7 +349,7 @@ namespace TerrariaMod.Player
 
         private static float GetItemSeconds(int ticks, float fallbackSec)
         {
-            return ticks > 0 ? Mathf.Clamp(ticks / 60f, 0.08f, 1.2f) : fallbackSec;
+            return ticks > 0 ? ticks / 60f : fallbackSec;
         }
     }
 }

@@ -23,6 +23,10 @@ namespace TerrariaMod.Player
             _visualRoot.SetParent(transform, false);
             _visualRoot.localPosition = Vector3.zero;
 
+            // Keep enemies behind the whole character, while preserving body-part order inside it.
+            var sortingGroup = _visualRoot.gameObject.AddComponent<UnityEngine.Rendering.SortingGroup>();
+            sortingGroup.sortingOrder = 16;
+
             _riderRoot = new GameObject("RiderRoot").transform;
             _riderRoot.SetParent(_visualRoot, false);
             _riderRoot.localPosition = Vector3.zero;
@@ -36,19 +40,23 @@ namespace TerrariaMod.Player
             _wingsSr.enabled = false;
             _backHandSr = CreateLayerRenderer("BackHand", _bobRoot, 8);
             _backSleeveSr = CreateLayerRenderer("BackSleeve", _bobRoot, 9);
-            _legsSr = CreateLayerRenderer("Legs", _riderRoot, 10);
-            _shoesSr = CreateLayerRenderer("Shoes", _riderRoot, 11);
-            _armorLegsSr = CreateLayerRenderer("ArmorLegs", _riderRoot, 12);
-            _minecartSr = CreateLayerRenderer("MinecartMount", _visualRoot, 13);
+            _backShirtSr = CreateLayerRenderer("BackShirt", _bobRoot, 10);
+            _legsSr = CreateLayerRenderer("Legs", _riderRoot, 12);
+            _shoesSr = CreateLayerRenderer("Shoes", _riderRoot, 13);
+            _armorLegsSr = CreateLayerRenderer("ArmorLegs", _riderRoot, 14);
+            _minecartSr = CreateLayerRenderer("MinecartMount", _visualRoot, 15);
             _minecartSr.enabled = false;
-            _mountSr = CreateLayerRenderer("Mount", _visualRoot, 13);
+            _mountSr = CreateLayerRenderer("Mount", _visualRoot, 15);
             _mountSr.enabled = false;
-            _underTorsoSr = CreateLayerRenderer("UnderTorso", _bobRoot, 14);
-            _torsoSr = CreateLayerRenderer("Torso", _bobRoot, 15);
-            _headSr = CreateLayerRenderer("Head", _riderRoot, 16);
-            _eyeWhiteSr = CreateLayerRenderer("EyeWhite", _riderRoot, 17);
-            _eyeIrisSr = CreateLayerRenderer("EyeIris", _riderRoot, 18);
-            _hairSr = CreateLayerRenderer("Hair", _bobRoot, 19);
+            _backShoulderUnderSr = CreateLayerRenderer("BackShoulderUnder", _bobRoot, 16);
+            _backShoulderShirtSr = CreateLayerRenderer("BackShoulderShirt", _bobRoot, 17);
+            _underTorsoSr = CreateLayerRenderer("UnderTorso", _bobRoot, 19);
+            _bodyShirtSr = CreateLayerRenderer("BodyShirt", _bobRoot, 20);
+            _torsoSr = CreateLayerRenderer("Torso", _bobRoot, 18);
+            _headSr = CreateLayerRenderer("Head", _riderRoot, 24);
+            _eyeWhiteSr = CreateLayerRenderer("EyeWhite", _riderRoot, 25);
+            _eyeIrisSr = CreateLayerRenderer("EyeIris", _riderRoot, 26);
+            _hairSr = CreateLayerRenderer("Hair", _riderRoot, 27);
 
             _heldPivot = new GameObject("HeldItemPivot").transform;
             _heldPivot.SetParent(_bobRoot, false);
@@ -58,13 +66,18 @@ namespace TerrariaMod.Player
             heldGo.transform.SetParent(_heldPivot, false);
             heldGo.transform.localPosition = new Vector3(0.45f, 0.45f, 0f);
             _heldItemSr = heldGo.AddComponent<SpriteRenderer>();
-            _heldItemSr.sortingOrder = 20;
+            _heldItemSr.sortingOrder = 30;
 
-            _frontArmSkinSr = CreateLayerRenderer("FrontArmSkin", _bobRoot, 21);
-            _frontSleeveSr = CreateLayerRenderer("FrontSleeve", _bobRoot, 22);
-            _frontHandSr = CreateLayerRenderer("FrontHand", _bobRoot, 23);
-            _armorHeadSr = CreateLayerRenderer("ArmorHead", _riderRoot, 24);
-            _stonedSr = CreateLayerRenderer("StonedStatue", _riderRoot, 26);
+            _frontArmSkinSr = CreateLayerRenderer("FrontArmSkin", _bobRoot, 35);
+            _frontSleeveSr = CreateLayerRenderer("FrontSleeve", _bobRoot, 36);
+            _frontHandSr = CreateLayerRenderer("FrontShirt", _bobRoot, 37);
+            _frontArmPatchSr = CreateLayerRenderer("FrontArmPatch", _bobRoot, 38);
+            _frontShoulderSkinSr = CreateLayerRenderer("FrontShoulderSkin", _bobRoot, 23);
+            _frontShoulderUnderSr = CreateLayerRenderer("FrontShoulderUnder", _bobRoot, 23);
+            _frontShoulderShirtSr = CreateLayerRenderer("FrontShoulderShirt", _bobRoot, 23);
+            _frontShoulderPatchSr = CreateLayerRenderer("FrontShoulderPatch", _bobRoot, 23);
+            _armorHeadSr = CreateLayerRenderer("ArmorHead", _riderRoot, 45);
+            _stonedSr = CreateLayerRenderer("StonedStatue", _riderRoot, 46);
             _armorLegsSr.enabled = false;
             _armorHeadSr.enabled = false;
             _stonedSr.enabled = false;
@@ -79,15 +92,15 @@ namespace TerrariaMod.Player
                 SliceMinecartFrames(LoadExtraPlayerTexture("Mount_Minecart"), _minecartFrames);
                 _stonedSprite = SliceWholeBottomAnchored(LoadStandaloneExtraTexture("Extra_37"));
 
-                _underTorsoSprite = SliceCell(_catalog.GetPlayerTexture("Player_0_6"), 0, 0);
-                _torsoSprite = SliceCell(_catalog.GetPlayerTexture("Player_0_3"), 0, 0);
-                _hairSprite = SliceCell(_catalog.GetPlayerTexture("Player_Hair_1"), 0, 0);
-
+                _bodySkinGrid = SliceSheetGrid(_catalog.GetPlayerTexture("Player_0_3"), 9, 4);
+                _bodyUnderGrid = SliceSheetGrid(_catalog.GetPlayerTexture("Player_0_4"), 9, 4);
+                _bodyShirtGrid = SliceSheetGrid(_catalog.GetPlayerTexture("Player_0_6"), 9, 4);
+                SliceVerticalFrames(_catalog.GetPlayerTexture("Player_Hair_1"), _hairFrames);
                 _frontArmSkinGrid = SliceSheetGrid(_catalog.GetPlayerTexture("Player_0_7"), 9, 4);
-                _frontSleeveGrid = SliceSheetGrid(_catalog.GetPlayerTexture("Player_0_4"), 9, 4);
-                _frontHandGrid = SliceSheetGrid(_catalog.GetPlayerTexture("Player_0_5"), 9, 4);
-                _backSleeveGrid = SliceSheetGrid(_catalog.GetPlayerTexture("Player_0_8"), 9, 4);
-                _backHandGrid = SliceSheetGrid(_catalog.GetPlayerTexture("Player_0_9"), 9, 4);
+                _frontSleeveGrid = SliceSheetGrid(_catalog.GetPlayerTexture("Player_0_8"), 9, 4);
+                _frontHandGrid = SliceSheetGrid(_catalog.GetPlayerTexture("Player_0_13"), 9, 4);
+                _backSleeveGrid = _frontSleeveGrid;
+                _backHandGrid = _frontArmSkinGrid;
             }
 
             Color skinCol = new Color(1f, 0.82f, 0.69f, 1f);
@@ -103,18 +116,19 @@ namespace TerrariaMod.Player
             _legsSr.color = pantsCol;
             _shoesSr.color = shoeCol;
             _underTorsoSr.color = underCol;
-            _torsoSr.color = shirtCol;
+            _torsoSr.color = skinCol;
             _headSr.color = skinCol;
             _eyeWhiteSr.color = Color.white;
             _eyeIrisSr.color = eyeCol;
             _hairSr.color = hairCol;
             _frontArmSkinSr.color = skinCol;
-            _frontSleeveSr.color = shirtCol;
-            _frontHandSr.color = skinCol;
+            _frontSleeveSr.color = underCol;
+            _frontHandSr.color = shirtCol;
 
-            _underTorsoSr.sprite = _underTorsoSprite;
-            _torsoSr.sprite = _torsoSprite;
-            _hairSr.sprite = _hairSprite;
+            SetGridFrame(_underTorsoSr, _bodyUnderGrid, 0, 0);
+            SetGridFrame(_torsoSr, _bodySkinGrid, 0, 0);
+            SetListFrame(_hairSr, _hairFrames, 0);
+            BuildExpressionVisuals();
         }
 
         private SpriteRenderer CreateLayerRenderer(string layerName, Transform parent, int order)
@@ -130,155 +144,49 @@ namespace TerrariaMod.Player
         private void RefreshHeldItemSprite()
         {
             if (_heldItemSr == null || _inventory == null || _catalog == null) return;
-            var slot = _inventory.SelectedSlot;
+            var slot = IsSwinging ? _inventory.GetActiveUseSlot() : _inventory.SelectedSlot;
             _heldItemSr.sprite = slot.IsEmpty ? null : _catalog.GetItemSprite(slot.itemId);
-            var def = _inventory.GetSelectedItemDef();
+            var def = _inventory.GetItemDef(slot.itemId);
             bool smallBlock = def != null && (def.createTile >= 0 || def.createWall > 0) && def.pick <= 0 && def.axe <= 0;
             bool holdFront = def != null && (def.holdStyle == 1 || def.createTile == TileID.Torches);
             bool holdUp = def != null && (def.holdStyle == 2 || def.id == ItemID.Umbrella);
             float itemScale = (smallBlock && !holdFront && !holdUp) ? 0.65f : (def != null && def.scale > 0.05f ? def.scale : 1f);
             _heldItemSr.transform.localScale = new Vector3(itemScale, itemScale, 1f);
 
-            // Anchor bottom-left handle of the held sprite directly at _heldPivot (player's palm)
+            // The child offset defines where the sprite sits relative to its rotation pivot.
             if (_heldItemSr.sprite != null)
             {
-                Vector3 ext = _heldItemSr.sprite.bounds.extents;
+                Bounds bounds = _heldItemSr.sprite.bounds;
                 if (holdUp)
-                    _heldItemSr.transform.localPosition = new Vector3(0.06f, ext.y * itemScale * 0.78f, 0f);
-                else if (def != null && def.useStyle == 5 && def.useAmmo > 0)
-                    _heldItemSr.transform.localPosition = new Vector3(ext.x * itemScale * 0.4f, 0f, 0f);
+                    _heldItemSr.transform.localPosition = new Vector3(0.06f, bounds.extents.y * itemScale * 0.78f, 0f);
+                else if (def?.useStyle == 5 && def.UsesBowPose)
+                    _heldItemSr.transform.localPosition = itemScale * new Vector3(
+                        10f / 16f - bounds.min.x, -bounds.center.y, 0f);
                 else
-                    _heldItemSr.transform.localPosition = new Vector3(ext.x * itemScale * 0.78f, ext.y * itemScale * 0.78f, 0f);
+                {
+                    Vector2 grip = HeldItemGripPoint(def, holdFront);
+                    _heldItemSr.transform.localPosition = -itemScale * new Vector3(
+                        Mathf.Lerp(bounds.min.x, bounds.max.x, grip.x),
+                        Mathf.Lerp(bounds.min.y, bounds.max.y, grip.y), 0f);
+                }
             }
-            _heldItemSr.enabled = _heldItemSr.sprite != null && (_swingTimer > 0f || holdFront || holdUp);
+            _heldItemSr.enabled = _heldItemSr.sprite != null && (def == null || !def.noUseGraphic) &&
+                (_swingTimer > 0f || holdFront || holdUp);
         }
 
-        private void UpdateVisuals(float dt)
+        private static Vector2 HeldItemGripPoint(ItemDefinition def, bool holdFront)
         {
-            if (_visualRoot == null) return;
-            if (IsDead)
+            if (def != null)
             {
-                _visualRoot.gameObject.SetActive(false);
-                return;
+                if (def.heldGrip.x != 0f || def.heldGrip.y != 0f)
+                    return new Vector2(def.heldGrip.x, def.heldGrip.y);
+                if (def.UsesStaffPose) return new Vector2(0.38f, 0.38f);
+                if (def.UsesFirearmPose) return new Vector2(0.28f, 0.36f);
+                if (!holdFront && (def.useStyle == 1 || def.useStyle == 3 || def.useStyle == 13 ||
+                    (def.useStyle == 0 && (def.damage > 0 || def.pick > 0 || def.axe > 0 || def.hammer > 0))))
+                    return new Vector2(0.08f, 0.08f);
             }
-            _visualRoot.gameObject.SetActive(_immuneTimer <= 0f || ((int)(_immuneTimer * 18f) & 1) == 0);
-            _visualRoot.localScale = new Vector3(_facing, GravDir, 1f);
-            _visualRoot.localPosition = new Vector3(0f, GravDir < 0 ? Height : 0f, 0f);
-
-            bool isStoned = HasBuff(BuffID.Stoned);
-            int bodyRow = 0;
-            int frontArmCol = 2, frontArmRow = 0;
-            int backArmCol = 2, backArmRow = 0;
-
-            if (isStoned)
-            {
-                // Vanilla BuffID.Stoned: freeze character pose in place as a stone statue
-                bodyRow = _stonedFrozenBodyRow;
-                frontArmCol = _stonedFrozenFrontArmCol;
-                frontArmRow = _stonedFrozenFrontArmRow;
-                backArmCol = _stonedFrozenBackArmCol;
-                backArmRow = _stonedFrozenBackArmRow;
-                _bobRoot.localPosition = new Vector3(0f, ((bodyRow >= 7 && bodyRow <= 9) || (bodyRow >= 14 && bodyRow <= 16)) ? (2f / 16f) : 0f, 0f);
-            }
-            else
-            {
-                if (IsInMinecart || IsMounted)
-                {
-                    bodyRow = 0;
-                    frontArmCol = 2; frontArmRow = 0;
-                    backArmCol = 2; backArmRow = 0;
-                }
-                else if (!_isGrounded)
-                {
-                    bodyRow = 5;
-                    frontArmCol = 2; frontArmRow = 1;
-                    backArmCol = 2; backArmRow = 1;
-                }
-                else if (Mathf.Abs(_velocity.x) > 0.35f)
-                {
-                    _walkAnimTime += dt * Mathf.Abs(_velocity.x) * 1.45f;
-                    int walkStep = (int)_walkAnimTime % 14;
-                    bodyRow = 6 + walkStep;
-
-                    // Alternate swinging arm frames smoothly across forward/back stride phases
-                    if (bodyRow >= 7 && bodyRow <= 9)
-                    {
-                        frontArmCol = 7;
-                        backArmCol = 8;
-                    }
-                    else if (bodyRow >= 14 && bodyRow <= 16)
-                    {
-                        frontArmCol = 8;
-                        backArmCol = 7;
-                    }
-                }
-                else
-                {
-                    _walkAnimTime = 0f;
-                    bodyRow = 0;
-                }
-
-                // Rows 7..9 and 14..16 shift head 2px higher inside Player_0_0..0_2; sync torso/hair/arms
-                bool bobUp = (bodyRow >= 7 && bodyRow <= 9) || (bodyRow >= 14 && bodyRow <= 16);
-                _bobRoot.localPosition = new Vector3(0f, bobUp ? (2f / 16f) : 0f, 0f);
-
-                if (_swingTimer > 0f)
-                {
-                    _swingTimer = Mathf.Max(0f, _swingTimer - dt);
-                    float t = 1f - (_swingTimer / _swingDuration);
-                    UpdateSwingPose(t, out frontArmCol, out frontArmRow);
-                    _heldItemSr.enabled = _heldItemSr.sprite != null;
-                }
-                else
-                {
-                    var def = _inventory != null ? _inventory.GetSelectedItemDef() : null;
-                    bool holdFront = def != null && (def.holdStyle == 1 || def.createTile == TileID.Torches);
-                    bool holdUp = def != null && (def.holdStyle == 2 || def.id == ItemID.Umbrella);
-                    if (holdUp && _heldItemSr.sprite != null)
-                    {
-                        // Vanilla ItemHoldStyleID.HoldUp (Umbrella): arm raised holding canopy overhead
-                        frontArmCol = 4;
-                        frontArmRow = 0;
-                        _heldPivot.localPosition = new Vector3(0.20f, 1.98f, -0.05f);
-                        _heldPivot.localRotation = Quaternion.identity;
-                        _heldItemSr.enabled = true;
-                    }
-                    else if (holdFront && _heldItemSr.sprite != null)
-                    {
-                        frontArmCol = 5;
-                        frontArmRow = 0;
-                        _heldPivot.localPosition = new Vector3(0.56f, 1.38f, -0.05f);
-                        _heldPivot.localRotation = Quaternion.Euler(0f, 0f, -15f);
-                        _heldItemSr.enabled = true;
-                    }
-                    else
-                    {
-                        _heldPivot.localRotation = Quaternion.identity;
-                        _heldItemSr.enabled = false;
-                    }
-                }
-
-                _stonedFrozenBodyRow = bodyRow;
-                _stonedFrozenFrontArmCol = frontArmCol;
-                _stonedFrozenFrontArmRow = frontArmRow;
-                _stonedFrozenBackArmCol = backArmCol;
-                _stonedFrozenBackArmRow = backArmRow;
-            }
-            _wasStonedLastFrame = isStoned;
-
-            SetListFrame(_headSr, _headFrames, bodyRow);
-            SetListFrame(_eyeWhiteSr, _eyeWhiteFrames, bodyRow);
-            SetListFrame(_eyeIrisSr, _eyeIrisFrames, bodyRow);
-            SetListFrame(_legsSr, _legFrames, bodyRow);
-            SetListFrame(_shoesSr, _shoeFrames, bodyRow);
-
-            SetGridFrame(_frontArmSkinSr, _frontArmSkinGrid, frontArmCol, frontArmRow);
-            SetGridFrame(_frontSleeveSr, _frontSleeveGrid, frontArmCol, frontArmRow);
-            SetGridFrame(_frontHandSr, _frontHandGrid, frontArmCol, frontArmRow);
-            SetGridFrame(_backSleeveSr, _backSleeveGrid, backArmCol, backArmRow);
-            SetGridFrame(_backHandSr, _backHandGrid, backArmCol, backArmRow);
-
-            UpdateArmorDyeAndMinecartVisuals(bodyRow, dt, isStoned);
+            return new Vector2(0.11f, 0.11f);
         }
 
         private Texture2D LoadExtraPlayerTexture(string key)
@@ -354,7 +262,7 @@ namespace TerrariaMod.Player
             if (!_wingsCache.TryGetValue(wingSlot, out var list))
             {
                 list = new List<Sprite>();
-                SliceWingsFrames(LoadExtraPlayerTexture($"Wings_{wingSlot}"), list);
+                SliceWingsFrames(LoadExtraPlayerTexture($"Wings_{wingSlot}"), list, wingSlot);
                 _wingsCache[wingSlot] = list;
             }
             return list;
@@ -380,7 +288,7 @@ namespace TerrariaMod.Player
             return list;
         }
 
-        private void UpdateArmorDyeAndMinecartVisuals(int bodyRow, float dt, bool isStoned)
+        private void UpdateArmorDyeAndMinecartVisuals(int bodyRow, int legRow, float dt, bool isStoned)
         {
             Color skinCol = new Color(1f, 0.82f, 0.69f, 1f);
             Color eyeCol = new Color(0.20f, 0.30f, 0.52f, 1f);
@@ -390,15 +298,12 @@ namespace TerrariaMod.Player
             if (_inventory != null)
             {
                 int headItemId = _inventory.GetVanitySlot(0).itemId > 0 ? _inventory.GetVanitySlot(0).itemId : _inventory.GetEquipSlot(0).itemId;
-                int bodyItemId = _inventory.GetVanitySlot(1).itemId > 0 ? _inventory.GetVanitySlot(1).itemId : _inventory.GetEquipSlot(1).itemId;
                 int legsItemId = _inventory.GetVanitySlot(2).itemId > 0 ? _inventory.GetVanitySlot(2).itemId : _inventory.GetEquipSlot(2).itemId;
 
                 var headDef = _inventory.GetItemDef(headItemId);
-                var bodyDef = _inventory.GetItemDef(bodyItemId);
                 var legsDef = _inventory.GetItemDef(legsItemId);
 
                 Color headDye = GetDyeTint(_inventory.GetDyeSlot(0).itemId);
-                Color bodyDye = GetDyeTint(_inventory.GetDyeSlot(1).itemId);
                 Color legsDye = GetDyeTint(_inventory.GetDyeSlot(2).itemId);
 
                 var headFrames = (headDef != null && headDef.headSlot > 0) ? GetOrLoadArmorHeadFrames(headDef.headSlot) : null;
@@ -422,15 +327,6 @@ namespace TerrariaMod.Player
                 if (_hairSr != null && _hairSr.enabled)
                     _hairSr.color = new Color(0.71f, 0.37f, 0.18f, 1f) * headDye;
 
-                Color defaultShirt = new Color(0.76f, 0.45f, 0.33f, 1f);
-                Color defaultUnder = new Color(0.61f, 0.33f, 0.25f, 1f);
-                Color baseBodyTint = (bodyDef != null && bodyDef.bodySlot > 0) ? new Color(0.66f, 0.70f, 0.78f, 1f) : defaultShirt;
-                Color baseUnderTint = (bodyDef != null && bodyDef.bodySlot > 0) ? new Color(0.52f, 0.56f, 0.64f, 1f) : defaultUnder;
-                if (_torsoSr != null) _torsoSr.color = baseBodyTint * bodyDye;
-                if (_frontSleeveSr != null) _frontSleeveSr.color = baseBodyTint * bodyDye;
-                if (_underTorsoSr != null) _underTorsoSr.color = baseUnderTint * bodyDye;
-                if (_backSleeveSr != null) _backSleeveSr.color = baseUnderTint * bodyDye;
-
                 var legFrames = (legsDef != null && legsDef.legSlot > 0) ? GetOrLoadArmorLegsFrames(legsDef.legSlot) : null;
                 if (_armorLegsSr != null)
                 {
@@ -438,7 +334,7 @@ namespace TerrariaMod.Player
                     {
                         _armorLegsSr.enabled = true;
                         _armorLegsSr.color = legsDye;
-                        SetListFrame(_armorLegsSr, legFrames, bodyRow);
+                        SetListFrame(_armorLegsSr, legFrames, legRow);
                     }
                     else
                     {
@@ -483,31 +379,8 @@ namespace TerrariaMod.Player
                     if (wingFrames != null && wingFrames.Count > 0 && !IsInMinecart)
                     {
                         _wingsSr.enabled = true;
-                        int wingFrame = 0;
-                        if (isStoned)
-                        {
-                            wingFrame = _isGrounded ? 0 : 1;
-                        }
-                        else if (_isWingFlying)
-                        {
-                            // Vanilla Player.WingFrame: 60Hz / 4 ticks = 15 FPS
-                            _wingAnimTime += dt * 15f;
-                            int cycle = (int)_wingAnimTime % 4;
-                            wingFrame = cycle == 0 ? 1 : (cycle == 1 ? 2 : (cycle == 2 ? 3 : 2));
-                        }
-                        else if (_isWingGliding)
-                        {
-                            wingFrame = 2;
-                        }
-                        else if (!_isGrounded)
-                        {
-                            wingFrame = 1;
-                        }
-                        else
-                        {
-                            _wingAnimTime = 0f;
-                            wingFrame = 0;
-                        }
+                        _visibleWingSlot = wingSlot;
+                        int wingFrame = _animationState.WingFrame;
                         SetListFrame(_wingsSr, wingFrames, wingFrame);
                         _wingsSr.transform.localPosition = new Vector3(-0.34f, 1.50f, 0.02f);
                         _wingsSr.color = GetDyeTint(wingDyeItemId);
@@ -515,6 +388,7 @@ namespace TerrariaMod.Player
                     else
                     {
                         _wingsSr.enabled = false;
+                        _visibleWingSlot = 0;
                     }
                 }
             }
@@ -522,7 +396,7 @@ namespace TerrariaMod.Player
             if (_headSr != null) _headSr.color = skinCol;
             if (_backHandSr != null) _backHandSr.color = skinCol;
             if (_frontArmSkinSr != null) _frontArmSkinSr.color = skinCol;
-            if (_frontHandSr != null) _frontHandSr.color = skinCol;
+
             if (_eyeWhiteSr != null) _eyeWhiteSr.color = eyeWhiteCol;
             if (_eyeIrisSr != null) _eyeIrisSr.color = eyeCol;
             if (_heldItemSr != null) _heldItemSr.color = heldCol;
@@ -648,6 +522,15 @@ namespace TerrariaMod.Player
             if (_frontHandSr != null) _frontHandSr.enabled = visible;
             if (_backSleeveSr != null) _backSleeveSr.enabled = visible;
             if (_backHandSr != null) _backHandSr.enabled = visible;
+            if (_bodyShirtSr != null) _bodyShirtSr.enabled = visible;
+            if (_backShirtSr != null) _backShirtSr.enabled = visible;
+            if (_backShoulderUnderSr != null) _backShoulderUnderSr.enabled = visible;
+            if (_backShoulderShirtSr != null) _backShoulderShirtSr.enabled = visible;
+            if (_frontShoulderSkinSr != null) _frontShoulderSkinSr.enabled = visible;
+            if (_frontShoulderUnderSr != null) _frontShoulderUnderSr.enabled = visible;
+            if (_frontShoulderShirtSr != null) _frontShoulderShirtSr.enabled = visible;
+            if (_frontShoulderPatchSr != null) _frontShoulderPatchSr.enabled = visible;
+            if (_frontArmPatchSr != null) _frontArmPatchSr.enabled = visible;
             if (!visible)
             {
                 if (_hairSr != null) _hairSr.enabled = false;
@@ -656,66 +539,6 @@ namespace TerrariaMod.Player
                 if (_wingsSr != null) _wingsSr.enabled = false;
                 if (_heldItemSr != null) _heldItemSr.enabled = false;
             }
-        }
-
-        private void UpdateSwingPose(float t, out int frontArmCol, out int frontArmRow)
-        {
-            frontArmRow = 0;
-            Vector2 handPos;
-            float toolAngle;
-
-            if (_swingUseStyle == 5)
-            {
-                // Shoot / Aim (bows, guns, staves)
-                float a = Mathf.Clamp(_swingAimAngleDeg, -80f, 80f);
-                if (a > 24f) { frontArmCol = 4; handPos = new Vector2(0.44f, 1.95f); }
-                else if (a < -24f) { frontArmCol = 6; handPos = new Vector2(0.44f, 1.05f); }
-                else { frontArmCol = 5; handPos = new Vector2(0.56f, 1.38f); }
-                toolAngle = _swingIsBow ? a : (a - 45f);
-            }
-            else if (_swingUseStyle == 3 || _swingUseStyle == 13)
-            {
-                // Thrust (shortswords / spears)
-                frontArmCol = 5;
-                float a = Mathf.Clamp(_swingAimAngleDeg, -75f, 75f);
-                float thrust = 1f - Mathf.Abs(t * 2f - 1f);
-                float rad = a * Mathf.Deg2Rad;
-                handPos = new Vector2(0.32f + Mathf.Cos(rad) * (0.35f * thrust), 1.38f + Mathf.Sin(rad) * (0.35f * thrust));
-                toolAngle = a - 45f;
-            }
-            else if (_swingUseStyle == 2 || _swingUseStyle == 4)
-            {
-                // Drink / Eat / HoldUp
-                frontArmCol = 4;
-                handPos = new Vector2(0.35f, _swingUseStyle == 4 ? 2.15f : 1.65f);
-                toolAngle = _swingUseStyle == 4 ? 0f : 25f;
-            }
-            else
-            {
-                // Vanilla useStyle == 1: 3-phase overhead swing (col 3 -> 4 -> 5/6)
-                // Held sprite diagonal is +45 deg; +68 -> -95 rotates tip cleanly from ~113 deg back-overhead to ~-50 deg forward-down.
-                if (t < 0.33f)
-                {
-                    frontArmCol = 3;
-                    handPos = new Vector2(-0.56f, 2.22f);
-                    toolAngle = Mathf.Lerp(72f, 45f, t / 0.33f);
-                }
-                else if (t < 0.66f)
-                {
-                    frontArmCol = 4;
-                    handPos = new Vector2(0.44f, 2.20f);
-                    toolAngle = Mathf.Lerp(45f, -35f, (t - 0.33f) / 0.33f);
-                }
-                else
-                {
-                    frontArmCol = t < 0.85f ? 5 : 6;
-                    handPos = frontArmCol == 5 ? new Vector2(0.56f, 1.38f) : new Vector2(0.44f, 0.92f);
-                    toolAngle = Mathf.Lerp(-35f, -98f, (t - 0.66f) / 0.34f);
-                }
-            }
-
-            _heldPivot.localPosition = new Vector3(handPos.x, handPos.y, -0.05f);
-            _heldPivot.localRotation = Quaternion.Euler(0f, 0f, toolAngle);
         }
 
         private static void SetListFrame(SpriteRenderer sr, List<Sprite> frames, int index)

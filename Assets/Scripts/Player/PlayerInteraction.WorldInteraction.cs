@@ -77,7 +77,7 @@ namespace TerrariaMod.Player
                         t != TileID.Containers && t != TileID.Containers2 &&
                         t != TileID.Switches && t != TileID.Lever &&
                         t != TileID.Timers && t != TileID.TeleportationPylon &&
-                        t != TileID.MinecartTrack)
+                        t != TileID.MinecartTrack && !PlayerController2D.IsRestFurniture(t))
                         continue;
 
                     float d = Vector2.SqrMagnitude(new Vector2(WorldMap.TileToWorldX(x), WorldMap.TileToWorldY(y)) - pc);
@@ -86,7 +86,8 @@ namespace TerrariaMod.Player
             }
 
             if (bestX < 0) return false;
-            return TryOpenChest(bestX, bestY) || TryToggleDoor(bestX, bestY) || TryTriggerWireOrPylon(bestX, bestY) || TryInteractMinecartTrack(bestX, bestY);
+            return _player.TryInteractFurniture(bestX, bestY) || TryOpenChest(bestX, bestY) ||
+                TryToggleDoor(bestX, bestY) || TryTriggerWireOrPylon(bestX, bestY) || TryInteractMinecartTrack(bestX, bestY);
         }
 
         private bool TryInteractMinecartTrack(int tx, int ty)

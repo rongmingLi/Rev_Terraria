@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-24",
+  "branch": "fix/resource-lifecycle",
+  "implemented": [
+    "普通步行7..19帧、起步19帧、60Hz原版计数器",
+    "前后臂9x4复合帧及正确皮肤、内衣、外衣绑定",
+    "头发随bodyRow-6选帧，消除额外头发上下偏移",
+    "游泳独立腿部/上身计数；脚蹼划水触发",
+    "挥动、突刺、吃喝、举物、瞄准的上身/双臂帧覆盖",
+    "瞄准的反重力角度补偿及弓/枪分类",
+    "203个已恢复名称的上身盔甲资源绑定与切片",
+    "普通翅膀及43、48号特殊帧数/节奏"
+  ],
+  "verification": {
+    "behavior_command": "python3 Tools/Validation/run_player_animation_checks.py",
+    "behavior_assertions_passed": 12395,
+    "runtime_csharp_compile": true,
+    "editor_csharp_compile": true,
+    "csharp_warnings": 0,
+    "sprite_slice_check": {
+      "texture_sets": 3051,
+      "definitions": 26368,
+      "stale_files": 0
+    },
+    "armor_identity_catalog_slice_checks_passed": 203,
+    "git_diff_check": true,
+    "world_source_changed": false,
+    "main_worktree_changed": false,
+    "unity_runtime_visual_acceptance": false,
+    "unity_console": {
+      "compiling": false,
+      "compilationFailed": false,
+      "errors": 0,
+      "warnings": 0,
+      "session": "22c3f95a3bab4baca22654505c3ddef8",
+      "cursor": 0
+    },
+    "unity_editor_bindings_probe": "Not executed: script eval returned Operation not permitted (os error 1). Editor reported stopped; Play Mode was not changed."
+  },
+  "remaining_boundaries": [
+    "原版实际运行与当前Unity画面对照尚未完成。",
+    "特殊坐骑/矿车动画、个别翼型特效及装备的隐藏头发、缺臂/缺手、肩部特例尚未逐项还原。",
+    "坐下和睡眠交互状态当前项目未实现，本轮未新增这些玩法。",
+    "持物的手掌位置和工具连续旋转仍沿用当前实现；本轮对齐帧选择，不宣称每件武器像素位置完全一致。"
+  ],
+  "source_sha256": {
+    "Assets/Scripts/Player/PlayerAnimationState.cs": "c5db951517804a5d42e16f4792dd27d6ada2ed9e7625b04a67293d436b26fe84",
+    "Assets/Scripts/Player/PlayerController2D.AnimationRendering.cs": "c84d2f9d7885d0c196e882773caa56a7f9e4fd55babd439464862fa8ee13181a",
+    "Assets/Scripts/Player/PlayerController2D.CompositeRendering.cs": "06fee603da9909df9b292c050c8810a9db943c741bc143f3c4b7c7c9f32f6c1a",
+    "Assets/Scripts/Player/PlayerController2D.Rendering.cs": "0c5db837a57fa55749724b022fda4b841c3327d591d2e0bb29085dc3ac2ec0ad",
+    "Assets/Scripts/Player/PlayerController2D.SpriteSlices.cs": "3a11457255756c2cd98039d79efe596d225a53be1c365ee01577136fdc9149a1",
+    "Assets/Scripts/Player/PlayerController2D.cs": "3b115bc551508c277e9f399012e3aa6cefa9eb3225f724f4b02550dc6999446d",
+    "Assets/Scripts/Player/PlayerController2D.Movement.cs": "387b3552ee6033076be2a3e1cdec7ffb55f8d63e9029b9e7b2bf21dd677c75b2",
+    "Assets/Scripts/Player/PlayerInteraction.Combat.cs": "882d39cf29a24935247d740dfa3fe7e79cf8a05d9320393151d1211b81afccfe",
+    "Tools/Validation/PlayerAnimationChecks.cs": "91a32c5b2a8757f6160f8341085eb836f1c73b1dd03cc89d49bc2b0bc01c2bdf",
+    "Tools/Validation/run_player_animation_checks.py": "61644792e847c64014dd124bbe10dc4ca872da1d668b620e11f45ea9eb8513a2"
+  },
+  "preview_note": "base-frame-reference.png为项目贴图按原版基础帧映射合成的参考图，不是Unity运行截图。"
+}

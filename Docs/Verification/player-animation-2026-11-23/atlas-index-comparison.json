@@ -1,0 +1,26 @@
+[
+  {
+    "path_id": 2489,
+    "bytes": 4000,
+    "sha256": "8201ea2b9ce0d9dca3cb28a879ac68ed7bd163d7c0303b25f720d3378f00d6b5",
+    "matches_project_high_index": false
+  },
+  {
+    "path_id": 2682,
+    "bytes": 2624,
+    "sha256": "3ee8cf9670efaee19eae8c1255a9e3e7e6337a1d99efbdab7dd37c78fe292ef1",
+    "matches_project_high_index": false
+  },
+  {
+    "path_id": 2713,
+    "bytes": 524288,
+    "sha256": "51a4f07c9f89e42427e111c957b646ec250a31e12e747c3d05e38c71db5d0022",
+    "matches_project_high_index": false
+  },
+  {
+    "path_id": 2730,
+    "bytes": 524288,
+    "sha256": "d6b22671e82e89d3b56e2ddea29808a97cbc12aa20815d487694bfd070382f92",
+    "matches_project_high_index": true
+  }
+]

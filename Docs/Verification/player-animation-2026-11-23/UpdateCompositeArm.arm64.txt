@@ -1,0 +1,32 @@
+
+/tmp/player-animation-audit/libil2cpp.so:	file format elf64-littleaarch64
+
+Disassembly of section il2cpp:
+
+0000000000860274 <__start_il2cpp>:
+ 1ad3124:      	ldrb	w8, [x1]
+ 1ad3128:      	cbz	w8, 0x1ad3164 <__start_il2cpp+0x1272ef0>
+ 1ad312c:      	ldr	w8, [x1, #0x8]
+ 1ad3130:      	str	w8, [x2]
+ 1ad3134:      	ldr	w8, [x1, #0x4]
+ 1ad3138:      	cmp	w8, #0x3
+ 1ad313c:      	b.hi	0x1ad3168 <__start_il2cpp+0x1272ef4>
+ 1ad3140:      	adrp	x9, 0x2a47000
+ 1ad3144:      	add	x9, x9, #0x45d
+ 1ad3148:      	adr	x10, 0x1ad3158 <__start_il2cpp+0x1272ee4>
+ 1ad314c:      	ldrb	w11, [x9, x8]
+ 1ad3150:      	add	x10, x10, x11, lsl #2
+ 1ad3154:      	br	x10
+ 1ad3158:      	str	w5, [x3]
+ 1ad315c:      	str	wzr, [x4]
+ 1ad3160:      	ret
+ 1ad3164:      	str	wzr, [x2]
+ 1ad3168:      	ret
+ 1ad316c:      	mov	w8, #0x3                // =3
+ 1ad3170:      	b	0x1ad3180 <__start_il2cpp+0x1272f0c>
+ 1ad3174:      	mov	w8, #0x2                // =2
+ 1ad3178:      	b	0x1ad3180 <__start_il2cpp+0x1272f0c>
+ 1ad317c:      	mov	w8, #0x1                // =1
+ 1ad3180:      	str	w5, [x3]
+ 1ad3184:      	str	w8, [x4]
+ 1ad3188:      	ret

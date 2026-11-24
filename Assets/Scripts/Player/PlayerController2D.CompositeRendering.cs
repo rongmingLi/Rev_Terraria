@@ -1,0 +1,86 @@
+using System.Collections.Generic;
+using TerrariaMod.Data;
+using UnityEngine;
+
+namespace TerrariaMod.Player
+{
+    public partial class PlayerController2D
+    {
+        private readonly Dictionary<int, Sprite[,]> _bodyArmorCache = new Dictionary<int, Sprite[,]>();
+
+        private Sprite[,] GetBodyArmorGrid(int bodySlot)
+        {
+            if (bodySlot <= 0) return null;
+            if (!_bodyArmorCache.TryGetValue(bodySlot, out var grid))
+            {
+                // Original UID.Generate hashes the lower-case, relative PNG path (CRC32).
+                string name = $"armor/armor_{bodySlot}.png";
+                uint hash = 0xffffffff;
+                foreach (char c in name)
+                {
+                    hash ^= c;
+                    for (int bit = 0; bit < 8; bit++)
+                        hash = (hash >> 1) ^ ((hash & 1) != 0 ? 0xedb88320u : 0u);
+                }
+                var texture = LoadExtraPlayerTexture($"Player_0x{~hash:x8}");
+                grid = texture != null ? SliceSheetGrid(texture, 9, 4) : null;
+                _bodyArmorCache[bodySlot] = grid;
+            }
+            return grid;
+        }
+
+        private void ApplyCompositeFrames(int bodyRow, int frontCol, int frontRow, int backCol, int backRow, bool stoned)
+        {
+            if (stoned && _stonedSprite != null) return;
+            ItemDefinition body = null;
+            Color dye = Color.white;
+            if (_inventory != null)
+            {
+                int id = _inventory.GetVanitySlot(1).itemId;
+                if (id <= 0) id = _inventory.GetEquipSlot(1).itemId;
+                body = _inventory.GetItemDef(id);
+                dye = GetDyeTint(_inventory.GetDyeSlot(1).itemId);
+            }
+            var armor = GetBodyArmorGrid(body != null ? body.bodySlot : -1);
+            Color shirt = stoned ? new Color(0.54f, 0.56f, 0.59f) : new Color(0.76f, 0.45f, 0.33f) * dye;
+            Color under = stoned ? new Color(0.42f, 0.44f, 0.47f) : new Color(0.61f, 0.33f, 0.25f) * dye;
+            Color armorColor = stoned ? shirt : dye;
+            int torsoCol = bodyRow == 5 ? 1 : 0;
+
+            AssignComposite(_torsoSr, _bodySkinGrid, torsoCol, 0, _frontArmSkinSr.color);
+            AssignComposite(_underTorsoSr, armor == null ? _bodyUnderGrid : null, torsoCol, 0, under);
+            AssignComposite(_bodyShirtSr, armor ?? _bodyShirtGrid, torsoCol, 0, armor != null ? armorColor : shirt);
+
+            AssignComposite(_backHandSr, _frontArmSkinGrid, backCol, backRow, _backHandSr.color);
+            AssignComposite(_backSleeveSr, armor == null ? _frontSleeveGrid : null, backCol, backRow, under);
+            AssignComposite(_backShirtSr, armor ?? _frontHandGrid, backCol, backRow, armor != null ? armorColor : shirt);
+            AssignComposite(_backShoulderUnderSr, armor == null ? _bodyUnderGrid : null, 1, 1, under);
+            AssignComposite(_backShoulderShirtSr, armor ?? _bodyShirtGrid, 1, 1, armor != null ? armorColor : shirt);
+
+            AssignComposite(_frontArmSkinSr, _frontArmSkinGrid, frontCol, frontRow, _frontArmSkinSr.color);
+            AssignComposite(_frontSleeveSr, armor == null ? _frontSleeveGrid : null, frontCol, frontRow, under);
+            AssignComposite(_frontHandSr, armor ?? _frontHandGrid, frontCol, frontRow, armor != null ? armorColor : shirt);
+            AssignComposite(_frontArmPatchSr, armor == null ? _bodyShirtGrid : null, frontCol, frontRow, shirt);
+            AssignComposite(_frontShoulderSkinSr, _frontArmSkinGrid, 0, 1, _frontArmSkinSr.color);
+            AssignComposite(_frontShoulderUnderSr, armor == null ? _frontSleeveGrid : null, 0, 1, under);
+            AssignComposite(_frontShoulderShirtSr, armor ?? _frontHandGrid, 0, 1, armor != null ? armorColor : shirt);
+            AssignComposite(_frontShoulderPatchSr, armor == null ? _bodyShirtGrid : null, 0, 1, shirt);
+
+            // The native two-pass draw puts the shoulder below raised/jump arms, above walking arms.
+            int shoulderOrder = bodyRow == 1 || bodyRow == 2 || bodyRow == 5 ? 31 : 39;
+            _frontShoulderSkinSr.sortingOrder = shoulderOrder;
+            _frontShoulderUnderSr.sortingOrder = shoulderOrder + 1;
+            _frontShoulderShirtSr.sortingOrder = shoulderOrder + 2;
+            _frontShoulderPatchSr.sortingOrder = shoulderOrder + 3;
+            SetListFrame(_hairSr, _hairFrames, Mathf.Max(0, bodyRow - 6));
+        }
+
+        private static void AssignComposite(SpriteRenderer renderer, Sprite[,] grid, int col, int row, Color color)
+        {
+            if (renderer == null) return;
+            renderer.sprite = grid != null && col >= 0 && row >= 0 && col < grid.GetLength(0) && row < grid.GetLength(1)
+                ? grid[col, row] : null;
+            renderer.color = color;
+        }
+    }
+}

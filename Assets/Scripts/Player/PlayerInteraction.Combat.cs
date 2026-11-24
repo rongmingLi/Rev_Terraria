@@ -39,12 +39,23 @@ namespace TerrariaMod.Player
             float spdMult = isWhipWeapon
                 ? _player.GetWhipAttackSpeedMultiplier()
                 : ((def.melee && def.useAmmo <= 0) ? _player.GetMeleeSpeedMultiplier() : 1f);
-            float animSec = GetItemSeconds(effAnimTicks, 0.28f) / Mathf.Max(0.25f, spdMult);
-            float useSec = GetItemSeconds(effUseTicks, animSec) / Mathf.Max(0.25f, spdMult);
-            _useCooldown = def.useAmmo > 0 ? useSec : animSec;
+            float actionSpeed = Mathf.Max(0.25f, spdMult);
+            float baseAnimSec = GetItemSeconds(effAnimTicks, 0.28f);
+            float animSec = baseAnimSec / actionSpeed;
+            float useSec = GetItemSeconds(effUseTicks, baseAnimSec) / actionSpeed;
+            bool useAmmoDuringSwing = def.useAmmo > 0;
+            _useCooldown = useAmmoDuringSwing ? useSec : Mathf.Max(useSec, animSec);
             _hitEnemiesThisSwing.Clear();
+            Vector2 aimDir = ((Vector2)wp - _player.Center).normalized;
+            if (aimDir.sqrMagnitude < 0.01f) aimDir = new Vector2(_player.Facing, 0f);
+            bool isBowPose = def.useStyle == 5 && def.UsesBowPose;
             float aimDeg = ComputeAimAngleDeg(wp);
-            _player.TriggerSwing(animSec, def.useStyle, aimDeg, def.useAmmo > 0);
+            if (isBowPose)
+            {
+                if (aimDir.x != 0f) _player.SetFacing(aimDir.x > 0f ? 1 : -1);
+                aimDeg = Mathf.Atan2(aimDir.y, Mathf.Abs(aimDir.x)) * Mathf.Rad2Deg;
+            }
+            _player.TriggerSwing(animSec, def.useStyle, aimDeg, isBowPose, continueCurrent: useAmmoDuringSwing);
 
             int baseManaCost = PrefixUtility.GetEffectiveMana(def, prefix);
             int manaCost = baseManaCost > 0 ? Mathf.Max(1, Mathf.RoundToInt(baseManaCost * _player.GetManaCostMultiplier())) : 0;
@@ -59,8 +70,6 @@ namespace TerrariaMod.Player
                 _player.SaveData.StatMana -= manaCost;
             }
 
-            Vector2 aimDir = ((Vector2)wp - _player.Center).normalized;
-            if (aimDir.sqrMagnitude < 0.01f) aimDir = new Vector2(_player.Facing, 0f);
             int critChance = PrefixUtility.GetEffectiveCrit(def, prefix) + _player.GetBonusCrit();
             float totalKb = PrefixUtility.GetEffectiveKnockBack(def, prefix);
             if (def.melee) totalKb *= _player.GetMeleeKnockBackMultiplier();

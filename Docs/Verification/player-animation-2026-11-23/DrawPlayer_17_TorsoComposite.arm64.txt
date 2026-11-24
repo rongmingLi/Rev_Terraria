@@ -1,0 +1,568 @@
+
+/tmp/player-animation-audit/libil2cpp.so:	file format elf64-littleaarch64
+
+Disassembly of section il2cpp:
+
+0000000000860274 <__start_il2cpp>:
+ 1ae6bc4:      	sub	sp, sp, #0x90
+ 1ae6bc8:      	str	d14, [sp, #0x20]
+ 1ae6bcc:      	stp	d13, d12, [sp, #0x28]
+ 1ae6bd0:      	stp	d11, d10, [sp, #0x38]
+ 1ae6bd4:      	stp	d9, d8, [sp, #0x48]
+ 1ae6bd8:      	str	x24, [sp, #0x58]
+ 1ae6bdc:      	stp	x23, x22, [sp, #0x60]
+ 1ae6be0:      	stp	x21, x20, [sp, #0x70]
+ 1ae6be4:      	stp	x19, x30, [sp, #0x80]
+ 1ae6be8:      	adrp	x20, 0x3579000
+ 1ae6bec:      	ldrb	w8, [x20, #0x985]
+ 1ae6bf0:      	mov	x19, x0
+ 1ae6bf4:      	tbnz	w8, #0x0, 0x1ae6c48 <__start_il2cpp+0x12869d4>
+ 1ae6bf8:      	adrp	x0, 0x33b3000
+ 1ae6bfc:      	ldr	x0, [x0, #0xa40]
+ 1ae6c00:      	bl	0x796390 <CloseNLSocket+0x54950>
+ 1ae6c04:      	adrp	x0, 0x33ad000
+ 1ae6c08:      	ldr	x0, [x0, #0x9a0]
+ 1ae6c0c:      	bl	0x796390 <CloseNLSocket+0x54950>
+ 1ae6c10:      	adrp	x0, 0x33b7000
+ 1ae6c14:      	ldr	x0, [x0, #0x6a0]
+ 1ae6c18:      	bl	0x796390 <CloseNLSocket+0x54950>
+ 1ae6c1c:      	adrp	x0, 0x33ac000
+ 1ae6c20:      	ldr	x0, [x0, #0xe48]
+ 1ae6c24:      	bl	0x796390 <CloseNLSocket+0x54950>
+ 1ae6c28:      	adrp	x0, 0x33b4000
+ 1ae6c2c:      	ldr	x0, [x0, #0x698]
+ 1ae6c30:      	bl	0x796390 <CloseNLSocket+0x54950>
+ 1ae6c34:      	adrp	x0, 0x33c7000
+ 1ae6c38:      	ldr	x0, [x0, #0x88]
+ 1ae6c3c:      	bl	0x796390 <CloseNLSocket+0x54950>
+ 1ae6c40:      	mov	w8, #0x1                // =1
+ 1ae6c44:      	strb	w8, [x20, #0x985]
+ 1ae6c48:      	cbz	x19, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae6c4c:      	adrp	x20, 0x33ad000
+ 1ae6c50:      	ldr	x20, [x20, #0x9a0]
+ 1ae6c54:      	ldr	s9, [x19, #0x3c]
+ 1ae6c58:      	ldr	x0, [x20]
+ 1ae6c5c:      	ldr	w8, [x0, #0xe0]
+ 1ae6c60:      	cbnz	w8, 0x1ae6c68 <__start_il2cpp+0x12869f4>
+ 1ae6c64:      	bl	0x79646c <CloseNLSocket+0x54a2c>
+ 1ae6c68:      	mov	x0, xzr
+ 1ae6c6c:      	bl	0x1027304 <__start_il2cpp+0x7c7090>
+ 1ae6c70:      	ldr	x8, [x19, #0x30]
+ 1ae6c74:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae6c78:      	ldr	w22, [x8, #0x624]
+ 1ae6c7c:      	ldr	w21, [x8, #0x3c]
+ 1ae6c80:      	ldr	s10, [x19, #0x40]
+ 1ae6c84:      	mov	x0, xzr
+ 1ae6c88:      	mov	v8.16b, v0.16b
+ 1ae6c8c:      	bl	0x1027304 <__start_il2cpp+0x7c7090>
+ 1ae6c90:      	ldr	x8, [x19, #0x30]
+ 1ae6c94:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae6c98:      	ldr	s0, [x8, #0x40]
+ 1ae6c9c:      	ldr	s2, [x8, #0x628]
+ 1ae6ca0:      	cmp	w22, #0x0
+ 1ae6ca4:      	cinc	w9, w22, lt
+ 1ae6ca8:      	cmp	w21, #0x0
+ 1ae6cac:      	asr	w9, w9, #1
+ 1ae6cb0:      	cinc	w10, w21, lt
+ 1ae6cb4:      	fsub	s3, s9, s8
+ 1ae6cb8:      	fsub	s1, s10, s1
+ 1ae6cbc:      	scvtf	s6, w9
+ 1ae6cc0:      	asr	w9, w10, #1
+ 1ae6cc4:      	scvtf	s0, s0
+ 1ae6cc8:      	mov	w8, #0x7f800000         // =2139095040
+ 1ae6ccc:      	fsub	s3, s3, s6
+ 1ae6cd0:      	scvtf	s6, w9
+ 1ae6cd4:      	scvtf	s2, s2
+ 1ae6cd8:      	fadd	s0, s1, s0
+ 1ae6cdc:      	fmov	s4, w8
+ 1ae6ce0:      	mov	w8, #-0x31000000        // =-822083584
+ 1ae6ce4:      	fmov	s5, #4.00000000
+ 1ae6ce8:      	fadd	s3, s3, s6
+ 1ae6cec:      	fsub	s0, s0, s2
+ 1ae6cf0:      	fmov	s6, w8
+ 1ae6cf4:      	fcvtzs	w8, s3
+ 1ae6cf8:      	fadd	s2, s0, s5
+ 1ae6cfc:      	fcmp	s3, s4
+ 1ae6d00:      	scvtf	s1, w8
+ 1ae6d04:      	fcvtzs	w8, s2
+ 1ae6d08:      	fcsel	s0, s6, s1, eq
+ 1ae6d0c:      	scvtf	s1, w8
+ 1ae6d10:      	fcmp	s2, s4
+ 1ae6d14:      	fcsel	s1, s6, s1, eq
+ 1ae6d18:      	add	x0, sp, #0x8
+ 1ae6d1c:      	mov	x1, xzr
+ 1ae6d20:      	str	xzr, [sp, #0x8]
+ 1ae6d24:      	bl	0xebcb0c <__start_il2cpp+0x65c898>
+ 1ae6d28:      	ldr	x8, [x19, #0x30]
+ 1ae6d2c:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae6d30:      	adrp	x9, 0x33c7000
+ 1ae6d34:      	ldr	x9, [x9, #0x88]
+ 1ae6d38:      	ldr	s8, [x8, #0x538]
+ 1ae6d3c:      	ldr	s9, [x8, #0x53c]
+ 1ae6d40:      	ldr	x0, [x9]
+ 1ae6d44:      	ldr	w9, [x0, #0xe0]
+ 1ae6d48:      	cbnz	w9, 0x1ae6d50 <__start_il2cpp+0x1286adc>
+ 1ae6d4c:      	bl	0x79646c <CloseNLSocket+0x54a2c>
+ 1ae6d50:      	ldp	s0, s1, [sp, #0x8]
+ 1ae6d54:      	mov	v2.16b, v8.16b
+ 1ae6d58:      	mov	v3.16b, v9.16b
+ 1ae6d5c:      	mov	x0, xzr
+ 1ae6d60:      	bl	0xebdd28 <__start_il2cpp+0x65dab4>
+ 1ae6d64:      	ldr	x8, [x19, #0x30]
+ 1ae6d68:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae6d6c:      	ldr	w9, [x8, #0x624]
+ 1ae6d70:      	ldr	w8, [x8, #0x628]
+ 1ae6d74:      	mov	v8.16b, v0.16b
+ 1ae6d78:      	mov	v9.16b, v1.16b
+ 1ae6d7c:      	cmp	w9, #0x0
+ 1ae6d80:      	cinc	w9, w9, lt
+ 1ae6d84:      	cmp	w8, #0x0
+ 1ae6d88:      	cinc	w8, w8, lt
+ 1ae6d8c:      	asr	w9, w9, #1
+ 1ae6d90:      	asr	w8, w8, #1
+ 1ae6d94:      	scvtf	s0, w9
+ 1ae6d98:      	scvtf	s1, w8
+ 1ae6d9c:      	add	x0, sp, #0x18
+ 1ae6da0:      	mov	x1, xzr
+ 1ae6da4:      	str	xzr, [sp, #0x18]
+ 1ae6da8:      	bl	0xebcb0c <__start_il2cpp+0x65c898>
+ 1ae6dac:      	ldp	s2, s3, [sp, #0x18]
+ 1ae6db0:      	mov	v0.16b, v8.16b
+ 1ae6db4:      	mov	v1.16b, v9.16b
+ 1ae6db8:      	mov	x0, xzr
+ 1ae6dbc:      	bl	0xebdd28 <__start_il2cpp+0x65dab4>
+ 1ae6dc0:      	ldr	x9, [x19, #0x30]
+ 1ae6dc4:      	cbz	x9, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae6dc8:      	ldr	x8, [x20]
+ 1ae6dcc:      	ldr	x8, [x8, #0xb8]
+ 1ae6dd0:      	ldr	x8, [x8, #0xb08]
+ 1ae6dd4:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae6dd8:      	adrp	x11, 0x33b4000
+ 1ae6ddc:      	ldr	w10, [x9, #0x628]
+ 1ae6de0:      	ldr	w9, [x9, #0x620]
+ 1ae6de4:      	ldr	x11, [x11, #0x698]
+ 1ae6de8:      	mov	v8.16b, v0.16b
+ 1ae6dec:      	ldr	w20, [x19, #0xe0]
+ 1ae6df0:      	sdiv	w9, w9, w10
+ 1ae6df4:      	ldr	x0, [x11]
+ 1ae6df8:      	add	x8, x8, w9, sxtw #3
+ 1ae6dfc:      	ldp	s10, s0, [x8, #0x20]
+ 1ae6e00:      	mov	v9.16b, v1.16b
+ 1ae6e04:      	ldr	w8, [x0, #0xe0]
+ 1ae6e08:      	fmov	s1, #-2.00000000
+ 1ae6e0c:      	fadd	s11, s0, s1
+ 1ae6e10:      	cbnz	w8, 0x1ae6e18 <__start_il2cpp+0x1286ba4>
+ 1ae6e14:      	bl	0x79646c <CloseNLSocket+0x54a2c>
+ 1ae6e18:      	ubfx	w0, w20, #1, #1
+ 1ae6e1c:      	mov	x1, xzr
+ 1ae6e20:      	bl	0x16eb3b4 <__start_il2cpp+0xe8b140>
+ 1ae6e24:      	neg	w8, w0
+ 1ae6e28:      	scvtf	s2, w8
+ 1ae6e2c:      	mov	v0.16b, v10.16b
+ 1ae6e30:      	mov	v1.16b, v11.16b
+ 1ae6e34:      	mov	x0, xzr
+ 1ae6e38:      	bl	0xebdd4c <__start_il2cpp+0x65dad8>
+ 1ae6e3c:      	mov	v2.16b, v0.16b
+ 1ae6e40:      	mov	v3.16b, v1.16b
+ 1ae6e44:      	mov	v0.16b, v8.16b
+ 1ae6e48:      	mov	v1.16b, v9.16b
+ 1ae6e4c:      	mov	x0, xzr
+ 1ae6e50:      	bl	0xebdd28 <__start_il2cpp+0x65dab4>
+ 1ae6e54:      	ldr	x8, [x19, #0x30]
+ 1ae6e58:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae6e5c:      	adrp	x22, 0x33b7000
+ 1ae6e60:      	ldr	x22, [x22, #0x6a0]
+ 1ae6e64:      	ldr	s10, [x8, #0x528]
+ 1ae6e68:      	ldr	s11, [x19, #0x154]
+ 1ae6e6c:      	ldr	s12, [x19, #0x158]
+ 1ae6e70:      	ldr	x0, [x22]
+ 1ae6e74:      	mov	v8.16b, v0.16b
+ 1ae6e78:      	mov	v9.16b, v1.16b
+ 1ae6e7c:      	ldr	w8, [x0, #0xe0]
+ 1ae6e80:      	cbnz	w8, 0x1ae6e88 <__start_il2cpp+0x1286c14>
+ 1ae6e84:      	bl	0x79646c <CloseNLSocket+0x54a2c>
+ 1ae6e88:      	mov	x0, x19
+ 1ae6e8c:      	bl	0x1ae36b4 <__start_il2cpp+0x1283440>
+ 1ae6e90:      	mov	v13.16b, v0.16b
+ 1ae6e94:      	mov	v14.16b, v1.16b
+ 1ae6e98:      	mov	v0.16b, v8.16b
+ 1ae6e9c:      	mov	v1.16b, v9.16b
+ 1ae6ea0:      	mov	v2.16b, v13.16b
+ 1ae6ea4:      	mov	v3.16b, v14.16b
+ 1ae6ea8:      	mov	x0, xzr
+ 1ae6eac:      	bl	0xebdd28 <__start_il2cpp+0x65dab4>
+ 1ae6eb0:      	mov	v0.16b, v11.16b
+ 1ae6eb4:      	mov	v1.16b, v12.16b
+ 1ae6eb8:      	mov	v2.16b, v13.16b
+ 1ae6ebc:      	mov	v3.16b, v14.16b
+ 1ae6ec0:      	mov	x0, xzr
+ 1ae6ec4:      	bl	0xebdd28 <__start_il2cpp+0x65dab4>
+ 1ae6ec8:      	ldr	x8, [x19, #0x30]
+ 1ae6ecc:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae6ed0:      	ldr	w20, [x8, #0x5e0]
+ 1ae6ed4:      	adrp	x24, 0x33b3000
+ 1ae6ed8:      	adrp	x23, 0x33ac000
+ 1ae6edc:      	ldr	x24, [x24, #0xa40]
+ 1ae6ee0:      	ldr	x23, [x23, #0xe48]
+ 1ae6ee4:      	cmp	w20, #0x1
+ 1ae6ee8:      	b.lt	0x1ae70b8 <__start_il2cpp+0x1286e44>
+ 1ae6eec:      	ldr	x0, [x24]
+ 1ae6ef0:      	ldr	w8, [x0, #0xe0]
+ 1ae6ef4:      	cbnz	w8, 0x1ae6f00 <__start_il2cpp+0x1286c8c>
+ 1ae6ef8:      	bl	0x79646c <CloseNLSocket+0x54a2c>
+ 1ae6efc:      	ldr	x0, [x24]
+ 1ae6f00:      	ldr	x8, [x0, #0xb8]
+ 1ae6f04:      	ldr	w9, [x8]
+ 1ae6f08:      	ldr	x8, [x19, #0x30]
+ 1ae6f0c:      	cmp	w20, w9
+ 1ae6f10:      	b.ge	0x1ae70b4 <__start_il2cpp+0x1286e40>
+ 1ae6f14:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae6f18:      	ldrb	w9, [x8, #0xb4e]
+ 1ae6f1c:      	cbz	w9, 0x1ae6f40 <__start_il2cpp+0x1286ccc>
+ 1ae6f20:      	ldr	x0, [x22]
+ 1ae6f24:      	ldr	w20, [x8, #0x5e0]
+ 1ae6f28:      	ldr	w9, [x0, #0xe0]
+ 1ae6f2c:      	cbnz	w9, 0x1ae6f34 <__start_il2cpp+0x1286cc0>
+ 1ae6f30:      	bl	0x79646c <CloseNLSocket+0x54a2c>
+ 1ae6f34:      	sub	w8, w20, #0x15
+ 1ae6f38:      	cmp	w8, #0x2
+ 1ae6f3c:      	b.lo	0x1ae7294 <__start_il2cpp+0x1287020>
+ 1ae6f40:      	ldr	x0, [x23]
+ 1ae6f44:      	ldr	w8, [x0, #0xe0]
+ 1ae6f48:      	cbnz	w8, 0x1ae6f54 <__start_il2cpp+0x1286ce0>
+ 1ae6f4c:      	bl	0x79646c <CloseNLSocket+0x54a2c>
+ 1ae6f50:      	ldr	x0, [x23]
+ 1ae6f54:      	ldr	x8, [x19, #0x30]
+ 1ae6f58:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae6f5c:      	ldr	x9, [x0, #0xb8]
+ 1ae6f60:      	ldr	x9, [x9, #0x200]
+ 1ae6f64:      	cbz	x9, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae6f68:      	ldrsw	x8, [x8, #0x5e0]
+ 1ae6f6c:      	add	x8, x9, x8, lsl #3
+ 1ae6f70:      	ldr	x8, [x8, #0x20]
+ 1ae6f74:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae6f78:      	ldr	x21, [x8, #0x28]
+ 1ae6f7c:      	mov	x0, x19
+ 1ae6f80:      	mov	x1, xzr
+ 1ae6f84:      	bl	0x1acad34 <__start_il2cpp+0x126aac0>
+ 1ae6f88:      	ldp	x2, x3, [x19, #0x1e8]
+ 1ae6f8c:      	ldr	w4, [x19, #0x114]
+ 1ae6f90:      	ldr	s3, [x19, #0x154]
+ 1ae6f94:      	ldr	s4, [x19, #0x158]
+ 1ae6f98:      	ldr	w5, [x19, #0xe0]
+ 1ae6f9c:      	fmov	s5, #1.00000000
+ 1ae6fa0:      	mov	x1, x21
+ 1ae6fa4:      	mov	v0.16b, v8.16b
+ 1ae6fa8:      	mov	v1.16b, v9.16b
+ 1ae6fac:      	mov	v2.16b, v10.16b
+ 1ae6fb0:      	mov	w6, wzr
+ 1ae6fb4:      	mov	x7, xzr
+ 1ae6fb8:      	mov	x20, x0
+ 1ae6fbc:      	bl	0x1ac49b4 <__start_il2cpp+0x1264740>
+ 1ae6fc0:      	ldr	w8, [x19, #0x70]
+ 1ae6fc4:      	str	w8, [x20, #0x3c]
+ 1ae6fc8:      	ldr	x8, [x19, #0x30]
+ 1ae6fcc:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae6fd0:      	ldr	x0, [x22]
+ 1ae6fd4:      	ldr	w21, [x8, #0x5e0]
+ 1ae6fd8:      	ldr	w9, [x0, #0xe0]
+ 1ae6fdc:      	cbnz	w9, 0x1ae6fe4 <__start_il2cpp+0x1286d70>
+ 1ae6fe0:      	bl	0x79646c <CloseNLSocket+0x54a2c>
+ 1ae6fe4:      	mov	w1, #0x2                // =2
+ 1ae6fe8:      	mov	x0, x19
+ 1ae6fec:      	mov	x2, x20
+ 1ae6ff0:      	mov	w3, w21
+ 1ae6ff4:      	bl	0x1ad4330 <__start_il2cpp+0x12740bc>
+ 1ae6ff8:      	ldr	x8, [x19, #0x30]
+ 1ae6ffc:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae7000:      	ldr	w8, [x8, #0x5e0]
+ 1ae7004:      	cmp	w8, #0x47
+ 1ae7008:      	b.ne	0x1ae7294 <__start_il2cpp+0x1287020>
+ 1ae700c:      	ldr	x0, [x23]
+ 1ae7010:      	ldr	w8, [x0, #0xe0]
+ 1ae7014:      	cbnz	w8, 0x1ae7020 <__start_il2cpp+0x1286dac>
+ 1ae7018:      	bl	0x79646c <CloseNLSocket+0x54a2c>
+ 1ae701c:      	ldr	x0, [x23]
+ 1ae7020:      	ldr	x8, [x0, #0xb8]
+ 1ae7024:      	ldr	x8, [x8, #0x5c8]
+ 1ae7028:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae702c:      	ldr	x8, [x8, #0x8c8]
+ 1ae7030:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae7034:      	ldr	x21, [x8, #0x28]
+ 1ae7038:      	mov	x0, x19
+ 1ae703c:      	mov	x1, xzr
+ 1ae7040:      	bl	0x1acad34 <__start_il2cpp+0x126aac0>
+ 1ae7044:      	ldp	x2, x3, [x19, #0x1e8]
+ 1ae7048:      	ldr	w4, [x19, #0x114]
+ 1ae704c:      	ldr	s3, [x19, #0x154]
+ 1ae7050:      	ldr	s4, [x19, #0x158]
+ 1ae7054:      	ldr	w5, [x19, #0xe0]
+ 1ae7058:      	fmov	s5, #1.00000000
+ 1ae705c:      	mov	x1, x21
+ 1ae7060:      	mov	v0.16b, v8.16b
+ 1ae7064:      	mov	v1.16b, v9.16b
+ 1ae7068:      	mov	v2.16b, v10.16b
+ 1ae706c:      	mov	w6, wzr
+ 1ae7070:      	mov	x7, xzr
+ 1ae7074:      	mov	x20, x0
+ 1ae7078:      	bl	0x1ac49b4 <__start_il2cpp+0x1264740>
+ 1ae707c:      	str	wzr, [x20, #0x3c]
+ 1ae7080:      	ldr	x8, [x19, #0x30]
+ 1ae7084:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae7088:      	ldr	x0, [x22]
+ 1ae708c:      	ldr	w21, [x8, #0x5e0]
+ 1ae7090:      	ldr	w9, [x0, #0xe0]
+ 1ae7094:      	cbnz	w9, 0x1ae709c <__start_il2cpp+0x1286e28>
+ 1ae7098:      	bl	0x79646c <CloseNLSocket+0x54a2c>
+ 1ae709c:      	mov	w1, #0x2                // =2
+ 1ae70a0:      	mov	x0, x19
+ 1ae70a4:      	mov	x2, x20
+ 1ae70a8:      	mov	w3, w21
+ 1ae70ac:      	bl	0x1ad4330 <__start_il2cpp+0x12740bc>
+ 1ae70b0:      	b	0x1ae7294 <__start_il2cpp+0x1287020>
+ 1ae70b4:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae70b8:      	ldrb	w9, [x8, #0xb4e]
+ 1ae70bc:      	cbnz	w9, 0x1ae7294 <__start_il2cpp+0x1287020>
+ 1ae70c0:      	ldrb	w8, [x8, #0x4d4]
+ 1ae70c4:      	cbnz	w8, 0x1ae7294 <__start_il2cpp+0x1287020>
+ 1ae70c8:      	mov	x0, x19
+ 1ae70cc:      	mov	x1, xzr
+ 1ae70d0:      	bl	0x1acad34 <__start_il2cpp+0x126aac0>
+ 1ae70d4:      	ldr	x8, [x23]
+ 1ae70d8:      	mov	x20, x0
+ 1ae70dc:      	ldr	w9, [x8, #0xe0]
+ 1ae70e0:      	cbnz	w9, 0x1ae70f0 <__start_il2cpp+0x1286e7c>
+ 1ae70e4:      	mov	x0, x8
+ 1ae70e8:      	bl	0x79646c <CloseNLSocket+0x54a2c>
+ 1ae70ec:      	ldr	x8, [x23]
+ 1ae70f0:      	ldr	x8, [x8, #0xb8]
+ 1ae70f4:      	ldr	x8, [x8, #0xa80]
+ 1ae70f8:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae70fc:      	ldr	x9, [x8, #0x10]
+ 1ae7100:      	ldrsw	x10, [x19, #0x58]
+ 1ae7104:      	ldr	x9, [x9, #0x10]
+ 1ae7108:      	mul	x9, x9, x10
+ 1ae710c:      	add	x8, x8, x9, lsl #3
+ 1ae7110:      	ldr	x8, [x8, #0x40]
+ 1ae7114:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae7118:      	ldr	x1, [x8, #0x28]
+ 1ae711c:      	ldp	x2, x3, [x19, #0x1a8]
+ 1ae7120:      	ldr	w4, [x19, #0x104]
+ 1ae7124:      	ldr	s3, [x19, #0x154]
+ 1ae7128:      	ldr	s4, [x19, #0x158]
+ 1ae712c:      	ldr	w5, [x19, #0xe0]
+ 1ae7130:      	fmov	s5, #1.00000000
+ 1ae7134:      	mov	x0, x20
+ 1ae7138:      	mov	v0.16b, v8.16b
+ 1ae713c:      	mov	v1.16b, v9.16b
+ 1ae7140:      	mov	v2.16b, v10.16b
+ 1ae7144:      	mov	w6, wzr
+ 1ae7148:      	mov	x7, xzr
+ 1ae714c:      	bl	0x1ac49b4 <__start_il2cpp+0x1264740>
+ 1ae7150:      	mov	x0, x19
+ 1ae7154:      	mov	x1, xzr
+ 1ae7158:      	bl	0x1acad34 <__start_il2cpp+0x126aac0>
+ 1ae715c:      	ldr	x8, [x23]
+ 1ae7160:      	ldr	x8, [x8, #0xb8]
+ 1ae7164:      	ldr	x8, [x8, #0xa80]
+ 1ae7168:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae716c:      	ldr	x9, [x8, #0x10]
+ 1ae7170:      	ldrsw	x10, [x19, #0x58]
+ 1ae7174:      	ldr	x9, [x9, #0x10]
+ 1ae7178:      	mul	x9, x9, x10
+ 1ae717c:      	add	x8, x8, x9, lsl #3
+ 1ae7180:      	ldr	x8, [x8, #0x50]
+ 1ae7184:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae7188:      	ldr	x1, [x8, #0x28]
+ 1ae718c:      	ldp	x2, x3, [x19, #0x1a8]
+ 1ae7190:      	ldr	w4, [x19, #0x100]
+ 1ae7194:      	ldr	s3, [x19, #0x154]
+ 1ae7198:      	ldr	s4, [x19, #0x158]
+ 1ae719c:      	ldr	w5, [x19, #0xe0]
+ 1ae71a0:      	fmov	s5, #1.00000000
+ 1ae71a4:      	mov	v0.16b, v8.16b
+ 1ae71a8:      	mov	v1.16b, v9.16b
+ 1ae71ac:      	mov	v2.16b, v10.16b
+ 1ae71b0:      	mov	w6, wzr
+ 1ae71b4:      	mov	x7, xzr
+ 1ae71b8:      	bl	0x1ac49b4 <__start_il2cpp+0x1264740>
+ 1ae71bc:      	mov	x0, x19
+ 1ae71c0:      	mov	x1, xzr
+ 1ae71c4:      	bl	0x1acad34 <__start_il2cpp+0x126aac0>
+ 1ae71c8:      	ldr	x8, [x23]
+ 1ae71cc:      	ldr	x8, [x8, #0xb8]
+ 1ae71d0:      	ldr	x8, [x8, #0xa80]
+ 1ae71d4:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae71d8:      	ldr	x9, [x8, #0x10]
+ 1ae71dc:      	ldrsw	x10, [x19, #0x58]
+ 1ae71e0:      	ldr	x9, [x9, #0x10]
+ 1ae71e4:      	mul	x9, x9, x10
+ 1ae71e8:      	add	x8, x8, x9, lsl #3
+ 1ae71ec:      	ldr	x8, [x8, #0x40]
+ 1ae71f0:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae71f4:      	ldr	x1, [x8, #0x28]
+ 1ae71f8:      	ldp	x2, x3, [x19, #0x1e8]
+ 1ae71fc:      	ldr	w4, [x19, #0x104]
+ 1ae7200:      	ldr	s3, [x19, #0x154]
+ 1ae7204:      	ldr	s4, [x19, #0x158]
+ 1ae7208:      	ldr	w5, [x19, #0xe0]
+ 1ae720c:      	fmov	s5, #1.00000000
+ 1ae7210:      	mov	v0.16b, v8.16b
+ 1ae7214:      	mov	v1.16b, v9.16b
+ 1ae7218:      	mov	v2.16b, v10.16b
+ 1ae721c:      	mov	w6, wzr
+ 1ae7220:      	mov	x7, xzr
+ 1ae7224:      	bl	0x1ac49b4 <__start_il2cpp+0x1264740>
+ 1ae7228:      	mov	x0, x19
+ 1ae722c:      	mov	x1, xzr
+ 1ae7230:      	bl	0x1acad34 <__start_il2cpp+0x126aac0>
+ 1ae7234:      	ldr	x8, [x23]
+ 1ae7238:      	ldr	x8, [x8, #0xb8]
+ 1ae723c:      	ldr	x8, [x8, #0xa80]
+ 1ae7240:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae7244:      	ldr	x9, [x8, #0x10]
+ 1ae7248:      	ldrsw	x10, [x19, #0x58]
+ 1ae724c:      	ldr	x9, [x9, #0x10]
+ 1ae7250:      	mul	x9, x9, x10
+ 1ae7254:      	add	x8, x8, x9, lsl #3
+ 1ae7258:      	ldr	x8, [x8, #0x50]
+ 1ae725c:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae7260:      	ldr	x1, [x8, #0x28]
+ 1ae7264:      	ldp	x2, x3, [x19, #0x1e8]
+ 1ae7268:      	ldr	w4, [x19, #0x100]
+ 1ae726c:      	ldr	s3, [x19, #0x154]
+ 1ae7270:      	ldr	s4, [x19, #0x158]
+ 1ae7274:      	ldr	w5, [x19, #0xe0]
+ 1ae7278:      	fmov	s5, #1.00000000
+ 1ae727c:      	mov	v0.16b, v8.16b
+ 1ae7280:      	mov	v1.16b, v9.16b
+ 1ae7284:      	mov	v2.16b, v10.16b
+ 1ae7288:      	mov	w6, wzr
+ 1ae728c:      	mov	x7, xzr
+ 1ae7290:      	bl	0x1ac49b4 <__start_il2cpp+0x1264740>
+ 1ae7294:      	ldr	x8, [x19, #0x30]
+ 1ae7298:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae729c:      	ldr	w20, [x8, #0x5e8]
+ 1ae72a0:      	cmp	w20, #0x1
+ 1ae72a4:      	b.lt	0x1ae73b4 <__start_il2cpp+0x1287140>
+ 1ae72a8:      	ldr	x0, [x24]
+ 1ae72ac:      	ldr	w8, [x0, #0xe0]
+ 1ae72b0:      	cbnz	w8, 0x1ae72bc <__start_il2cpp+0x1287048>
+ 1ae72b4:      	bl	0x79646c <CloseNLSocket+0x54a2c>
+ 1ae72b8:      	ldr	x0, [x24]
+ 1ae72bc:      	ldr	x8, [x0, #0xb8]
+ 1ae72c0:      	ldr	w8, [x8]
+ 1ae72c4:      	cmp	w20, w8
+ 1ae72c8:      	b.ge	0x1ae73b4 <__start_il2cpp+0x1287140>
+ 1ae72cc:      	ldr	x8, [x19, #0x30]
+ 1ae72d0:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae72d4:      	ldrb	w9, [x8, #0xb4e]
+ 1ae72d8:      	cbz	w9, 0x1ae72fc <__start_il2cpp+0x1287088>
+ 1ae72dc:      	ldr	x0, [x22]
+ 1ae72e0:      	ldr	w20, [x8, #0x5e8]
+ 1ae72e4:      	ldr	w9, [x0, #0xe0]
+ 1ae72e8:      	cbnz	w9, 0x1ae72f0 <__start_il2cpp+0x128707c>
+ 1ae72ec:      	bl	0x79646c <CloseNLSocket+0x54a2c>
+ 1ae72f0:      	sub	w8, w20, #0x15
+ 1ae72f4:      	cmp	w8, #0x2
+ 1ae72f8:      	b.lo	0x1ae73b4 <__start_il2cpp+0x1287140>
+ 1ae72fc:      	ldr	x0, [x23]
+ 1ae7300:      	ldr	w8, [x0, #0xe0]
+ 1ae7304:      	cbnz	w8, 0x1ae7310 <__start_il2cpp+0x128709c>
+ 1ae7308:      	bl	0x79646c <CloseNLSocket+0x54a2c>
+ 1ae730c:      	ldr	x0, [x23]
+ 1ae7310:      	ldr	x8, [x19, #0x30]
+ 1ae7314:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae7318:      	ldr	x9, [x0, #0xb8]
+ 1ae731c:      	ldr	x9, [x9, #0x200]
+ 1ae7320:      	cbz	x9, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae7324:      	ldrsw	x8, [x8, #0x5e8]
+ 1ae7328:      	add	x8, x9, x8, lsl #3
+ 1ae732c:      	ldr	x8, [x8, #0x20]
+ 1ae7330:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae7334:      	ldr	x21, [x8, #0x28]
+ 1ae7338:      	mov	x0, x19
+ 1ae733c:      	mov	x1, xzr
+ 1ae7340:      	bl	0x1acad34 <__start_il2cpp+0x126aac0>
+ 1ae7344:      	ldp	x2, x3, [x19, #0x1e8]
+ 1ae7348:      	ldr	w4, [x19, #0x114]
+ 1ae734c:      	ldr	s3, [x19, #0x154]
+ 1ae7350:      	ldr	s4, [x19, #0x158]
+ 1ae7354:      	ldr	w5, [x19, #0xe0]
+ 1ae7358:      	fmov	s5, #1.00000000
+ 1ae735c:      	mov	x1, x21
+ 1ae7360:      	mov	v0.16b, v8.16b
+ 1ae7364:      	mov	v1.16b, v9.16b
+ 1ae7368:      	mov	v2.16b, v10.16b
+ 1ae736c:      	mov	w6, wzr
+ 1ae7370:      	mov	x7, xzr
+ 1ae7374:      	mov	x20, x0
+ 1ae7378:      	bl	0x1ac49b4 <__start_il2cpp+0x1264740>
+ 1ae737c:      	ldr	w8, [x19, #0xdc]
+ 1ae7380:      	str	w8, [x20, #0x3c]
+ 1ae7384:      	ldr	x8, [x19, #0x30]
+ 1ae7388:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae738c:      	ldr	x0, [x22]
+ 1ae7390:      	ldr	w21, [x8, #0x5e8]
+ 1ae7394:      	ldr	w9, [x0, #0xe0]
+ 1ae7398:      	cbnz	w9, 0x1ae73a0 <__start_il2cpp+0x128712c>
+ 1ae739c:      	bl	0x79646c <CloseNLSocket+0x54a2c>
+ 1ae73a0:      	mov	w1, #0x2                // =2
+ 1ae73a4:      	mov	x0, x19
+ 1ae73a8:      	mov	x2, x20
+ 1ae73ac:      	mov	w3, w21
+ 1ae73b0:      	bl	0x1ad4330 <__start_il2cpp+0x12740bc>
+ 1ae73b4:      	ldrb	w8, [x19, #0x230]
+ 1ae73b8:      	cbz	w8, 0x1ae7460 <__start_il2cpp+0x12871ec>
+ 1ae73bc:      	mov	x0, x19
+ 1ae73c0:      	mov	x1, xzr
+ 1ae73c4:      	bl	0x1acad34 <__start_il2cpp+0x126aac0>
+ 1ae73c8:      	ldr	x8, [x23]
+ 1ae73cc:      	mov	x20, x0
+ 1ae73d0:      	ldr	w9, [x8, #0xe0]
+ 1ae73d4:      	cbnz	w9, 0x1ae73e4 <__start_il2cpp+0x1287170>
+ 1ae73d8:      	mov	x0, x8
+ 1ae73dc:      	bl	0x79646c <CloseNLSocket+0x54a2c>
+ 1ae73e0:      	ldr	x8, [x23]
+ 1ae73e4:      	ldr	x8, [x8, #0xb8]
+ 1ae73e8:      	ldr	x8, [x8, #0x5c8]
+ 1ae73ec:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae73f0:      	ldr	x8, [x8, #0x368]
+ 1ae73f4:      	cbz	x8, 0x1ae7488 <__start_il2cpp+0x1287214>
+ 1ae73f8:      	ldr	x21, [x8, #0x28]
+ 1ae73fc:      	add	x0, sp, #0x8
+ 1ae7400:      	mov	w2, #0x38               // =56
+ 1ae7404:      	mov	w3, #0x28               // =40
+ 1ae7408:      	mov	w4, #0x38               // =56
+ 1ae740c:      	mov	w1, wzr
+ 1ae7410:      	mov	x5, xzr
+ 1ae7414:      	stp	xzr, xzr, [sp, #0x8]
+ 1ae7418:      	bl	0xebbc60 <__start_il2cpp+0x65b9ec>
+ 1ae741c:      	add	x8, x19, #0x233
+ 1ae7420:      	ldr	s3, [x19, #0x154]
+ 1ae7424:      	ldr	s4, [x19, #0x158]
+ 1ae7428:      	ldr	w5, [x19, #0xe0]
+ 1ae742c:      	ldr	w4, [x8]
+ 1ae7430:      	ldp	x2, x3, [sp, #0x8]
+ 1ae7434:      	fmov	s5, #1.00000000
+ 1ae7438:      	mov	x0, x20
+ 1ae743c:      	mov	x1, x21
+ 1ae7440:      	mov	v0.16b, v8.16b
+ 1ae7444:      	mov	v1.16b, v9.16b
+ 1ae7448:      	mov	v2.16b, v10.16b
+ 1ae744c:      	mov	w6, wzr
+ 1ae7450:      	mov	x7, xzr
+ 1ae7454:      	bl	0x1ac49b4 <__start_il2cpp+0x1264740>
+ 1ae7458:      	ldr	w8, [x19, #0xb0]
+ 1ae745c:      	str	w8, [x20, #0x3c]
+ 1ae7460:      	ldp	x19, x30, [sp, #0x80]
+ 1ae7464:      	ldp	x21, x20, [sp, #0x70]
+ 1ae7468:      	ldp	x23, x22, [sp, #0x60]
+ 1ae746c:      	ldr	x24, [sp, #0x58]
+ 1ae7470:      	ldp	d9, d8, [sp, #0x48]
+ 1ae7474:      	ldp	d11, d10, [sp, #0x38]
+ 1ae7478:      	ldp	d13, d12, [sp, #0x28]
+ 1ae747c:      	ldr	d14, [sp, #0x20]
+ 1ae7480:      	add	sp, sp, #0x90
+ 1ae7484:      	ret
+ 1ae7488:      	bl	0x796490 <CloseNLSocket+0x54a50>

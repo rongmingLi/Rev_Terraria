@@ -1,0 +1,45 @@
+{
+  "original_version": "Android 1.4.5.6.4",
+  "source": "original libil2cpp.so and global-metadata.dat; static evidence only",
+  "eyes": {
+    "normal": "240 ticks; 234,235 half-closed;236,237 closed;238,239 half-closed",
+    "hurt": "closed for 20 ticks",
+    "sleep": "0..59 open (half if low life),60..119 half,120+ closed",
+    "low_life": "life<=25%; 100 half-closed ticks then 20 closed per120",
+    "blindness": "closed",
+    "tipsy_poison": "same120-tick half/closed cadence",
+    "weather": "native state1: half closed for114 ticks then closed for6; optional harshWeather input"
+  },
+  "death": {
+    "native_methods": [
+      "KillMe@0x136c9fc",
+      "UpdateDead@0x13637f4"
+    ],
+    "representation": "head/body/legs of the actual current layered player sprites, independently displaced and rotated; no replacement Gore image",
+    "initial_native_velocity": "x=Random(-20,21)*0.1+hitDirection*2;y=Random(-40,-10)*0.1",
+    "update": "60Hz: position+=velocity; rotation+=vx*.1; vx*=.99;vy+=.1",
+    "ownership": "clones borrow source sprites/materials; only owned GameObjects destroyed on clear/respawn/world reset/player destruction",
+    "limitation": "death-source-specific decapitation/dust variants are not exhaustively reproduced; initial direction is derived from existing knockback velocity"
+  },
+  "transformations": {
+    "native": "PlayerFrame 0x138c8ec..0x138c9cc",
+    "werewolf": [
+      38,
+      21,
+      20
+    ],
+    "merfolk": [
+      39,
+      22,
+      21
+    ],
+    "array_order": "headSlot,bodySlot,legSlot",
+    "triggers": "existing Werewolf/Merfolk buffs or equipped MoonCharm/NeptunesShell/MoonShell/CelestialShell with night/wet condition",
+    "limitation": "current inventory has no accessory visibility toggle representation; no visibility preference is invented"
+  },
+  "validation": {
+    "pure_eyelid_checks": "PASS",
+    "runtime_visual": "not executed by this worker",
+    "full_csharp_compile": "PASS before final helper-only additions; parent integration must rerun"
+  }
+}

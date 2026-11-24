@@ -70,6 +70,8 @@ namespace TerrariaMod.Player
             bool jumpPressed = spaceDown;
             bool jumpHeld = !isStoned && (TerrariaInput.GetAction(InputActionId.Jump) || _virtualJumpHeld);
 
+            if (TryUpdateSpecialPoseMovement(dt, inputX, upHeld, downHeld, jumpPressed)) return;
+
             if (_grappleState == 2)
             {
                 // 1:1 Player.GrappleMovement: Jump (Space) detaches with jump velocity; W/Up does NOT cancel pull
@@ -308,6 +310,7 @@ namespace TerrariaMod.Player
                 }
                 else if (jumpPressed && _hasFlipper && (IsWet || IsInHoney))
                 {
+                    _animationState.BeginSwim();
                     _velocity.y = GravDir * effJumpVel * 0.72f;
                     _jumpHoldTicks = Mathf.Max(0, Mathf.RoundToInt(effJumpTicks * 0.45f) - 1);
                     _isGrounded = false;
