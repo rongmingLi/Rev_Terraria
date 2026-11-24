@@ -44,9 +44,22 @@ namespace TerrariaMod.Player
 
                 if (_swingTimer > 0f)
                 {
-                    _swingTimer = Mathf.Max(0f, _swingTimer - dt);
-                    if (!IsSwinging) RefreshHeldItemSprite();
+                    _swingTimer -= dt;
+                    if (_swingTimer <= 0f)
+                    {
+                        if (_autoContinueSwingThisFrame && _swingDuration > 0f)
+                        {
+                            // Wrap phase seamlessly so continuous tool/weapon swings never drop a frame
+                            _swingTimer = (_swingTimer % _swingDuration) + _swingDuration;
+                        }
+                        else
+                        {
+                            _swingTimer = 0f;
+                            RefreshHeldItemSprite();
+                        }
+                    }
                 }
+                _autoContinueSwingThisFrame = false;
 
                 if (IsSwinging)
                 {
@@ -162,23 +175,17 @@ namespace TerrariaMod.Player
             }
             else
             {
-                // The grip follows the selected arm frame during an overhead swing.
-                int swingFrame = _swingUseStyle == 1 ? bodyRow : PlayerAnimationState.SwingBodyFrame(t);
-                if (swingFrame == 1)
-                {
-                    handPos = new Vector2(-0.56f, 2.22f);
-                    toolAngle = Mathf.Lerp(72f, 45f, Mathf.Clamp01(t / 0.333f));
-                }
-                else if (swingFrame == 2)
-                {
-                    handPos = new Vector2(0.44f, 2.20f);
-                    toolAngle = Mathf.Lerp(45f, -35f, Mathf.Clamp01((t - 0.333f) / 0.333f));
-                }
+                // Continuous linear angular sweep matching vanilla ItemCheck_ApplyUseStyle,
+                // with smooth shoulder-arc hand interpolation to eliminate mid-swing frame jumps.
+                Vector2 p0 = new Vector2(-0.56f, 2.22f);
+                Vector2 p1 = new Vector2(0.44f, 2.20f);
+                Vector2 p2 = new Vector2(0.56f, 1.38f);
+                if (t < 0.5f)
+                    handPos = Vector2.Lerp(p0, p1, t * 2f);
                 else
-                {
-                    handPos = new Vector2(0.56f, 1.38f);
-                    toolAngle = Mathf.Lerp(-35f, -98f, Mathf.Clamp01((t - 0.666f) / 0.334f));
-                }
+                    handPos = Vector2.Lerp(p1, p2, (t - 0.5f) * 2f);
+
+                toolAngle = Mathf.Lerp(78f, -96f, t);
 
                 if (_swingUseStyle == 1 && _heldItemSr.sprite != null)
                 {

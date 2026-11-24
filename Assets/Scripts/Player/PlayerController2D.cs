@@ -58,6 +58,9 @@ namespace TerrariaMod.Player
         private int _swingUseStyle = 1;
         private float _swingAimAngleDeg;
         private bool _swingIsBow;
+        private bool _autoContinueSwingThisFrame;
+
+        public void RequestContinuousToolSwing() => _autoContinueSwingThisFrame = true;
 
         private Transform _visualRoot;
         private Transform _riderRoot;
