@@ -46,6 +46,7 @@ namespace TerrariaMod.Core
         public WorldMap ActiveWorld => _world;
         public PlayerSaveData ActivePlayerSave => _playerSave;
         public PlayerInteraction ActiveInteraction => _interaction;
+        public TerrariaWorldController WorldController => _worldCtrl;
         public SceneMetrics ActiveMetrics => _sceneMetrics;
 
         private string SaveRoot => Path.Combine(Application.persistentDataPath, "TerrariaModSaves");

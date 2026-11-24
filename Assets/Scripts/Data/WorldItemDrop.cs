@@ -27,6 +27,7 @@ namespace TerrariaMod.Player
 
         public int ItemId => _itemId;
         public int Stack => _stack;
+        public byte Prefix { get; private set; }
         public void SetStack(int stack) => _stack = Mathf.Max(0, stack);
 
         public void SetThrowKinematics(Vector2 velocity, float pickupDelay = 1.0f)
@@ -35,8 +36,9 @@ namespace TerrariaMod.Player
             _pickupDelay = Mathf.Max(0.25f, pickupDelay);
         }
 
-        public void Setup(WorldMap world, int itemId, int stack, Sprite sprite, TerrariaWorldController worldCtrl = null)
+        public void Setup(WorldMap world, int itemId, int stack, Sprite sprite, TerrariaWorldController worldCtrl = null, byte prefix = 0)
         {
+            Prefix = prefix;
             _world = world;
             _worldCtrl = worldCtrl;
             _itemId = itemId;

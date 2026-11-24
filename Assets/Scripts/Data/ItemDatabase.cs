@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using UnityEngine;
+using Newtonsoft.Json;
 
 namespace TerrariaMod.Data
 {
@@ -14,9 +14,30 @@ namespace TerrariaMod.Data
     }
 
     [Serializable]
+    public class OpenItemReward
+    {
+        public int[] items;
+        public int[] weights;
+        public int chanceNumerator = 1;
+        public int chanceDenominator = 1;
+        public int minRolls = 1;
+        public int maxRolls = 1;
+        public int extraRollChance;
+        public int minStack = 1;
+        public int maxStack = 1;
+        public int extraStackChance;
+        public int extraStackMax;
+        public int crimsonItemId;
+        public int bonusStackRolls;
+        public int bonusStackMax;
+    }
+
+    [Serializable]
     public class ItemDefinition
     {
         public int id;
+        public OpenItemReward[] openRewards;
+        public int openCoinNpcId;
         public string internalName;
         public string nameZh;
         public string nameEn;
@@ -120,7 +141,7 @@ namespace TerrariaMod.Data
             _byId.Clear();
             _byName.Clear();
 
-            ItemDatabaseRoot root = JsonUtility.FromJson<ItemDatabaseRoot>(jsonText);
+            ItemDatabaseRoot root = JsonConvert.DeserializeObject<ItemDatabaseRoot>(jsonText);
             if (root == null || root.items == null)
                 return;
 

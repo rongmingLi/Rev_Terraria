@@ -26,9 +26,6 @@ namespace TerrariaMod.Combat
         {
             if (worldCtrl == null) return;
 
-            // 1. Coin drop based on vanilla NPC.value
-            SpawnCoinsFromValue(coinValue, pos, worldCtrl);
-
             // 2. Evaluate NPCDrops.json rules for this NPC
             var rules = GameDataRegistry.IsInitialized ? GameDataRegistry.NpcDrops.GetDropsForNpc(npcId) : null;
             bool droppedFromCatalog = false;
@@ -36,10 +33,16 @@ namespace TerrariaMod.Combat
             {
                 for (int i = 0; i < rules.Count; i++)
                 {
-                    if (EvaluateRule(rules[i], pos, worldCtrl, isExpert, isMaster))
-                        droppedFromCatalog = true;
+                    var rule = rules[i];
+                    if (!EvaluateRule(rule, pos, worldCtrl, isExpert, isMaster, isBoss)) continue;
+                    droppedFromCatalog = true;
+                    if (rule.rule == "BossBag" && GameDataRegistry.Items.TryGet(rule.itemId, out var bag)
+                        && bag.openCoinNpcId == npcId)
+                        coinValue = 0;
                 }
             }
+
+            SpawnCoinsFromValue(coinValue, pos, worldCtrl);
 
             // 3. Baseline drops for static-array pools (e.g. Slimes -> Gel, Demon Eye -> Lens, Boss -> Healing Potions)
             if (aiStyle == 1 && npcId != NPCID.KingSlime)
@@ -51,7 +54,7 @@ namespace TerrariaMod.Combat
                 if (Random.value < 0.35f)
                     SpawnWithScatter(worldCtrl, ItemID.Lens, 1, pos);
             }
-            else if (npcId == NPCID.EyeofCthulhu && !isExpert)
+            else if (npcId == NPCID.EyeofCthulhu && !isExpert && (rules == null || rules.Count == 0))
             {
                 SpawnWithScatter(worldCtrl, ItemID.DemoniteOre, Random.Range(30, 56), pos);
                 SpawnWithScatter(worldCtrl, ItemID.UnholyArrow, Random.Range(20, 41), pos);
@@ -75,9 +78,13 @@ namespace TerrariaMod.Combat
             Vector2 pos,
             TerrariaWorldController worldCtrl,
             bool isExpert,
-            bool isMaster)
+            bool isMaster,
+            bool isBoss)
         {
             if (rule == null || string.IsNullOrEmpty(rule.rule)) return false;
+
+            if (rule.rule == "ByCondition" && !string.IsNullOrEmpty(rule.condition) &&
+                !MeetsCondition(rule.condition, isExpert, isBoss, worldCtrl.World)) return false;
 
             switch (rule.rule)
             {
@@ -168,6 +175,21 @@ namespace TerrariaMod.Combat
             if (gold > 0) SpawnWithScatter(worldCtrl, ItemID.GoldCoin, gold, pos);
             if (silver > 0) SpawnWithScatter(worldCtrl, ItemID.SilverCoin, silver, pos);
             if (copper > 0) SpawnWithScatter(worldCtrl, ItemID.CopperCoin, copper, pos);
+        }
+
+        private static bool MeetsCondition(string condition, bool expert, bool boss, WorldMap world)
+        {
+            switch (condition)
+            {
+                case "NotExpert": return !expert;
+                case "IsExpert": return expert;
+                case "LegacyHack_IsABoss": return boss;
+                case "LegacyHack_IsBossAndNotExpert": return boss && !expert;
+                case "LegacyHack_IsBossAndExpert": return boss && expert;
+                case "IsCrimsonAndNotExpert": return !expert && world != null && world.IsCrimson;
+                case "IsCorruptionAndNotExpert": return !expert && world != null && !world.IsCrimson;
+                default: return false;
+            }
         }
 
         private static int RollStack(int minStack, int maxStack)

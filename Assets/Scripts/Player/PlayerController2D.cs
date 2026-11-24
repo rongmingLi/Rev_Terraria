@@ -457,7 +457,7 @@ namespace TerrariaMod.Player
                 float dist = Vector2.Distance(center, drop.transform.position);
                 if (dist < 1.15f)
                 {
-                    int left = _inventory.AddItem(drop.ItemId, drop.Stack);
+                    int left = _inventory.AddItem(drop.ItemId, drop.Stack, drop.Prefix);
                     if (left < drop.Stack)
                     {
                         int picked = drop.Stack - left;

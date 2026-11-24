@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Text;
 using TerrariaMod.World;
+using TerrariaMod.ID;
 
 namespace TerrariaMod.SaveIO
 {
@@ -26,6 +27,7 @@ namespace TerrariaMod.SaveIO
         public int MaxTilesX;
 
         public int GameMode;
+        public bool? IsCrimson;
         public bool DrunkWorld;
         public bool ForTheWorthyWorld;
         public bool TenthAnniversaryWorld;
@@ -125,6 +127,7 @@ namespace TerrariaMod.SaveIO
                     UniqueId = summary.UniqueId ?? new byte[16],
                     WorldId = summary.WorldId,
                     GameMode = summary.GameMode,
+                    IsCrimson = summary.IsCrimson ?? false,
                     SpawnX = summary.SpawnTileX,
                     SpawnY = summary.SpawnTileY,
                     SurfaceLayer = summary.SurfaceLayer,
@@ -137,6 +140,18 @@ namespace TerrariaMod.SaveIO
                 {
                     ms.Position = summary.SectionOffsets[1];
                     LoadWorldTiles(reader, world, summary.FormatVersion, summary.TileFrameImportant);
+
+                    if (!summary.IsCrimson.HasValue)
+                    {
+                        // Earlier project saves ended the header at dayTime.
+                        int balance = 0;
+                        foreach (ushort tile in world.TileType)
+                        {
+                            if (tile == TileID.Crimstone) balance++;
+                            else if (tile == TileID.Ebonstone) balance--;
+                        }
+                        world.IsCrimson = balance > 0;
+                    }
 
                     if (summary.SectionOffsets.Length >= 3)
                     {
@@ -204,7 +219,7 @@ namespace TerrariaMod.SaveIO
 
                 if (preservedHeader != null && preservedHeader.Length > 0)
                 {
-                    byte[] headerToWrite = PatchPreservedHeaderTime(preservedHeader, version, world.Time, world.DayTime);
+                    byte[] headerToWrite = PatchPreservedHeaderTime(preservedHeader, version, world.Time, world.DayTime, world.IsCrimson);
                     writer.Write(headerToWrite);
                 }
                 else
@@ -411,6 +426,11 @@ namespace TerrariaMod.SaveIO
                 summary.TimeOffsetInHeader = (int)(reader.BaseStream.Position - headerStart);
                 summary.Time = reader.ReadDouble();
                 summary.DayTime = reader.ReadBoolean();
+                if (reader.BaseStream.Position + 15 <= limit)
+                {
+                    reader.BaseStream.Seek(14, SeekOrigin.Current); // moonPhase, bloodMoon, eclipse, dungeonX/Y
+                    summary.IsCrimson = reader.ReadBoolean();
+                }
             }
             else
             {
@@ -420,7 +440,7 @@ namespace TerrariaMod.SaveIO
             }
         }
 
-        private static byte[] PatchPreservedHeaderTime(byte[] preservedHeader, int ver, double time, bool dayTime)
+        private static byte[] PatchPreservedHeaderTime(byte[] preservedHeader, int ver, double time, bool dayTime, bool isCrimson)
         {
             var probe = new WorldHeaderSummary { FormatVersion = ver };
             int timeOffset = -1;
@@ -443,6 +463,10 @@ namespace TerrariaMod.SaveIO
             if (timeOffset >= 0 && timeOffset + 9 <= preservedHeader.Length)
             {
                 byte[] patched = (byte[])preservedHeader.Clone();
+                if (patched.Length == timeOffset + 9)
+                    Array.Resize(ref patched, timeOffset + 24);
+                if (patched.Length >= timeOffset + 24)
+                    patched[timeOffset + 23] = isCrimson ? (byte)1 : (byte)0;
                 byte[] timeBytes = BitConverter.GetBytes(time);
                 Buffer.BlockCopy(timeBytes, 0, patched, timeOffset, 8);
                 patched[timeOffset + 8] = dayTime ? (byte)1 : (byte)0;
@@ -452,11 +476,12 @@ namespace TerrariaMod.SaveIO
             // Upgrade legacy minimal headers that ended immediately after RockLayer
             if (timeOffset < 0 && endAfterRock == preservedHeader.Length)
             {
-                byte[] extended = new byte[preservedHeader.Length + 9];
+                byte[] extended = new byte[preservedHeader.Length + 24];
                 Buffer.BlockCopy(preservedHeader, 0, extended, 0, preservedHeader.Length);
                 byte[] timeBytes = BitConverter.GetBytes(time);
                 Buffer.BlockCopy(timeBytes, 0, extended, preservedHeader.Length, 8);
                 extended[preservedHeader.Length + 8] = dayTime ? (byte)1 : (byte)0;
+                extended[preservedHeader.Length + 23] = isCrimson ? (byte)1 : (byte)0;
                 return extended;
             }
 
@@ -505,6 +530,12 @@ namespace TerrariaMod.SaveIO
             writer.Write(world.RockLayer);
             writer.Write(world.Time);
             writer.Write(world.DayTime);
+            writer.Write(0); // moon phase
+            writer.Write(false); // blood moon
+            writer.Write(false); // eclipse
+            writer.Write(0); // dungeon X
+            writer.Write(0); // dungeon Y
+            writer.Write(world.IsCrimson);
         }
 
         private static void LoadWorldTiles(BinaryReader reader, WorldMap world, int ver, bool[] importance)

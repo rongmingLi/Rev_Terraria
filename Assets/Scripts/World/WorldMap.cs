@@ -20,6 +20,7 @@ namespace TerrariaMod.World
         public byte[] UniqueId = new byte[16];
         public int WorldId = 1;
         public int GameMode;
+        public bool IsCrimson;
 
         public int Width { get; private set; }
         public int Height { get; private set; }

@@ -1914,7 +1914,8 @@
           "maxStack": 1,
           "source": "RegisterBossTrophies",
           "itemNameZh": "克苏鲁之眼纪念章",
-          "itemNameEn": "Eye of Cthulhu Trophy"
+          "itemNameEn": "Eye of Cthulhu Trophy",
+          "condition": "LegacyHack_IsABoss"
         },
         {
           "rule": "BossBag",
@@ -1964,7 +1965,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_EOC",
           "itemNameZh": "克苏鲁之眼面具",
-          "itemNameEn": "Eye of Cthulhu Mask"
+          "itemNameEn": "Eye of Cthulhu Mask",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -1974,7 +1976,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_EOC",
           "itemNameZh": "双筒望远镜",
-          "itemNameEn": "Binoculars"
+          "itemNameEn": "Binoculars",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -1984,7 +1987,8 @@
           "maxStack": 50,
           "source": "RegisterBoss_EOC",
           "itemNameZh": "邪箭",
-          "itemNameEn": "Unholy Arrow"
+          "itemNameEn": "Unholy Arrow",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -1994,7 +1998,8 @@
           "maxStack": 90,
           "source": "RegisterBoss_EOC",
           "itemNameZh": "猩红矿",
-          "itemNameEn": "Crimtane Ore"
+          "itemNameEn": "Crimtane Ore",
+          "condition": "IsCrimsonAndNotExpert"
         },
         {
           "rule": "ByCondition",
@@ -2004,7 +2009,8 @@
           "maxStack": 3,
           "source": "RegisterBoss_EOC",
           "itemNameZh": "猩红种子",
-          "itemNameEn": "Crimson Seeds"
+          "itemNameEn": "Crimson Seeds",
+          "condition": "IsCrimsonAndNotExpert"
         },
         {
           "rule": "ByCondition",
@@ -2014,7 +2020,19 @@
           "maxStack": 90,
           "source": "RegisterBoss_EOC",
           "itemNameZh": "魔矿",
-          "itemNameEn": "Demonite Ore"
+          "itemNameEn": "Demonite Ore",
+          "condition": "IsCorruptionAndNotExpert"
+        },
+        {
+          "rule": "ByCondition",
+          "source": "RegisterBoss_EOC",
+          "condition": "IsCorruptionAndNotExpert",
+          "itemId": 59,
+          "chanceDenominator": 1,
+          "minStack": 1,
+          "maxStack": 3,
+          "itemNameZh": "腐化种子",
+          "itemNameEn": "Corrupt Seeds"
         }
       ]
     },

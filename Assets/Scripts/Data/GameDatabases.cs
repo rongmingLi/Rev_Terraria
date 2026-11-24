@@ -300,6 +300,7 @@ namespace TerrariaMod.Data
     [Serializable]
     public class NpcDropRuleDefinition
     {
+        public string condition;
         public string rule;
         public int itemId;
         public string itemNameZh;

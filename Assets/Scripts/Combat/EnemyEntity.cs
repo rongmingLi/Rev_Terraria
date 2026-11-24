@@ -766,7 +766,7 @@ namespace TerrariaMod.Combat
             WorldEventManager.Instance?.OnEnemyKilled(_npcId, DisplayName, _manager);
             TownNpcManager.NotifyNpcDefeated(_npcId, _isBoss && broadcastBossDefeat);
             if (_worldCtrl != null)
-                NpcDropResolver.ResolveAndSpawnDrops(_npcId, _aiStyle, _isBoss && broadcastBossDefeat, _coinValue, Center, _worldCtrl);
+                NpcDropResolver.ResolveAndSpawnDrops(_npcId, _aiStyle, _isBoss && broadcastBossDefeat, _coinValue, Center, _worldCtrl, IsExpertMode, IsMasterMode);
         }
 
         private void SpawnDamagePopup(int dmg, bool isCrit) =>

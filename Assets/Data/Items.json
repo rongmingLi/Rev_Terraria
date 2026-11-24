@@ -38413,7 +38413,51 @@
       "nameZh": "宝藏袋（克苏鲁之眼）",
       "nameEn": "Treasure Bag (Eye of Cthulhu)",
       "tooltipZh": "{$CommonItemTooltip.RightClickToOpen}",
-      "consumable": true
+      "consumable": true,
+      "openCoinNpcId": 4,
+      "openRewards": [
+        {
+          "items": [
+            2112
+          ],
+          "chanceDenominator": 7
+        },
+        {
+          "items": [
+            1299
+          ],
+          "chanceDenominator": 30
+        },
+        {
+          "items": [
+            56
+          ],
+          "crimsonItemId": 880,
+          "minStack": 30,
+          "maxStack": 30,
+          "bonusStackRolls": 3,
+          "bonusStackMax": 20
+        },
+        {
+          "items": [
+            59
+          ],
+          "crimsonItemId": 2171,
+          "maxStack": 3
+        },
+        {
+          "items": [
+            47
+          ],
+          "minStack": 20,
+          "maxStack": 50
+        },
+        {
+          "items": [
+            3097
+          ]
+        }
+      ]
     },
     {
       "id": 3320,

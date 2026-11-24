@@ -78,6 +78,7 @@ namespace TerrariaMod.World
 
             bool isCrimson = cfg.Evil == WorldEvilOption.Crimson ||
                              (cfg.Evil == WorldEvilOption.Random && rng.Next(2) == 1);
+            world.IsCrimson = isCrimson;
             int jungleSide = rng.Next(2) == 0 ? 1 : -1;
             int dungeonSide = -jungleSide;
 

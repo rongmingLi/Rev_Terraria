@@ -344,7 +344,7 @@ namespace TerrariaMod.World
             }
         }
 
-        public void SpawnDrop(int itemId, int stack, Vector2 worldPos)
+        public void SpawnDrop(int itemId, int stack, Vector2 worldPos, byte prefix = 0)
         {
             if (_catalog == null || itemId <= 0 || stack <= 0) return;
             Sprite sprite = _catalog.GetItemSprite(itemId);
@@ -354,7 +354,7 @@ namespace TerrariaMod.World
             go.transform.SetParent(_dropRoot, false);
             go.transform.position = new Vector3(worldPos.x, worldPos.y, -0.2f);
             var drop = go.AddComponent<WorldItemDrop>();
-            drop.Setup(_world, itemId, stack, sprite, this);
+            drop.Setup(_world, itemId, stack, sprite, this, prefix);
         }
 
         public void ThrowDrop(int itemId, int stack, Vector2 worldPos, Vector2 velocity, float pickupDelay = 1.0f)

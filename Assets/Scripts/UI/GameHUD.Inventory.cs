@@ -320,6 +320,19 @@ namespace TerrariaMod.UI
             var slot = _inventory.GetSlot(index);
             if (slot.IsEmpty) return;
 
+            if (!_inventory.HasMouseItem && _inventory.GetItemDef(slot.itemId)?.openRewards != null)
+            {
+                var world = _bootstrap?.WorldController;
+                if (world != null && _player != null && _inventory.TryOpenContainer(index, world.World,
+                    reward => world.SpawnDrop(reward.itemId, reward.stack, _player.Center, reward.prefix)))
+                {
+                    SoundManager.PlayMenu(true);
+                    TriggerSlotPulse(index);
+                    RefreshSlots();
+                }
+                return;
+            }
+
             // Vanilla right-click: auto-equip armor/accessory/vanity/dye when cursor is empty
             if (!_inventory.HasMouseItem && _inventory.TryAutoEquipFromMainSlot(index, out _))
             {
