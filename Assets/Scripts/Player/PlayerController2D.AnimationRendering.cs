@@ -200,8 +200,10 @@ namespace TerrariaMod.Player
                 else
                     handPos = new Vector2(0.44f, 1.38f);
 
+                // Vanilla first-rendered-frame angle (~109 deg total = 19 deg behind upright, collinear with raised forearm)
+                // sweeping a clean 180-deg semicircle down to -71 deg total.
                 SetCompositeArmFront(false, PlayerAnimationState.CompositeArmStretch.Full, 0f);
-                toolAngle = Mathf.Lerp(72.5f, -128.1f, t);
+                toolAngle = Mathf.Lerp(64f, -116f, t);
             }
 
             _heldPivot.localPosition = new Vector3(handPos.x, handPos.y, -0.05f);
