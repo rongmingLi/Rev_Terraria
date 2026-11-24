@@ -1,0 +1,584 @@
+[
+  {
+    "type": "Terraria.Player",
+    "name": "SetCompositeArmFront",
+    "token": "0x6002849",
+    "address": "0x1332ab4"
+  },
+  {
+    "type": "Terraria.Player",
+    "name": "SetCompositeArmBack",
+    "token": "0x600284a",
+    "address": "0x1332b0c"
+  },
+  {
+    "type": "Terraria.Player",
+    "name": "PlayerFrame",
+    "token": "0x6002a19",
+    "address": "0x138c2c0"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawSet",
+    "name": "UpdateCompositeArm",
+    "token": "0x6004140",
+    "address": "0x1ad3124"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_extra_TorsoPlus",
+    "token": "0x6004143",
+    "address": "0x1ad4230"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_extra_TorsoMinus",
+    "token": "0x6004144",
+    "address": "0x1ad4260"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_extra_MountPlus",
+    "token": "0x6004145",
+    "address": "0x1ad4290"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_extra_MountMinus",
+    "token": "0x6004146",
+    "address": "0x1ad42e0"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawCompositeArmorPiece",
+    "token": "0x6004147",
+    "address": "0x1ad4330"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_01_BackHair",
+    "token": "0x600414a",
+    "address": "0x1ad4ee4"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_02_MountBehindPlayer",
+    "token": "0x600414b",
+    "address": "0x1ad51ac"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_03_Carpet",
+    "token": "0x600414c",
+    "address": "0x1ad5ba0"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_03_PortableStool",
+    "token": "0x600414d",
+    "address": "0x1ad5ec0"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_04_ElectrifiedDebuffBack",
+    "token": "0x600414e",
+    "address": "0x1ad6144"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_05_ForbiddenSetRing",
+    "token": "0x600414f",
+    "address": "0x1ad6530"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_01_3_BackHead",
+    "token": "0x6004150",
+    "address": "0x1ad6b98"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_01_2_JimsCloak",
+    "token": "0x6004151",
+    "address": "0x1ad7814"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_05_2_SafemanSun",
+    "token": "0x6004152",
+    "address": "0x1ad7ac4"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_06_WebbedDebuffBack",
+    "token": "0x6004153",
+    "address": "0x1ad80ac"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_07_LeinforsHairShampoo",
+    "token": "0x6004154",
+    "address": "0x1ad83d4"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_08_PlayerVisuallyHasFullArmorSet",
+    "token": "0x6004155",
+    "address": "0x1ad8cdc"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_08_Backpacks",
+    "token": "0x6004156",
+    "address": "0x1ad8d24"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_08_1_Tails",
+    "token": "0x6004157",
+    "address": "0x1ad9e88"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_10_BackAcc",
+    "token": "0x6004158",
+    "address": "0x1ada1f8"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_09_Wings",
+    "token": "0x6004159",
+    "address": "0x1ada78c"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_12_1_BalloonFronts",
+    "token": "0x600415a",
+    "address": "0x1ae01cc"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_11_Balloons",
+    "token": "0x600415b",
+    "address": "0x1ae091c"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_12_Skin",
+    "token": "0x600415c",
+    "address": "0x1ae106c"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_12_Skin_Composite",
+    "token": "0x6004160",
+    "address": "0x1ae1638"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_12_SkinComposite_BackArmShirt",
+    "token": "0x6004161",
+    "address": "0x1ae26f4"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_13_ArmorBackCoat",
+    "token": "0x6004162",
+    "address": "0x1ae3714"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_13_Leggings",
+    "token": "0x6004163",
+    "address": "0x1ae3bf0"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_14_Shoes",
+    "token": "0x6004165",
+    "address": "0x1ae50a0"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_15_SkinLongCoat",
+    "token": "0x6004166",
+    "address": "0x1ae543c"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_16_ArmorLongCoat",
+    "token": "0x6004167",
+    "address": "0x1ae57a0"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_17_Torso",
+    "token": "0x600416b",
+    "address": "0x1ae5ff4"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_17_TorsoComposite",
+    "token": "0x600416c",
+    "address": "0x1ae6bc4"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_18_OffhandAcc",
+    "token": "0x600416d",
+    "address": "0x1ae748c"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_JimsDroneRadio",
+    "token": "0x600416e",
+    "address": "0x1ae776c"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_19_WaistAcc",
+    "token": "0x600416f",
+    "address": "0x1ae7a64"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_20_NeckAcc",
+    "token": "0x6004170",
+    "address": "0x1ae7d50"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_21_Head",
+    "token": "0x6004171",
+    "address": "0x1ae8024"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_Head_GetTVScreen",
+    "token": "0x6004172",
+    "address": "0x1aeda98"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_21_Head_GetSpecialHatDrawPosition",
+    "token": "0x6004174",
+    "address": "0x1aed760"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_21_Head_TheFace",
+    "token": "0x6004175",
+    "address": "0x1aec7d8"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_21_Head_TheFace_Eyelid",
+    "token": "0x6004176",
+    "address": "0x1aedbd8"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_21_1_Magiluminescence",
+    "token": "0x6004177",
+    "address": "0x1aee120"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_ChippysHeadband",
+    "token": "0x6004178",
+    "address": "0x1ad6f0c"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_GetMountOffsetForFaceAcc",
+    "token": "0x6004179",
+    "address": "0x1aee470"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_22_FaceAcc",
+    "token": "0x600417a",
+    "address": "0x1aee6c8"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_23_MountFront",
+    "token": "0x600417e",
+    "address": "0x1aef9c0"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_24_Pulley",
+    "token": "0x600417f",
+    "address": "0x1af0160"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_25_Shield",
+    "token": "0x6004180",
+    "address": "0x1af06c8"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_26_SolarShield",
+    "token": "0x6004181",
+    "address": "0x1af14e8"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_27_HeldItem",
+    "token": "0x6004182",
+    "address": "0x1af185c"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_27_HeldItem_ApplyStealthToColor",
+    "token": "0x6004183",
+    "address": "0x1af518c"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_28_ArmOverItem",
+    "token": "0x6004184",
+    "address": "0x1af541c"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_28_ArmOverItemComposite",
+    "token": "0x6004185",
+    "address": "0x1af6720"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_29_OnhandAcc",
+    "token": "0x6004186",
+    "address": "0x1af7c20"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_30_BladedGlove",
+    "token": "0x6004187",
+    "address": "0x1af7f00"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_31_ProjectileOverArm",
+    "token": "0x6004188",
+    "address": "0x1af8388"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_32_FrontAcc",
+    "token": "0x6004189",
+    "address": "0x1af83c4"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_32_FrontAcc_FrontPart",
+    "token": "0x600418a",
+    "address": "0x1aefb04"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_32_FrontAcc_BackPart",
+    "token": "0x600418b",
+    "address": "0x1af86fc"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_33_FrozenOrWebbedDebuff",
+    "token": "0x600418c",
+    "address": "0x1af8d64"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_34_ElectrifiedDebuffFront",
+    "token": "0x600418d",
+    "address": "0x1af93e4"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_35_IceBarrier",
+    "token": "0x600418e",
+    "address": "0x1af97d0"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_36_CTG",
+    "token": "0x600418f",
+    "address": "0x1af9b90"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_37_BeetleBuff",
+    "token": "0x6004190",
+    "address": "0x1afa0b4"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_38_EyebrellaCloud",
+    "token": "0x6004191",
+    "address": "0x1afa818"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_TransformDrawData",
+    "token": "0x6004194",
+    "address": "0x1afaea0"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_ScaleDrawData",
+    "token": "0x6004195",
+    "address": "0x1afb3a0"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_AddSelectionGlow",
+    "token": "0x6004196",
+    "address": "0x1afb580"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_MakeIntoFirstFractalAfterImage",
+    "token": "0x6004197",
+    "address": "0x1afb8dc"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_RenderAllLayers",
+    "token": "0x6004199",
+    "address": "0x1afba60"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawLayers",
+    "name": "DrawPlayer_DrawSelectionRect",
+    "token": "0x600419b",
+    "address": "0x1afc300"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawHeadLayers",
+    "name": "DrawPlayer_0_",
+    "token": "0x60041a4",
+    "address": "0x89cd38"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawHeadLayers",
+    "name": "DrawPlayer_00_BackHelmet",
+    "token": "0x60041a5",
+    "address": "0x89cd3c"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawHeadLayers",
+    "name": "DrawPlayer_01_FaceSkin",
+    "token": "0x60041a6",
+    "address": "0x89d084"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawHeadLayers",
+    "name": "DrawPlayer_02_DrawArmorWithFullHair",
+    "token": "0x60041a7",
+    "address": "0x89dc54"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawHeadLayers",
+    "name": "DrawPlayer_03_HelmetHair",
+    "token": "0x60041a8",
+    "address": "0x89e318"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawHeadLayers",
+    "name": "DrawPlayer_04_CapricornMask",
+    "token": "0x60041a9",
+    "address": "0x89e54c"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawHeadLayers",
+    "name": "DrawPlayer_04_RabbitOrder",
+    "token": "0x60041aa",
+    "address": "0x89e770"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawHeadLayers",
+    "name": "DrawPlayer_04_DeadCellsBeheadedHead",
+    "token": "0x60041ab",
+    "address": "0x89eea0"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawHeadLayers",
+    "name": "DrawPlayer_04_BadgersHat",
+    "token": "0x60041ac",
+    "address": "0x89f0f4"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawHeadLayers",
+    "name": "DrawPlayer_04_GetHatDrawPosition",
+    "token": "0x60041ad",
+    "address": "0x89ec50"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawHeadLayers",
+    "name": "DrawPlayer_04_HatsWithFullHair",
+    "token": "0x60041af",
+    "address": "0x89f560"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawHeadLayers",
+    "name": "DrawPlayer_05_TallHats",
+    "token": "0x60041b0",
+    "address": "0x89f9b4"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawHeadLayers",
+    "name": "DrawPlayer_06_NormalHats",
+    "token": "0x60041b1",
+    "address": "0x89fd20"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawHeadLayers",
+    "name": "DrawPlayer_07_JustHair",
+    "token": "0x60041b2",
+    "address": "0x8a0414"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawHeadLayers",
+    "name": "DrawPlayer_08_FaceAcc",
+    "token": "0x60041b3",
+    "address": "0x8a0644"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawHeadLayers",
+    "name": "DrawPlayer_RenderAllLayers",
+    "token": "0x60041b4",
+    "address": "0x8a142c"
+  },
+  {
+    "type": "Terraria.DataStructures.PlayerDrawHeadLayers",
+    "name": "DrawPlayer_DrawSelectionRect",
+    "token": "0x60041b5",
+    "address": "0x8a15ec"
+  },
+  {
+    "type": "Terraria.Graphics.Renderers.LegacyPlayerRenderer",
+    "name": "DrawPlayer_BoringSetup",
+    "token": "0x6004a23",
+    "address": "0x9c906c"
+  },
+  {
+    "type": "Terraria.Graphics.Renderers.LegacyPlayerRenderer",
+    "name": "DrawPlayer_UseNormalLayers",
+    "token": "0x6004a26",
+    "address": "0x9c946c"
+  },
+  {
+    "type": "Terraria.Graphics.Renderers.LegacyPlayerRenderer",
+    "name": "DrawPlayer_UseNormalLayersCombinded",
+    "token": "0x6004a27",
+    "address": "0x95cc44"
+  },
+  {
+    "type": "Terraria.Graphics.Renderers.LegacyPlayerRenderer",
+    "name": "DrawPlayer_UseDisplayDollLayersCombinded",
+    "token": "0x6004a28",
+    "address": "0x99212c"
+  }
+]

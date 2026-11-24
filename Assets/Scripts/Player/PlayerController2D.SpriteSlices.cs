@@ -56,11 +56,11 @@ namespace TerrariaMod.Player
             }
         }
 
-        private void SliceWingsFrames(Texture2D tex, List<Sprite> dst)
+        private void SliceWingsFrames(Texture2D tex, List<Sprite> dst, int wingSlot)
         {
             dst.Clear();
             if (tex == null) return;
-            const int frameCount = 4;
+            int frameCount = wingSlot == 43 ? 7 : wingSlot == 48 ? 8 : 4;
             int frameH = Mathf.Max(1, tex.height / frameCount);
             for (int r = 0; r < frameCount; r++)
             {

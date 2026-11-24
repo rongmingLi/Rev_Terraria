@@ -114,6 +114,7 @@ namespace TerrariaMod.Player
                 if (!TryFindQuickGrappleItem(out itemId))
                     return;
             }
+            ExitFurnitureAndRopePose();
 
             // 1:1 QuickGrapple: dismount non-minecart mounts on grapple fire; shooting while in minecart is allowed
             if (IsMounted)

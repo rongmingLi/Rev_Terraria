@@ -259,6 +259,23 @@ namespace TerrariaMod.Data
         public bool canUseWings;
         public bool emitsLight;
 
+        // Recovered from Mount.Initialize (Android 1.4.5.6); frame indices are not interchangeable.
+        public bool hasAnimationData;
+        public int xOffset;
+        public int yOffset;
+        public int playerXOffset;
+        public int playerHeadOffset;
+        public int bodyFrame;
+        public int[] playerYOffsets = Array.Empty<int>();
+        public int standingFrameStart, standingFrameCount, standingFrameDelay;
+        public int runningFrameStart, runningFrameCount, runningFrameDelay;
+        public int flyingFrameStart, flyingFrameCount, flyingFrameDelay;
+        public int inAirFrameStart, inAirFrameCount, inAirFrameDelay;
+        public int idleFrameStart, idleFrameCount, idleFrameDelay;
+        public bool idleFrameLoop;
+        public int swimFrameStart, swimFrameCount, swimFrameDelay;
+        public int dashingFrameStart, dashingFrameCount, dashingFrameDelay;
+
         public int Id => id;
         public string InternalName => internalName;
     }

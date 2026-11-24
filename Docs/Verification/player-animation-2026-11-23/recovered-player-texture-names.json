@@ -1,0 +1,1454 @@
+[
+  {
+    "resource": "Images/Accessories/Acc_HandsOff_1",
+    "slot": 1,
+    "hash": "0xB8C0D982",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xb8c0d982.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOff_2",
+    "slot": 2,
+    "hash": "0xFF60A352",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xff60a352.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOff_3",
+    "slot": 3,
+    "hash": "0xC2008AE2",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xc2008ae2.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOff_4",
+    "slot": 4,
+    "hash": "0x702056F2",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x702056f2.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOff_5",
+    "slot": 5,
+    "hash": "0x4D407F42",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x4d407f42.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOff_6",
+    "slot": 6,
+    "hash": "0x0AE00592",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x0ae00592.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOff_7",
+    "slot": 7,
+    "hash": "0x37802C22",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x37802c22.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOff_8",
+    "slot": 8,
+    "hash": "0xB5D0BBF3",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xb5d0bbf3.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOff_9",
+    "slot": 9,
+    "hash": "0x88B09243",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x88b09243.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOff_10",
+    "slot": 10,
+    "hash": "0x31A25DE2",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x31a25de2.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOff_11",
+    "slot": 11,
+    "hash": "0x0CC27452",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x0cc27452.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOff_12",
+    "slot": 12,
+    "hash": "0x4B620E82",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x4b620e82.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOff_13",
+    "slot": 13,
+    "hash": "0x76022732",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x76022732.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOff_14",
+    "slot": 14,
+    "hash": "0xC422FB22",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xc422fb22.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOff_15",
+    "slot": 15,
+    "hash": "0xF942D292",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xf942d292.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_1",
+    "slot": 1,
+    "hash": "0x874BEF50",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x874bef50.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_2",
+    "slot": 2,
+    "hash": "0xC0EB9580",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xc0eb9580.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_3",
+    "slot": 3,
+    "hash": "0xFD8BBC30",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xfd8bbc30.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_4",
+    "slot": 4,
+    "hash": "0x4FAB6020",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x4fab6020.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_5",
+    "slot": 5,
+    "hash": "0x72CB4990",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x72cb4990.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_6",
+    "slot": 6,
+    "hash": "0x356B3340",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x356b3340.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_7",
+    "slot": 7,
+    "hash": "0x080B1AF0",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x080b1af0.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_8",
+    "slot": 8,
+    "hash": "0x8A5B8D21",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x8a5b8d21.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_9",
+    "slot": 9,
+    "hash": "0xB73BA491",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xb73ba491.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_10",
+    "slot": 10,
+    "hash": "0x5940652C",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x5940652c.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_11",
+    "slot": 11,
+    "hash": "0x64204C9C",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x64204c9c.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_12",
+    "slot": 12,
+    "hash": "0x2380364C",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x2380364c.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_13",
+    "slot": 13,
+    "hash": "0x1EE01FFC",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x1ee01ffc.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_14",
+    "slot": 14,
+    "hash": "0xACC0C3EC",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xacc0c3ec.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_15",
+    "slot": 15,
+    "hash": "0x91A0EA5C",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x91a0ea5c.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_16",
+    "slot": 16,
+    "hash": "0xD600908C",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xd600908c.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_17",
+    "slot": 17,
+    "hash": "0xEB60B93C",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xeb60b93c.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_18",
+    "slot": 18,
+    "hash": "0x69302EED",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x69302eed.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_19",
+    "slot": 19,
+    "hash": "0x5450075D",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x5450075d.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_20",
+    "slot": 20,
+    "hash": "0xDFD41782",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xdfd41782.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_21",
+    "slot": 21,
+    "hash": "0xE2B43E32",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xe2b43e32.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_22",
+    "slot": 22,
+    "hash": "0xA51444E2",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xa51444e2.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_23",
+    "slot": 23,
+    "hash": "0x98746D52",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x98746d52.png"
+  },
+  {
+    "resource": "Images/Accessories/Acc_HandsOn_24",
+    "slot": 24,
+    "hash": "0x2A54B142",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x2a54b142.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_1",
+    "slot": 1,
+    "hash": "0x50C55ADC",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x50c55adc.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_2",
+    "slot": 2,
+    "hash": "0x1765200C",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x1765200c.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_3",
+    "slot": 3,
+    "hash": "0x2A0509BC",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x2a0509bc.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_4",
+    "slot": 4,
+    "hash": "0x9825D5AC",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x9825d5ac.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_5",
+    "slot": 5,
+    "hash": "0xA545FC1C",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xa545fc1c.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_6",
+    "slot": 6,
+    "hash": "0xE2E586CC",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xe2e586cc.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_7",
+    "slot": 7,
+    "hash": "0xDF85AF7C",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xdf85af7c.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_8",
+    "slot": 8,
+    "hash": "0x5DD538AD",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x5dd538ad.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_9",
+    "slot": 9,
+    "hash": "0x60B5111D",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x60b5111d.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_10",
+    "slot": 10,
+    "hash": "0xBD992492",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xbd992492.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_11",
+    "slot": 11,
+    "hash": "0x80F90D22",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x80f90d22.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_12",
+    "slot": 12,
+    "hash": "0xC75977F2",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xc75977f2.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_13",
+    "slot": 13,
+    "hash": "0xFA395E42",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xfa395e42.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_14",
+    "slot": 14,
+    "hash": "0x48198252",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x48198252.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_15",
+    "slot": 15,
+    "hash": "0x7579ABE2",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x7579abe2.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_16",
+    "slot": 16,
+    "hash": "0x32D9D132",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x32d9d132.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_17",
+    "slot": 17,
+    "hash": "0x0FB9F882",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x0fb9f882.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_18",
+    "slot": 18,
+    "hash": "0x8DE96F53",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x8de96f53.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_19",
+    "slot": 19,
+    "hash": "0xB08946E3",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xb08946e3.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_20",
+    "slot": 20,
+    "hash": "0x3B0D563C",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x3b0d563c.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_21",
+    "slot": 21,
+    "hash": "0x066D7F8C",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x066d7f8c.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_22",
+    "slot": 22,
+    "hash": "0x41CD055C",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x41cd055c.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_23",
+    "slot": 23,
+    "hash": "0x7CAD2CEC",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x7cad2cec.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_24",
+    "slot": 24,
+    "hash": "0xCE8DF0FC",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xce8df0fc.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_25",
+    "slot": 25,
+    "hash": "0xF3EDD94C",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xf3edd94c.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_26",
+    "slot": 26,
+    "hash": "0xB44DA39C",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xb44da39c.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_27",
+    "slot": 27,
+    "hash": "0x892D8A2C",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x892d8a2c.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_28",
+    "slot": 28,
+    "hash": "0x0B7D1DFD",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x0b7d1dfd.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_29",
+    "slot": 29,
+    "hash": "0x361D344D",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x361d344d.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_30",
+    "slot": 30,
+    "hash": "0xF0518599",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xf0518599.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_31",
+    "slot": 31,
+    "hash": "0xCD31AC29",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xcd31ac29.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_32",
+    "slot": 32,
+    "hash": "0x8A91D6F9",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x8a91d6f9.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_33",
+    "slot": 33,
+    "hash": "0xB7F1FF49",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xb7f1ff49.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_34",
+    "slot": 34,
+    "hash": "0x05D12359",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x05d12359.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_35",
+    "slot": 35,
+    "hash": "0x38B10AE9",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x38b10ae9.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_36",
+    "slot": 36,
+    "hash": "0x7F117039",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x7f117039.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_37",
+    "slot": 37,
+    "hash": "0x42715989",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x42715989.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_38",
+    "slot": 38,
+    "hash": "0xC021CE58",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xc021ce58.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_39",
+    "slot": 39,
+    "hash": "0xFD41E7E8",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xfd41e7e8.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_40",
+    "slot": 40,
+    "hash": "0xED54B521",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xed54b521.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_41",
+    "slot": 41,
+    "hash": "0xD0349C91",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xd0349c91.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_42",
+    "slot": 42,
+    "hash": "0x9794E641",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x9794e641.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_43",
+    "slot": 43,
+    "hash": "0xAAF4CFF1",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xaaf4cff1.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_44",
+    "slot": 44,
+    "hash": "0x18D413E1",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x18d413e1.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_45",
+    "slot": 45,
+    "hash": "0x25B43A51",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x25b43a51.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_46",
+    "slot": 46,
+    "hash": "0x62144081",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x62144081.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_47",
+    "slot": 47,
+    "hash": "0x5F746931",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x5f746931.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_48",
+    "slot": 48,
+    "hash": "0xDD24FEE0",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xdd24fee0.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_49",
+    "slot": 49,
+    "hash": "0xE044D750",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xe044d750.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_50",
+    "slot": 50,
+    "hash": "0x26086684",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x26086684.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_51",
+    "slot": 51,
+    "hash": "0x1B684F34",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x1b684f34.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_52",
+    "slot": 52,
+    "hash": "0x5CC835E4",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x5cc835e4.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_53",
+    "slot": 53,
+    "hash": "0x61A81C54",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x61a81c54.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_54",
+    "slot": 54,
+    "hash": "0xD388C044",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xd388c044.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_55",
+    "slot": 55,
+    "hash": "0xEEE8E9F4",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xeee8e9f4.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_56",
+    "slot": 56,
+    "hash": "0xA9489324",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xa9489324.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_57",
+    "slot": 57,
+    "hash": "0x9428BA94",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x9428ba94.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_58",
+    "slot": 58,
+    "hash": "0x16782D45",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x16782d45.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_59",
+    "slot": 59,
+    "hash": "0x2B1804F5",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x2b1804f5.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_60",
+    "slot": 60,
+    "hash": "0xA09C142A",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xa09c142a.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_61",
+    "slot": 61,
+    "hash": "0x9DFC3D9A",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x9dfc3d9a.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_62",
+    "slot": 62,
+    "hash": "0xDA5C474A",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xda5c474a.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_63",
+    "slot": 63,
+    "hash": "0xE73C6EFA",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xe73c6efa.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_64",
+    "slot": 64,
+    "hash": "0x551CB2EA",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x551cb2ea.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_65",
+    "slot": 65,
+    "hash": "0x687C9B5A",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x687c9b5a.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_66",
+    "slot": 66,
+    "hash": "0x2FDCE18A",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x2fdce18a.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_67",
+    "slot": 67,
+    "hash": "0x12BCC83A",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x12bcc83a.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_68",
+    "slot": 68,
+    "hash": "0x90EC5FEB",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x90ec5feb.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_69",
+    "slot": 69,
+    "hash": "0xAD8C765B",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xad8c765b.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_70",
+    "slot": 70,
+    "hash": "0x6BC0C78F",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x6bc0c78f.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_71",
+    "slot": 71,
+    "hash": "0x56A0EE3F",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x56a0ee3f.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_72",
+    "slot": 72,
+    "hash": "0x110094EF",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x110094ef.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_73",
+    "slot": 73,
+    "hash": "0x2C60BD5F",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x2c60bd5f.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_74",
+    "slot": 74,
+    "hash": "0x9E40614F",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x9e40614f.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_75",
+    "slot": 75,
+    "hash": "0xA32048FF",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xa32048ff.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_76",
+    "slot": 76,
+    "hash": "0xE480322F",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xe480322f.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_77",
+    "slot": 77,
+    "hash": "0xD9E01B9F",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xd9e01b9f.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_78",
+    "slot": 78,
+    "hash": "0x5BB08C4E",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x5bb08c4e.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_79",
+    "slot": 79,
+    "hash": "0x66D0A5FE",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x66d0a5fe.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_80",
+    "slot": 80,
+    "hash": "0x9A96755A",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x9a96755a.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_81",
+    "slot": 81,
+    "hash": "0xA7F65CEA",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xa7f65cea.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_82",
+    "slot": 82,
+    "hash": "0xE056263A",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xe056263a.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_83",
+    "slot": 83,
+    "hash": "0xDD360F8A",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xdd360f8a.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_84",
+    "slot": 84,
+    "hash": "0x6F16D39A",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x6f16d39a.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_85",
+    "slot": 85,
+    "hash": "0x5276FA2A",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x5276fa2a.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_86",
+    "slot": 86,
+    "hash": "0x15D680FA",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x15d680fa.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_87",
+    "slot": 87,
+    "hash": "0x28B6A94A",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x28b6a94a.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_88",
+    "slot": 88,
+    "hash": "0xAAE63E9B",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xaae63e9b.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_89",
+    "slot": 89,
+    "hash": "0x9786172B",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x9786172b.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_90",
+    "slot": 90,
+    "hash": "0x51CAA6FF",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x51caa6ff.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_91",
+    "slot": 91,
+    "hash": "0x6CAA8F4F",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x6caa8f4f.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_92",
+    "slot": 92,
+    "hash": "0x2B0AF59F",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x2b0af59f.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_93",
+    "slot": 93,
+    "hash": "0x166ADC2F",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x166adc2f.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_94",
+    "slot": 94,
+    "hash": "0xA44A003F",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xa44a003f.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_95",
+    "slot": 95,
+    "hash": "0x992A298F",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x992a298f.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_96",
+    "slot": 96,
+    "hash": "0xDE8A535F",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xde8a535f.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_97",
+    "slot": 97,
+    "hash": "0xE3EA7AEF",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xe3ea7aef.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_98",
+    "slot": 98,
+    "hash": "0x61BAED3E",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x61baed3e.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_99",
+    "slot": 99,
+    "hash": "0x5CDAC48E",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x5cdac48e.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_100",
+    "slot": 100,
+    "hash": "0x2C10147B",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x2c10147b.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_101",
+    "slot": 101,
+    "hash": "0x11703DCB",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x11703dcb.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_102",
+    "slot": 102,
+    "hash": "0x56D0471B",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x56d0471b.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_103",
+    "slot": 103,
+    "hash": "0x6BB06EAB",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x6bb06eab.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_104",
+    "slot": 104,
+    "hash": "0xD990B2BB",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xd990b2bb.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_105",
+    "slot": 105,
+    "hash": "0xE4F09B0B",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xe4f09b0b.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_106",
+    "slot": 106,
+    "hash": "0xA350E1DB",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xa350e1db.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_165",
+    "slot": 165,
+    "hash": "0x32A97816",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x32a97816.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_166",
+    "slot": 166,
+    "hash": "0x750902C6",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x750902c6.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_167",
+    "slot": 167,
+    "hash": "0x48692B76",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x48692b76.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_168",
+    "slot": 168,
+    "hash": "0xCA39BCA7",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xca39bca7.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_169",
+    "slot": 169,
+    "hash": "0xF7599517",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xf7599517.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_170",
+    "slot": 170,
+    "hash": "0x311524C3",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x311524c3.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_171",
+    "slot": 171,
+    "hash": "0x0C750D73",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x0c750d73.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_172",
+    "slot": 172,
+    "hash": "0x4BD577A3",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x4bd577a3.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_173",
+    "slot": 173,
+    "hash": "0x76B55E13",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x76b55e13.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_174",
+    "slot": 174,
+    "hash": "0xC4958203",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xc4958203.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_175",
+    "slot": 175,
+    "hash": "0xF9F5ABB3",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xf9f5abb3.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_176",
+    "slot": 176,
+    "hash": "0xBE55D163",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xbe55d163.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_177",
+    "slot": 177,
+    "hash": "0x8335F8D3",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x8335f8d3.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_178",
+    "slot": 178,
+    "hash": "0x01656F02",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x01656f02.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_179",
+    "slot": 179,
+    "hash": "0x3C0546B2",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x3c0546b2.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_180",
+    "slot": 180,
+    "hash": "0xC0439616",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xc0439616.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_181",
+    "slot": 181,
+    "hash": "0xFD23BFA6",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xfd23bfa6.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_182",
+    "slot": 182,
+    "hash": "0xBA83C576",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xba83c576.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_183",
+    "slot": 183,
+    "hash": "0x87E3ECC6",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x87e3ecc6.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_184",
+    "slot": 184,
+    "hash": "0x35C330D6",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x35c330d6.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_185",
+    "slot": 185,
+    "hash": "0x08A31966",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x08a31966.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_186",
+    "slot": 186,
+    "hash": "0x4F0363B6",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x4f0363b6.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_187",
+    "slot": 187,
+    "hash": "0x72634A06",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x72634a06.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_188",
+    "slot": 188,
+    "hash": "0xF033DDD7",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xf033ddd7.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_189",
+    "slot": 189,
+    "hash": "0xCD53F467",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xcd53f467.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_190",
+    "slot": 190,
+    "hash": "0x0B1F45B3",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x0b1f45b3.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_191",
+    "slot": 191,
+    "hash": "0x367F6C03",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x367f6c03.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_192",
+    "slot": 192,
+    "hash": "0x71DF16D3",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x71df16d3.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_193",
+    "slot": 193,
+    "hash": "0x4CBF3F63",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x4cbf3f63.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_194",
+    "slot": 194,
+    "hash": "0xFE9FE373",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xfe9fe373.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_195",
+    "slot": 195,
+    "hash": "0xC3FFCAC3",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xc3ffcac3.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_196",
+    "slot": 196,
+    "hash": "0x845FB013",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x845fb013.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_197",
+    "slot": 197,
+    "hash": "0xB93F99A3",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xb93f99a3.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_198",
+    "slot": 198,
+    "hash": "0x3B6F0E72",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x3b6f0e72.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_199",
+    "slot": 199,
+    "hash": "0x060F27C2",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x060f27c2.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_200",
+    "slot": 200,
+    "hash": "0x1DF80EE6",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x1df80ee6.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_201",
+    "slot": 201,
+    "hash": "0x20982756",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x20982756.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_202",
+    "slot": 202,
+    "hash": "0x67385D86",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x67385d86.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_203",
+    "slot": 203,
+    "hash": "0x5A587436",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x5a587436.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_204",
+    "slot": 204,
+    "hash": "0xE878A826",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xe878a826.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_205",
+    "slot": 205,
+    "hash": "0xD5188196",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xd5188196.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_206",
+    "slot": 206,
+    "hash": "0x92B8FB46",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x92b8fb46.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_207",
+    "slot": 207,
+    "hash": "0xAFD8D2F6",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xafd8d2f6.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_208",
+    "slot": 208,
+    "hash": "0x2D884527",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x2d884527.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_209",
+    "slot": 209,
+    "hash": "0x10E86C97",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x10e86c97.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_210",
+    "slot": 210,
+    "hash": "0xD6A4DD43",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xd6a4dd43.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_211",
+    "slot": 211,
+    "hash": "0xEBC4F4F3",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xebc4f4f3.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_212",
+    "slot": 212,
+    "hash": "0xAC648E23",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xac648e23.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_213",
+    "slot": 213,
+    "hash": "0x9104A793",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x9104a793.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_214",
+    "slot": 214,
+    "hash": "0x23247B83",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x23247b83.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_215",
+    "slot": 215,
+    "hash": "0x1E445233",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x1e445233.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_216",
+    "slot": 216,
+    "hash": "0x59E428E3",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x59e428e3.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_217",
+    "slot": 217,
+    "hash": "0x64840153",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x64840153.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_218",
+    "slot": 218,
+    "hash": "0xE6D49682",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xe6d49682.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_219",
+    "slot": 219,
+    "hash": "0xDBB4BF32",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xdbb4bf32.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_220",
+    "slot": 220,
+    "hash": "0x5030AFED",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x5030afed.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_221",
+    "slot": 221,
+    "hash": "0x6D50865D",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x6d50865d.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_222",
+    "slot": 222,
+    "hash": "0x2AF0FC8D",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x2af0fc8d.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_223",
+    "slot": 223,
+    "hash": "0x1790D53D",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x1790d53d.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_224",
+    "slot": 224,
+    "hash": "0xA5B0092D",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xa5b0092d.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_225",
+    "slot": 225,
+    "hash": "0x98D0209D",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x98d0209d.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_226",
+    "slot": 226,
+    "hash": "0xDF705A4D",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xdf705a4d.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_227",
+    "slot": 227,
+    "hash": "0xE21073FD",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xe21073fd.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_228",
+    "slot": 228,
+    "hash": "0x6040E42C",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x6040e42c.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_229",
+    "slot": 229,
+    "hash": "0x5D20CD9C",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x5d20cd9c.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_230",
+    "slot": 230,
+    "hash": "0x9B6C7C48",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x9b6c7c48.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_231",
+    "slot": 231,
+    "hash": "0xA60C55F8",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xa60c55f8.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_232",
+    "slot": 232,
+    "hash": "0xE1AC2F28",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xe1ac2f28.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_233",
+    "slot": 233,
+    "hash": "0xDCCC0698",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xdccc0698.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_234",
+    "slot": 234,
+    "hash": "0x6EECDA88",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x6eecda88.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_235",
+    "slot": 235,
+    "hash": "0x538CF338",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x538cf338.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_236",
+    "slot": 236,
+    "hash": "0x142C89E8",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x142c89e8.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_237",
+    "slot": 237,
+    "hash": "0x294CA058",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x294ca058.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_238",
+    "slot": 238,
+    "hash": "0xAB1C3789",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xab1c3789.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_239",
+    "slot": 239,
+    "hash": "0x967C1E39",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x967c1e39.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_240",
+    "slot": 240,
+    "hash": "0x86694CF0",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x86694cf0.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_241",
+    "slot": 241,
+    "hash": "0xBB096540",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xbb096540.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_242",
+    "slot": 242,
+    "hash": "0xFCA91F90",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xfca91f90.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_243",
+    "slot": 243,
+    "hash": "0xC1C93620",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xc1c93620.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_244",
+    "slot": 244,
+    "hash": "0x73E9EA30",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x73e9ea30.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_245",
+    "slot": 245,
+    "hash": "0x4E89C380",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x4e89c380.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_246",
+    "slot": 246,
+    "hash": "0x0929B950",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x0929b950.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_247",
+    "slot": 247,
+    "hash": "0x344990E0",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x344990e0.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_248",
+    "slot": 248,
+    "hash": "0xB6190731",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xb6190731.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_249",
+    "slot": 249,
+    "hash": "0x8B792E81",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x8b792e81.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_250",
+    "slot": 250,
+    "hash": "0x4D359F55",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x4d359f55.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_251",
+    "slot": 251,
+    "hash": "0x7055B6E5",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x7055b6e5.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_252",
+    "slot": 252,
+    "hash": "0x37F5CC35",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x37f5cc35.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_253",
+    "slot": 253,
+    "hash": "0x0A95E585",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x0a95e585.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_254",
+    "slot": 254,
+    "hash": "0xB8B53995",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xb8b53995.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_255",
+    "slot": 255,
+    "hash": "0x85D51025",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x85d51025.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_256",
+    "slot": 256,
+    "hash": "0xC2756AF5",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xc2756af5.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_257",
+    "slot": 257,
+    "hash": "0xFF154345",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xff154345.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_258",
+    "slot": 258,
+    "hash": "0x7D45D494",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x7d45d494.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_259",
+    "slot": 259,
+    "hash": "0x4025FD24",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0x4025fd24.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_260",
+    "slot": 260,
+    "hash": "0xCBA1EDFB",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xcba1edfb.png"
+  },
+  {
+    "resource": "Images/Armor/Armor_261",
+    "slot": 261,
+    "hash": "0xF6C1C44B",
+    "path": "/Users/suyuran/Documents/myProject/reaNixiang/TerrariaModUnity/ResourceLifecycleWorktree/Assets/Sprites/Player/Player_0xf6c1c44b.png"
+  }
+]

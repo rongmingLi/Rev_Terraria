@@ -83,12 +83,16 @@ def build_recipes():
     sprites = ROOT / 'Assets/Sprites'
     for part in (0, 1, 2, 10, 12):
         recipes.vertical(sprites / f'Player/Player_0_{part}.png')
-    for name in ('Player_0_3', 'Player_0_6', 'Player_Hair_1'):
-        recipes.cell(sprites / f'Player/{name}.png', 0, 0)
-    for part in (4, 5, 7, 8, 9):
+    recipes.vertical(sprites / 'Player/Player_Hair_1.png')
+    recipes.vertical(sprites / 'Player/Player_0_15.png')
+    for part in (3, 4, 5, 6, 7, 8, 9, 13):
         for col in range(9):
             for row in range(4):
                 recipes.cell(sprites / f'Player/Player_0_{part}.png', col, row)
+    for path in sorted((sprites / 'Player').glob('Player_0x*.png')):
+        for col in range(9):
+            for row in range(4):
+                recipes.cell(path, col, row)
     for pattern in ('Armor_Head_*.png', 'Armor_Legs_*.png'):
         for path in sorted((sprites / 'Player').glob(pattern)):
             if re.fullmatch(r'Armor_(Head|Legs)_\d+', path.stem):
@@ -114,8 +118,10 @@ def build_recipes():
     for wpath in sorted((sprites / 'Player').glob('Wings_*.png')):
         if re.fullmatch(r'Wings_\d+', wpath.stem):
             w_src = recipes.source(wpath)
-            fh = max(1, w_src['height'] // 4)
-            for row in range(4):
+            slot = int(wpath.stem.split('_')[1])
+            count = 7 if slot == 43 else 8 if slot == 48 else 4
+            fh = max(1, w_src['height'] // count)
+            for row in range(count):
                 y = w_src['height'] - (row + 1) * fh
                 if y >= 0:
                     recipes.add(wpath, (0, y, w_src['width'], fh), (0.5, 0.5))

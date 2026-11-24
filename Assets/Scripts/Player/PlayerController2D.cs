@@ -37,8 +37,9 @@ namespace TerrariaMod.Player
         private bool _isGrounded;
         private int _facing = 1;
         private float _dropThroughTimer;
-        private float _walkAnimTime;
+        private readonly PlayerAnimationState _animationState = new PlayerAnimationState();
         private float _swingTimer;
+        private int _swingItemId;
         private float _swingDuration = 0.28f;
         private float _immuneTimer;
         private float _regenDelayTimer;
@@ -46,6 +47,7 @@ namespace TerrariaMod.Player
 
         public event Action<string> Died;
         public bool IsSwinging => _swingTimer > 0f;
+        public bool IsSwingingItem(int itemId) => IsSwinging && _swingItemId == itemId;
         public float SwingProgress => _swingDuration > 0f ? Mathf.Clamp01(1f - (_swingTimer / _swingDuration)) : 0f;
 
         // Virtual touch inputs driven by GameHUD on mobile or Touch toggle
@@ -93,25 +95,36 @@ namespace TerrariaMod.Player
         private readonly Dictionary<int, List<Sprite>> _armorLegsCache = new Dictionary<int, List<Sprite>>();
         private readonly Dictionary<int, List<Sprite>> _wingsCache = new Dictionary<int, List<Sprite>>();
         private readonly Dictionary<string, List<Sprite>> _mountFrameCache = new Dictionary<string, List<Sprite>>();
-        private float _wingAnimTime;
+        private int _visibleWingSlot;
         private float _mountAnimTime;
         private bool _isWingFlying;
         private bool _isWingGliding;
         private bool _wasStonedLastFrame;
         private int _stonedFrozenBodyRow;
+        private int _stonedFrozenLegRow;
         private int _stonedFrozenFrontArmCol = 2;
         private int _stonedFrozenFrontArmRow;
         private int _stonedFrozenBackArmCol = 2;
-        private int _stonedFrozenBackArmRow;
+        private int _stonedFrozenBackArmRow = 2;
 
         private Sprite[,] _frontArmSkinGrid;
         private Sprite[,] _frontSleeveGrid;
         private Sprite[,] _frontHandGrid;
         private Sprite[,] _backHandGrid;
         private Sprite[,] _backSleeveGrid;
-        private Sprite _underTorsoSprite;
-        private Sprite _torsoSprite;
-        private Sprite _hairSprite;
+        private readonly List<Sprite> _hairFrames = new List<Sprite>();
+        private Sprite[,] _bodySkinGrid;
+        private Sprite[,] _bodyUnderGrid;
+        private Sprite[,] _bodyShirtGrid;
+        private SpriteRenderer _bodyShirtSr;
+        private SpriteRenderer _backShirtSr;
+        private SpriteRenderer _backShoulderUnderSr;
+        private SpriteRenderer _backShoulderShirtSr;
+        private SpriteRenderer _frontShoulderSkinSr;
+        private SpriteRenderer _frontShoulderUnderSr;
+        private SpriteRenderer _frontShoulderShirtSr;
+        private SpriteRenderer _frontShoulderPatchSr;
+        private SpriteRenderer _frontArmPatchSr;
 
         public bool IsGrounded => _isGrounded;
         public int Facing => _facing;
@@ -224,6 +237,8 @@ namespace TerrariaMod.Player
 
         public void Initialize(WorldMap world, InventoryModel inventory, GameContentCatalog catalog)
         {
+            ClearDeathVisuals();
+            _eyeState.Reset();
             if (_inventory != null)
                 _inventory.Changed -= RefreshHeldItemSprite;
 
@@ -240,6 +255,7 @@ namespace TerrariaMod.Player
 
         private void OnDestroy()
         {
+            ClearDeathVisuals();
             if (_inventory != null)
                 _inventory.Changed -= RefreshHeldItemSprite;
             _runtimeSprites.Dispose();
@@ -259,17 +275,29 @@ namespace TerrariaMod.Player
                 _facing = dir > 0 ? 1 : -1;
         }
 
-        public void TriggerSwing(float duration = 0.25f, int useStyle = 1, float aimAngleDeg = 0f, bool isBow = false)
+        public void TriggerSwing(float duration = 0.25f, int useStyle = 1, float aimAngleDeg = 0f, bool isBow = false,
+            bool continueCurrent = false)
         {
-            _swingDuration = Mathf.Max(0.08f, duration);
-            _swingTimer = _swingDuration;
-            _swingUseStyle = useStyle > 0 ? useStyle : 1;
+            if (IsSleeping) ExitFurnitureAndRopePose();
+            int itemId = _inventory?.GetActiveUseSlot().itemId ?? 0;
+            int style = useStyle > 0 ? useStyle : 1;
+            if (!continueCurrent || !IsSwingingItem(itemId) || _swingUseStyle != style)
+            {
+                _swingDuration = Mathf.Max(TerrariaPhysics.FixedTickDt, duration);
+                _swingTimer = _swingDuration;
+                _swingItemId = itemId;
+                _swingUseStyle = style;
+            }
             _swingAimAngleDeg = aimAngleDeg;
             _swingIsBow = isBow;
+            RefreshHeldItemSprite();
         }
 
         public void TeleportToSpawn()
         {
+            ExitFurnitureAndRopePose();
+            ClearDeathVisuals();
+            _eyeState.Reset();
             if (_world == null) return;
             float sx = WorldMap.TileToWorldX(_world.SpawnX);
             // Place feet safely on top of SpawnY tile
@@ -285,6 +313,7 @@ namespace TerrariaMod.Player
             }
             transform.position = new Vector3(sx, sy, -0.1f);
             _velocity = Vector2.zero;
+            _animationState.Reset();
             _jumpHoldTicks = 0;
             GravDir = 1;
             ResetFallStart(sy);
@@ -299,6 +328,7 @@ namespace TerrariaMod.Player
             float dt = Mathf.Min(Time.deltaTime, 0.04f);
             if (IsDead)
             {
+                TickDeathVisuals(Time.deltaTime);
                 RespawnTimer -= dt;
                 if (RespawnTimer <= 0f)
                     CompleteRespawn();
@@ -387,6 +417,13 @@ namespace TerrariaMod.Player
             {
                 _physicsAccum -= TerrariaPhysics.FixedTickDt;
                 UpdateMovement(TerrariaPhysics.FixedTickDt);
+                TickExpressionState(IsSleeping);
+                if (!IsStoned)
+                {
+                    _animationState.Tick(_velocity.x, !_isGrounded, IsWet, IsInMinecart || IsMounted);
+                    _animationState.TickWings(_visibleWingSlot, !_isWingGliding && (_isWingFlying || _jumpHoldTicks > 0),
+                        !_isGrounded);
+                }
                 _pendingSpaceDown = false;
                 _pendingUpDown = false;
                 _pendingLeftDown = false;
@@ -398,7 +435,7 @@ namespace TerrariaMod.Player
         private void LateUpdate()
         {
             if (_world == null) return;
-            UpdateVisuals(Mathf.Min(Time.deltaTime, 0.04f));
+            UpdateVisuals(Time.deltaTime);
         }
 
         private void CollectNearbyDrops(float dt)

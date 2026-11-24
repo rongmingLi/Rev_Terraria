@@ -1,0 +1,92 @@
+[
+  {
+    "name": "Player3_A",
+    "path_id": 28,
+    "size": [
+      2048,
+      2048
+    ],
+    "pixel_equal": true,
+    "flip_equal": false
+  },
+  {
+    "name": "Player2",
+    "path_id": 196,
+    "size": [
+      2048,
+      2048
+    ],
+    "pixel_equal": true,
+    "flip_equal": false
+  },
+  {
+    "name": "Player1_P",
+    "path_id": 443,
+    "size": [
+      256,
+      64
+    ],
+    "pixel_equal": true,
+    "flip_equal": false
+  },
+  {
+    "name": "Player3_P",
+    "path_id": 736,
+    "size": [
+      256,
+      64
+    ],
+    "pixel_equal": true,
+    "flip_equal": false
+  },
+  {
+    "name": "Player3",
+    "path_id": 1277,
+    "size": [
+      2048,
+      2048
+    ],
+    "pixel_equal": true,
+    "flip_equal": false
+  },
+  {
+    "name": "Player2_A",
+    "path_id": 1802,
+    "size": [
+      2048,
+      2048
+    ],
+    "pixel_equal": true,
+    "flip_equal": false
+  },
+  {
+    "name": "Player2_P",
+    "path_id": 1865,
+    "size": [
+      256,
+      64
+    ],
+    "pixel_equal": true,
+    "flip_equal": false
+  },
+  {
+    "name": "Player1",
+    "path_id": 1872,
+    "size": [
+      2048,
+      2048
+    ],
+    "pixel_equal": true,
+    "flip_equal": false
+  },
+  {
+    "name": "Player1_A",
+    "path_id": 2187,
+    "size": [
+      2048,
+      2048
+    ],
+    "pixel_equal": true,
+    "flip_equal": false
+  }
+]

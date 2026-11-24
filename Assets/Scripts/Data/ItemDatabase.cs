@@ -6,6 +6,14 @@ using UnityEngine;
 namespace TerrariaMod.Data
 {
     [Serializable]
+    public struct HeldItemGrip
+    {
+        // Normalized sprite coordinates from the lower left. (0, 0) uses the category default.
+        public float x;
+        public float y;
+    }
+
+    [Serializable]
     public class ItemDefinition
     {
         public int id;
@@ -71,6 +79,20 @@ namespace TerrariaMod.Data
         public bool ranged;
         public bool summon;
         public bool sentry;
+
+        public HeldItemGrip heldGrip;
+
+        public bool UsesBowPose => internalName != null &&
+            (internalName.EndsWith("Bow", StringComparison.OrdinalIgnoreCase) ||
+             internalName.EndsWith("Repeater", StringComparison.OrdinalIgnoreCase) ||
+             internalName == "BeesKnees");
+
+        public bool UsesStaffPose => useStyle == 5 && (magic || summon || sentry) &&
+            internalName != null && internalName.IndexOf("Staff", StringComparison.OrdinalIgnoreCase) >= 0;
+
+        public bool UsesFirearmPose => useStyle == 5 && !UsesBowPose && !UsesStaffPose &&
+            (useAmmo > 0 || (internalName != null &&
+                internalName.EndsWith("Gun", StringComparison.OrdinalIgnoreCase)));
     }
 
     [Serializable]

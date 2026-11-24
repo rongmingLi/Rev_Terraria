@@ -1,0 +1,19 @@
+
+/tmp/player-animation-audit/libil2cpp.so:	file format elf64-littleaarch64
+
+Disassembly of section il2cpp:
+
+0000000000860274 <__start_il2cpp>:
+  a4ce98:      	str	x30, [sp, #-0x10]!
+  a4ce9c:      	cbz	x1, 0xa4cec8 <__start_il2cpp+0x1ecc54>
+  a4cea0:      	ldr	s1, [x1, #0x7bc]
+  a4cea4:      	ldr	s0, [x1, #0x7c0]
+  a4cea8:      	fmov	s2, #0.25000000
+  a4ceac:      	scvtf	s1, s1
+  a4ceb0:      	scvtf	s0, s0
+  a4ceb4:      	fmul	s1, s1, s2
+  a4ceb8:      	fcmp	s1, s0
+  a4cebc:      	cset	w0, ge
+  a4cec0:      	ldr	x30, [sp], #0x10
+  a4cec4:      	ret
+  a4cec8:      	bl	0x796490 <CloseNLSocket+0x54a50>

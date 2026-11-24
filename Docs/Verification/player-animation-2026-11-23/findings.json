@@ -1,0 +1,103 @@
+{
+  "date": "2026-11-23",
+  "scope": "ResourceLifecycleWorktree; original Android 1.4.5.6.4 XAPK; static comparison only",
+  "original": {
+    "xapk": "/Users/suyuran/Downloads/Terraria_1.4.5.6.4_APKPure.xapk",
+    "libil2cpp_sha256": "5e329848bdb0f3e69b49f41c7f048c6b07cff1e84d6b4c623926a999f1298934",
+    "metadata_sha256": "60617063a13bb955b457cf16bcc097930f8df3de2183cc8d3fce42fc7e2eb32b",
+    "metadata_version": 31,
+    "player_type_index": 1185,
+    "playerframe_token": "0x06002a19",
+    "playerframe_address": "0x138c2c0",
+    "playerframe_end_exclusive": "0x138f568",
+    "codegen_module_address": "0x329d218",
+    "method_pointers_address": "0x3408fa8",
+    "metadata_registration_address": "0x330f7e8"
+  },
+  "asset_checks": {
+    "high_player_atlases_compared": 9,
+    "pixel_identical": 9,
+    "high_player_index_identical": true,
+    "standalone_player_pngs": 1707,
+    "all_standalone_pngs_reconstructed_and_compared": false,
+    "composite_frame_dimensions_native": [
+      40,
+      56
+    ]
+  },
+  "findings": [
+    {
+      "id": "walk_range",
+      "status": "confirmed_difference",
+      "original": "普通步行腿部循环7..19；从idle切入时首相位19。",
+      "current": "Rendering.cs:203-205，6..19，共14帧。",
+      "native": "0x138e688..0x138e6b0"
+    },
+    {
+      "id": "walk_rate",
+      "status": "confirmed_difference",
+      "original": "普通分支每tick累加abs(native_vx)*1.3；counter>8时减8并推一帧。按项目VelocityScale=3.75、60Hz换算约abs(Unity_vx)*2.6帧/秒。",
+      "current": "Rendering.cs:203，每秒abs(Unity_vx)*1.45帧；约为原版推帧频率55.8%。",
+      "native": "0x138ee34..0x138ee44;0x138efb8..0x138eff4; double@0x2a35058=1.3",
+      "limitation": "仅普通步行分支；滑动、坐骑、特殊装备等另有覆盖。"
+    },
+    {
+      "id": "airborne",
+      "status": "partial_match",
+      "original": "基本腾空腿帧5；翼槽等特例可以覆盖。",
+      "current": "Rendering.cs:195-199，所有未着地状态统一帧5。",
+      "native": "0x138e604..0x138e660"
+    },
+    {
+      "id": "swimming",
+      "status": "confirmed_difference",
+      "original": "swimTime>0有独立腿部counter+2、7..19循环；部分时间段bodyFrame为5，其他为0。",
+      "current": "无独立游泳选帧，水中动作复用腾空或地面逻辑。",
+      "native": "0x138e5d4..0x138e600;0x138ed28..0x138ed5c",
+      "limitation": "未完整追溯swimTime触发规则。"
+    },
+    {
+      "id": "composite_arms",
+      "status": "confirmed_difference",
+      "original": "CreateCompositeData单独构造前后臂矩形，可使用row2/3；stretch映射0,3,2,1，旋转独立。",
+      "current": "Rendering.cs:173-283只选择row0/1；步行固定7/8列交替。",
+      "native": "CreateCompositeData:0x1ad2e20..0x1ad2eec;UpdateCompositeArm:0x1ad3124..0x1ad3188",
+      "limitation": "未把每种武器、肤色变体及肩部组合穷举为像素级姿态对照。"
+    },
+    {
+      "id": "gravity_aim",
+      "status": "confirmed_difference",
+      "original": "SetCompositeArmFront/Back在gravDir==-1时先将传入旋转取负。",
+      "current": "Combat.cs:244-248使用世界瞄准角，Rendering.cs:169整体Y镜像；缺少对应局部角度补偿。",
+      "native": "0x1332abc..0x1332ad0;0x1332b14..0x1332b28"
+    },
+    {
+      "id": "body_armor",
+      "status": "confirmed_current_gap",
+      "original": "原版存在复合上身盔甲绘制路径DrawPlayer_17_TorsoComposite。",
+      "current": "Rendering.cs:431-436只改变普通衣服和袖子的颜色，没有加载上身盔甲纹理。",
+      "native": "method metadata:DrawPlayer_17_TorsoComposite@0x1ae6bc4",
+      "limitation": "未逐件核对全部盔甲显示规则。"
+    },
+    {
+      "id": "mount_wings",
+      "status": "not_fully_verified",
+      "current": "所有翅膀四等分、15FPS；坐骑统一按totalFrames和速度选帧。",
+      "limitation": "未逐种核验原版帧段、延时和骑手偏移，不能声称一致。"
+    },
+    {
+      "id": "sitting_sleeping",
+      "status": "current_gap_native_full_pose_unverified",
+      "current": "未发现独立坐下/睡眠角色动画状态。",
+      "original": "原版Player/PlayerDrawSet含sitting、sleeping状态并参与帧/绘制逻辑。",
+      "limitation": "没有原版实际运行或完整姿态回放。"
+    }
+  ],
+  "limitations": [
+    "没有运行原版游戏或完成当前Unity画面验收。",
+    "原版AuxiliaryFiles/GameAssemblies DLL为1字节方法桩，只用于元数据身份与命名；native行为结论来自XAPK中的libil2cpp.so。",
+    "REA原生providers不可用；使用原始ELF/IL2CPP表解析、llvm-objdump与UnityPy包内资源解码。",
+    "1707张独立PNG未逐张重建比较；arm-grid.png是当前项目资源的分析图，不是原版运行截图。",
+    "本次未修改游戏代码；前一轮遮挡和树根改动保持原样。"
+  ]
+}

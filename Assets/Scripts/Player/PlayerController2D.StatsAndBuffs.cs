@@ -246,6 +246,8 @@ namespace TerrariaMod.Player
             int defense = GetDefense();
             int dmg = Mathf.Max(1, rawDamage - Mathf.CeilToInt(defense * 0.5f));
             _immuneTimer = 0.67f; // 40 vanilla ticks
+            BlinkOnHurt();
+            ExitFurnitureAndRopePose();
             _regenDelayTimer = 5f;
             if (!_hasKnockbackShield && !ActiveArmorSet.KnockbackImmune &&
                 (Mathf.Abs(knockbackX) > 0.001f || Mathf.Abs(knockbackY) > 0.001f))
@@ -277,6 +279,8 @@ namespace TerrariaMod.Player
             LastDeathMessage = VanillaLocalization.FormatDeathMessage(playerName, reason);
 
             SoundManager.PlayPlayerKilled();
+            BeginDeathVisuals();
+            ExitFurnitureAndRopePose();
             DustManager.SpawnColorBurst(Center, new Color(0.82f, 0.14f, 0.14f, 1f), 20, 7.5f);
             ReleaseGrapple();
             Dismount();
@@ -293,6 +297,7 @@ namespace TerrariaMod.Player
 
         private void CompleteRespawn()
         {
+            ClearDeathVisuals();
             IsDead = false;
             RespawnTimer = 0f;
             if (_saveData != null)
