@@ -36,6 +36,7 @@ namespace TerrariaMod.Player
             }
             else
             {
+                _compositeFrontEnabled = false;
                 bodyRow = _animationState.BodyFrame;
                 legRow = _animationState.LegFrame;
                 OverrideSpecialPoseFrames(ref bodyRow, ref legRow);
@@ -80,11 +81,12 @@ namespace TerrariaMod.Player
                     bool holdUp = def != null && (def.holdStyle == 2 || def.id == ItemID.Umbrella);
                     if (holdUp && _heldItemSr.sprite != null)
                     {
-                        // Vanilla ItemHoldStyleID.HoldUp (Umbrella): arm raised holding canopy overhead
+                        // Vanilla ItemHoldStyleID.HoldUp (Umbrella): arm raised overhead via composite arm
                         bodyRow = 2;
                         PlayerAnimationState.CompositeFrame(bodyRow, out frontArmCol, out frontArmRow, out backArmRow);
                         backArmCol = frontArmCol;
-                        _heldPivot.localPosition = new Vector3(0.20f, 1.98f, -0.05f);
+                        SetCompositeArmFront(true, PlayerAnimationState.CompositeArmStretch.Full, 180f);
+                        _heldPivot.localPosition = new Vector3(0.06f, 2.35f, -0.05f);
                         _heldPivot.localRotation = Quaternion.identity;
                         _heldItemSr.enabled = true;
                     }
@@ -143,28 +145,38 @@ namespace TerrariaMod.Player
 
             if (_swingUseStyle == 5)
             {
-                // Shoot / Aim (bows, guns, staves)
+                // Shoot / Aim (bows, guns, staves) with vanilla composite arm rotation
                 var def = _inventory?.GetActiveUseItemDef();
-                if (def?.UsesBowPose == true)
-                    handPos = new Vector2(-2f / 16f, Height * 0.5f);
-                else if (bodyRow == 2) handPos = new Vector2(0.44f, 1.95f);
-                else if (bodyRow == 4) handPos = new Vector2(0.44f, 1.05f);
-                else handPos = new Vector2(0.56f, 1.38f);
+                bool isBow = def?.UsesBowPose == true;
+                var stretch = isBow
+                    ? PlayerAnimationState.CompositeArmStretch.Full
+                    : PlayerAnimationState.CompositeArmStretch.ThreeQuarters;
+                float clampedAim = Mathf.Clamp(localAim, -80f, 80f);
+                SetCompositeArmFront(true, stretch, clampedAim + 90f);
+
+                Vector2 shoulder = new Vector2(-0.34f, 1.625f);
+                float rad = clampedAim * Mathf.Deg2Rad;
+                float armLen = isBow ? 0.72f : 0.62f;
+                handPos = isBow
+                    ? new Vector2(-2f / 16f, Height * 0.5f)
+                    : shoulder + new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * armLen;
                 toolAngle = _swingIsBow || (def?.UsesFirearmPose ?? false) ? localAim : localAim - 45f;
             }
             else if (_swingUseStyle == 3 || _swingUseStyle == 13)
             {
-                // Thrust (shortswords / spears)
+                // Thrust (shortswords / spears) with vanilla composite stretch progression
                 float a = Mathf.Clamp(localAim, -75f, 75f);
                 float thrust = 1f - Mathf.Abs(t * 2f - 1f);
+                var stretch = thrust > 0.66f
+                    ? PlayerAnimationState.CompositeArmStretch.Full
+                    : (thrust > 0.33f
+                        ? PlayerAnimationState.CompositeArmStretch.ThreeQuarters
+                        : PlayerAnimationState.CompositeArmStretch.Quarter);
+                SetCompositeArmFront(true, stretch, a + 90f);
+
                 float rad = a * Mathf.Deg2Rad;
-                var grip = new Vector2(0.56f, 1.38f);
-                if (_swingUseStyle == 13)
-                {
-                    if (bodyRow == 1) grip = new Vector2(-0.56f, 2.22f);
-                    else if (bodyRow == 2) grip = new Vector2(0.44f, 2.20f);
-                }
-                handPos = grip + new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * (0.25f * thrust);
+                Vector2 shoulder = new Vector2(-0.34f, 1.625f);
+                handPos = shoulder + new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * (0.58f + 0.25f * thrust);
                 toolAngle = a - 45f;
             }
             else if (_swingUseStyle == 2 || _swingUseStyle == 4)
@@ -187,6 +199,8 @@ namespace TerrariaMod.Player
 
                 // Vanilla useStyle 1 semicircle sweep: starts 30 deg behind upright (75 + 45 = 120 deg)
                 // and sweeps a full 180 deg semicircle to 30 deg past downward (-105 + 45 = -60 deg).
+                // Keep front arm in standard 3-frame swing pose while allowing smooth tool sweep.
+                SetCompositeArmFront(false, PlayerAnimationState.CompositeArmStretch.Full, 0f);
                 toolAngle = Mathf.Lerp(75f, -105f, t);
             }
 

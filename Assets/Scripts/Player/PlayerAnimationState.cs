@@ -96,6 +96,38 @@ namespace TerrariaMod.Player
         public static double LocalAimAngle(double worldAngleDegrees, int gravityDirection) =>
             worldAngleDegrees * gravityDirection;
 
+        public enum CompositeArmStretch
+        {
+            Full = 0,
+            None = 1,
+            Quarter = 2,
+            ThreeQuarters = 3
+        }
+
+        // Native UpdateCompositeArm (@ 0x1ad3124..0x1ad3188): stretch 0,1,2,3 -> row 0,3,2,1.
+        private static readonly int[] CompositeStretchToRow = { 0, 3, 2, 1 };
+
+        public static int MapCompositeArmStretchToRow(CompositeArmStretch stretch)
+        {
+            int idx = (int)stretch;
+            return (uint)idx < (uint)CompositeStretchToRow.Length ? CompositeStretchToRow[idx] : 0;
+        }
+
+        public static void CreateCompositeArmData(
+            bool enabled,
+            CompositeArmStretch stretch,
+            double localArmAngleDeg,
+            int gravityDirection,
+            bool isFront,
+            out int column,
+            out int row,
+            out double effectiveAngleDeg)
+        {
+            column = isFront ? 7 : 8;
+            row = enabled ? MapCompositeArmStretchToRow(stretch) : 0;
+            effectiveAngleDeg = enabled ? LocalAimAngle(localArmAngleDeg, gravityDirection) : 0.0;
+        }
+
         public static int ItemBodyFrame(int useStyle, double elapsedFraction, int movementFrame, double localAimDegrees)
         {
             // PlayerFrame's item-use switch (0x138e7f0..0x138eabc).

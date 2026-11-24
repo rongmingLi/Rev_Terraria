@@ -7,6 +7,16 @@ namespace TerrariaMod.Player
     public partial class PlayerController2D
     {
         private readonly Dictionary<int, Sprite[,]> _bodyArmorCache = new Dictionary<int, Sprite[,]>();
+        private bool _compositeFrontEnabled;
+        private PlayerAnimationState.CompositeArmStretch _compositeFrontStretch;
+        private float _compositeFrontRotDeg;
+
+        public void SetCompositeArmFront(bool enabled, PlayerAnimationState.CompositeArmStretch stretch, float armAngleDeg)
+        {
+            _compositeFrontEnabled = enabled;
+            _compositeFrontStretch = stretch;
+            _compositeFrontRotDeg = armAngleDeg;
+        }
 
         private Sprite[,] GetBodyArmorGrid(int bodySlot)
         {
@@ -57,11 +67,23 @@ namespace TerrariaMod.Player
             AssignComposite(_backShoulderUnderSr, armor == null ? _bodyUnderGrid : null, 1, 1, under);
             AssignComposite(_backShoulderShirtSr, armor ?? _bodyShirtGrid, 1, 1, armor != null ? armorColor : shirt);
 
-            AssignComposite(_frontArmSkinSr, _frontArmSkinGrid, frontCol, frontRow, _frontArmSkinSr.color);
-            AssignComposite(_frontSleeveSr, armor == null ? _frontSleeveGrid : null, frontCol, frontRow, under);
-            AssignComposite(_frontHandSr, armor ?? _frontHandGrid, frontCol, frontRow, armor != null ? armorColor : shirt);
-            AssignComposite(_frontArmPatchSr, armor == null ? _bodyShirtGrid : null, frontCol, frontRow, shirt);
-            UpdateFrontArmSwingPivot(false);
+            int armCol = frontCol;
+            int armRow = frontRow;
+            float armRotDeg = 0f;
+            bool useCompositeFront = _compositeFrontEnabled && !stoned;
+            if (useCompositeFront)
+            {
+                PlayerAnimationState.CreateCompositeArmData(
+                    true, _compositeFrontStretch, _compositeFrontRotDeg, 1, true,
+                    out armCol, out armRow, out double effDeg);
+                armRotDeg = (float)effDeg;
+            }
+
+            AssignComposite(_frontArmSkinSr, _frontArmSkinGrid, armCol, armRow, _frontArmSkinSr.color);
+            AssignComposite(_frontSleeveSr, armor == null ? _frontSleeveGrid : null, armCol, armRow, under);
+            AssignComposite(_frontHandSr, armor ?? _frontHandGrid, armCol, armRow, armor != null ? armorColor : shirt);
+            AssignComposite(_frontArmPatchSr, armor == null ? _bodyShirtGrid : null, armCol, armRow, shirt);
+            UpdateFrontArmSwingPivot(useCompositeFront, armRotDeg);
             AssignComposite(_frontShoulderSkinSr, _frontArmSkinGrid, 0, 1, _frontArmSkinSr.color);
             AssignComposite(_frontShoulderUnderSr, armor == null ? _frontSleeveGrid : null, 0, 1, under);
             AssignComposite(_frontShoulderShirtSr, armor ?? _frontHandGrid, 0, 1, armor != null ? armorColor : shirt);
@@ -76,10 +98,10 @@ namespace TerrariaMod.Player
             SetListFrame(_hairSr, _hairFrames, Mathf.Max(0, bodyRow - 6));
         }
 
-        private void UpdateFrontArmSwingPivot(bool continuousSwingArm)
+        private void UpdateFrontArmSwingPivot(bool useCompositeArm, float armAngleDeg = 0f)
         {
             if (_frontArmPivot == null) return;
-            if (!continuousSwingArm)
+            if (!useCompositeArm)
             {
                 _frontArmPivot.localPosition = Vector3.zero;
                 _frontArmPivot.localRotation = Quaternion.identity;
@@ -88,10 +110,8 @@ namespace TerrariaMod.Player
             }
 
             Vector2 shoulder = new Vector2(-0.34f, 1.625f);
-            float t = Mathf.Clamp01(1f - (_swingTimer / _swingDuration));
-            float armAngle = Mathf.Lerp(158f, 22f, t);
             _frontArmPivot.localPosition = new Vector3(shoulder.x, shoulder.y, 0f);
-            _frontArmPivot.localRotation = Quaternion.Euler(0f, 0f, armAngle);
+            _frontArmPivot.localRotation = Quaternion.Euler(0f, 0f, armAngleDeg);
             SetArmLayerOffset(new Vector3(-shoulder.x, -shoulder.y, 0f));
         }
 

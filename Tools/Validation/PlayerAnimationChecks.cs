@@ -16,6 +16,7 @@ internal static class PlayerAnimationChecks
             CheckSwimming();
             CheckCompositePoses();
             CheckItemUseAndGravity();
+            CheckCompositeArmStretchAndGravity();
             CheckWings();
             PlayerItemPoseChecks.Run();
             PlayerExpressionChecks.Run();
@@ -159,6 +160,24 @@ internal static class PlayerAnimationChecks
             Equal(angle, PlayerAnimationState.LocalAimAngle(angle, 1), $"normal gravity aim {angle}");
             Equal(-angle, PlayerAnimationState.LocalAimAngle(angle, -1), $"inverted gravity aim {angle}");
         }
+    }
+
+    private static void CheckCompositeArmStretchAndGravity()
+    {
+        Equal(0, PlayerAnimationState.MapCompositeArmStretchToRow(PlayerAnimationState.CompositeArmStretch.Full), "stretch Full -> row 0");
+        Equal(3, PlayerAnimationState.MapCompositeArmStretchToRow(PlayerAnimationState.CompositeArmStretch.None), "stretch None -> row 3");
+        Equal(2, PlayerAnimationState.MapCompositeArmStretchToRow(PlayerAnimationState.CompositeArmStretch.Quarter), "stretch Quarter -> row 2");
+        Equal(1, PlayerAnimationState.MapCompositeArmStretchToRow(PlayerAnimationState.CompositeArmStretch.ThreeQuarters), "stretch ThreeQuarters -> row 1");
+
+        PlayerAnimationState.CreateCompositeArmData(true, PlayerAnimationState.CompositeArmStretch.Quarter, 45.0, 1, true, out int fCol, out int fRow, out double fAng);
+        Equal(7, fCol, "composite front arm uses column 7");
+        Equal(2, fRow, "composite front arm Quarter uses row 2");
+        Equal(45.0, fAng, "composite front arm normal gravity angle");
+
+        PlayerAnimationState.CreateCompositeArmData(true, PlayerAnimationState.CompositeArmStretch.ThreeQuarters, 45.0, -1, false, out int bCol, out int bRow, out double bAng);
+        Equal(8, bCol, "composite back arm uses column 8");
+        Equal(1, bRow, "composite back arm ThreeQuarters uses row 1");
+        Equal(-45.0, bAng, "composite back arm inverted gravity angle negated");
     }
 
     private static void CheckWings()
