@@ -381,6 +381,8 @@ namespace TerrariaMod.World
                 case TileID.TinkerersWorkbench:
                 case TileID.AlchemyTable:
                 case TileID.DemonAltar:
+                case TileID.FallenLog:
+                case TileID.FallenLogEcho:
                     width = 3; height = 2; originX = 1; originY = 1;
                     return true;
                 case TileID.Containers:

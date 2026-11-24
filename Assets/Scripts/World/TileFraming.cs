@@ -62,7 +62,7 @@ namespace TerrariaMod.World
                 return;
             }
 
-            if (world.IsImportantTile(type))
+            if (world.IsImportantTile(type) || WorldEvolution.IsStandard22Tree(type))
                 return;
 
             int mask = 0;

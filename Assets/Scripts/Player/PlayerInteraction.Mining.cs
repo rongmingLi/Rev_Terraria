@@ -44,7 +44,7 @@ namespace TerrariaMod.Player
 
         private void KillTileInternal(int tx, int ty, bool isTree, ushort type)
         {
-            if (isTree)
+            if (isTree && WorldEvolution.IsVerticalTreeTile(type))
             {
                 FellTreeFrom(tx, ty, type);
                 return;
@@ -283,6 +283,34 @@ namespace TerrariaMod.Player
         private void FellTreeFrom(int tx, int ty, ushort treeType)
         {
             int dropId = TileRules.GetDropItemForTile(treeType);
+
+            // Direct chop on a side root: remove only this root and re-frame the center trunk/stump
+            if (WorldEvolution.IsStandard22Tree(treeType) &&
+                WorldEvolution.IsTreeSideRoot(_world, tx, ty, treeType, out int rootTrunkDx))
+            {
+                _world.ClearTile(tx, ty);
+                TileFraming.FrameNeighborhood(_world, tx, ty);
+                if (dropId > 0)
+                    _worldCtrl.SpawnDrop(dropId, 1, new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty)));
+                WorldEvolution.UpdateTreeBaseFrame(_world, tx + rootTrunkDx, ty);
+                return;
+            }
+
+            // Direct chop on a side branch: remove only this branch and restore closed trunk bark
+            if (WorldEvolution.IsStandard22Tree(treeType) &&
+                WorldEvolution.IsTreeSideBranch(_world, tx, ty, treeType, out int branchTrunkDx))
+            {
+                bool isLeafy = _world.FrameY[_world.Index(tx, ty)] >= 198;
+                _world.ClearTile(tx, ty);
+                TileFraming.FrameNeighborhood(_world, tx, ty);
+                if (isLeafy && Random.value < 0.25f)
+                    _worldCtrl.SpawnDrop(ItemID.Acorn, 1, new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty)));
+                else if (!isLeafy && dropId > 0)
+                    _worldCtrl.SpawnDrop(dropId, 1, new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty)));
+                WorldEvolution.UpdateTreeTrunkSocketFrame(_world, tx + branchTrunkDx, ty);
+                return;
+            }
+
             for (int y = ty; y >= 0; y--)
             {
                 if (!_world.IsActive(tx, y) || _world.GetTileType(tx, y) != treeType)
@@ -297,51 +325,66 @@ namespace TerrariaMod.Player
                 else if (isCanopySentinel && Random.value < 0.25f)
                     _worldCtrl.SpawnDrop(ItemID.Acorn, 1, new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(y)));
 
-                // Clear attached side branches on (tx - 1, y) and (tx + 1, y)
-                ClearTreeBranchIfAttached(tx - 1, y, treeType);
-                ClearTreeBranchIfAttached(tx + 1, y, treeType);
+                // Clear only side branches/roots attached to this trunk column
+                ClearAttachedTreeSidePart(tx - 1, y, side: -1, treeType);
+                ClearAttachedTreeSidePart(tx + 1, y, side: +1, treeType);
             }
 
-            // 1:1 vanilla CheckTree stump-top framing: if chopped mid-trunk, switch the remaining top stump tile to rounded top (FrameX=110)
+            // 1:1 vanilla CheckTree stump-top framing (supports tall stumps and 1-tile rooted stumps)
             int stumpY = ty + 1;
             if (stumpY < _world.Height && _world.IsActive(tx, stumpY) && _world.GetTileType(tx, stumpY) == treeType)
             {
-                int idx = _world.Index(tx, stumpY);
-                short currentFy = _world.FrameY[idx];
-                int variant = currentFy >= 0 ? (currentFy % 66) : ((Mathf.Abs(tx * 7 + stumpY * 13) % 3) * 22);
-                if (variant != 0 && variant != 22 && variant != 44)
-                    variant = 22;
-                _world.FrameX[idx] = 110;
-                _world.FrameY[idx] = (short)variant;
-                _world.MarkTileAndNeighborsDirty(tx, stumpY);
+                if (WorldEvolution.IsStandard22Tree(treeType))
+                {
+                    bool hasTrunkBelow = stumpY + 1 < _world.Height &&
+                                         _world.IsActive(tx, stumpY + 1) &&
+                                         _world.GetTileType(tx, stumpY + 1) == treeType;
+                    if (hasTrunkBelow)
+                    {
+                        if (WorldEvolution.IsTreeSideBranch(_world, tx - 1, stumpY, treeType, out int lDx) && lDx == 1)
+                        {
+                            _world.ClearTile(tx - 1, stumpY);
+                            TileFraming.FrameNeighborhood(_world, tx - 1, stumpY);
+                        }
+                        if (WorldEvolution.IsTreeSideBranch(_world, tx + 1, stumpY, treeType, out int rDx) && rDx == -1)
+                        {
+                            _world.ClearTile(tx + 1, stumpY);
+                            TileFraming.FrameNeighborhood(_world, tx + 1, stumpY);
+                        }
+                    }
+
+                    int idx = _world.Index(tx, stumpY);
+                    short currentFy = _world.FrameY[idx];
+                    int variant = currentFy >= 0 ? (currentFy % 66) : ((Mathf.Abs(tx * 7 + stumpY * 13) % 3) * 22);
+                    if (variant != 0 && variant != 22 && variant != 44)
+                        variant = 22;
+                    WorldEvolution.UpdateTreeBaseFrame(_world, tx, stumpY, variant);
+                }
+                else
+                {
+                    _world.MarkTileAndNeighborsDirty(tx, stumpY);
+                }
             }
         }
 
-        private void ClearTreeBranchIfAttached(int bx, int by, ushort treeType)
+        private void ClearAttachedTreeSidePart(int bx, int by, int side, ushort treeType)
         {
             if (!_world.InBounds(bx, by) || !_world.IsActive(bx, by) || _world.GetTileType(bx, by) != treeType)
                 return;
 
-            // Leafy branches / canopy sentinels (fy >= 198) are never standalone tree trunks
-            if (_world.FrameY[_world.Index(bx, by)] >= 198 || !IsSeparateTreeTrunk(bx, by, treeType))
+            int expectedTrunkDx = -side;
+            bool isSideBranch = WorldEvolution.IsStandard22Tree(treeType) &&
+                                WorldEvolution.IsTreeSideBranch(_world, bx, by, treeType, out int bDx) &&
+                                bDx == expectedTrunkDx;
+            bool isSideRoot = WorldEvolution.IsStandard22Tree(treeType) &&
+                              WorldEvolution.IsTreeSideRoot(_world, bx, by, treeType, out int rDx) &&
+                              rDx == expectedTrunkDx;
+
+            if (isSideBranch || isSideRoot)
             {
                 _world.ClearTile(bx, by);
                 TileFraming.FrameNeighborhood(_world, bx, by);
             }
-        }
-
-        private bool IsSeparateTreeTrunk(int x, int y, ushort treeType)
-        {
-            int top = y;
-            while (top - 1 >= 0 && _world.IsActive(x, top - 1) && _world.GetTileType(x, top - 1) == treeType && _world.FrameY[_world.Index(x, top - 1)] < 198)
-                top--;
-
-            int bot = y;
-            while (bot + 1 < _world.Height && _world.IsActive(x, bot + 1) && _world.GetTileType(x, bot + 1) == treeType)
-                bot++;
-
-            int height = bot - top + 1;
-            return height >= 3 && TileRules.IsSolid(_world, x, bot + 1);
         }
 
         private void TryMineWall(ItemDefinition tool, int tx, int ty)

@@ -471,6 +471,7 @@ namespace TerrariaMod.Core
         private void BindLoadedWorldToSystems(bool buildTestPool)
         {
             ClearTransientEntities();
+            WorldEvolution.RepairLegacyTreeStumps(_world);
             _worldCtrl.Initialize(_world, catalog, _itemDb, mainCamera);
             _player.Initialize(_world, _inventory, catalog);
             _player.BindSaveData(_playerSave);

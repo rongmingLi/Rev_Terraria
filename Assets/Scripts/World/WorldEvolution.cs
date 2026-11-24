@@ -84,10 +84,206 @@ namespace TerrariaMod.World
             return false;
         }
 
+        public static bool IsStandard22Tree(ushort type)
+        {
+            return type == TileID.Trees ||
+                   (type >= TileID.TreeTopaz && type <= TileID.TreeAmber) ||
+                   type == TileID.VanityTreeSakura ||
+                   type == TileID.VanityTreeYellowWillow ||
+                   type == TileID.TreeAsh;
+        }
+
+        public static bool IsVerticalTreeTile(ushort type)
+        {
+            return IsStandard22Tree(type) ||
+                   type == TileID.PalmTree ||
+                   type == TileID.Cactus ||
+                   type == TileID.MushroomTrees;
+        }
+
+        public static bool IsTreeGrassSoil(ushort type)
+        {
+            return type == TileID.Grass ||
+                   type == TileID.CorruptGrass ||
+                   type == TileID.CrimsonGrass ||
+                   type == TileID.HallowedGrass ||
+                   type == TileID.JungleGrass ||
+                   type == TileID.MushroomGrass;
+        }
+
+        public static bool IsLeftTreeRoot(WorldMap world, int x, int y, ushort treeType)
+        {
+            if (world == null || !world.InBounds(x, y) || !world.IsActive(x, y) || world.GetTileType(x, y) != treeType)
+                return false;
+            int idx = world.Index(x, y);
+            int fxMod = world.FrameX[idx] >= 0 ? (world.FrameX[idx] % 176) : -1;
+            int fy = world.FrameY[idx];
+            return fxMod == 44 && fy >= 132 && fy <= 176;
+        }
+
+        public static bool IsRightTreeRoot(WorldMap world, int x, int y, ushort treeType)
+        {
+            if (world == null || !world.InBounds(x, y) || !world.IsActive(x, y) || world.GetTileType(x, y) != treeType)
+                return false;
+            int idx = world.Index(x, y);
+            int fxMod = world.FrameX[idx] >= 0 ? (world.FrameX[idx] % 176) : -1;
+            int fy = world.FrameY[idx];
+            return fxMod == 22 && fy >= 132 && fy <= 176;
+        }
+
+        public static bool IsTreeSideRoot(WorldMap world, int x, int y, ushort treeType, out int trunkOffsetX)
+        {
+            if (IsLeftTreeRoot(world, x, y, treeType))
+            {
+                trunkOffsetX = 1;
+                return true;
+            }
+            if (IsRightTreeRoot(world, x, y, treeType))
+            {
+                trunkOffsetX = -1;
+                return true;
+            }
+            trunkOffsetX = 0;
+            return false;
+        }
+
+        public static bool IsTreeSideBranch(WorldMap world, int x, int y, ushort treeType, out int trunkOffsetX)
+        {
+            trunkOffsetX = 0;
+            if (world == null || !world.InBounds(x, y) || !world.IsActive(x, y) || world.GetTileType(x, y) != treeType)
+                return false;
+            int idx = world.Index(x, y);
+            int fxMod = world.FrameX[idx] >= 0 ? (world.FrameX[idx] % 176) : -1;
+            int fy = world.FrameY[idx];
+            if ((fxMod == 44 && fy >= 198) || (fxMod == 66 && fy >= 0 && fy <= 44))
+            {
+                trunkOffsetX = 1;
+                return true;
+            }
+            if ((fxMod == 66 && fy >= 198) || (fxMod == 88 && fy >= 66 && fy <= 110))
+            {
+                trunkOffsetX = -1;
+                return true;
+            }
+            return false;
+        }
+
+        public static bool CanPlaceTreeRootAt(WorldMap world, int rx, int ry, int dirFromTrunk, ushort treeType)
+        {
+            if (world == null || !world.InBounds(rx, ry) || !world.InBounds(rx, ry + 1))
+                return false;
+            if (!world.IsActive(rx, ry + 1) || !TileRules.IsSolid(world, rx, ry + 1))
+                return false;
+            if (world.IsHalfBrick(rx, ry + 1) || world.GetSlope(rx, ry + 1) != 0)
+                return false;
+            if (world.IsActive(rx, ry) && !TileRules.IsCuttablePlant(world.GetTileType(rx, ry)))
+                return false;
+            int outerX = rx + dirFromTrunk;
+            if (world.InBounds(outerX, ry) && world.IsActive(outerX, ry) && world.GetTileType(outerX, ry) == treeType)
+                return false;
+            return true;
+        }
+
+        public static void UpdateTreeBaseFrame(WorldMap world, int cx, int cy, int preferredVariant = -1)
+        {
+            if (world == null || !world.InBounds(cx, cy) || !world.IsActive(cx, cy))
+                return;
+            ushort treeType = world.GetTileType(cx, cy);
+            if (!IsStandard22Tree(treeType))
+                return;
+
+            int idx = world.Index(cx, cy);
+            int sheetX = (Math.Max((short)0, world.FrameX[idx]) / 176) * 176;
+            int v = (preferredVariant == 0 || preferredVariant == 22 || preferredVariant == 44)
+                ? preferredVariant
+                : ((Math.Abs(world.FrameY[idx]) / 22) % 3) * 22;
+
+            bool hasLeftRoot = IsLeftTreeRoot(world, cx - 1, cy, treeType);
+            bool hasRightRoot = IsRightTreeRoot(world, cx + 1, cy, treeType);
+            bool hasTrunkAbove = world.InBounds(cx, cy - 1) && world.IsActive(cx, cy - 1) && world.GetTileType(cx, cy - 1) == treeType;
+            bool hasTrunkBelow = world.InBounds(cx, cy + 1) && world.IsActive(cx, cy + 1) && world.GetTileType(cx, cy + 1) == treeType;
+
+            if (hasTrunkAbove && !hasTrunkBelow)
+            {
+                if (hasLeftRoot && hasRightRoot)
+                {
+                    world.FrameX[idx] = (short)(sheetX + 88);
+                    world.FrameY[idx] = (short)(132 + v);
+                }
+                else if (hasLeftRoot)
+                {
+                    world.FrameX[idx] = (short)(sheetX + 66);
+                    world.FrameY[idx] = (short)(132 + v);
+                }
+                else if (hasRightRoot)
+                {
+                    world.FrameX[idx] = (short)sheetX;
+                    world.FrameY[idx] = (short)(132 + v);
+                }
+                else
+                {
+                    world.FrameX[idx] = (short)sheetX;
+                    world.FrameY[idx] = (short)v;
+                }
+            }
+            else if (!hasTrunkAbove && !hasTrunkBelow)
+            {
+                if (hasLeftRoot && hasRightRoot)
+                {
+                    world.FrameX[idx] = (short)(sheetX + 154);
+                    world.FrameY[idx] = (short)(132 + v);
+                }
+                else if (hasLeftRoot)
+                {
+                    world.FrameX[idx] = (short)(sheetX + 154);
+                    world.FrameY[idx] = (short)v;
+                }
+                else if (hasRightRoot)
+                {
+                    world.FrameX[idx] = (short)(sheetX + 154);
+                    world.FrameY[idx] = (short)(66 + v);
+                }
+                else
+                {
+                    world.FrameX[idx] = (short)(sheetX + 110);
+                    world.FrameY[idx] = (short)v;
+                }
+            }
+            else if (!hasTrunkAbove && hasTrunkBelow)
+            {
+                world.FrameX[idx] = (short)(sheetX + 110);
+                world.FrameY[idx] = (short)v;
+            }
+
+            world.MarkTileAndNeighborsDirty(cx, cy);
+        }
+
+        public static void UpdateTreeTrunkSocketFrame(WorldMap world, int cx, int cy)
+        {
+            if (world == null || !world.InBounds(cx, cy) || !world.IsActive(cx, cy))
+                return;
+            ushort treeType = world.GetTileType(cx, cy);
+            if (!IsStandard22Tree(treeType))
+                return;
+
+            bool hasTrunkAbove = world.InBounds(cx, cy - 1) && world.IsActive(cx, cy - 1) && world.GetTileType(cx, cy - 1) == treeType;
+            bool hasTrunkBelow = world.InBounds(cx, cy + 1) && world.IsActive(cx, cy + 1) && world.GetTileType(cx, cy + 1) == treeType;
+            if (!hasTrunkAbove || !hasTrunkBelow)
+                return;
+
+            int idx = world.Index(cx, cy);
+            int sheetX = (Math.Max((short)0, world.FrameX[idx]) / 176) * 176;
+            int v = ((Math.Abs(world.FrameY[idx]) / 22) % 3) * 22;
+            world.FrameX[idx] = (short)sheetX;
+            world.FrameY[idx] = (short)v;
+            world.MarkTileAndNeighborsDirty(cx, cy);
+        }
+
         public static bool TryGrowTree(WorldMap world, int sx, int sy)
         {
             if (world == null || !world.InBounds(sx, sy + 1)) return false;
-            if (world.GetTileType(sx, sy + 1) != TileID.Grass) return false;
+            if (!IsTreeGrassSoil(world.GetTileType(sx, sy + 1))) return false;
+            if (world.IsHalfBrick(sx, sy + 1) || world.GetSlope(sx, sy + 1) != 0) return false;
 
             int height = Rng.Next(7, 13);
             for (int h = 1; h <= height + 2; h++)
@@ -101,11 +297,8 @@ namespace TerrariaMod.World
             for (int h = 0; h < height; h++)
             {
                 int ty = sy - h;
-                short fx = 0;
                 short fy = (short)(Rng.Next(0, 3) * 22);
-                if (h == 0)
-                    fx = (short)(Rng.Next(0, 3) * 22); // root flare
-                world.SetTile(sx, ty, TileID.Trees, active: true, frameX: fx, frameY: fy);
+                world.SetTile(sx, ty, TileID.Trees, active: true, frameX: 0, frameY: fy);
 
                 // Occasional side branch
                 if (h >= 2 && h < height - 2 && Rng.Next(4) == 0)
@@ -121,6 +314,30 @@ namespace TerrariaMod.World
                 }
             }
 
+            // Grow left/right root flares on flat solid ground and align center base frame
+            bool canL = CanPlaceTreeRootAt(world, sx - 1, sy, -1, TileID.Trees);
+            bool canR = CanPlaceTreeRootAt(world, sx + 1, sy, +1, TileID.Trees);
+            bool placeL = canL && Rng.Next(3) != 0;
+            bool placeR = canR && Rng.Next(3) != 0;
+            if (!placeL && !placeR && (canL || canR))
+            {
+                if (canL && canR)
+                {
+                    if (Rng.Next(2) == 0) placeL = true;
+                    else placeR = true;
+                }
+                else
+                {
+                    placeL = canL;
+                    placeR = canR;
+                }
+            }
+            if (placeL)
+                world.SetTile(sx - 1, sy, TileID.Trees, active: true, frameX: 44, frameY: (short)(132 + Rng.Next(0, 3) * 22));
+            if (placeR)
+                world.SetTile(sx + 1, sy, TileID.Trees, active: true, frameX: 22, frameY: (short)(132 + Rng.Next(0, 3) * 22));
+            UpdateTreeBaseFrame(world, sx, sy);
+
             // Canopy sentinel at top
             int topY = sy - height;
             short topFy = (short)(198 + Rng.Next(0, 3) * 22);
@@ -128,6 +345,55 @@ namespace TerrariaMod.World
             world.MarkTileAndNeighborsDirty(sx, topY);
             world.MarkTileAndNeighborsDirty(sx, sy);
             return true;
+        }
+
+        public static int RepairLegacyTreeStumps(WorldMap world)
+        {
+            if (world == null) return 0;
+            int repaired = 0;
+            for (int x = 2; x < world.Width - 2; x++)
+            {
+                for (int y = 2; y < world.Height - 2; y++)
+                {
+                    if (!world.IsActive(x, y) || world.GetTileType(x, y) != TileID.Trees)
+                        continue;
+                    bool belowTree = world.IsActive(x, y + 1) && world.GetTileType(x, y + 1) == TileID.Trees;
+                    bool aboveTree = world.IsActive(x, y - 1) && world.GetTileType(x, y - 1) == TileID.Trees;
+                    if (belowTree || !aboveTree || !TileRules.IsSolid(world, x, y + 1))
+                        continue;
+
+                    int idx = world.Index(x, y);
+                    int fxMod = world.FrameX[idx] >= 0 ? (world.FrameX[idx] % 176) : -1;
+                    short fy = world.FrameY[idx];
+                    bool hasL = IsLeftTreeRoot(world, x - 1, y, TileID.Trees);
+                    bool hasR = IsRightTreeRoot(world, x + 1, y, TileID.Trees);
+
+                    bool orphanSocket = fy >= 132 && fy <= 176 &&
+                        ((fxMod == 0 && !hasR) ||
+                         (fxMod == 66 && !hasL) ||
+                         (fxMod == 88 && (!hasL || !hasR)));
+                    bool floatingBase = fy >= 0 && fy <= 44 && (fxMod == 22 || fxMod == 44);
+                    if (!orphanSocket && !floatingBase)
+                        continue;
+
+                    int sheetX = (Math.Max((short)0, world.FrameX[idx]) / 176) * 176;
+                    uint h = (uint)((x * 73856093) ^ (y * 19349663));
+                    if (!hasL && CanPlaceTreeRootAt(world, x - 1, y, -1, TileID.Trees) && (fxMod == 66 || fxMod == 88 || (h & 3) != 0))
+                    {
+                        int lv = (int)((h >> 2) % 3) * 22;
+                        world.SetTile(x - 1, y, TileID.Trees, active: true, frameX: (short)(sheetX + 44), frameY: (short)(132 + lv));
+                    }
+                    if (!hasR && CanPlaceTreeRootAt(world, x + 1, y, +1, TileID.Trees) && (fxMod == 0 || fxMod == 88 || ((h >> 4) & 3) != 0))
+                    {
+                        int rv = (int)((h >> 6) % 3) * 22;
+                        world.SetTile(x + 1, y, TileID.Trees, active: true, frameX: (short)(sheetX + 22), frameY: (short)(132 + rv));
+                    }
+
+                    UpdateTreeBaseFrame(world, x, y);
+                    repaired++;
+                }
+            }
+            return repaired;
         }
     }
 }

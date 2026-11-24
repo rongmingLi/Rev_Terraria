@@ -184,9 +184,9 @@ namespace TerrariaMod.World
                                 cBL = cTL = cTR = cBR = ComputeTileLight(world, x, y, isWall: false);
                             }
 
-                            if (tType == TileID.Trees)
+                            if (WorldEvolution.IsStandard22Tree(tType))
                             {
-                                if (fx == 22 && fy >= 198 && getSpecialTex != null)
+                                if (tType == TileID.Trees && fx == 22 && fy >= 198 && getSpecialTex != null)
                                 {
                                     Texture2D topsTex = getSpecialTex("Tree_Tops_0");
                                     if (topsTex != null)
@@ -196,7 +196,7 @@ namespace TerrariaMod.World
                                         _canopyLayer.RegisterLastQuadWind(x, y, 0.18f, world.GetWallType(x, y) > 0);
                                     }
                                 }
-                                else if ((fx == 44 || fx == 66) && fy >= 198 && getSpecialTex != null)
+                                else if (tType == TileID.Trees && (fx == 44 || fx == 66) && fy >= 198 && getSpecialTex != null)
                                 {
                                     Texture2D brTex = getSpecialTex("Tree_Branches_0");
                                     if (brTex != null)
@@ -210,7 +210,9 @@ namespace TerrariaMod.World
                                 }
                                 else
                                 {
-                                    _tileLayer.AddQuad(tex, x - 2f / 16f, -y - 1f - 2f / 16f, 20f / 16f, 20f / 16f, 0f, fx, fy, 20f, 20f, cBL, cTL, cTR, cBR);
+                                    float pw = Mathf.Min(20f, tex.width - fx);
+                                    float ph = Mathf.Min(20f, tex.height - fy);
+                                    _tileLayer.AddQuad(tex, x - 2f / 16f, -y - 1f - 2f / 16f, pw / 16f, ph / 16f, 0f, fx, fy, pw, ph, cBL, cTL, cTR, cBR);
                                 }
                             }
                             else if (tType == TileID.Torches)

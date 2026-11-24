@@ -131,8 +131,8 @@ namespace TerrariaMod.World
 
             // 7. Smooth Slopes, Foliage, Trees, Spawn & Framing
             onProgress?.Invoke("平滑地形、植被与拼砖", 0.92f);
-            PassFoliageAndTrees(world, rng, surfY, oceanW);
             PassSmoothSlopes(world, surfY);
+            PassFoliageAndTrees(world, rng, surfY, oceanW);
             FinalizeSpawn(world, surfY);
             FrameAllTiles(world);
 
