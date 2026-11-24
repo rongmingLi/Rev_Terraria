@@ -185,15 +185,9 @@ namespace TerrariaMod.Player
                 else
                     handPos = new Vector2(0.56f, 1.38f);
 
-                toolAngle = Mathf.Lerp(78f, -96f, t);
-
-                if (_swingUseStyle == 1 && _heldItemSr.sprite != null)
-                {
-                    // Longer sprites use a tighter arc so the tip does not overrun the arm motion.
-                    float toolLength = _heldItemSr.sprite.bounds.size.magnitude * _heldItemSr.transform.localScale.x;
-                    float reach = Mathf.InverseLerp(1.5f, 4f, toolLength);
-                    toolAngle = Mathf.Lerp(toolAngle, -15f, 0.18f * reach);
-                }
+                // Vanilla useStyle 1 semicircle sweep: starts 30 deg behind upright (75 + 45 = 120 deg)
+                // and sweeps a full 180 deg semicircle to 30 deg past downward (-105 + 45 = -60 deg).
+                toolAngle = Mathf.Lerp(75f, -105f, t);
             }
 
             _heldPivot.localPosition = new Vector3(handPos.x, handPos.y, -0.05f);
