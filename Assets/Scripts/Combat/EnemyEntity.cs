@@ -693,11 +693,12 @@ namespace TerrariaMod.Combat
             }
         }
 
-        public bool TakeDamage(int rawDamage, float kbDirX, float knockBack, bool isCrit)
+        public bool TakeDamage(int rawDamage, float kbDirX, float knockBack, bool isCrit, int armorPenetration = 0)
         {
             if (!IsAlive || _immuneTimer > 0f || DontTakeDamage) return false;
 
-            int dmg = Mathf.Max(1, rawDamage - Mathf.CeilToInt(_defense * 0.5f));
+            int effDef = Mathf.Max(0, _defense - Mathf.Max(0, armorPenetration));
+            int dmg = Mathf.Max(1, rawDamage - Mathf.CeilToInt(effDef * 0.5f));
             EnemyEntity pool = (RealLifeHost != null && RealLifeHost != this) ? RealLifeHost : this;
             pool._hp -= dmg;
             _hp = pool._hp;
@@ -763,6 +764,7 @@ namespace TerrariaMod.Combat
                 LastEndedBossDefeated = true;
             }
             WorldEventManager.Instance?.OnEnemyKilled(_npcId, DisplayName, _manager);
+            TownNpcManager.NotifyNpcDefeated(_npcId, _isBoss && broadcastBossDefeat);
             if (_worldCtrl != null)
                 NpcDropResolver.ResolveAndSpawnDrops(_npcId, _aiStyle, _isBoss && broadcastBossDefeat, _coinValue, Center, _worldCtrl);
         }

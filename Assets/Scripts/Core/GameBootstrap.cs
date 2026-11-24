@@ -37,8 +37,7 @@ namespace TerrariaMod.Core
         private PlayerInteraction _interaction;
         private EnemyManager _enemyMgr;
         private TownNpcEntity _guideNpc;
-        private TownNpcEntity _merchantNpc;
-        private float _npcCheckTimer;
+        private TownNpcManager _townNpcMgr;
         private float _metricsTimer;
         private readonly SceneMetrics _sceneMetrics = new SceneMetrics();
         private WorldEventManager _eventMgr;
@@ -96,23 +95,6 @@ namespace TerrariaMod.Core
         private void LateUpdate()
         {
             if (mainCamera == null || _player == null) return;
-
-            if (_merchantNpc == null && _world != null && _inventory != null)
-            {
-                _npcCheckTimer -= Time.deltaTime;
-                if (_npcCheckTimer <= 0f)
-                {
-                    _npcCheckTimer = 1.5f;
-                    if (_inventory.GetTotalCopper() >= 5000)
-                    {
-                        var merchGo = new GameObject("MerchantNPC");
-                        _merchantNpc = merchGo.AddComponent<TownNpcEntity>();
-                        _merchantNpc.Initialize(_world, catalog, TownNpcKind.Merchant, spawnOffsetX: -5);
-                        string arrivalMsg = VanillaLocalization.FormatNpcArrived($"{_merchantNpc.RoleTitle}{_merchantNpc.NpcName}");
-                        _hud?.AddVanillaMessage(arrivalMsg, VanillaChatColors.NpcArrival);
-                    }
-                }
-            }
 
             // Vanilla +/- camera zoom (plus Gamepad LB+DPad & Touch pinch via TerrariaInput.ConsumeZoomDelta)
             float zoomInput = 0f;
@@ -373,6 +355,9 @@ namespace TerrariaMod.Core
             var guideGo = new GameObject("GuideNPC");
             _guideNpc = guideGo.AddComponent<TownNpcEntity>();
 
+            var townMgrGo = new GameObject("TownNpcManager");
+            _townNpcMgr = townMgrGo.AddComponent<TownNpcManager>();
+
             var hudGo = new GameObject("HUD");
             _hud = hudGo.AddComponent<GameHUD>();
 
@@ -480,6 +465,7 @@ namespace TerrariaMod.Core
             _player.Died += OnPlayerDied;
             _worldCtrl.SetPlayerLightSource(_player.transform, _inventory);
             _enemyMgr.Initialize(_world, _worldCtrl, _player, catalog);
+            _townNpcMgr?.ClearSpawnedTownNpcs(_guideNpc);
             _guideNpc.Initialize(_world, catalog);
             _interaction.Initialize(_world, _worldCtrl, _inventory, _player, mainCamera, catalog, _enemyMgr);
             _interaction.ChestOpened -= OnChestOpened;
@@ -489,6 +475,7 @@ namespace TerrariaMod.Core
             _interaction.TryDropCarriedItemOverride = () => _hud != null && _hud.TryDropCarriedItemToWorld();
             _interaction.IsWorldInputBlocked = () => _hud != null && _hud.IsGamepadOrModalBlockingWorld;
             _hud.Initialize(this, _inventory, _itemDb, _recipeDb, catalog, _player, _world);
+            _townNpcMgr?.Initialize(_world, catalog, _player, _inventory, _hud);
 
             if (mainCamera != null)
                 mainCamera.transform.position = new Vector3(_player.transform.position.x, _player.transform.position.y + 1.5f, -10f);

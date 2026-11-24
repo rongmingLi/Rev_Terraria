@@ -227,6 +227,7 @@ namespace TerrariaMod.World
                 {
                     IsGoblinArmy = false;
                     _goblinArriveDelay = 0f;
+                    TownNpcManager.NotifyGoblinArmyDefeated();
                     EmitStatus(VanillaLocalization.GetGoblinDefeated(), VanillaChatColors.BossOrInvasion);
                 }
             }

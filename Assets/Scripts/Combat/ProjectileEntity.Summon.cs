@@ -430,7 +430,7 @@ namespace TerrariaMod.Combat
                     kbDir = enemy.Center.x >= _player.Center.x ? 1f : -1f;
 
                 // Clear EnemyEntity's internal immune timer when local/static immunity is active so hits are never swallowed
-                enemy.TakeDamage(finalDmg, kbDir, _knockBack, isCrit);
+                enemy.TakeDamage(finalDmg, kbDir, _knockBack, isCrit, GetEffectiveArmorPenetration());
 
                 // Post-hit Whip Tag OnHit & Whip lock-on / tag application / multihit decay
                 if (_player != null)

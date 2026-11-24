@@ -38,7 +38,7 @@ namespace TerrariaMod.Player
 
         public float GetDamageMultiplier(bool isBow = false)
         {
-            float mult = 1f + _prefixDamageBonus + ActiveArmorSet.BonusDamageMult;
+            float mult = 1f + _prefixDamageBonus + _accessoryDamageBonus + ActiveArmorSet.BonusDamageMult;
             if (HasBuff(BuffID.Wrath)) mult += 0.10f;
             if (HasBuff(BuffID.WellFed3)) mult += 0.10f;
             else if (HasBuff(BuffID.WellFed2)) mult += 0.075f;
@@ -85,6 +85,7 @@ namespace TerrariaMod.Player
         {
             float m = ActiveArmorSet.ManaCostMult > 0f ? ActiveArmorSet.ManaCostMult : 1f;
             if (_hasManaFlower) m *= 0.92f;
+            if (_hasNaturesGift) m *= 0.94f;
             return m;
         }
 
@@ -96,7 +97,7 @@ namespace TerrariaMod.Player
         public int GetEffectiveMaxMana()
         {
             int baseMax = _saveData != null ? _saveData.StatManaMax : 20;
-            return baseMax + _prefixManaBonus;
+            return baseMax + _prefixManaBonus + _accessoryManaBonus;
         }
 
         public bool HasBuff(int buffType)
@@ -110,6 +111,7 @@ namespace TerrariaMod.Player
         public void AddBuff(int buffType, float seconds)
         {
             if (buffType <= 0 || seconds <= 0f) return;
+            if (IsAnkhDebuffBlocked(buffType)) return;
             for (int i = 0; i < MaxBuffs; i++)
             {
                 if (BuffType[i] == buffType)
@@ -243,9 +245,16 @@ namespace TerrariaMod.Player
         {
             if (IsDead || _immuneTimer > 0f || rawDamage <= 0) return false;
 
+            if (_hasNinjaDodge && UnityEngine.Random.value < 0.10f)
+            {
+                _immuneTimer = 0.8f;
+                DustManager.SpawnColorBurst(Center, new Color(0.25f, 0.25f, 0.35f, 0.9f), 10, 5f);
+                return false;
+            }
+
             int defense = GetDefense();
             int dmg = Mathf.Max(1, rawDamage - Mathf.CeilToInt(defense * 0.5f));
-            _immuneTimer = 0.67f; // 40 vanilla ticks
+            _immuneTimer = _hasCrossNecklace ? 1.33f : 0.67f; // 80 vs 40 vanilla ticks
             _regenDelayTimer = 5f;
             if (!_hasKnockbackShield && !ActiveArmorSet.KnockbackImmune &&
                 (Mathf.Abs(knockbackX) > 0.001f || Mathf.Abs(knockbackY) > 0.001f))
@@ -256,6 +265,7 @@ namespace TerrariaMod.Player
             }
             SoundManager.PlayPlayerHit();
             PopupTextManager.SpawnCombatPlayerHurt(dmg, Center);
+            OnPlayerDamagedAccessoryHooks(rawDamage);
 
             if (_saveData != null)
             {
@@ -316,8 +326,9 @@ namespace TerrariaMod.Player
                 PopupTextManager.SpawnCombatHeal(healed, Center);
             if (applyPotionDelay)
             {
-                PotionDelay = 60f;
-                AddBuff(BuffID.PotionSickness, 60f);
+                float potSec = GetPotionCooldownDuration();
+                PotionDelay = potSec;
+                AddBuff(BuffID.PotionSickness, potSec);
             }
             SoundManager.PlayMenu(true);
             DustManager.SpawnTileDust(WorldMap.WorldToTileX(Center.x), WorldMap.WorldToTileY(Center.y), TileID.Heart, 6);
@@ -398,6 +409,7 @@ namespace TerrariaMod.Player
             WhipRangeMultiplier = 1f;
             HasApprenticeSetBonus = false;
             ResetFishingEquipStats();
+            ResetExpandedAccessories();
 
             if (HasBuff(BuffID.Summoning)) MaxMinions += 1;
             if (HasBuff(BuffID.Bewitched)) MaxMinions += 1;
@@ -421,6 +433,7 @@ namespace TerrariaMod.Player
                 int id = eq.itemId;
                 var idef = _inventory.GetItemDef(id);
                 EvaluateFishingEquipItem(id);
+                EvaluateExpandedAccessory(id);
 
                 if (id == ItemID.CloudinaBottle || id == ItemID.BlizzardinaBottle || id == ItemID.SandstorminaBottle ||
                     id == ItemID.TsunamiInABottle || id == ItemID.FartinaJar)

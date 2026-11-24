@@ -48,6 +48,8 @@ namespace TerrariaMod.Player
 
             int baseManaCost = PrefixUtility.GetEffectiveMana(def, prefix);
             int manaCost = baseManaCost > 0 ? Mathf.Max(1, Mathf.RoundToInt(baseManaCost * _player.GetManaCostMultiplier())) : 0;
+            if (def.id == ItemID.SpaceGun && _player.ActiveArmorSet.BenefitKey == "Meteor")
+                manaCost = 0;
             if (manaCost > 0 && _player.SaveData != null)
             {
                 if (_player.SaveData.StatMana < manaCost && _player.HasManaFlower)
@@ -61,6 +63,8 @@ namespace TerrariaMod.Player
             if (aimDir.sqrMagnitude < 0.01f) aimDir = new Vector2(_player.Facing, 0f);
             int critChance = PrefixUtility.GetEffectiveCrit(def, prefix) + _player.GetBonusCrit();
             float totalKb = PrefixUtility.GetEffectiveKnockBack(def, prefix);
+            if (def.melee) totalKb *= _player.GetMeleeKnockBackMultiplier();
+            int armorPen = _player.GetArmorPenetration(prefix);
 
             // 17.1.3 Minion Staff: FreeUpPetsAndMinions -> apply buff -> SpawnMinionOnCursor with originalDamage
             if (isMinionStaff)
@@ -122,6 +126,7 @@ namespace TerrariaMod.Player
 
                     var projGo = new GameObject($"Projectile_{projId}");
                     var proj = projGo.AddComponent<ProjectileEntity>();
+                    proj.BonusArmorPenetration = armorPen - _player.GetArmorPenetration(0);
                     Sprite projSp = _enemyMgr != null ? _enemyMgr.GetProjectileSprite(projId) : null;
                     proj.InitializeFromDef(projId, _world, _worldCtrl, _player, projSp, _player.Center + aimDir * 0.8f, aimDir * speed, totalDmg, ammoTotalKb, critChance, ammoDef != null ? ammoDef.id : 0, forceFriendly: true);
                 }
@@ -135,6 +140,8 @@ namespace TerrariaMod.Player
 
                 var projGo = new GameObject($"Projectile_{def.shoot}");
                 var proj = projGo.AddComponent<ProjectileEntity>();
+                proj.BonusArmorPenetration = armorPen - _player.GetArmorPenetration(0);
+                proj.TargetWorldPos = wp;
                 Sprite projSp = _enemyMgr != null ? _enemyMgr.GetProjectileSprite(def.shoot) : null;
                 proj.InitializeFromDef(def.shoot, _world, _worldCtrl, _player, projSp, _player.Center + aimDir * 0.8f, aimDir * speed, totalDmg, totalKb, critChance, 0, forceFriendly: true);
                 if (def.consumable)
@@ -236,7 +243,8 @@ namespace TerrariaMod.Player
                     float dmgWithMult = effBaseDmg * _player.GetDamageMultiplier();
                     int finalDmg = Mathf.Max(1, Mathf.RoundToInt(dmgWithMult * Random.Range(0.85f, 1.15f))) * (isCrit ? 2 : 1);
                     float kbDir = ec.x >= _player.Center.x ? 1f : -1f;
-                    enemy.TakeDamage(finalDmg, kbDir, PrefixUtility.GetEffectiveKnockBack(def, prefix), isCrit);
+                    float kb = PrefixUtility.GetEffectiveKnockBack(def, prefix) * (def.melee ? _player.GetMeleeKnockBackMultiplier() : 1f);
+                    enemy.TakeDamage(finalDmg, kbDir, kb, isCrit, _player.GetArmorPenetration(prefix));
                 }
             }
         }

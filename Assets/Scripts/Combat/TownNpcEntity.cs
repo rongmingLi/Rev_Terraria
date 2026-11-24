@@ -31,6 +31,16 @@ namespace TerrariaMod.Combat
 
         private static readonly string[] GuideNames = { "安德鲁", "杰克", "斯科特", "布莱恩", "康纳", "卢克", "马修" };
         private static readonly string[] MerchantNames = { "阿瑟", "弗兰克", "乔治", "哈罗德", "霍华德", "沃尔特" };
+        private static readonly string[] NurseNames = { "阿比盖尔", "凯特琳", "克莱尔", "艾米丽", "汉娜", "莫莉" };
+        private static readonly string[] DemolitionistNames = { "巴兹", "吉姆利", "多林", "奥因", "巴林", "杜林" };
+        private static readonly string[] ArmsDealerNames = { "安德烈", "丹特", "多米尼克", "达柳斯", "布里姆" };
+        private static readonly string[] DryadNames = { "阿莱西亚", "塞莱斯特", "菲娜", "席尔瓦", "塔莉娅" };
+        private static readonly string[] GoblinNames = { "克努特", "尼兹", "佩尔特", "萨格", "廷克斯" };
+        private static readonly string[] MechanicNames = { "艾米", "凯拉", "南希", "金杰", "塔拉" };
+        private static readonly string[] AnglerNames = { "内森", "萨米", "吉米", "比利", "提米" };
+        private static readonly string[] DyeTraderNames = { "阿齐兹", "哈桑", "阿米尔", "赛义德" };
+        private static readonly string[] PainterNames = { "达芬奇", "马可", "卡洛斯", "布鲁诺" };
+        private static readonly string[] ZoologistNames = { "莉莉丝", "奥利维亚", "贝卡", "罗宾" };
 
         private static readonly string[] GuideTips =
         {
@@ -113,11 +123,34 @@ namespace TerrariaMod.Combat
         public bool CanReforge => NpcId == NPCID.GoblinTinkerer;
         public bool CanHeal => NpcId == NPCID.Nurse;
         public bool CanQueryRecipes => NpcId == NPCID.Guide;
+        public bool CanAnglerQuest => NpcId == NPCID.Angler;
         public string NpcName { get; private set; }
         public bool HasHome { get; private set; }
         public int HomeX { get; private set; }
         public int HomeY { get; private set; }
         public Vector2 Center => new Vector2(transform.position.x, transform.position.y + Height * 0.5f);
+
+        public static int GetHeadIconIndex(int npcId)
+        {
+            switch (npcId)
+            {
+                case NPCID.Guide: return 1;
+                case NPCID.Merchant: return 2;
+                case NPCID.Nurse: return 3;
+                case NPCID.Demolitionist: return 4;
+                case NPCID.Dryad: return 5;
+                case NPCID.ArmsDealer: return 6;
+                case NPCID.Clothier: return 7;
+                case NPCID.Mechanic: return 8;
+                case NPCID.GoblinTinkerer: return 9;
+                case NPCID.Wizard: return 10;
+                case NPCID.DyeTrader: return 14;
+                case NPCID.Painter: return 17;
+                case NPCID.Angler: return 22;
+                case NPCID.BestiaryGirl: return 26;
+                default: return 1;
+            }
+        }
 
         private void OnEnable()
         {
@@ -147,7 +180,7 @@ namespace TerrariaMod.Combat
             _catalog = catalog;
             NpcId = npcId > 0 ? npcId : NPCID.Guide;
             Kind = NpcId == NPCID.Merchant ? TownNpcKind.Merchant : TownNpcKind.Guide;
-            var pool = NpcId == NPCID.Merchant ? MerchantNames : GuideNames;
+            var pool = PickNamePool(NpcId);
             NpcName = pool[Random.Range(0, pool.Length)];
             _aiTimer = Random.Range(1f, 3f);
             _moveDir = Random.value < 0.5f ? -1 : 1;
@@ -156,9 +189,36 @@ namespace TerrariaMod.Combat
             PlaceNearSpawn(spawnOffsetX);
         }
 
+        private static string[] PickNamePool(int npcId)
+        {
+            switch (npcId)
+            {
+                case NPCID.Merchant: return MerchantNames;
+                case NPCID.Nurse: return NurseNames;
+                case NPCID.Demolitionist: return DemolitionistNames;
+                case NPCID.ArmsDealer: return ArmsDealerNames;
+                case NPCID.Dryad: return DryadNames;
+                case NPCID.GoblinTinkerer: return GoblinNames;
+                case NPCID.Mechanic: return MechanicNames;
+                case NPCID.Angler: return AnglerNames;
+                case NPCID.DyeTrader: return DyeTraderNames;
+                case NPCID.Painter: return PainterNames;
+                case NPCID.BestiaryGirl: return ZoologistNames;
+                default: return GuideNames;
+            }
+        }
+
+        public TownNpcHappinessReport GetHappinessReport()
+        {
+            return TownNpcHappiness.Evaluate(_world, this);
+        }
+
         public List<ShopEntry> GetShopStock()
         {
             var list = new List<ShopEntry>();
+            var happy = GetHappinessReport();
+            float mult = happy.PriceMultiplier;
+
             if (GameDataRegistry.IsInitialized)
             {
                 var shop = GameDataRegistry.GetShopForNpc(NpcId);
@@ -167,13 +227,35 @@ namespace TerrariaMod.Combat
                     for (int i = 0; i < shop.items.Count; i++)
                     {
                         var it = shop.items[i];
-                        list.Add(new ShopEntry { ItemId = it.itemId, PriceCopper = System.Math.Max(1, it.price) });
+                        long rawPrice = System.Math.Max(1L, it.price);
+                        long adjPrice = System.Math.Max(1L, (long)System.Math.Round(rawPrice * mult));
+                        list.Add(new ShopEntry { ItemId = it.itemId, PriceCopper = adjPrice });
                     }
-                    return list;
                 }
             }
-            if (Kind == TownNpcKind.Merchant)
-                list.AddRange(MerchantStock);
+            if (list.Count == 0 && Kind == TownNpcKind.Merchant)
+            {
+                for (int i = 0; i < MerchantStock.Length; i++)
+                {
+                    var s = MerchantStock[i];
+                    long adjPrice = System.Math.Max(1L, (long)System.Math.Round(s.PriceCopper * mult));
+                    list.Add(new ShopEntry { ItemId = s.ItemId, PriceCopper = adjPrice });
+                }
+            }
+
+            if (happy.PylonItemId > 0 && HasShop)
+            {
+                bool alreadyHas = false;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    if (list[i].ItemId == happy.PylonItemId) { alreadyHas = true; break; }
+                }
+                if (!alreadyHas)
+                {
+                    long pylonPrice = System.Math.Max(1L, (long)System.Math.Round(100000L * mult));
+                    list.Add(new ShopEntry { ItemId = happy.PylonItemId, PriceCopper = pylonPrice });
+                }
+            }
             return list;
         }
 
@@ -187,9 +269,19 @@ namespace TerrariaMod.Combat
         public string NextDialogueTip()
         {
             if (NpcId == NPCID.GoblinTinkerer)
-                return "你好！我是哥布林工匠。手里拿着武器或饰品，点击下方「重铸手持」就能为你刷新词缀，我的商店里还有工匠作坊和火箭靴！";
+                return "你好！我是哥布林工匠。点击下方「重铸工坊」可以把武器或饰品放入重铸槽刷新词缀，商店里还有工匠作坊和火箭靴！";
             if (NpcId == NPCID.Nurse)
                 return "受伤了就来找我吧！点击「治疗回满」我可以立刻帮你恢复全部生命并清除所有负面状态。";
+            if (NpcId == NPCID.Angler)
+                return TownNpcManager.GetAnglerQuestStatusText(null);
+            if (NpcId == NPCID.Dryad)
+                return BuildDryadStatusQuote();
+            if (NpcId == NPCID.Demolitionist)
+                return "需要爆破开路？我这里有手榴弹、炸弹、粘性炸弹和雷管，小心别炸到自己！";
+            if (NpcId == NPCID.ArmsDealer)
+                return "火器与弹药才是硬道理！天黑之后别忘了备足火枪子弹或银子弹。";
+            if (NpcId == NPCID.Mechanic)
+                return "红蓝绿黄电线、扳手、致动器和计时器我这儿应有尽有，快去搭建你的机关电路吧！";
             if (NpcId != NPCID.Guide && NpcId != NPCID.Merchant && HasShop)
                 return $"你好！我是{RoleTitle}，欢迎随时点击「打开商店」挑选原版补给品与装备。";
 
@@ -197,6 +289,32 @@ namespace TerrariaMod.Combat
             string tip = pool[_tipIndex % pool.Length];
             _tipIndex++;
             return tip;
+        }
+
+        private string BuildDryadStatusQuote()
+        {
+            if (_world == null)
+                return "自然之力守护着这片大地，请小心腐化与猩红的蔓延。";
+
+            int total = 0, evil = 0, crimson = 0, hallow = 0;
+            int step = 8;
+            for (int x = 0; x < _world.Width; x += step)
+            {
+                for (int y = 0; y < _world.Height; y += step)
+                {
+                    if (!_world.IsActive(x, y)) continue;
+                    total++;
+                    ushort t = _world.GetTileType(x, y);
+                    if (t == TileID.CorruptGrass || t == TileID.Ebonstone || t == TileID.Ebonsand || t == TileID.CorruptIce) evil++;
+                    else if (t == TileID.CrimsonGrass || t == TileID.Crimstone || t == TileID.Crimsand || t == TileID.FleshIce) crimson++;
+                    else if (t == TileID.HallowedGrass || t == TileID.Pearlstone || t == TileID.Pearlsand || t == TileID.HallowedIce) hallow++;
+                }
+            }
+            total = System.Math.Max(1, total);
+            int pEvil = Mathf.RoundToInt(evil * 100f / total);
+            int pCrim = Mathf.RoundToInt(crimson * 100f / total);
+            int pHal = Mathf.RoundToInt(hallow * 100f / total);
+            return $"当前世界状态：腐化 {pEvil}% · 猩红 {pCrim}% · 神圣 {pHal}%。你可以从我这里购买净化粉或向日葵来守护家园！";
         }
 
         private void PlaceNearSpawn(int offsetX)
@@ -397,7 +515,11 @@ namespace TerrariaMod.Combat
 
                 _underTorsoSr.sprite = SliceCell(_catalog.GetPlayerTexture("Player_0_6"), 0, 0);
                 _torsoSr.sprite = SliceCell(_catalog.GetPlayerTexture("Player_0_3"), 0, 0);
-                _hairSr.sprite = SliceCell(_catalog.GetPlayerTexture("Player_Hair_1"), 0, 0);
+
+                string hairKey = ResolveNpcHairKey(NpcId);
+                Texture2D hairTex = string.IsNullOrEmpty(hairKey) ? null : _catalog.GetPlayerTexture(hairKey);
+                _hairSr.sprite = hairTex != null ? SliceCell(hairTex, 0, 0) : null;
+                _hairSr.enabled = _hairSr.sprite != null;
 
                 _frontArmGrid = SliceGrid(_catalog.GetPlayerTexture("Player_0_7"), 9, 4);
                 _frontSleeveGrid = SliceGrid(_catalog.GetPlayerTexture("Player_0_4"), 9, 4);
@@ -406,14 +528,8 @@ namespace TerrariaMod.Combat
                 _backHandGrid = SliceGrid(_catalog.GetPlayerTexture("Player_0_9"), 9, 4);
             }
 
-            // Classic Terraria Guide / Merchant color palette
-            bool isMerchant = Kind == TownNpcKind.Merchant;
-            Color skin = new Color(1f, 0.84f, 0.72f, 1f);
-            Color hair = isMerchant ? new Color(0.86f, 0.86f, 0.90f, 1f) : new Color(0.56f, 0.36f, 0.20f, 1f);
-            Color shirt = isMerchant ? new Color(0.32f, 0.45f, 0.62f, 1f) : new Color(0.55f, 0.39f, 0.29f, 1f);
-            Color under = isMerchant ? new Color(0.24f, 0.34f, 0.48f, 1f) : new Color(0.42f, 0.28f, 0.20f, 1f);
-            Color pants = isMerchant ? new Color(0.28f, 0.30f, 0.35f, 1f) : new Color(0.24f, 0.32f, 0.56f, 1f);
-            Color shoes = new Color(0.24f, 0.17f, 0.14f, 1f);
+            ResolveNpcPalette(NpcId, out Color skin, out Color hair, out Color shirt, out Color under, out Color pants, out Color shoes, out float bodyScale);
+            transform.localScale = Vector3.one * bodyScale;
 
             _backHandSr.color = skin;
             _backSleeveSr.color = under;
@@ -423,11 +539,112 @@ namespace TerrariaMod.Combat
             _torsoSr.color = shirt;
             _headSr.color = skin;
             _eyeWhiteSr.color = Color.white;
-            _eyeIrisSr.color = new Color(0.18f, 0.20f, 0.24f, 1f);
+            _eyeIrisSr.color = NpcId == NPCID.GoblinTinkerer ? new Color(0.86f, 0.25f, 0.20f, 1f) : new Color(0.18f, 0.20f, 0.24f, 1f);
             _hairSr.color = hair;
             _frontArmSr.color = skin;
             _frontSleeveSr.color = shirt;
             _frontHandSr.color = skin;
+        }
+
+        private static string ResolveNpcHairKey(int npcId)
+        {
+            switch (npcId)
+            {
+                case NPCID.GoblinTinkerer: return string.Empty;
+                case NPCID.Nurse: return "Player_Hair_12";
+                case NPCID.Dryad: return "Player_Hair_16";
+                case NPCID.Mechanic: return "Player_Hair_14";
+                case NPCID.Demolitionist: return "Player_Hair_2";
+                case NPCID.Angler: return "Player_Hair_6";
+                case NPCID.BestiaryGirl: return "Player_Hair_22";
+                default: return "Player_Hair_1";
+            }
+        }
+
+        private static void ResolveNpcPalette(int npcId, out Color skin, out Color hair, out Color shirt, out Color under, out Color pants, out Color shoes, out float bodyScale)
+        {
+            skin = new Color(1f, 0.84f, 0.72f, 1f);
+            hair = new Color(0.56f, 0.36f, 0.20f, 1f);
+            shirt = new Color(0.55f, 0.39f, 0.29f, 1f);
+            under = new Color(0.42f, 0.28f, 0.20f, 1f);
+            pants = new Color(0.24f, 0.32f, 0.56f, 1f);
+            shoes = new Color(0.24f, 0.17f, 0.14f, 1f);
+            bodyScale = 1f;
+
+            switch (npcId)
+            {
+                case NPCID.Merchant:
+                    hair = new Color(0.86f, 0.86f, 0.90f, 1f);
+                    shirt = new Color(0.32f, 0.45f, 0.62f, 1f);
+                    under = new Color(0.24f, 0.34f, 0.48f, 1f);
+                    pants = new Color(0.28f, 0.30f, 0.35f, 1f);
+                    break;
+                case NPCID.Nurse:
+                    hair = new Color(0.95f, 0.82f, 0.34f, 1f);
+                    shirt = new Color(0.94f, 0.94f, 0.96f, 1f);
+                    under = new Color(0.90f, 0.52f, 0.62f, 1f);
+                    pants = new Color(0.90f, 0.90f, 0.94f, 1f);
+                    shoes = new Color(0.75f, 0.26f, 0.34f, 1f);
+                    break;
+                case NPCID.Demolitionist:
+                    hair = new Color(0.42f, 0.26f, 0.16f, 1f);
+                    shirt = new Color(0.46f, 0.32f, 0.22f, 1f);
+                    under = new Color(0.28f, 0.24f, 0.22f, 1f);
+                    pants = new Color(0.28f, 0.26f, 0.30f, 1f);
+                    bodyScale = 0.92f;
+                    break;
+                case NPCID.ArmsDealer:
+                    skin = new Color(0.68f, 0.48f, 0.36f, 1f);
+                    hair = new Color(0.18f, 0.16f, 0.18f, 1f);
+                    shirt = new Color(0.24f, 0.26f, 0.30f, 1f);
+                    under = new Color(0.36f, 0.38f, 0.42f, 1f);
+                    pants = new Color(0.20f, 0.20f, 0.24f, 1f);
+                    break;
+                case NPCID.Dryad:
+                    hair = new Color(0.20f, 0.72f, 0.32f, 1f);
+                    shirt = new Color(0.32f, 0.68f, 0.38f, 1f);
+                    under = new Color(0.44f, 0.32f, 0.22f, 1f);
+                    pants = new Color(0.26f, 0.56f, 0.32f, 1f);
+                    break;
+                case NPCID.GoblinTinkerer:
+                    skin = new Color(0.46f, 0.64f, 0.56f, 1f);
+                    shirt = new Color(0.90f, 0.90f, 0.92f, 1f);
+                    under = new Color(0.42f, 0.32f, 0.24f, 1f);
+                    pants = new Color(0.34f, 0.28f, 0.24f, 1f);
+                    break;
+                case NPCID.Mechanic:
+                    hair = new Color(0.88f, 0.42f, 0.18f, 1f);
+                    shirt = new Color(0.72f, 0.26f, 0.26f, 1f);
+                    under = new Color(0.32f, 0.40f, 0.54f, 1f);
+                    pants = new Color(0.28f, 0.36f, 0.52f, 1f);
+                    break;
+                case NPCID.Angler:
+                    hair = new Color(0.62f, 0.40f, 0.24f, 1f);
+                    shirt = new Color(0.42f, 0.64f, 0.78f, 1f);
+                    under = new Color(0.78f, 0.74f, 0.58f, 1f);
+                    pants = new Color(0.34f, 0.46f, 0.38f, 1f);
+                    bodyScale = 0.88f;
+                    break;
+                case NPCID.DyeTrader:
+                    skin = new Color(0.82f, 0.64f, 0.48f, 1f);
+                    hair = new Color(0.18f, 0.16f, 0.20f, 1f);
+                    shirt = new Color(0.52f, 0.26f, 0.68f, 1f);
+                    under = new Color(0.84f, 0.68f, 0.24f, 1f);
+                    pants = new Color(0.40f, 0.20f, 0.54f, 1f);
+                    break;
+                case NPCID.Painter:
+                    hair = new Color(0.36f, 0.24f, 0.16f, 1f);
+                    shirt = new Color(0.88f, 0.88f, 0.90f, 1f);
+                    under = new Color(0.32f, 0.50f, 0.76f, 1f);
+                    pants = new Color(0.30f, 0.34f, 0.42f, 1f);
+                    break;
+                case NPCID.BestiaryGirl:
+                    hair = new Color(0.82f, 0.30f, 0.22f, 1f);
+                    shirt = new Color(0.32f, 0.56f, 0.38f, 1f);
+                    under = new Color(0.54f, 0.40f, 0.28f, 1f);
+                    pants = new Color(0.26f, 0.30f, 0.38f, 1f);
+                    break;
+            }
         }
 
         private void UpdateVisuals(float dt)

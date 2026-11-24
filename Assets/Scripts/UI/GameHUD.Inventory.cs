@@ -221,14 +221,7 @@ namespace TerrariaMod.UI
                 }
                 else if (_shopPanel != null && _shopPanel.activeSelf)
                 {
-                    var def = _inventory.GetItemDef(cur.itemId);
-                    long sell = def != null ? System.Math.Max(1, def.value / 5) * cur.stack : cur.stack;
-                    _inventory.SetSlot(index, default);
-                    _inventory.AddItem(ItemID.CopperCoin, (int)System.Math.Min(9999, sell));
-                    SoundManager.PlayMenu(true);
-                    ShowToast($"已出售，获得 {InventoryModel.FormatCoins(sell)}", 1.5f);
-                    RefreshSlots();
-                    RefreshShopView();
+                    SellSlotToNpcShop(index, cur);
                 }
                 else
                 {

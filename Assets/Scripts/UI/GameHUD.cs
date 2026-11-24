@@ -80,6 +80,7 @@ namespace TerrariaMod.UI
             (_minimap != null && _minimap.IsFullMapOpen) ||
             (_optionsMenuPanel != null && _optionsMenuPanel.activeSelf) ||
             (_shopPanel != null && _shopPanel.activeSelf) ||
+            (_reforgePanel != null && _reforgePanel.activeSelf) ||
             (_npcPanel != null && _npcPanel.activeSelf) ||
             (TerrariaInput.IsUsingGamepad && (_bagOpen || _openChest != null));
 
@@ -238,6 +239,7 @@ namespace TerrariaMod.UI
         private readonly Image[] _shopSlotBg = new Image[ShopPageSize];
         private readonly Image[] _shopSlotIcon = new Image[ShopPageSize];
         private readonly Text[] _shopSlotPrice = new Text[ShopPageSize];
+        private readonly Dictionary<int, Sprite> _npcHeadCache = new Dictionary<int, Sprite>();
 
         private static readonly Color SlateDark = new Color(0.08f, 0.11f, 0.16f, 0.90f);
         private static readonly Color SlateSlot = new Color(0.14f, 0.18f, 0.26f, 0.92f);

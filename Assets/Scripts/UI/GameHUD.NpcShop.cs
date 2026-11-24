@@ -20,9 +20,9 @@ namespace TerrariaMod.UI
 
         private void BuildNpcPanel(Transform canvasRoot)
         {
-            _npcPanel = CreatePanel("NpcDialoguePanel", canvasRoot, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 24f), new Vector2(520f, 180f), SlateDark);
+            _npcPanel = CreatePanel("NpcDialoguePanel", canvasRoot, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 24f), new Vector2(560f, 184f), SlateDark);
 
-            var portGo = CreatePanel("NpcPortraitBg", _npcPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(14f, -14f), new Vector2(64f, 64f), SlateSlot);
+            var portGo = CreatePanel("NpcPortraitBg", _npcPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(16f, -16f), new Vector2(64f, 64f), SlateSlot);
             var portBgImg = portGo.GetComponent<Image>();
             if (_spBackDefault != null) { portBgImg.sprite = _spBackDefault; portBgImg.type = Image.Type.Simple; portBgImg.color = Color.white; }
             var portIconGo = new GameObject("Portrait", typeof(RectTransform), typeof(Image));
@@ -36,32 +36,35 @@ namespace TerrariaMod.UI
             _npcPortraitImg.preserveAspect = true;
             _npcPortraitImg.raycastTarget = false;
 
-            _npcTitleText = CreateText("NpcTitle", _npcPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(88f, -12f), new Vector2(416f, 24f), 14, AmberSelect, TextAnchor.MiddleLeft);
+            _npcTitleText = CreateText("NpcTitle", _npcPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(88f, -16f), new Vector2(456f, 24f), 14, AmberSelect, TextAnchor.MiddleLeft);
+            _npcTitleText.fontStyle = FontStyle.Bold;
             _npcTitleText.horizontalOverflow = HorizontalWrapMode.Wrap;
             _npcTitleText.verticalOverflow = VerticalWrapMode.Truncate;
 
-            _npcBodyText = CreateText("NpcBody", _npcPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(88f, -40f), new Vector2(416f, 82f), 13, TextPrimary, TextAnchor.UpperLeft);
+            _npcBodyText = CreateText("NpcBody", _npcPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(88f, -44f), new Vector2(456f, 80f), 13, TextPrimary, TextAnchor.UpperLeft);
             _npcBodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
             _npcBodyText.verticalOverflow = VerticalWrapMode.Truncate;
             _npcBodyText.resizeTextForBestFit = true;
             _npcBodyText.resizeTextMinSize = 10;
             _npcBodyText.resizeTextMaxSize = 13;
 
-            CreateActionButton("NpcNextBtn", _npcPanel.transform, new Vector2(14f, -132f), new Vector2(88f, 34f), "对话", () =>
+            CreateActionButton("NpcNextBtn", _npcPanel.transform, new Vector2(16f, -136f), new Vector2(72f, 32f), "对话", () =>
             {
                 if (_activeNpc != null && _npcBodyText != null)
                     _npcBodyText.text = _activeNpc.NextDialogueTip();
             });
-            CreateActionButton("NpcCheckHouseBtn", _npcPanel.transform, new Vector2(108f, -132f), new Vector2(98f, 34f), "房屋检测", CheckCurrentHousing, _spIconHousing);
-            CreateActionButton("NpcSpecialBtn", _npcPanel.transform, new Vector2(212f, -132f), new Vector2(104f, 34f), "功能", OnNpcSpecialAction);
+            CreateActionButton("NpcCheckHouseBtn", _npcPanel.transform, new Vector2(96f, -136f), new Vector2(88f, 32f), "房屋检测", CheckCurrentHousing, _spIconHousing);
+            CreateActionButton("NpcHappinessBtn", _npcPanel.transform, new Vector2(192f, -136f), new Vector2(72f, 32f), "快乐度", ShowNpcHappiness);
+            CreateActionButton("NpcSpecialBtn", _npcPanel.transform, new Vector2(272f, -136f), new Vector2(96f, 32f), "功能", OnNpcSpecialAction);
             _npcSpecialBtn = _npcPanel.transform.Find("NpcSpecialBtn").gameObject;
             _npcSpecialBtnText = _npcSpecialBtn.GetComponentInChildren<Text>();
-            CreateActionButton("NpcShopBtn", _npcPanel.transform, new Vector2(322f, -132f), new Vector2(96f, 34f), "打开商店", OpenMerchantShop, _spIconShop);
+            CreateActionButton("NpcShopBtn", _npcPanel.transform, new Vector2(376f, -136f), new Vector2(88f, 32f), "打开商店", OpenMerchantShop, _spIconShop);
             _npcShopBtn = _npcPanel.transform.Find("NpcShopBtn").gameObject;
-            CreateActionButton("NpcCloseBtn", _npcPanel.transform, new Vector2(424f, -132f), new Vector2(82f, 34f), "关闭", CloseNpcDialogue);
+            CreateActionButton("NpcCloseBtn", _npcPanel.transform, new Vector2(472f, -136f), new Vector2(72f, 32f), "关闭", CloseNpcDialogue);
             _npcPanel.SetActive(false);
 
             BuildShopPanel(canvasRoot);
+            BuildReforgePanel(canvasRoot);
         }
 
         private void BuildShopPanel(Transform canvasRoot)
@@ -114,11 +117,12 @@ namespace TerrariaMod.UI
             _shopInfoText.verticalOverflow = VerticalWrapMode.Truncate;
             _shopInfoText.text = "点击上方商品查看详情并购买";
 
-            CreateActionButton("BuyBtn", _shopPanel.transform, new Vector2(16f, -284f), new Vector2(128f, 34f), "购买 1 件", BuySelectedShopItem, _spIconShop);
-            CreateActionButton("ShopPrevBtn", _shopPanel.transform, new Vector2(154f, -284f), new Vector2(60f, 34f), "上页", () => ChangeShopPage(-1));
-            _shopPageText = CreateText("ShopPage", _shopPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(218f, -284f), new Vector2(72f, 34f), 12, TextMuted, TextAnchor.MiddleCenter);
-            CreateActionButton("ShopNextBtn", _shopPanel.transform, new Vector2(294f, -284f), new Vector2(60f, 34f), "下页", () => ChangeShopPage(1));
-            CreateActionButton("CloseShopBtn", _shopPanel.transform, new Vector2(368f, -284f), new Vector2(96f, 34f), "关闭", () => _shopPanel.SetActive(false));
+            CreateActionButton("BuyBtn", _shopPanel.transform, new Vector2(16f, -284f), new Vector2(104f, 34f), "购买 1 件", BuySelectedShopItem, _spIconShop);
+            CreateActionButton("SellBtn", _shopPanel.transform, new Vector2(124f, -284f), new Vector2(88f, 34f), "出售选中", SellSelectedInventoryItem);
+            CreateActionButton("ShopPrevBtn", _shopPanel.transform, new Vector2(216f, -284f), new Vector2(56f, 34f), "上页", () => ChangeShopPage(-1));
+            _shopPageText = CreateText("ShopPage", _shopPanel.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(276f, -284f), new Vector2(48f, 34f), 12, TextMuted, TextAnchor.MiddleCenter);
+            CreateActionButton("ShopNextBtn", _shopPanel.transform, new Vector2(328f, -284f), new Vector2(56f, 34f), "下页", () => ChangeShopPage(1));
+            CreateActionButton("CloseShopBtn", _shopPanel.transform, new Vector2(392f, -284f), new Vector2(72f, 34f), "关闭", () => _shopPanel.SetActive(false));
             _shopPanel.SetActive(false);
         }
 
@@ -132,11 +136,14 @@ namespace TerrariaMod.UI
         private void OpenMerchantShop()
         {
             if (_shopPanel == null || _activeNpc == null) return;
+            if (_reforgePanel != null && _reforgePanel.activeSelf) CloseReforgePanel();
             _currentShopStock = _activeNpc.GetShopStock();
             _shopPage = 0;
             _selectedShopIdx = _currentShopStock.Count > 0 ? 0 : -1;
+            var happy = _activeNpc.GetHappinessReport();
+            int pct = Mathf.RoundToInt(happy.PriceMultiplier * 100f);
             if (_shopTitleText != null)
-                _shopTitleText.text = $"{_activeNpc.RoleTitle}商店 ({_currentShopStock.Count})";
+                _shopTitleText.text = $"{_activeNpc.RoleTitle}商店 ({_currentShopStock.Count}) · {pct}%";
             RefreshShopView();
             _shopPanel.SetActive(true);
         }
@@ -218,13 +225,55 @@ namespace TerrariaMod.UI
             if (_inventory.AddItem(entry.ItemId, 1, rolled) > 0)
             {
                 // Refund if bag is completely full
-                _inventory.AddItem(ItemID.CopperCoin, (int)System.Math.Min(int.MaxValue, entry.PriceCopper));
+                _inventory.AddCoins(entry.PriceCopper);
                 ShowToast("背包已满！", 1.5f);
                 return;
             }
             SoundManager.PlayMenu(true);
             RefreshShopView();
             RefreshSlots();
+        }
+
+        private void SellSelectedInventoryItem()
+        {
+            if (_inventory == null) return;
+            int idx = _inventory.SelectedIndex;
+            var slot = _inventory.GetSlot(idx);
+            if (slot.IsEmpty)
+            {
+                ShowToast("请先选中快捷栏要出售的物品（或 Shift+左键背包格）", 1.8f);
+                return;
+            }
+            SellSlotToNpcShop(idx, slot);
+        }
+
+        private void SellSlotToNpcShop(int slotIndex, InventorySlot cur)
+        {
+            if (_inventory == null || cur.IsEmpty) return;
+            if (cur.favorited)
+            {
+                ShowToast("已收藏的物品无法出售", 1.4f);
+                return;
+            }
+            var def = _inventory.GetItemDef(cur.itemId);
+            float happyMult = Mathf.Max(0.75f, GetActiveNpcHappinessMultiplier());
+            long baseSell = def != null ? System.Math.Max(1L, def.value / 5) : 1L;
+            long sell = System.Math.Max(1L, (long)System.Math.Round((baseSell / happyMult) * cur.stack));
+            _inventory.SetSlot(slotIndex, default);
+            _inventory.AddCoins(sell);
+            SoundManager.PlayMenu(true);
+            ShowToast($"已出售，获得 {InventoryModel.FormatCoins(sell)}", 1.6f);
+            RefreshSlots();
+            RefreshShopView();
+        }
+
+        private void ShowNpcHappiness()
+        {
+            if (_activeNpc == null || _npcBodyText == null) return;
+            var rep = _activeNpc.GetHappinessReport();
+            int pct = Mathf.RoundToInt(rep.PriceMultiplier * 100f);
+            string pylonNote = rep.PylonItemId > 0 ? " · 已解锁该群系晶塔购买！" : string.Empty;
+            _npcBodyText.text = $"{rep.DialogueText}\n[当前群系：{rep.PrimaryBiome} · 价格系数：{pct}%{pylonNote}]";
         }
 
         private void OnNpcSpecialAction()
@@ -262,33 +311,28 @@ namespace TerrariaMod.UI
             }
             else if (_activeNpc.CanReforge)
             {
-                var slot = _inventory.SelectedSlot;
-                var def = _inventory.GetSelectedItemDef();
-                if (slot.IsEmpty || def == null || def.maxStack > 1 || def.consumable)
+                OpenReforgePanel();
+            }
+            else if (_activeNpc.CanAnglerQuest)
+            {
+                if (TownNpcManager.TryTurnInAnglerQuest(_inventory, out string questSummary))
                 {
-                    _npcBodyText.text = "请在快捷栏选中一件可重铸的武器、工具或饰品！";
-                    return;
+                    SoundManager.PlayMenu(true);
+                    RefreshSlots();
+                    _npcBodyText.text = questSummary;
                 }
-                long cost = System.Math.Max(100, def.value / 3);
-                if (!_inventory.TrySpendCopper(cost))
+                else
                 {
-                    _npcBodyText.text = $"重铸需要 {InventoryModel.FormatCoins(cost)}，你的钱币不够！";
-                    return;
+                    _npcBodyText.text = TownNpcManager.GetAnglerQuestStatusText(_inventory);
                 }
-                byte newPrefix = PrefixUtility.RollRandomPrefix(def);
-                if (newPrefix == 0) newPrefix = PrefixUtility.RollRandomPrefix(def);
-                slot.prefix = newPrefix;
-                _inventory.SetSlot(_inventory.SelectedIndex, slot);
-                SoundManager.PlayMenu(true);
-                RefreshSlots();
-                _npcBodyText.text = $"重铸成功（花费 {InventoryModel.FormatCoins(cost)}）！获得：{PrefixUtility.FormatItemName(def, newPrefix)}";
             }
             else if (_activeNpc.CanHeal)
             {
                 var save = _player.SaveData;
                 if (save == null) return;
                 int missingHp = Mathf.Max(0, save.StatLifeMax - save.StatLife);
-                long cost = missingHp * 75L;
+                float happyMult = GetActiveNpcHappinessMultiplier();
+                long cost = System.Math.Max(1L, (long)System.Math.Round(missingHp * 75.0 * happyMult));
                 if (missingHp <= 0)
                 {
                     _npcBodyText.text = "你看起来非常健康，不需要治疗！";
@@ -307,6 +351,18 @@ namespace TerrariaMod.UI
             }
         }
 
+        private Sprite ResolveNpcHeadSprite(int npcId)
+        {
+            int headIdx = TownNpcEntity.GetHeadIconIndex(npcId);
+            if (_npcHeadCache.TryGetValue(headIdx, out var cached) && cached != null)
+                return cached;
+            Sprite sp = _spriteAssets.LoadSpriteAsset(_catalog, $"NPC_Head_{headIdx}", $"Assets/Sprites/MiniMap/NPC_Head_{headIdx}.png");
+            if (sp == null)
+                sp = npcId == NPCID.Merchant ? _spPortraitMerchant : _spPortraitGuide;
+            _npcHeadCache[headIdx] = sp;
+            return sp;
+        }
+
         private void OpenNpcDialogue(TownNpcEntity npc)
         {
             if (npc == null || _npcPanel == null) return;
@@ -320,24 +376,29 @@ namespace TerrariaMod.UI
                 _npcShopBtn.SetActive(npc.HasShop);
             if (_npcSpecialBtn != null)
             {
-                bool hasSpecial = npc.CanQueryRecipes || npc.CanReforge || npc.CanHeal;
+                bool hasSpecial = npc.CanQueryRecipes || npc.CanReforge || npc.CanHeal || npc.CanAnglerQuest;
                 _npcSpecialBtn.SetActive(hasSpecial);
                 if (_npcSpecialBtnText != null && hasSpecial)
-                    _npcSpecialBtnText.text = npc.CanQueryRecipes ? "查材料配方" : (npc.CanReforge ? "重铸手持" : "治疗回满");
+                    _npcSpecialBtnText.text = npc.CanQueryRecipes ? "查材料配方"
+                        : (npc.CanReforge ? "重铸工坊"
+                        : (npc.CanAnglerQuest ? "钓鱼任务" : "治疗回满"));
             }
             if (_npcPortraitImg != null)
             {
-                Sprite port = npc.Kind == TownNpcKind.Merchant ? _spPortraitMerchant : _spPortraitGuide;
+                Sprite port = ResolveNpcHeadSprite(npc.NpcId);
                 _npcPortraitImg.sprite = port;
                 _npcPortraitImg.enabled = port != null;
             }
             RefreshNpcHeader();
-            _npcBodyText.text = npc.NextDialogueTip();
+            _npcBodyText.text = npc.CanAnglerQuest
+                ? TownNpcManager.GetAnglerQuestStatusText(_inventory)
+                : npc.NextDialogueTip();
             _npcPanel.SetActive(true);
         }
 
         private void CloseNpcDialogue()
         {
+            CloseReforgePanel();
             if (_npcPanel != null)
                 _npcPanel.SetActive(false);
             if (_shopPanel != null)

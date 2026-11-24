@@ -174,6 +174,7 @@ namespace TerrariaMod.Combat
             _originalDamage = _damage;
             _maxPenetrate = _penetrate;
             InitializeSummonDefaults(def);
+            InitializeExpandedWeaponDefaults(def);
             UpdateRotation();
         }
 
@@ -217,6 +218,9 @@ namespace TerrariaMod.Combat
                 return StepFishingBobberSimulation(dt);
 
             Vector3 cur = transform.position;
+
+            if (TryStepExpandedWeaponAI(dt, cur, out bool expandedResult))
+                return expandedResult;
 
             if (_aiStyle == 3) // Boomerang
             {
@@ -264,18 +268,6 @@ namespace TerrariaMod.Combat
                     _vel.y = Mathf.Max(-24f, _vel.y - 26f * dt);
                 }
                 transform.Rotate(0f, 0f, 540f * dt);
-            }
-            else if (_aiStyle == 19) // Spear thrust & retract
-            {
-                if (_player != null)
-                {
-                    float frac = Mathf.Clamp01(_elapsed / Mathf.Max(0.05f, _maxLife));
-                    float ext = (1f - Mathf.Abs(frac * 2f - 1f)) * 4.2f;
-                    transform.position = new Vector3(_player.Center.x + _initialDir.x * (0.9f + ext), _player.Center.y + _initialDir.y * (0.9f + ext), -0.15f);
-                    UpdateRotation();
-                    CheckHitsAt(transform.position);
-                    return true;
-                }
             }
             else if (_aiStyle == 165) // Whip arc swing (AI_165_Whip)
             {
@@ -373,14 +365,8 @@ namespace TerrariaMod.Combat
                         _vel = -_vel * 0.4f;
                         return true;
                     }
-                    if (_aiStyle == 16) // Explosive bounce & friction
-                    {
-                        int curTx = WorldMap.WorldToTileX(cur.x);
-                        int curTy = WorldMap.WorldToTileY(cur.y);
-                        if (curTx != tx && TileRules.IsSolid(_world, tx, curTy)) _vel.x = -_vel.x * 0.5f;
-                        if (curTy != ty && TileRules.IsSolid(_world, curTx, ty)) { _vel.y = -_vel.y * 0.4f; _vel.x *= 0.72f; }
-                        return true;
-                    }
+                    if (HandleExpandedWeaponTileCollision(cur, next, tx, ty, out bool expandedCol))
+                        return expandedCol;
                     if (_bouncesLeft > 0)
                     {
                         _bouncesLeft--;
@@ -446,49 +432,7 @@ namespace TerrariaMod.Combat
 
         private void Explode()
         {
-            Vector2 center = transform.position;
-            bool breaksTiles = _projId == ProjectileID.Bomb || _projId == ProjectileID.StickyBomb || _projId == ProjectileID.Dynamite;
-            int blastRadius = _projId == ProjectileID.Dynamite ? 7 : 4;
-            float dmgRadius = blastRadius + 1.5f;
-
-            DustManager.SpawnColorBurst(center, new Color(1f, 0.55f, 0.15f, 1f), 22, 9f);
-            SoundManager.PlayNpcKilled();
-
-            // AOE enemy damage
-            for (int i = EnemyEntity.ActiveEnemies.Count - 1; i >= 0; i--)
-            {
-                var e = EnemyEntity.ActiveEnemies[i];
-                if (e == null || !e.IsAlive) continue;
-                if (Vector2.Distance(center, e.Center) <= dmgRadius)
-                {
-                    float kbDir = e.Center.x >= center.x ? 1f : -1f;
-                    e.TakeDamage(Mathf.Max(60, _damage), kbDir, 8f, false);
-                }
-            }
-
-            // Tile blast for Bombs & Dynamite (respecting blast-resistant blocks)
-            if (breaksTiles && _world != null)
-            {
-                int cx = WorldMap.WorldToTileX(center.x);
-                int cy = WorldMap.WorldToTileY(center.y);
-                for (int y = cy - blastRadius; y <= cy + blastRadius; y++)
-                {
-                    for (int x = cx - blastRadius; x <= cx + blastRadius; x++)
-                    {
-                        if (!_world.InBounds(x, y) || !_world.IsActive(x, y)) continue;
-                        if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > blastRadius * blastRadius) continue;
-                        ushort t = _world.GetTileType(x, y);
-                        if (TileRules.GetRequiredPickPower(t) >= 65) continue;
-                        if (!TileRules.CanKillTile(_world, x, y)) continue;
-                        int dropId = TileRules.GetDropItemForTile(t);
-                        _world.ClearTile(x, y);
-                        TileFraming.FrameNeighborhood(_world, x, y);
-                        if (dropId > 0 && _worldCtrl != null)
-                            _worldCtrl.SpawnDrop(dropId, 1, new Vector2(WorldMap.TileToWorldX(x), -y));
-                    }
-                }
-                _worldCtrl?.NotifyLightingChangedAround(cx, cy);
-            }
+            ExplodeExpandedWeapon();
         }
 
         private static EnemyEntity FindNearestEnemy(Vector2 origin, float maxDist)

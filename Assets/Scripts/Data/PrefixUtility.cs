@@ -1,4 +1,5 @@
 using System.Text;
+using TerrariaMod.Combat;
 using UnityEngine;
 
 namespace TerrariaMod.Data
@@ -29,6 +30,18 @@ namespace TerrariaMod.Data
         {
             26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
             52, 53, 54, 55, 56, 57, 59, 60, 61, 83
+        };
+
+        private static readonly int[] SummonStaffPrefixPool =
+        {
+            26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41,
+            52, 53, 54, 55, 56, 57, 59, 60, 61, 83, 85, 86, 87, 88, 89
+        };
+
+        private static readonly int[] WhipPrefixPool =
+        {
+            1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 36, 37, 38, 39, 40, 41,
+            53, 54, 55, 56, 57, 59, 60, 61, 81, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97
         };
 
         public static PrefixDefinition GetPrefix(byte prefixId)
@@ -101,27 +114,100 @@ namespace TerrariaMod.Data
             return Mathf.Max(0, c);
         }
 
-        public static byte RollRandomPrefix(ItemDefinition def)
+        public static bool CanHavePrefix(ItemDefinition def)
         {
-            if (def == null || def.maxStack > 1 || def.consumable) return 0;
-            if (Random.value > 0.75f) return 0; // Vanilla ~75% chance to roll a prefix
+            return GetPoolForItem(def) != null;
+        }
 
+        private static int[] GetPoolForItem(ItemDefinition def)
+        {
+            if (def == null || def.maxStack > 1 || def.consumable)
+                return null;
             if (def.accessory)
-                return (byte)AccessoryPrefixPool[Random.Range(0, AccessoryPrefixPool.Length)];
-
+                return AccessoryPrefixPool;
             if (def.damage > 0)
             {
+                if (WhipTagCatalog.IsWhipItem(def.id))
+                    return WhipPrefixPool;
+                if (def.summon || def.sentry)
+                    return SummonStaffPrefixPool;
                 if (def.ranged || def.useAmmo > 0)
-                    return (byte)RangedPrefixPool[Random.Range(0, RangedPrefixPool.Length)];
+                    return RangedPrefixPool;
                 if (def.magic || def.mana > 0)
-                    return (byte)MagicPrefixPool[Random.Range(0, MagicPrefixPool.Length)];
-                return (byte)MeleePrefixPool[Random.Range(0, MeleePrefixPool.Length)];
+                    return MagicPrefixPool;
+                return MeleePrefixPool;
+            }
+            if (def.pick > 0 || def.axe > 0 || def.hammer > 0)
+                return MeleePrefixPool;
+            return null;
+        }
+
+        private static readonly System.Random PrefixRng = new System.Random();
+
+        public static byte RollRandomPrefix(ItemDefinition def)
+        {
+            int[] pool = GetPoolForItem(def);
+            if (pool == null || pool.Length == 0) return 0;
+            if (PrefixRng.NextDouble() > 0.75) return 0; // Vanilla ~75% chance to roll a prefix
+            return (byte)pool[PrefixRng.Next(0, pool.Length)];
+        }
+
+        public static byte RollReforgePrefix(ItemDefinition def, byte currentPrefix)
+        {
+            int[] pool = GetPoolForItem(def);
+            if (pool == null || pool.Length == 0) return 0;
+            if (pool.Length == 1) return (byte)pool[0];
+
+            for (int attempt = 0; attempt < 16; attempt++)
+            {
+                byte candidate = (byte)pool[PrefixRng.Next(0, pool.Length)];
+                if (candidate != currentPrefix)
+                    return candidate;
+            }
+            for (int i = 0; i < pool.Length; i++)
+            {
+                if ((byte)pool[i] != currentPrefix)
+                    return (byte)pool[i];
+            }
+            return (byte)pool[0];
+        }
+
+        public static float GetPrefixValueMultiplier(byte prefixId)
+        {
+            var pref = GetPrefix(prefixId);
+            if (pref == null) return 1f;
+
+            if (pref.category == "Accessory")
+            {
+                float tier = pref.defenseBonus * 0.1f +
+                             (pref.manaBonus / 20f) * 0.15f +
+                             pref.critBonus * 0.05f +
+                             pref.damageBonus * 5f +
+                             pref.moveSpeedBonus * 5f +
+                             pref.meleeSpeedBonus * 5f;
+                return Mathf.Clamp(1f + Mathf.Max(0.05f, tier * 0.15f), 1.05f, 1.55f);
             }
 
-            if (def.pick > 0 || def.axe > 0 || def.hammer > 0)
-                return (byte)MeleePrefixPool[Random.Range(0, MeleePrefixPool.Length)];
+            float mult = 1f;
+            if (pref.damageMult > 0f) mult *= pref.damageMult;
+            if (pref.useTimeMult > 0f) mult *= (2f - pref.useTimeMult);
+            if (pref.scaleMult > 0f) mult *= (1f + (pref.scaleMult - 1f) * 0.5f);
+            if (pref.shootSpeedMult > 0f) mult *= (1f + (pref.shootSpeedMult - 1f) * 0.5f);
+            if (pref.knockBackMult > 0f) mult *= (1f + (pref.knockBackMult - 1f) * 0.4f);
+            if (pref.manaMult > 0f) mult *= (1f + (1f - pref.manaMult) * 0.5f);
+            mult += pref.critBonus * 0.02f;
+            mult += pref.tagDamageBonus * 0.03f;
+            mult += pref.armorPenetrationBonus * 0.025f;
+            return Mathf.Clamp(mult * mult, 0.35f, 3.1f);
+        }
 
-            return 0;
+        public static long GetReforgeCost(ItemDefinition def, byte prefixId, float happinessMult = 1f)
+        {
+            if (def == null) return 0;
+            long baseVal = def.value > 0 ? def.value : 300;
+            double modifiedVal = baseVal * GetPrefixValueMultiplier(prefixId);
+            double cost = (modifiedVal / 3.0) * Mathf.Clamp(happinessMult, 0.70f, 1.40f);
+            return System.Math.Max(100L, (long)System.Math.Round(cost));
         }
 
         public static void AppendPrefixTooltipLines(StringBuilder sb, byte prefixId)
@@ -147,6 +233,8 @@ namespace TerrariaMod.Data
             AppendPercentDelta(sb, pref.shootSpeedMult - 1f, "射速", true);
             AppendPercentDelta(sb, pref.knockBackMult - 1f, "击退", true);
             AppendPercentDelta(sb, pref.manaMult - 1f, "魔力消耗", false);
+            if (pref.tagDamageBonus != 0) AppendSignedLine(sb, $"+{pref.tagDamageBonus} 召唤标记伤害", pref.tagDamageBonus > 0);
+            if (pref.armorPenetrationBonus != 0) AppendSignedLine(sb, $"+{pref.armorPenetrationBonus} 护甲穿透", pref.armorPenetrationBonus > 0);
         }
 
         private static void AppendPercentDelta(StringBuilder sb, float delta, string label, bool positiveIsGood)

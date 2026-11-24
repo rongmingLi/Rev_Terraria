@@ -133,12 +133,14 @@ namespace TerrariaMod.Player
                 DustManager.SpawnColorBurst(Center, new Color(0.84f, 0.58f, 1.0f), 10);
             }
 
+            UpdateLavaImmunity(dt, lava);
             if (_lavaCooldown > 0f)
                 _lavaCooldown = Mathf.Max(0f, _lavaCooldown - dt);
-            if (lava && _lavaCooldown <= 0f && !HasBuff(BuffID.ObsidianSkin))
+            if (lava && _lavaCooldown <= 0f && !HasBuff(BuffID.ObsidianSkin) && LavaImmuneRemaining <= 0f)
             {
                 _lavaCooldown = 0.5f;
-                HurtPlayer(25, -_facing * 4f, 6f, PlayerDeathReason.ByLava());
+                int lavaDmg = _hasObsidianRose ? 15 : 25;
+                HurtPlayer(lavaDmg, -_facing * 4f, 6f, PlayerDeathReason.ByLava());
             }
 
             if (submerged && !lava && !HasBuff(BuffID.Gills))

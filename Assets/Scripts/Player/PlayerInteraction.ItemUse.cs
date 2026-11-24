@@ -74,12 +74,14 @@ namespace TerrariaMod.Player
                    def.id == ItemID.YellowWrench || def.id == ItemID.WireCutter;
         }
 
-        private static bool CanItemHoldReuse(ItemDefinition def)
+        private bool CanItemHoldReuse(ItemDefinition def)
         {
             if (def == null) return false;
             if (def.autoReuse || def.channel) return true;
             if (def.pick > 0 || def.axe > 0 || def.hammer > 0) return true;
             if (def.createTile >= 0 || def.createWall > 0) return true;
+            if (_player != null && _player.HasMeleeAutoReuseGlove && (def.melee || WhipTagCatalog.IsWhipItem(def.id)))
+                return true;
             if (TerrariaInput.ForceAutoSwing && (def.damage > 0 || def.shoot > 0 || def.useAmmo > 0))
                 return true;
             return false;

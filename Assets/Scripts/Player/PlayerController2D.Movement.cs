@@ -124,36 +124,34 @@ namespace TerrariaMod.Player
             var wing = (mount == null || mount.canUseWings) ? _equippedWing : null;
             if (_isGrounded)
             {
-                _extraJumpsRemaining = (mount == null || !mount.blockExtraJumps) ? _extraJumpCountMax : 0;
+                bool canExtra = mount == null || !mount.blockExtraJumps;
+                _extraJumpsRemaining = canExtra ? _extraJumpCountMax : 0;
+                ResetOrderedExtraJumps(canExtra);
                 if (mount != null)
                     _mountFlightTimer = mount.flightTimeMax / 60f;
                 _wingFlightTimer = wing != null ? (wing.flyTime / 60f) : 0f;
-                _rocketBootFlightTimer = _hasRocketBoots ? 0.7f : 0f;
+                _rocketBootFlightTimer = _hasRocketBoots ? GetExpandedRocketFuelSeconds() : 0f;
             }
 
             // Double-tap A/D dash for Shield of Cthulhu / Tabi / Master Ninja Gear
             if (_dashCooldown > 0f) _dashCooldown = Mathf.Max(0f, _dashCooldown - dt);
-            if (_dashActiveTimer > 0f) _dashActiveTimer = Mathf.Max(0f, _dashActiveTimer - dt);
+            if (_dashActiveTimer > 0f)
+            {
+                _dashActiveTimer = Mathf.Max(0f, _dashActiveTimer - dt);
+                StepShieldOfCthulhuDashRam();
+            }
             if (_hasDashAccessory && _dashCooldown <= 0f)
             {
                 if (leftJustPressed)
                 {
                     if (Time.time - _lastLeftTapTime < 0.25f)
-                    {
-                        _dashActiveTimer = 0.22f; _dashCooldown = 0.55f;
-                        _velocity.x = -24f;
-                        DustManager.SpawnColorBurst(Center, new Color(0.9f, 0.95f, 1f, 0.9f), 8, 5f);
-                    }
+                        TriggerDirectionalDash(-1);
                     _lastLeftTapTime = Time.time;
                 }
                 if (rightJustPressed)
                 {
                     if (Time.time - _lastRightTapTime < 0.25f)
-                    {
-                        _dashActiveTimer = 0.22f; _dashCooldown = 0.55f;
-                        _velocity.x = 24f;
-                        DustManager.SpawnColorBurst(Center, new Color(0.9f, 0.95f, 1f, 0.9f), 8, 5f);
-                    }
+                        TriggerDirectionalDash(1);
                     _lastRightTapTime = Time.time;
                 }
             }
@@ -161,7 +159,7 @@ namespace TerrariaMod.Player
             // 1:1 Vanilla gravity, liquid viscosity, space low-gravity, Featherfall, Umbrella & Stoned modifiers
             float wellFedSpeed = HasBuff(BuffID.WellFed3) ? 1.40f : (HasBuff(BuffID.WellFed2) ? 1.30f : (HasBuff(BuffID.WellFed) ? 1.20f : 1f));
             float liquidSpeedMult = IsInHoney ? 0.35f : (IsWet ? 0.55f : 1f);
-            float speedMult = liquidSpeedMult * (_hasSprintBoots ? 1.42f : 1f) * (HasBuff(BuffID.Swiftness) ? 1.25f : 1f) * wellFedSpeed * (1f + _prefixMoveSpeedBonus + ActiveArmorSet.BonusMoveSpeed);
+            float speedMult = liquidSpeedMult * (_hasSprintBoots ? 1.42f : 1f) * (HasBuff(BuffID.Swiftness) ? 1.25f : 1f) * wellFedSpeed * (1f + _prefixMoveSpeedBonus + ActiveArmorSet.BonusMoveSpeed) * GetExpandedMoveSpeedMultiplier();
 
             float spaceGravMult = TerrariaPhysics.ComputeSpaceGravityMultiplier(-transform.position.y, _world.Height);
             float gravMult = IsInHoney
@@ -210,7 +208,7 @@ namespace TerrariaMod.Player
             }
 
             float effMoveSpeed = moveSpeed * speedMult;
-            float effAccel = (_isGrounded ? acceleration : acceleration * 0.72f) * (IsInHoney ? 0.5f : (IsWet ? 0.7f : 1f));
+            float effAccel = (_isGrounded ? acceleration : acceleration * 0.72f) * (IsInHoney ? 0.5f : (IsWet ? 0.7f : 1f)) * GetExpandedAccelMultiplier();
             float effJumpVel = (_hasBalloon ? TerrariaPhysics.PlayerBalloonJumpSpeed : jumpVelocity)
                                + (_hasFrogLeg ? TerrariaPhysics.PlayerFrogLegJumpBoost : 0f);
             int effJumpTicks = _hasBalloon ? TerrariaPhysics.PlayerBalloonJumpTicks : TerrariaPhysics.PlayerDefaultJumpTicks;
@@ -317,15 +315,10 @@ namespace TerrariaMod.Player
                     ResetFallStart(curFeetPos.y);
                     SoundManager.PlayJump(false);
                 }
-                else if (jumpPressed && !_isGrounded && _extraJumpsRemaining > 0)
+                else if (jumpPressed && !_isGrounded && (HasAnyOrderedExtraJump() || _extraJumpsRemaining > 0))
                 {
-                    _extraJumpsRemaining--;
-                    _velocity.y = GravDir * effJumpVel;
-                    _jumpHoldTicks = Mathf.Max(0, Mathf.RoundToInt(effJumpTicks * 0.75f) - 1);
-                    holdingVanillaJump = true;
-                    ResetFallStart(curFeetPos.y);
-                    SoundManager.PlayJump(true);
-                    DustManager.SpawnColorBurst(transform.position, new Color(0.95f, 0.97f, 1f, 0.9f), 8, 4f);
+                    if (TryConsumeOrderedExtraJump(effJumpVel, effJumpTicks))
+                        holdingVanillaJump = true;
                 }
                 else if (jumpHeld && _jumpHoldTicks > 0 && !_isGrounded)
                 {
@@ -542,6 +535,15 @@ namespace TerrariaMod.Player
                                 (pos.y < floorY && pos.y + Height > ceilY && floorY - pos.y <= 0.65f && floorY > bestFloorY))
                             {
                                 bestFloorY = floorY;
+                                hitFloor = true;
+                            }
+                        }
+                        else if (GravDir > 0 && !downHeld && CanWalkOnLiquidTile(tx, ty) && pos.y >= -ty - 0.14f)
+                        {
+                            float liqY = -ty;
+                            if (liqY <= pos.y + 0.15f && liqY >= targetY - 0.02f && liqY > bestFloorY)
+                            {
+                                bestFloorY = liqY;
                                 hitFloor = true;
                             }
                         }
