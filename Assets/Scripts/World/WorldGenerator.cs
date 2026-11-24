@@ -261,6 +261,8 @@ namespace TerrariaMod.World
                         int idx = x * h + y;
                         world.Flags[idx] = 1;
                         world.TileType[idx] = TileID.Sand;
+                        if (y <= sy + 2)
+                            world.WallType[idx] = 0;
                         world.Liquid[idx] = 0;
                         world.LiquidType[idx] = 0;
                     }
@@ -340,6 +342,8 @@ namespace TerrariaMod.World
                         int idx = x * h + y;
                         world.Flags[idx] = 1;
                         world.TileType[idx] = TileID.Dirt;
+                        if (y <= bedY + 2)
+                            world.WallType[idx] = 0;
                         world.Liquid[idx] = 0;
                         world.LiquidType[idx] = 0;
                     }
@@ -440,9 +444,9 @@ namespace TerrariaMod.World
                         ushort t = world.TileType[idx];
                         if (t == TileID.Stone || t == TileID.Dirt || t == TileID.IceBlock)
                         {
-                            if (y <= surfY[x] + 4 && t == TileID.Dirt)
+                            if (y == surfY[x] && t == TileID.Dirt)
                                 world.TileType[idx] = isCrimson ? TileID.CrimsonGrass : TileID.CorruptGrass;
-                            else
+                            else if (y > surfY[x] + 4 || t != TileID.Dirt)
                                 world.TileType[idx] = isCrimson ? TileID.Crimstone : TileID.Ebonstone;
                         }
                         else if (t == TileID.Sand)
@@ -807,6 +811,16 @@ namespace TerrariaMod.World
                 int idx = x * h + sy;
                 if ((world.Flags[idx] & 1) == 0) continue;
 
+                // Ensure natural surface 2-tile DirtUnsafe wall buffer is clean even after lakes/caves/slopes
+                int wallMinY = Math.Max(5, sy - 8);
+                int wallMaxY = Math.Min(h - 5, sy + 2);
+                for (int wy = wallMinY; wy <= wallMaxY; wy++)
+                {
+                    int wIdx = x * h + wy;
+                    if (world.WallType[wIdx] == WallID.DirtUnsafe)
+                        world.WallType[wIdx] = 0;
+                }
+
                 ushort top = world.TileType[idx];
                 if (top == TileID.Dirt)
                 {
@@ -817,6 +831,21 @@ namespace TerrariaMod.World
                 {
                     world.TileType[idx] = TileID.JungleGrass;
                     top = TileID.JungleGrass;
+                }
+
+                // Spread surface grass along exposed step walls & diagonal water/slope corners
+                if (top == TileID.Grass || top == TileID.JungleGrass || top == TileID.CorruptGrass || top == TileID.CrimsonGrass)
+                {
+                    ushort soilTarget = top == TileID.JungleGrass ? TileID.Mud : TileID.Dirt;
+                    int stepMaxY = Math.Min(h - 5, Math.Max(sy, Math.Max(surfY[x - 1], surfY[x + 1])) + 1);
+                    for (int gy = sy + 1; gy <= stepMaxY; gy++)
+                    {
+                        int gIdx = x * h + gy;
+                        if ((world.Flags[gIdx] & 1) == 0 || world.TileType[gIdx] != soilTarget)
+                            continue;
+                        if (HasExposedEightNeighbor(world, x, gy))
+                            world.TileType[gIdx] = top;
+                    }
                 }
 
                 if (x >= oceanW && x < w - oceanW && Math.Abs(x - world.SpawnX) > 4 && world.Liquid[x * h + (sy - 1)] == 0)
@@ -836,6 +865,24 @@ namespace TerrariaMod.World
                     }
                 }
             }
+        }
+
+        private static bool HasExposedEightNeighbor(WorldMap world, int x, int y)
+        {
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                for (int dy = -1; dy <= 1; dy++)
+                {
+                    if (dx == 0 && dy == 0) continue;
+                    int nx = x + dx, ny = y + dy;
+                    if (!world.InBounds(nx, ny)) continue;
+                    if (!world.IsActive(nx, ny) || !TileRules.IsSolidForFraming(world.GetTileType(nx, ny)))
+                        return true;
+                    if (world.IsHalfBrick(nx, ny) || world.GetSlope(nx, ny) != 0)
+                        return true;
+                }
+            }
+            return false;
         }
 
         private static void PassSmoothSlopes(WorldMap world, int[] surfY)

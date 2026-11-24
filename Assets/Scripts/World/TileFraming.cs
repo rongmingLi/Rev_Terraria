@@ -62,14 +62,28 @@ namespace TerrariaMod.World
                 return;
             }
 
-            if (world.IsImportantTile(type) || WorldEvolution.IsStandard22Tree(type))
+            if (WorldEvolution.IsStandard22Tree(type) || (world.IsImportantTile(type) && !IsGrassSheetTile(type)))
                 return;
 
+            bool selfHalf = world.IsHalfBrick(x, y);
+            byte selfSlope = world.GetSlope(x, y);
+
             int mask = 0;
-            if (ConnectsTo(world, x, y - 1)) mask |= 1; // Up
-            if (ConnectsTo(world, x, y + 1)) mask |= 2; // Down
-            if (ConnectsTo(world, x - 1, y)) mask |= 4; // Left
-            if (ConnectsTo(world, x + 1, y)) mask |= 8; // Right
+            if (ConnectsUp(world, x, y - 1)) mask |= 1;    // Up
+            if (ConnectsDown(world, x, y + 1)) mask |= 2;  // Down
+            if (ConnectsLeft(world, x - 1, y)) mask |= 4;  // Left
+            if (ConnectsRight(world, x + 1, y)) mask |= 8; // Right
+
+            if (selfHalf)
+                mask &= ~1;
+            else if (selfSlope == 1)
+                mask &= ~(1 | 8);
+            else if (selfSlope == 2)
+                mask &= ~(1 | 4);
+            else if (selfSlope == 3)
+                mask &= ~(2 | 8);
+            else if (selfSlope == 4)
+                mask &= ~(2 | 4);
 
             var cell = CardinalFrameTable[mask];
             int variant = ((x * 73856093) ^ (y * 19349663)) & 0x7fffffff;
@@ -81,6 +95,123 @@ namespace TerrariaMod.World
             else if (mask == 13) col = (short)(1 + variant);
             else if (mask == 11) row = (short)variant;
             else if (mask == 7) row = (short)variant;
+
+            if (IsGrassSheetTile(type))
+            {
+                if (selfSlope >= 1 && selfSlope <= 4)
+                {
+                    switch (selfSlope)
+                    {
+                        case 1: col = (short)(1 + variant * 2); row = 3; break; // ◣
+                        case 2: col = (short)(variant * 2); row = 3; break;     // ◢
+                        case 3: col = (short)(1 + variant * 2); row = 4; break; // ◤
+                        case 4: col = (short)(variant * 2); row = 4; break;     // ◥
+                    }
+                }
+                else if (!selfHalf)
+                {
+                    bool openUL = IsDiagExposedUL(world, x - 1, y - 1);
+                    bool openUR = IsDiagExposedUR(world, x + 1, y - 1);
+                    bool openDL = IsDiagExposedDL(world, x - 1, y + 1);
+                    bool openDR = IsDiagExposedDR(world, x + 1, y + 1);
+
+                    if (mask == 15)
+                    {
+                        if (openUL && openDL && !openUR && !openDR)
+                        {
+                            col = (short)(2 + variant);
+                            row = 17;
+                        }
+                        else if (openUR && openDR && !openUL && !openDL)
+                        {
+                            col = (short)(5 + variant);
+                            row = 17;
+                        }
+                        else if (openUL && openUR && !openDL && !openDR)
+                        {
+                            col = (short)(8 + variant);
+                            row = 6;
+                        }
+                        else if (openDL && openDR && !openUL && !openUR)
+                        {
+                            col = (short)(8 + variant);
+                            row = 5;
+                        }
+                        else if (openUR)
+                        {
+                            col = 2;
+                            row = (short)(6 + variant * 2);
+                        }
+                        else if (openUL)
+                        {
+                            col = 3;
+                            row = (short)(6 + variant * 2);
+                        }
+                        else if (openDR)
+                        {
+                            col = 2;
+                            row = (short)(5 + variant * 2);
+                        }
+                        else if (openDL)
+                        {
+                            col = 3;
+                            row = (short)(5 + variant * 2);
+                        }
+                    }
+                    else if (mask == 14)
+                    {
+                        if (openDR && !openDL)
+                        {
+                            col = (short)variant;
+                            row = 18;
+                        }
+                        else if (openDL && !openDR)
+                        {
+                            col = (short)(3 + variant);
+                            row = 18;
+                        }
+                    }
+                    else if (mask == 13)
+                    {
+                        if (openUR && !openUL)
+                        {
+                            col = (short)variant;
+                            row = 19;
+                        }
+                        else if (openUL && !openUR)
+                        {
+                            col = (short)(3 + variant);
+                            row = 19;
+                        }
+                    }
+                    else if (mask == 7)
+                    {
+                        if (openDL && !openUL)
+                        {
+                            col = (short)variant;
+                            row = 20;
+                        }
+                        else if (openUL && !openDL)
+                        {
+                            col = (short)(3 + variant);
+                            row = 20;
+                        }
+                    }
+                    else if (mask == 11)
+                    {
+                        if (openDR && !openUR)
+                        {
+                            col = (short)variant;
+                            row = 21;
+                        }
+                        else if (openUR && !openDR)
+                        {
+                            col = (short)(3 + variant);
+                            row = 21;
+                        }
+                    }
+                }
+            }
 
             // Vanilla Main.tileMergeDirt: organic dirt-merge borders for stone/ores/clay surrounded by dirt
             if (mask == 15 && TileRules.IsMergeDirtTile(type))
@@ -160,11 +291,91 @@ namespace TerrariaMod.World
             world.WallFrameY[idx] = fy;
         }
 
+        public static bool IsGrassSheetTile(ushort type)
+        {
+            return type == TileID.Grass ||
+                   type == TileID.CorruptGrass ||
+                   type == TileID.JungleGrass ||
+                   type == TileID.MushroomGrass ||
+                   type == TileID.HallowedGrass ||
+                   type == TileID.CrimsonGrass ||
+                   type == TileID.AshGrass;
+        }
+
         private static bool ConnectsTo(WorldMap world, int nx, int ny)
         {
             if (!world.InBounds(nx, ny)) return true;
             if (!world.IsActive(nx, ny)) return false;
             return TileRules.IsSolidForFraming(world.GetTileType(nx, ny));
+        }
+
+        private static bool ConnectsUp(WorldMap world, int nx, int ny)
+        {
+            if (!ConnectsTo(world, nx, ny)) return false;
+            if (!world.InBounds(nx, ny)) return true;
+            byte sl = world.GetSlope(nx, ny);
+            return sl != 3 && sl != 4;
+        }
+
+        private static bool ConnectsDown(WorldMap world, int nx, int ny)
+        {
+            if (!ConnectsTo(world, nx, ny)) return false;
+            if (!world.InBounds(nx, ny)) return true;
+            if (world.IsHalfBrick(nx, ny)) return false;
+            byte sl = world.GetSlope(nx, ny);
+            return sl != 1 && sl != 2;
+        }
+
+        private static bool ConnectsLeft(WorldMap world, int nx, int ny)
+        {
+            if (!ConnectsTo(world, nx, ny)) return false;
+            if (!world.InBounds(nx, ny)) return true;
+            if (world.IsHalfBrick(nx, ny)) return false;
+            byte sl = world.GetSlope(nx, ny);
+            return sl != 1 && sl != 3;
+        }
+
+        private static bool ConnectsRight(WorldMap world, int nx, int ny)
+        {
+            if (!ConnectsTo(world, nx, ny)) return false;
+            if (!world.InBounds(nx, ny)) return true;
+            if (world.IsHalfBrick(nx, ny)) return false;
+            byte sl = world.GetSlope(nx, ny);
+            return sl != 2 && sl != 4;
+        }
+
+        private static bool IsDiagExposedUL(WorldMap world, int nx, int ny)
+        {
+            if (!world.InBounds(nx, ny)) return false;
+            if (!world.IsActive(nx, ny) || !TileRules.IsSolidForFraming(world.GetTileType(nx, ny))) return true;
+            byte sl = world.GetSlope(nx, ny);
+            return sl == 1 || sl == 3 || sl == 4;
+        }
+
+        private static bool IsDiagExposedUR(WorldMap world, int nx, int ny)
+        {
+            if (!world.InBounds(nx, ny)) return false;
+            if (!world.IsActive(nx, ny) || !TileRules.IsSolidForFraming(world.GetTileType(nx, ny))) return true;
+            byte sl = world.GetSlope(nx, ny);
+            return sl == 2 || sl == 3 || sl == 4;
+        }
+
+        private static bool IsDiagExposedDL(WorldMap world, int nx, int ny)
+        {
+            if (!world.InBounds(nx, ny)) return false;
+            if (!world.IsActive(nx, ny) || !TileRules.IsSolidForFraming(world.GetTileType(nx, ny))) return true;
+            if (world.IsHalfBrick(nx, ny)) return true;
+            byte sl = world.GetSlope(nx, ny);
+            return sl == 1 || sl == 2 || sl == 3;
+        }
+
+        private static bool IsDiagExposedDR(WorldMap world, int nx, int ny)
+        {
+            if (!world.InBounds(nx, ny)) return false;
+            if (!world.IsActive(nx, ny) || !TileRules.IsSolidForFraming(world.GetTileType(nx, ny))) return true;
+            if (world.IsHalfBrick(nx, ny)) return true;
+            byte sl = world.GetSlope(nx, ny);
+            return sl == 1 || sl == 2 || sl == 4;
         }
 
         private static bool IsDirtAt(WorldMap world, int nx, int ny)

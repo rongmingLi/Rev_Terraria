@@ -395,5 +395,77 @@ namespace TerrariaMod.World
             }
             return repaired;
         }
+
+        public static int RepairLegacySurfaceSlopeWalls(WorldMap world)
+        {
+            if (world == null || world.WorldGeneratorVersion != 1)
+                return 0;
+
+            int repaired = 0;
+            int maxScanY = Math.Min(world.Height - 5, (int)(world.SurfaceLayer > 10 ? world.SurfaceLayer : world.Height * 0.28) + 16);
+            for (int x = 2; x < world.Width - 2; x++)
+            {
+                int topY = -1;
+                for (int y = 5; y <= maxScanY; y++)
+                {
+                    if (world.IsActive(x, y) && TileRules.IsSolidForFraming(world.GetTileType(x, y)))
+                    {
+                        topY = y;
+                        break;
+                    }
+                }
+                if (topY < 0) continue;
+
+                int minY = Math.Max(5, topY - 12);
+                int maxY = Math.Min(world.Height - 5, topY + 2);
+                for (int y = minY; y <= maxY; y++)
+                {
+                    int idx = world.Index(x, y);
+                    if (world.WallType[idx] == WallID.DirtUnsafe)
+                    {
+                        world.WallType[idx] = 0;
+                        world.WallFrameX[idx] = -1;
+                        world.MarkTileAndNeighborsDirty(x, y);
+                        repaired++;
+                    }
+                }
+
+                // Ensure any exposed inner-corner Dirt right next to surface grass/water gets grass + reframed
+                ushort topType = world.GetTileType(x, topY);
+                if (TileFraming.IsGrassSheetTile(topType))
+                {
+                    ushort soilTarget = topType == TileID.JungleGrass ? TileID.Mud : TileID.Dirt;
+                    for (int y = topY + 1; y <= Math.Min(world.Height - 5, topY + 2); y++)
+                    {
+                        if (!world.IsActive(x, y) || world.GetTileType(x, y) != soilTarget)
+                            continue;
+                        if (HasSurfaceOrSlopeExposure(world, x, y))
+                        {
+                            world.TileType[world.Index(x, y)] = topType;
+                            TileFraming.FrameNeighborhood(world, x, y);
+                        }
+                    }
+                }
+            }
+            return repaired;
+        }
+
+        private static bool HasSurfaceOrSlopeExposure(WorldMap world, int x, int y)
+        {
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                for (int dy = -1; dy <= 1; dy++)
+                {
+                    if (dx == 0 && dy == 0) continue;
+                    int nx = x + dx, ny = y + dy;
+                    if (!world.InBounds(nx, ny)) continue;
+                    if (!world.IsActive(nx, ny) || !TileRules.IsSolidForFraming(world.GetTileType(nx, ny)))
+                        return true;
+                    if (world.IsHalfBrick(nx, ny) || world.GetSlope(nx, ny) != 0)
+                        return true;
+                }
+            }
+            return false;
+        }
     }
 }

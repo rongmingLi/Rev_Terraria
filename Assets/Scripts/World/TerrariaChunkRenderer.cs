@@ -159,7 +159,7 @@ namespace TerrariaMod.World
                         Texture2D tex = getTileTex(tType);
                         if (tex != null)
                         {
-                            if (!world.IsImportantTile(tType) || tType == TileID.Platforms || tType == TileID.Torches || tType == TileID.MinecartTrack)
+                            if (!world.IsImportantTile(tType) || tType == TileID.Platforms || tType == TileID.Torches || tType == TileID.MinecartTrack || TileFraming.IsGrassSheetTile(tType))
                                 TileFraming.FrameTile(world, x, y);
 
                             short fx = world.FrameX[idx];
@@ -297,19 +297,21 @@ namespace TerrariaMod.World
                         }
                     }
 
-                    byte liq = world.Liquid[idx];
-                    if (liq > 0)
+                    if (TryGetRenderedLiquid(world, x, y, out byte liq, out byte lType, out bool hasAbove))
                     {
-                        byte lType = world.LiquidType[idx];
-                        bool hasAbove = world.InBounds(x, y - 1) && world.Liquid[world.Index(x, y - 1)] > 0;
                         float fill = hasAbove ? 1f : Mathf.Clamp01(liq / 255f);
 
-                        // Extend 2px (2/16) ONLY into adjacent solid tiles (never overlap neighboring liquid tiles!)
+                        // Extend 2px (2/16) ONLY into adjacent solid tiles that do NOT render liquid themselves
                         const float pad = 2f / 16f;
-                        float padL = TileRules.IsSolid(world, x - 1, y) ? pad : 0f;
-                        float padR = TileRules.IsSolid(world, x + 1, y) ? pad : 0f;
-                        float padD = TileRules.IsSolid(world, x, y + 1) ? pad : 0f;
-                        float padU = (!hasAbove && fill >= 0.98f && TileRules.IsSolid(world, x, y - 1)) ? pad : 0f;
+                        bool hasLiqL = TryGetRenderedLiquid(world, x - 1, y, out _, out _, out _);
+                        bool hasLiqR = TryGetRenderedLiquid(world, x + 1, y, out _, out _, out _);
+                        bool hasLiqD = TryGetRenderedLiquid(world, x, y + 1, out _, out _, out _);
+                        bool hasLiqU = TryGetRenderedLiquid(world, x, y - 1, out _, out _, out _);
+
+                        float padL = (!hasLiqL && TileRules.IsSolid(world, x - 1, y)) ? pad : 0f;
+                        float padR = (!hasLiqR && TileRules.IsSolid(world, x + 1, y)) ? pad : 0f;
+                        float padD = (!hasLiqD && TileRules.IsSolid(world, x, y + 1)) ? pad : 0f;
+                        float padU = (!hasAbove && !hasLiqU && fill >= 0.98f && TileRules.IsSolid(world, x, y - 1)) ? pad : 0f;
 
                         float wx = x - padL;
                         float wy = -y - 1f - padD;
@@ -354,6 +356,82 @@ namespace TerrariaMod.World
             if (!_initialized || !gameObject.activeSelf) return;
             _tileLayer.ApplyWind(windGrid, time);
             _canopyLayer.ApplyWind(windGrid, time);
+        }
+
+        public static bool TryGetRenderedLiquid(WorldMap world, int x, int y, out byte liq, out byte lType, out bool hasAbove)
+        {
+            liq = 0;
+            lType = 0;
+            hasAbove = false;
+            if (world == null || !world.InBounds(x, y))
+                return false;
+
+            int idx = world.Index(x, y);
+            if (world.Liquid[idx] > 0)
+            {
+                liq = world.Liquid[idx];
+                lType = world.LiquidType[idx];
+                hasAbove = world.InBounds(x, y - 1) && world.Liquid[world.Index(x, y - 1)] > 0;
+                return true;
+            }
+
+            if (world.IsActive(x, y))
+            {
+                bool isHalf = world.IsHalfBrick(x, y);
+                byte sl = world.GetSlope(x, y);
+                if (isHalf || sl >= 1)
+                {
+                    bool openU = isHalf || sl == 1 || sl == 2;
+                    bool openL = isHalf || sl == 2 || sl == 4;
+                    bool openR = isHalf || sl == 1 || sl == 3;
+
+                    if (openU && world.InBounds(x, y - 1))
+                    {
+                        int uIdx = world.Index(x, y - 1);
+                        if (world.Liquid[uIdx] > 0)
+                        {
+                            liq = 255;
+                            lType = world.LiquidType[uIdx];
+                            hasAbove = true;
+                            return true;
+                        }
+                    }
+
+                    byte bestLiq = 0;
+                    byte bestType = 0;
+                    bool bestHasAbove = false;
+                    if (openL && world.InBounds(x - 1, y))
+                    {
+                        int lIdx = world.Index(x - 1, y);
+                        if (world.Liquid[lIdx] > bestLiq)
+                        {
+                            bestLiq = world.Liquid[lIdx];
+                            bestType = world.LiquidType[lIdx];
+                            bestHasAbove = world.InBounds(x - 1, y - 1) && world.Liquid[world.Index(x - 1, y - 1)] > 0;
+                        }
+                    }
+                    if (openR && world.InBounds(x + 1, y))
+                    {
+                        int rIdx = world.Index(x + 1, y);
+                        if (world.Liquid[rIdx] > bestLiq)
+                        {
+                            bestLiq = world.Liquid[rIdx];
+                            bestType = world.LiquidType[rIdx];
+                            bestHasAbove = world.InBounds(x + 1, y - 1) && world.Liquid[world.Index(x + 1, y - 1)] > 0;
+                        }
+                    }
+
+                    if (bestLiq > 0)
+                    {
+                        liq = bestLiq;
+                        lType = bestType;
+                        hasAbove = bestHasAbove;
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         private static Texture2D GetLiquidTexture(byte liquidType, Func<string, Texture2D> getSpecialTex)
