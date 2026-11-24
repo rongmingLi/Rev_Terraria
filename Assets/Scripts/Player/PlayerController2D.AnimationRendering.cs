@@ -175,17 +175,13 @@ namespace TerrariaMod.Player
             }
             else
             {
-                // Continuous linear angular sweep matching vanilla ItemCheck_ApplyUseStyle,
-                // with smooth shoulder-arc hand interpolation to eliminate mid-swing frame jumps.
-                Vector2 p0 = new Vector2(-0.56f, 2.22f);
-                Vector2 p1 = new Vector2(0.44f, 2.20f);
-                Vector2 p2 = new Vector2(0.56f, 1.38f);
-                if (t < 0.5f)
-                    handPos = Vector2.Lerp(p0, p1, t * 2f);
-                else
-                    handPos = Vector2.Lerp(p1, p2, (t - 0.5f) * 2f);
-
-                toolAngle = Mathf.Lerp(78f, -96f, t);
+                // Synchronize held item pivot with the rotating shoulder-arm rig.
+                Vector2 shoulder = new Vector2(-0.34f, 1.625f);
+                float armAngle = Mathf.Lerp(158f, 22f, t);
+                float rad = armAngle * Mathf.Deg2Rad;
+                Vector2 handDir = new Vector2(Mathf.Sin(rad), -Mathf.Cos(rad));
+                handPos = shoulder + handDir * 0.82f;
+                toolAngle = armAngle - 90f;
 
                 if (_swingUseStyle == 1 && _heldItemSr.sprite != null)
                 {

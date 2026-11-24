@@ -57,10 +57,15 @@ namespace TerrariaMod.Player
             AssignComposite(_backShoulderUnderSr, armor == null ? _bodyUnderGrid : null, 1, 1, under);
             AssignComposite(_backShoulderShirtSr, armor ?? _bodyShirtGrid, 1, 1, armor != null ? armorColor : shirt);
 
-            AssignComposite(_frontArmSkinSr, _frontArmSkinGrid, frontCol, frontRow, _frontArmSkinSr.color);
-            AssignComposite(_frontSleeveSr, armor == null ? _frontSleeveGrid : null, frontCol, frontRow, under);
-            AssignComposite(_frontHandSr, armor ?? _frontHandGrid, frontCol, frontRow, armor != null ? armorColor : shirt);
-            AssignComposite(_frontArmPatchSr, armor == null ? _bodyShirtGrid : null, frontCol, frontRow, shirt);
+            bool continuousSwingArm = IsSwinging && _swingUseStyle == 1 && !stoned && _swingDuration > 0f;
+            int armCol = continuousSwingArm ? 2 : frontCol;
+            int armRow = continuousSwingArm ? 0 : frontRow;
+
+            AssignComposite(_frontArmSkinSr, _frontArmSkinGrid, armCol, armRow, _frontArmSkinSr.color);
+            AssignComposite(_frontSleeveSr, armor == null ? _frontSleeveGrid : null, armCol, armRow, under);
+            AssignComposite(_frontHandSr, armor ?? _frontHandGrid, armCol, armRow, armor != null ? armorColor : shirt);
+            AssignComposite(_frontArmPatchSr, armor == null ? _bodyShirtGrid : null, armCol, armRow, shirt);
+            UpdateFrontArmSwingPivot(continuousSwingArm);
             AssignComposite(_frontShoulderSkinSr, _frontArmSkinGrid, 0, 1, _frontArmSkinSr.color);
             AssignComposite(_frontShoulderUnderSr, armor == null ? _frontSleeveGrid : null, 0, 1, under);
             AssignComposite(_frontShoulderShirtSr, armor ?? _frontHandGrid, 0, 1, armor != null ? armorColor : shirt);
@@ -73,6 +78,33 @@ namespace TerrariaMod.Player
             _frontShoulderShirtSr.sortingOrder = shoulderOrder + 2;
             _frontShoulderPatchSr.sortingOrder = shoulderOrder + 3;
             SetListFrame(_hairSr, _hairFrames, Mathf.Max(0, bodyRow - 6));
+        }
+
+        private void UpdateFrontArmSwingPivot(bool continuousSwingArm)
+        {
+            if (_frontArmPivot == null) return;
+            if (!continuousSwingArm)
+            {
+                _frontArmPivot.localPosition = Vector3.zero;
+                _frontArmPivot.localRotation = Quaternion.identity;
+                SetArmLayerOffset(Vector3.zero);
+                return;
+            }
+
+            Vector2 shoulder = new Vector2(-0.34f, 1.625f);
+            float t = Mathf.Clamp01(1f - (_swingTimer / _swingDuration));
+            float armAngle = Mathf.Lerp(158f, 22f, t);
+            _frontArmPivot.localPosition = new Vector3(shoulder.x, shoulder.y, 0f);
+            _frontArmPivot.localRotation = Quaternion.Euler(0f, 0f, armAngle);
+            SetArmLayerOffset(new Vector3(-shoulder.x, -shoulder.y, 0f));
+        }
+
+        private void SetArmLayerOffset(Vector3 offset)
+        {
+            if (_frontArmSkinSr != null) _frontArmSkinSr.transform.localPosition = offset;
+            if (_frontSleeveSr != null) _frontSleeveSr.transform.localPosition = offset;
+            if (_frontHandSr != null) _frontHandSr.transform.localPosition = offset;
+            if (_frontArmPatchSr != null) _frontArmPatchSr.transform.localPosition = offset;
         }
 
         private static void AssignComposite(SpriteRenderer renderer, Sprite[,] grid, int col, int row, Color color)

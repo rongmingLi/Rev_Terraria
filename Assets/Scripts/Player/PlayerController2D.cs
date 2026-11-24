@@ -65,6 +65,7 @@ namespace TerrariaMod.Player
         private Transform _visualRoot;
         private Transform _riderRoot;
         private Transform _bobRoot;
+        private Transform _frontArmPivot;
         private SpriteRenderer _backHandSr;
         private SpriteRenderer _backSleeveSr;
         private SpriteRenderer _legsSr;

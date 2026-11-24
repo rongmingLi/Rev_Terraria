@@ -68,10 +68,14 @@ namespace TerrariaMod.Player
             _heldItemSr = heldGo.AddComponent<SpriteRenderer>();
             _heldItemSr.sortingOrder = 30;
 
-            _frontArmSkinSr = CreateLayerRenderer("FrontArmSkin", _bobRoot, 35);
-            _frontSleeveSr = CreateLayerRenderer("FrontSleeve", _bobRoot, 36);
-            _frontHandSr = CreateLayerRenderer("FrontShirt", _bobRoot, 37);
-            _frontArmPatchSr = CreateLayerRenderer("FrontArmPatch", _bobRoot, 38);
+            _frontArmPivot = new GameObject("FrontArmPivot").transform;
+            _frontArmPivot.SetParent(_bobRoot, false);
+            _frontArmPivot.localPosition = Vector3.zero;
+
+            _frontArmSkinSr = CreateLayerRenderer("FrontArmSkin", _frontArmPivot, 35);
+            _frontSleeveSr = CreateLayerRenderer("FrontSleeve", _frontArmPivot, 36);
+            _frontHandSr = CreateLayerRenderer("FrontShirt", _frontArmPivot, 37);
+            _frontArmPatchSr = CreateLayerRenderer("FrontArmPatch", _frontArmPivot, 38);
             _frontShoulderSkinSr = CreateLayerRenderer("FrontShoulderSkin", _bobRoot, 23);
             _frontShoulderUnderSr = CreateLayerRenderer("FrontShoulderUnder", _bobRoot, 23);
             _frontShoulderShirtSr = CreateLayerRenderer("FrontShoulderShirt", _bobRoot, 23);
