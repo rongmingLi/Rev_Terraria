@@ -175,13 +175,17 @@ namespace TerrariaMod.Player
             }
             else
             {
-                // Synchronize held item pivot with the rotating shoulder-arm rig.
-                Vector2 shoulder = new Vector2(-0.34f, 1.625f);
-                float armAngle = Mathf.Lerp(158f, 22f, t);
-                float rad = armAngle * Mathf.Deg2Rad;
-                Vector2 handDir = new Vector2(Mathf.Sin(rad), -Mathf.Cos(rad));
-                handPos = shoulder + handDir * 0.82f;
-                toolAngle = armAngle - 90f;
+                // Vanilla useStyle 1: hand grips each of the 3 native arm frames (1 -> 2 -> 3)
+                // while tool rotation sweeps at a uniform angular velocity across the full swing.
+                int swingFrame = _swingUseStyle == 1 ? bodyRow : PlayerAnimationState.SwingBodyFrame(t);
+                if (swingFrame == 1)
+                    handPos = new Vector2(-0.56f, 2.22f);
+                else if (swingFrame == 2)
+                    handPos = new Vector2(0.44f, 2.20f);
+                else
+                    handPos = new Vector2(0.56f, 1.38f);
+
+                toolAngle = Mathf.Lerp(78f, -96f, t);
 
                 if (_swingUseStyle == 1 && _heldItemSr.sprite != null)
                 {

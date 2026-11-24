@@ -57,15 +57,11 @@ namespace TerrariaMod.Player
             AssignComposite(_backShoulderUnderSr, armor == null ? _bodyUnderGrid : null, 1, 1, under);
             AssignComposite(_backShoulderShirtSr, armor ?? _bodyShirtGrid, 1, 1, armor != null ? armorColor : shirt);
 
-            bool continuousSwingArm = IsSwinging && _swingUseStyle == 1 && !stoned && _swingDuration > 0f;
-            int armCol = continuousSwingArm ? 2 : frontCol;
-            int armRow = continuousSwingArm ? 0 : frontRow;
-
-            AssignComposite(_frontArmSkinSr, _frontArmSkinGrid, armCol, armRow, _frontArmSkinSr.color);
-            AssignComposite(_frontSleeveSr, armor == null ? _frontSleeveGrid : null, armCol, armRow, under);
-            AssignComposite(_frontHandSr, armor ?? _frontHandGrid, armCol, armRow, armor != null ? armorColor : shirt);
-            AssignComposite(_frontArmPatchSr, armor == null ? _bodyShirtGrid : null, armCol, armRow, shirt);
-            UpdateFrontArmSwingPivot(continuousSwingArm);
+            AssignComposite(_frontArmSkinSr, _frontArmSkinGrid, frontCol, frontRow, _frontArmSkinSr.color);
+            AssignComposite(_frontSleeveSr, armor == null ? _frontSleeveGrid : null, frontCol, frontRow, under);
+            AssignComposite(_frontHandSr, armor ?? _frontHandGrid, frontCol, frontRow, armor != null ? armorColor : shirt);
+            AssignComposite(_frontArmPatchSr, armor == null ? _bodyShirtGrid : null, frontCol, frontRow, shirt);
+            UpdateFrontArmSwingPivot(false);
             AssignComposite(_frontShoulderSkinSr, _frontArmSkinGrid, 0, 1, _frontArmSkinSr.color);
             AssignComposite(_frontShoulderUnderSr, armor == null ? _frontSleeveGrid : null, 0, 1, under);
             AssignComposite(_frontShoulderShirtSr, armor ?? _frontHandGrid, 0, 1, armor != null ? armorColor : shirt);
