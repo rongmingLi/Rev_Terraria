@@ -247,6 +247,22 @@ namespace TerrariaMod.Player
             if (_player.IsSwinging)
                 CheckMeleeHits();
 
+            if (_isPrimaryPressed && !overUI)
+            {
+                var holdDef = _inventory != null ? _inventory.GetActiveUseItemDef() : null;
+                if (holdDef != null && (holdDef.pick > 0 || holdDef.axe > 0 || holdDef.hammer > 0) &&
+                    !_player.IsSwingingItem(holdDef.id))
+                {
+                    float animSec = GetItemSeconds(holdDef.useAnimation > 0 ? holdDef.useAnimation : holdDef.useTime, 0.25f);
+                    int toolStyle = holdDef.useStyle > 0 ? holdDef.useStyle : 1;
+                    _hitEnemiesThisSwing.Clear();
+                    Vector3 wpAim = pointerValid
+                        ? _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z))
+                        : (Vector3)(_player.Center + new Vector2(_player.Facing * 3f, 0f));
+                    _player.TriggerSwing(animSec, toolStyle, ComputeAimAngleDeg(wpAim));
+                }
+            }
+
             if (_isPrimaryPressed && !overUI && _useCooldown <= 0f)
             {
                 var def = _inventory != null ? _inventory.GetActiveUseItemDef() : null;
@@ -320,11 +336,13 @@ namespace TerrariaMod.Player
             float useSec = GetItemSeconds(def.useTime > 0 ? def.useTime : def.useAnimation, 0.25f);
             float animSec = GetItemSeconds(def.useAnimation > 0 ? def.useAnimation : def.useTime, useSec);
             _useCooldown = useSec;
+            bool isTool = def.pick > 0 || def.axe > 0 || def.hammer > 0;
+            int effectiveStyle = def.useStyle > 0 ? def.useStyle : (isTool ? 1 : 0);
             if (!_player.IsSwingingItem(def.id))
             {
                 _hitEnemiesThisSwing.Clear();
                 Vector2 targetWorld = new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty));
-                _player.TriggerSwing(animSec, def.useStyle, ComputeAimAngleDeg(targetWorld));
+                _player.TriggerSwing(animSec, effectiveStyle, ComputeAimAngleDeg(targetWorld));
             }
 
             if (TryUseWiringTool(def, tx, ty))

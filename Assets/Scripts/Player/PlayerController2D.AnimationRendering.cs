@@ -167,17 +167,17 @@ namespace TerrariaMod.Player
                 if (swingFrame == 1)
                 {
                     handPos = new Vector2(-0.56f, 2.22f);
-                    toolAngle = Mathf.Lerp(72f, 45f, t / 0.33f);
+                    toolAngle = Mathf.Lerp(72f, 45f, Mathf.Clamp01(t / 0.333f));
                 }
                 else if (swingFrame == 2)
                 {
                     handPos = new Vector2(0.44f, 2.20f);
-                    toolAngle = Mathf.Lerp(45f, -35f, (t - 0.33f) / 0.33f);
+                    toolAngle = Mathf.Lerp(45f, -35f, Mathf.Clamp01((t - 0.333f) / 0.333f));
                 }
                 else
                 {
                     handPos = new Vector2(0.56f, 1.38f);
-                    toolAngle = Mathf.Lerp(-35f, -98f, (t - 0.66f) / 0.34f);
+                    toolAngle = Mathf.Lerp(-35f, -98f, Mathf.Clamp01((t - 0.666f) / 0.334f));
                 }
 
                 if (_swingUseStyle == 1 && _heldItemSr.sprite != null)
