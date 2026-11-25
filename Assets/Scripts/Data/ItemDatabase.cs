@@ -47,9 +47,10 @@ namespace TerrariaMod.Data
         public int useStyle;
         public bool channel;
         public bool accessory;
+        public bool armorDye;
         public int useAnimation;
         public int useTime;
-        public int maxStack = 1;
+        public int maxStack;
 
         public int pick;
         public int axe;
@@ -63,7 +64,14 @@ namespace TerrariaMod.Data
         public float knockBack;
         public int healLife;
         public int healMana;
+        public int lifeIncrease;
+        public int lifeMinimum;
+        public int lifeCap;
+        public int manaIncreaseOnUse;
+        public int manaCap;
         public bool potion;
+        public int potionDelayMin;
+        public int potionDelayMax;
         public bool consumable;
         public bool autoReuse;
         public bool useTurn;
@@ -81,6 +89,12 @@ namespace TerrariaMod.Data
         public int rare;
         public int shoot;
         public float shootSpeed;
+        public int fishingPole;
+        public int bait;
+        public bool notAmmo;
+        public bool skipEmptyAmmoSlot;
+        public int paint;
+        public int paintCoating;
         public int ammo;
         public int useAmmo;
         public int mana;
@@ -103,16 +117,26 @@ namespace TerrariaMod.Data
 
         public HeldItemGrip heldGrip;
 
-        public bool UsesBowPose => internalName != null &&
-            (internalName.EndsWith("Bow", StringComparison.OrdinalIgnoreCase) ||
-             internalName.EndsWith("Repeater", StringComparison.OrdinalIgnoreCase) ||
-             internalName == "BeesKnees");
+        public bool IsRepeater => internalName != null &&
+            (internalName.EndsWith("Repeater", StringComparison.OrdinalIgnoreCase) ||
+             internalName.EndsWith("Shotbow", StringComparison.OrdinalIgnoreCase) ||
+             internalName == "StakeLauncher");
+
+        public bool UsesBowPose => useStyle == 5 && !IsRepeater &&
+            (useAmmo == 40 || (internalName != null &&
+                (internalName.EndsWith("Bow", StringComparison.OrdinalIgnoreCase) ||
+                 internalName == "MoltenFury" ||
+                 internalName == "Marrow" ||
+                 internalName == "Tsunami" ||
+                 internalName == "BeesKnees" ||
+                 internalName == "Phantasm" ||
+                 internalName == "FairyQueenRangedItem")));
 
         public bool UsesStaffPose => useStyle == 5 && (magic || summon || sentry) &&
             internalName != null && internalName.IndexOf("Staff", StringComparison.OrdinalIgnoreCase) >= 0;
 
         public bool UsesFirearmPose => useStyle == 5 && !UsesBowPose && !UsesStaffPose &&
-            (useAmmo > 0 || (internalName != null &&
+            (ranged || useAmmo > 0 || IsRepeater || (internalName != null &&
                 internalName.EndsWith("Gun", StringComparison.OrdinalIgnoreCase)));
     }
 
@@ -172,76 +196,26 @@ namespace TerrariaMod.Data
             if (item.id == ID.ItemID.UmbrellaHat)
                 item.vanity = false;
 
-            // Fill vanilla potion flags & buff bindings omitted from compact Items.json entries
-            switch (item.id)
+            // Normalize vanilla tool flags so modded or legacy JSON entries remain 1:1 with SetDefaults
+            if (item.pick > 0 || item.axe > 0 || item.hammer > 0)
             {
-                case ID.ItemID.LesserHealingPotion:
-                case ID.ItemID.HealingPotion:
-                    item.potion = true;
-                    item.consumable = true;
-                    break;
-                case ID.ItemID.RegenerationPotion:
-                    item.consumable = true;
-                    if (item.buffType <= 0) { item.buffType = ID.BuffID.Regeneration; item.buffTime = 28800; }
-                    break;
-                case ID.ItemID.SwiftnessPotion:
-                    item.consumable = true;
-                    if (item.buffType <= 0) { item.buffType = ID.BuffID.Swiftness; item.buffTime = 28800; }
-                    break;
-                case ID.ItemID.GillsPotion:
-                    item.consumable = true;
-                    if (item.buffType <= 0) { item.buffType = ID.BuffID.Gills; item.buffTime = 14400; }
-                    break;
-                case ID.ItemID.IronskinPotion:
-                    item.consumable = true;
-                    if (item.buffType <= 0) { item.buffType = ID.BuffID.Ironskin; item.buffTime = 28800; }
-                    break;
-                case ID.ItemID.ManaRegenerationPotion:
-                    item.consumable = true;
-                    if (item.buffType <= 0) { item.buffType = ID.BuffID.ManaRegeneration; item.buffTime = 28800; }
-                    break;
-                case ID.ItemID.FeatherfallPotion:
-                    item.consumable = true;
-                    if (item.buffType <= 0) { item.buffType = ID.BuffID.Featherfall; item.buffTime = 36000; }
-                    break;
-                case ID.ItemID.ShinePotion:
-                    item.consumable = true;
-                    if (item.buffType <= 0) { item.buffType = ID.BuffID.Shine; item.buffTime = 36000; }
-                    break;
-                case ID.ItemID.NightOwlPotion:
-                    item.consumable = true;
-                    if (item.buffType <= 0) { item.buffType = ID.BuffID.NightOwl; item.buffTime = 36000; }
-                    break;
-                case ID.ItemID.ArcheryPotion:
-                    item.consumable = true;
-                    if (item.buffType <= 0) { item.buffType = ID.BuffID.Archery; item.buffTime = 28800; }
-                    break;
-                case ID.ItemID.GravitationPotion:
-                    item.consumable = true;
-                    if (item.buffType <= 0) { item.buffType = ID.BuffID.Gravitation; item.buffTime = 10800; }
-                    break;
-            }
-            if (item.headSlot < 0)
-            {
-                switch (item.id)
+                if (item.channel && item.useStyle == 5)
                 {
-                    case ID.ItemID.CopperHelmet: item.headSlot = 1; item.defense = Math.Max(item.defense, 1); break;
-                    case ID.ItemID.IronHelmet: item.headSlot = 2; item.defense = Math.Max(item.defense, 2); break;
-                    case ID.ItemID.SilverHelmet: item.headSlot = 3; item.defense = Math.Max(item.defense, 3); break;
-                    case ID.ItemID.GoldHelmet: item.headSlot = 4; item.defense = Math.Max(item.defense, 4); break;
-                    case ID.ItemID.TinHelmet: item.headSlot = 51; item.defense = Math.Max(item.defense, 2); break;
-                    case ID.ItemID.LeadHelmet: item.headSlot = 52; item.defense = Math.Max(item.defense, 3); break;
-                    case ID.ItemID.TungstenHelmet: item.headSlot = 53; item.defense = Math.Max(item.defense, 4); break;
-                    case ID.ItemID.PlatinumHelmet: item.headSlot = 54; item.defense = Math.Max(item.defense, 5); break;
+                    item.noUseGraphic = true;
+                    item.noMelee = true;
+                }
+                else if (item.id != 5519) // Axearang (useStyle 1 thrown boomerang axe)
+                {
+                    if (item.useStyle <= 0) item.useStyle = 1;
                 }
             }
-            if (item.maxStack > 1) return;
+
+            if (item.maxStack > 0) return;
             bool nonStackableGear =
                 (item.damage > 0 && !item.consumable) ||
                 item.pick > 0 || item.axe > 0 || item.hammer > 0 ||
                 item.accessory || item.headSlot >= 0 || item.bodySlot >= 0 || item.legSlot >= 0;
-            if (!nonStackableGear)
-                item.maxStack = 9999;
+            item.maxStack = nonStackableGear ? 1 : 9999;
         }
 
         public void LoadFromFile(string filePath)
@@ -269,6 +243,7 @@ namespace TerrariaMod.Data
             if (customItem == null || customItem.id <= 0)
                 throw new ArgumentException("ItemDefinition must have a positive id.");
 
+            NormalizeLoadedDefaults(customItem);
             _byId[customItem.id] = customItem;
             if (!string.IsNullOrEmpty(customItem.internalName))
                 _byName[customItem.internalName] = customItem;

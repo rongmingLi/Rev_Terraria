@@ -55,7 +55,8 @@
           "itemId": 4388,
           "nameZh": "丛林火把",
           "nameEn": "Jungle Torch",
-          "price": 100
+          "price": 100,
+          "condition": "NotTheBeesOutsideRemix"
         },
         {
           "itemId": 28,
@@ -67,7 +68,8 @@
           "itemId": 188,
           "nameZh": "治疗药水",
           "nameEn": "Healing Potion",
-          "price": 1000
+          "price": 1000,
+          "condition": "Hardmode"
         },
         {
           "itemId": 110,
@@ -79,7 +81,8 @@
           "itemId": 189,
           "nameZh": "魔力药水",
           "nameEn": "Mana Potion",
-          "price": 250
+          "price": 250,
+          "condition": "Hardmode"
         },
         {
           "itemId": 40,
@@ -103,13 +106,15 @@
           "itemId": 967,
           "nameZh": "棉花糖",
           "nameEn": "Marshmallow",
-          "price": 100
+          "price": 100,
+          "condition": "Snow"
         },
         {
           "itemId": 33,
           "nameZh": "熔炉",
           "nameEn": "Furnace",
-          "price": 300
+          "price": 300,
+          "condition": "JungleOrAnniversaryNotTheBees"
         },
         {
           "itemId": 4074,
@@ -121,13 +126,15 @@
           "itemId": 279,
           "nameZh": "投刀",
           "nameEn": "Throwing Knife",
-          "price": 50
+          "price": 50,
+          "condition": "BloodMoon"
         },
         {
           "itemId": 282,
           "nameZh": "荧光棒",
           "nameEn": "Glowstick",
-          "price": 10
+          "price": 10,
+          "condition": "Night"
         },
         {
           "itemId": 5643,
@@ -139,25 +146,29 @@
           "itemId": 346,
           "nameZh": "保险箱",
           "nameEn": "Safe",
-          "price": 200000
+          "price": 200000,
+          "condition": "SkeletronDefeated"
         },
         {
           "itemId": 488,
           "nameZh": "迪斯科球",
           "nameEn": "Disco Ball",
-          "price": 10000
+          "price": 10000,
+          "condition": "Hardmode"
         },
         {
           "itemId": 931,
           "nameZh": "照明弹",
           "nameEn": "Flare",
-          "price": 7
+          "price": 7,
+          "requiredItem": 930
         },
         {
           "itemId": 1614,
           "nameZh": "蓝照明弹",
           "nameEn": "Blue Flare",
-          "price": 7
+          "price": 7,
+          "requiredItem": 930
         },
         {
           "itemId": 1786,
@@ -169,31 +180,36 @@
           "itemId": 1348,
           "nameZh": "金尘",
           "nameEn": "Gold Dust",
-          "price": 1700
+          "price": 1700,
+          "condition": "Hardmode"
         },
         {
           "itemId": 3198,
           "nameZh": "利器站",
           "nameEn": "Sharpening Station",
-          "price": 300
+          "price": 300,
+          "condition": "Hardmode"
         },
         {
           "itemId": 4063,
           "nameZh": "鼓组",
           "nameEn": "Drum Set",
-          "price": 100000
+          "price": 100000,
+          "condition": "EvilBossOrSkeletronOrHardmode"
         },
         {
           "itemId": 4673,
           "nameZh": "鼓槌",
           "nameEn": "Drumstick",
-          "price": 5000
+          "price": 5000,
+          "condition": "EvilBossOrSkeletronOrHardmode"
         },
         {
           "itemId": 3108,
           "nameZh": "钉子",
           "nameEn": "Nail",
-          "price": 100
+          "price": 100,
+          "requiredItem": 3107
         }
       ]
     },

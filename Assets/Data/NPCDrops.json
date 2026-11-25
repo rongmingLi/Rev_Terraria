@@ -10,7 +10,8 @@
       "maxStack": 1,
       "source": "RegisterGlobalRules",
       "itemNameZh": "血腥砍刀",
-      "itemNameEn": "Bloody Machete"
+      "itemNameEn": "Bloody Machete",
+      "condition": "HalloweenWeapons"
     }
   ],
   "npcDrops": [
@@ -824,7 +825,8 @@
           "maxStack": 6,
           "source": "RegisterMiscDrops",
           "itemNameZh": "骨头",
-          "itemNameEn": "Bone"
+          "itemNameEn": "Bone",
+          "condition": "IsExpert"
         },
         {
           "rule": "Common",
@@ -864,7 +866,8 @@
           "maxStack": 1,
           "source": "RegisterMiscDrops",
           "itemNameZh": "沙鲨风筝",
-          "itemNameEn": "Sand Shark Kite"
+          "itemNameEn": "Sand Shark Kite",
+          "condition": "WindyEnoughForKiteDrops"
         },
         {
           "rule": "ByCondition",
@@ -874,7 +877,8 @@
           "maxStack": 1,
           "source": "RegisterMiscDrops",
           "itemNameZh": "沙鲨风筝",
-          "itemNameEn": "Sand Shark Kite"
+          "itemNameEn": "Sand Shark Kite",
+          "condition": "WindyEnoughForKiteDrops"
         },
         {
           "rule": "Common",
@@ -1764,7 +1768,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_EOW",
           "itemNameZh": "宝藏袋（世界吞噬怪）",
-          "itemNameEn": "Treasure Bag (Eater of Worlds)"
+          "itemNameEn": "Treasure Bag (Eater of Worlds)",
+          "condition": "LegacyHack_IsBossAndExpert"
         },
         {
           "rule": "ByCondition",
@@ -1774,7 +1779,8 @@
           "maxStack": 60,
           "source": "RegisterBoss_EOW",
           "itemNameZh": "魔矿",
-          "itemNameEn": "Demonite Ore"
+          "itemNameEn": "Demonite Ore",
+          "condition": "LegacyHack_IsBossAndNotExpert"
         },
         {
           "rule": "ByCondition",
@@ -1784,7 +1790,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_EOW",
           "itemNameZh": "吞噬怪骨头",
-          "itemNameEn": "Eater's Bone"
+          "itemNameEn": "Eater's Bone",
+          "condition": "LegacyHack_IsBossAndNotExpert"
         },
         {
           "rule": "OneFromOptions",
@@ -2189,7 +2196,8 @@
           "maxStack": 1,
           "source": "RegisterBossTrophies",
           "itemNameZh": "世界吞噬怪纪念章",
-          "itemNameEn": "Eater of Worlds Trophy"
+          "itemNameEn": "Eater of Worlds Trophy",
+          "condition": "LegacyHack_IsABoss"
         },
         {
           "rule": "ByCondition",
@@ -2199,7 +2207,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_EOW",
           "itemNameZh": "宝藏袋（世界吞噬怪）",
-          "itemNameEn": "Treasure Bag (Eater of Worlds)"
+          "itemNameEn": "Treasure Bag (Eater of Worlds)",
+          "condition": "LegacyHack_IsBossAndExpert"
         },
         {
           "rule": "ByCondition",
@@ -2209,7 +2218,8 @@
           "maxStack": 60,
           "source": "RegisterBoss_EOW",
           "itemNameZh": "魔矿",
-          "itemNameEn": "Demonite Ore"
+          "itemNameEn": "Demonite Ore",
+          "condition": "LegacyHack_IsBossAndNotExpert"
         },
         {
           "rule": "ByCondition",
@@ -2219,7 +2229,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_EOW",
           "itemNameZh": "吞噬怪骨头",
-          "itemNameEn": "Eater's Bone"
+          "itemNameEn": "Eater's Bone",
+          "condition": "LegacyHack_IsBossAndNotExpert"
         }
       ]
     },
@@ -2237,7 +2248,8 @@
           "maxStack": 1,
           "source": "RegisterBossTrophies",
           "itemNameZh": "世界吞噬怪纪念章",
-          "itemNameEn": "Eater of Worlds Trophy"
+          "itemNameEn": "Eater of Worlds Trophy",
+          "condition": "LegacyHack_IsABoss"
         },
         {
           "rule": "ByCondition",
@@ -2247,7 +2259,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_EOW",
           "itemNameZh": "宝藏袋（世界吞噬怪）",
-          "itemNameEn": "Treasure Bag (Eater of Worlds)"
+          "itemNameEn": "Treasure Bag (Eater of Worlds)",
+          "condition": "LegacyHack_IsBossAndExpert"
         },
         {
           "rule": "ByCondition",
@@ -2257,7 +2270,8 @@
           "maxStack": 60,
           "source": "RegisterBoss_EOW",
           "itemNameZh": "魔矿",
-          "itemNameEn": "Demonite Ore"
+          "itemNameEn": "Demonite Ore",
+          "condition": "LegacyHack_IsBossAndNotExpert"
         },
         {
           "rule": "ByCondition",
@@ -2267,7 +2281,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_EOW",
           "itemNameZh": "吞噬怪骨头",
-          "itemNameEn": "Eater's Bone"
+          "itemNameEn": "Eater's Bone",
+          "condition": "LegacyHack_IsBossAndNotExpert"
         }
       ]
     },
@@ -2285,7 +2300,8 @@
           "maxStack": 1,
           "source": "RegisterBossTrophies",
           "itemNameZh": "世界吞噬怪纪念章",
-          "itemNameEn": "Eater of Worlds Trophy"
+          "itemNameEn": "Eater of Worlds Trophy",
+          "condition": "LegacyHack_IsABoss"
         },
         {
           "rule": "ByCondition",
@@ -2295,7 +2311,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_EOW",
           "itemNameZh": "宝藏袋（世界吞噬怪）",
-          "itemNameEn": "Treasure Bag (Eater of Worlds)"
+          "itemNameEn": "Treasure Bag (Eater of Worlds)",
+          "condition": "LegacyHack_IsBossAndExpert"
         },
         {
           "rule": "ByCondition",
@@ -2305,7 +2322,8 @@
           "maxStack": 60,
           "source": "RegisterBoss_EOW",
           "itemNameZh": "魔矿",
-          "itemNameEn": "Demonite Ore"
+          "itemNameEn": "Demonite Ore",
+          "condition": "LegacyHack_IsBossAndNotExpert"
         },
         {
           "rule": "ByCondition",
@@ -2315,7 +2333,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_EOW",
           "itemNameZh": "吞噬怪骨头",
-          "itemNameEn": "Eater's Bone"
+          "itemNameEn": "Eater's Bone",
+          "condition": "LegacyHack_IsBossAndNotExpert"
         }
       ]
     },
@@ -2568,7 +2587,8 @@
           "maxStack": 6,
           "source": "RegisterMiscDrops",
           "itemNameZh": "骨头",
-          "itemNameEn": "Bone"
+          "itemNameEn": "Bone",
+          "condition": "IsExpert"
         }
       ]
     },
@@ -2626,7 +2646,8 @@
           "maxStack": 6,
           "source": "RegisterMiscDrops",
           "itemNameZh": "骨头",
-          "itemNameEn": "Bone"
+          "itemNameEn": "Bone",
+          "condition": "IsExpert"
         }
       ]
     },
@@ -2664,7 +2685,8 @@
           "maxStack": 6,
           "source": "RegisterMiscDrops",
           "itemNameZh": "骨头",
-          "itemNameEn": "Bone"
+          "itemNameEn": "Bone",
+          "condition": "IsExpert"
         }
       ]
     },
@@ -2682,7 +2704,8 @@
           "maxStack": 1,
           "source": "RegisterBossTrophies",
           "itemNameZh": "骷髅王纪念章",
-          "itemNameEn": "Skeletron Trophy"
+          "itemNameEn": "Skeletron Trophy",
+          "condition": "LegacyHack_IsABoss"
         },
         {
           "rule": "BossBag",
@@ -2722,7 +2745,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_Skeletron",
           "itemNameZh": "骷髅王面具",
-          "itemNameEn": "Skeletron Mask"
+          "itemNameEn": "Skeletron Mask",
+          "condition": "NotExpert"
         },
         {
           "rule": "Common",
@@ -2742,7 +2766,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_Skeletron",
           "itemNameZh": "花栗鼠头盔",
-          "itemNameEn": "Chippy's Helmet"
+          "itemNameEn": "Chippy's Helmet",
+          "condition": "RedHatSkeletron"
         },
         {
           "rule": "ByCondition",
@@ -2752,7 +2777,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_Skeletron",
           "itemNameZh": "花栗鼠护胸",
-          "itemNameEn": "Chippy's Chestplate"
+          "itemNameEn": "Chippy's Chestplate",
+          "condition": "RedHatSkeletron"
         },
         {
           "rule": "ByCondition",
@@ -2762,7 +2788,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_Skeletron",
           "itemNameZh": "花栗鼠护胫",
-          "itemNameEn": "Chippy's Greaves"
+          "itemNameEn": "Chippy's Greaves",
+          "condition": "RedHatSkeletron"
         },
         {
           "rule": "ByCondition",
@@ -2772,7 +2799,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_Skeletron",
           "itemNameZh": "奇比的斗篷（未激活）",
-          "itemNameEn": "Chippy's Cloak (Inactive)"
+          "itemNameEn": "Chippy's Cloak (Inactive)",
+          "condition": "RedHatSkeletron"
         }
       ]
     },
@@ -2800,7 +2828,8 @@
           "maxStack": 1,
           "source": "RegisterMiscDrops",
           "itemNameZh": "骨蛇风筝",
-          "itemNameEn": "Bone Serpent Kite"
+          "itemNameEn": "Bone Serpent Kite",
+          "condition": "WindyEnoughForKiteDrops"
         }
       ]
     },
@@ -2901,7 +2930,8 @@
           "maxStack": 1,
           "source": "RegisterMiscDrops",
           "itemNameZh": "食人怪风筝",
-          "itemNameEn": "Man Eater Kite"
+          "itemNameEn": "Man Eater Kite",
+          "condition": "WindyEnoughForKiteDrops"
         }
       ]
     },
@@ -2995,7 +3025,8 @@
           "maxStack": 1,
           "source": "RegisterMiscDrops",
           "itemNameZh": "腐化兔兔风筝",
-          "itemNameEn": "Corrupt Bunny Kite"
+          "itemNameEn": "Corrupt Bunny Kite",
+          "condition": "WindyEnoughForKiteDrops"
         }
       ]
     },
@@ -3069,7 +3100,8 @@
           "maxStack": 1,
           "source": "RegisterBossTrophies",
           "itemNameZh": "史莱姆王纪念章",
-          "itemNameEn": "King Slime Trophy"
+          "itemNameEn": "King Slime Trophy",
+          "condition": "LegacyHack_IsABoss"
         },
         {
           "rule": "BossBag",
@@ -3301,7 +3333,8 @@
           "maxStack": 1,
           "source": "RegisterMiscDrops",
           "itemNameZh": "蓝水母风筝",
-          "itemNameEn": "Blue Jellyfish Kite"
+          "itemNameEn": "Blue Jellyfish Kite",
+          "condition": "WindyEnoughForKiteDrops"
         }
       ]
     },
@@ -3339,7 +3372,8 @@
           "maxStack": 1,
           "source": "RegisterMiscDrops",
           "itemNameZh": "粉水母风筝",
-          "itemNameEn": "Pink Jellyfish Kite"
+          "itemNameEn": "Pink Jellyfish Kite",
+          "condition": "WindyEnoughForKiteDrops"
         }
       ]
     },
@@ -3367,7 +3401,8 @@
           "maxStack": 1,
           "source": "RegisterMiscDrops",
           "itemNameZh": "鲨鱼风筝",
-          "itemNameEn": "Shark Kite"
+          "itemNameEn": "Shark Kite",
+          "condition": "WindyEnoughForKiteDrops"
         },
         {
           "rule": "Common",
@@ -3523,7 +3558,8 @@
           "maxStack": 1,
           "source": "RegisterWeirdRules",
           "itemNameZh": "附魔精灵尘",
-          "itemNameEn": "Enchanted Pixie Dust"
+          "itemNameEn": "Enchanted Pixie Dust",
+          "condition": "BeatAnyMechBoss"
         },
         {
           "rule": "Common",
@@ -3799,7 +3835,8 @@
           "maxStack": 1,
           "source": "RegisterMiscDrops",
           "itemNameZh": "独角兽风筝",
-          "itemNameEn": "Unicorn Kite"
+          "itemNameEn": "Unicorn Kite",
+          "condition": "WindyEnoughForKiteDrops"
         }
       ]
     },
@@ -3883,7 +3920,8 @@
           "maxStack": 1,
           "source": "RegisterMiscDrops",
           "itemNameZh": "吞世怪风筝",
-          "itemNameEn": "World Feeder Kite"
+          "itemNameEn": "World Feeder Kite",
+          "condition": "WindyEnoughForKiteDrops"
         }
       ]
     },
@@ -4067,7 +4105,8 @@
           "maxStack": 1,
           "source": "RegisterBossTrophies",
           "itemNameZh": "血肉墙纪念章",
-          "itemNameEn": "Wall of Flesh Trophy"
+          "itemNameEn": "Wall of Flesh Trophy",
+          "condition": "LegacyHack_IsABoss"
         },
         {
           "rule": "BossBag",
@@ -4107,7 +4146,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_WOF",
           "itemNameZh": "血肉墙面具",
-          "itemNameEn": "Wall of Flesh Mask"
+          "itemNameEn": "Wall of Flesh Mask",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -4117,7 +4157,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_WOF",
           "itemNameZh": "神锤",
-          "itemNameEn": "Pwnhammer"
+          "itemNameEn": "Pwnhammer",
+          "condition": "NotExpert"
         }
       ]
     },
@@ -4236,7 +4277,8 @@
           "maxStack": 1,
           "source": "RegisterBossTrophies",
           "itemNameZh": "机械骷髅王纪念章",
-          "itemNameEn": "Skeletron Prime Trophy"
+          "itemNameEn": "Skeletron Prime Trophy",
+          "condition": "LegacyHack_IsABoss"
         },
         {
           "rule": "BossBag",
@@ -4276,7 +4318,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_SkeletronPrime",
           "itemNameZh": "机械骷髅王面具",
-          "itemNameEn": "Skeletron Prime Mask"
+          "itemNameEn": "Skeletron Prime Mask",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -4286,7 +4329,8 @@
           "maxStack": 30,
           "source": "RegisterBoss_SkeletronPrime",
           "itemNameZh": "神圣锭",
-          "itemNameEn": "Hallowed Bar"
+          "itemNameEn": "Hallowed Bar",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -4296,7 +4340,8 @@
           "maxStack": 40,
           "source": "RegisterBoss_SkeletronPrime",
           "itemNameZh": "恐惧之魂",
-          "itemNameEn": "Soul of Fright"
+          "itemNameEn": "Soul of Fright",
+          "condition": "NotExpert"
         }
       ]
     },
@@ -4362,7 +4407,8 @@
           "maxStack": 1,
           "source": "RegisterMiscDrops",
           "itemNameZh": "游荡眼球怪风筝",
-          "itemNameEn": "Wandering Eye Kite"
+          "itemNameEn": "Wandering Eye Kite",
+          "condition": "WindyEnoughForKiteDrops"
         }
       ]
     },
@@ -4380,7 +4426,8 @@
           "maxStack": 1,
           "source": "RegisterBossTrophies",
           "itemNameZh": "毁灭者纪念章",
-          "itemNameEn": "Destroyer Trophy"
+          "itemNameEn": "Destroyer Trophy",
+          "condition": "LegacyHack_IsABoss"
         },
         {
           "rule": "BossBag",
@@ -4420,7 +4467,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_TheDestroyer",
           "itemNameZh": "毁灭者面具",
-          "itemNameEn": "Destroyer Mask"
+          "itemNameEn": "Destroyer Mask",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -4430,7 +4478,8 @@
           "maxStack": 30,
           "source": "RegisterBoss_TheDestroyer",
           "itemNameZh": "神圣锭",
-          "itemNameEn": "Hallowed Bar"
+          "itemNameEn": "Hallowed Bar",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -4440,7 +4489,8 @@
           "maxStack": 40,
           "source": "RegisterBoss_TheDestroyer",
           "itemNameZh": "力量之魂",
-          "itemNameEn": "Soul of Might"
+          "itemNameEn": "Soul of Might",
+          "condition": "NotExpert"
         }
       ]
     },
@@ -5309,7 +5359,8 @@
           "maxStack": 1,
           "source": "RegisterMiscDrops",
           "itemNameZh": "愤怒捕手风筝",
-          "itemNameEn": "Angry Trapper Kite"
+          "itemNameEn": "Angry Trapper Kite",
+          "condition": "WindyEnoughForKiteDrops"
         }
       ]
     },
@@ -7791,7 +7842,8 @@
           "maxStack": 1,
           "source": "RegisterBossTrophies",
           "itemNameZh": "蜂王纪念章",
-          "itemNameEn": "Queen Bee Trophy"
+          "itemNameEn": "Queen Bee Trophy",
+          "condition": "LegacyHack_IsABoss"
         },
         {
           "rule": "BossBag",
@@ -7831,7 +7883,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_QueenBee",
           "itemNameZh": "蜂王面具",
-          "itemNameEn": "Queen Bee Mask"
+          "itemNameEn": "Queen Bee Mask",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -7841,7 +7894,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_QueenBee",
           "itemNameZh": "蜂窝",
-          "itemNameEn": "Honey Comb"
+          "itemNameEn": "Honey Comb",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -7851,7 +7905,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_QueenBee",
           "itemNameZh": "花蜜",
-          "itemNameEn": "Nectar"
+          "itemNameEn": "Nectar",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -7861,7 +7916,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_QueenBee",
           "itemNameZh": "涂蜜护目镜",
-          "itemNameEn": "Honeyed Goggles"
+          "itemNameEn": "Honeyed Goggles",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -7871,7 +7927,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_QueenBee",
           "itemNameZh": "蜜蜂女王",
-          "itemNameEn": "Queen of Bees"
+          "itemNameEn": "Queen of Bees",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -7881,7 +7938,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_QueenBee",
           "itemNameZh": "蜂巢魔棒",
-          "itemNameEn": "Hive Wand"
+          "itemNameEn": "Hive Wand",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -7891,7 +7949,8 @@
           "maxStack": 30,
           "source": "RegisterBoss_QueenBee",
           "itemNameZh": "蜜蜂手榴弹",
-          "itemNameEn": "Beenade"
+          "itemNameEn": "Beenade",
+          "condition": "NotExpert"
         }
       ]
     },
@@ -8385,7 +8444,8 @@
           "maxStack": 1,
           "source": "RegisterBossTrophies",
           "itemNameZh": "石巨人纪念章",
-          "itemNameEn": "Golem Trophy"
+          "itemNameEn": "Golem Trophy",
+          "condition": "LegacyHack_IsABoss"
         },
         {
           "rule": "BossBag",
@@ -8425,7 +8485,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_Golem",
           "itemNameZh": "石巨人面具",
-          "itemNameEn": "Golem Mask"
+          "itemNameEn": "Golem Mask",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -8435,7 +8496,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_Golem",
           "itemNameZh": "锯刃镐",
-          "itemNameEn": "Picksaw"
+          "itemNameEn": "Picksaw",
+          "condition": "NotExpert"
         }
       ]
     },
@@ -8517,7 +8579,8 @@
           "maxStack": 1,
           "source": "RegisterBossTrophies",
           "itemNameZh": "世纪之花纪念章",
-          "itemNameEn": "Plantera Trophy"
+          "itemNameEn": "Plantera Trophy",
+          "condition": "LegacyHack_IsABoss"
         },
         {
           "rule": "BossBag",
@@ -8565,7 +8628,8 @@
           "maxStack": 1,
           "source": "RegisterBossTrophies",
           "itemNameZh": "克苏鲁之脑纪念章",
-          "itemNameEn": "Brain of Cthulhu Trophy"
+          "itemNameEn": "Brain of Cthulhu Trophy",
+          "condition": "LegacyHack_IsABoss"
         },
         {
           "rule": "BossBag",
@@ -8605,7 +8669,8 @@
           "maxStack": 90,
           "source": "RegisterBoss_BOC",
           "itemNameZh": "猩红矿",
-          "itemNameEn": "Crimtane Ore"
+          "itemNameEn": "Crimtane Ore",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -8615,7 +8680,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_BOC",
           "itemNameZh": "克苏鲁之脑面具",
-          "itemNameEn": "Brain of Cthulhu Mask"
+          "itemNameEn": "Brain of Cthulhu Mask",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -8625,7 +8691,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_BOC",
           "itemNameZh": "骨头拨浪鼓",
-          "itemNameEn": "Bone Rattle"
+          "itemNameEn": "Bone Rattle",
+          "condition": "NotExpert"
         }
       ]
     },
@@ -9015,7 +9082,8 @@
           "maxStack": 6,
           "source": "RegisterMiscDrops",
           "itemNameZh": "骨头",
-          "itemNameEn": "Bone"
+          "itemNameEn": "Bone",
+          "condition": "IsExpert"
         }
       ]
     },
@@ -9063,7 +9131,8 @@
           "maxStack": 6,
           "source": "RegisterMiscDrops",
           "itemNameZh": "骨头",
-          "itemNameEn": "Bone"
+          "itemNameEn": "Bone",
+          "condition": "IsExpert"
         }
       ]
     },
@@ -9111,7 +9180,8 @@
           "maxStack": 6,
           "source": "RegisterMiscDrops",
           "itemNameZh": "骨头",
-          "itemNameEn": "Bone"
+          "itemNameEn": "Bone",
+          "condition": "IsExpert"
         }
       ]
     },
@@ -9176,7 +9246,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_PumpkinMoon",
           "itemNameZh": "杰克南瓜灯面具",
-          "itemNameEn": "Jack 'O Lantern Mask"
+          "itemNameEn": "Jack 'O Lantern Mask",
+          "condition": "PumpkinMoonDropGatingChance"
         }
       ]
     },
@@ -9813,7 +9884,8 @@
           "maxStack": 1,
           "source": "RegisterBossTrophies",
           "itemNameZh": "猪龙鱼公爵纪念章",
-          "itemNameEn": "Duke Fishron Trophy"
+          "itemNameEn": "Duke Fishron Trophy",
+          "condition": "LegacyHack_IsABoss"
         },
         {
           "rule": "BossBag",
@@ -9853,7 +9925,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_DukeFishron",
           "itemNameZh": "猪龙鱼公爵面具",
-          "itemNameEn": "Duke Fishron Mask"
+          "itemNameEn": "Duke Fishron Mask",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -9863,7 +9936,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_DukeFishron",
           "itemNameZh": "猪龙鱼之翼",
-          "itemNameEn": "Fishron Wings"
+          "itemNameEn": "Fishron Wings",
+          "condition": "NotExpert"
         }
       ]
     },
@@ -10492,7 +10566,8 @@
           "maxStack": 1,
           "source": "RegisterBossTrophies",
           "itemNameZh": "火星飞碟纪念章",
-          "itemNameEn": "Martian Saucer Trophy"
+          "itemNameEn": "Martian Saucer Trophy",
+          "condition": "LegacyHack_IsABoss"
         }
       ]
     },
@@ -10510,7 +10585,8 @@
           "maxStack": 1,
           "source": "RegisterBossTrophies",
           "itemNameZh": "月亮领主纪念章",
-          "itemNameEn": "Moon Lord Trophy"
+          "itemNameEn": "Moon Lord Trophy",
+          "condition": "LegacyHack_IsABoss"
         },
         {
           "rule": "BossBag",
@@ -10550,7 +10626,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_MoonLord",
           "itemNameZh": "月亮领主面具",
-          "itemNameEn": "Moon Lord Mask"
+          "itemNameEn": "Moon Lord Mask",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -10560,7 +10637,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_MoonLord",
           "itemNameZh": "彩虹猫矿车",
-          "itemNameEn": "Meowmere Minecart"
+          "itemNameEn": "Meowmere Minecart",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -10570,7 +10648,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_MoonLord",
           "itemNameZh": "传送枪",
-          "itemNameEn": "Portal Gun"
+          "itemNameEn": "Portal Gun",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -10580,7 +10659,8 @@
           "maxStack": 90,
           "source": "RegisterBoss_MoonLord",
           "itemNameZh": "夜明矿",
-          "itemNameEn": "Luminite"
+          "itemNameEn": "Luminite",
+          "condition": "NotExpert"
         }
       ]
     },
@@ -10922,7 +11002,8 @@
           "maxStack": 1,
           "source": "RegisterBossTrophies",
           "itemNameZh": "拜月教邪教徒纪念章",
-          "itemNameEn": "Lunatic Cultist Trophy"
+          "itemNameEn": "Lunatic Cultist Trophy",
+          "condition": "LegacyHack_IsABoss"
         },
         {
           "rule": "MasterModeCommonDrop",
@@ -11186,7 +11267,8 @@
           "maxStack": 1,
           "source": "RegisterMiscDrops",
           "itemNameZh": "毒兔兔风筝",
-          "itemNameEn": "Vicious Bunny Kite"
+          "itemNameEn": "Vicious Bunny Kite",
+          "condition": "WindyEnoughForKiteDrops"
         }
       ]
     },
@@ -11876,7 +11958,8 @@
           "maxStack": 1,
           "source": "RegisterBloodMoonFishing",
           "itemNameZh": "血泪",
-          "itemNameEn": "Bloody Tear"
+          "itemNameEn": "Bloody Tear",
+          "condition": "IsBloodMoonAndNotFromStatue"
         }
       ]
     },
@@ -11916,7 +11999,8 @@
           "maxStack": 1,
           "source": "RegisterBloodMoonFishing",
           "itemNameZh": "血泪",
-          "itemNameEn": "Bloody Tear"
+          "itemNameEn": "Bloody Tear",
+          "condition": "IsBloodMoonAndNotFromStatue"
         }
       ]
     },
@@ -12997,7 +13081,8 @@
           "maxStack": 1,
           "source": "RegisterMiscDrops",
           "itemNameZh": "沙鲨风筝",
-          "itemNameEn": "Sand Shark Kite"
+          "itemNameEn": "Sand Shark Kite",
+          "condition": "WindyEnoughForKiteDrops"
         }
       ]
     },
@@ -13035,7 +13120,8 @@
           "maxStack": 1,
           "source": "RegisterMiscDrops",
           "itemNameZh": "沙鲨风筝",
-          "itemNameEn": "Sand Shark Kite"
+          "itemNameEn": "Sand Shark Kite",
+          "condition": "WindyEnoughForKiteDrops"
         },
         {
           "rule": "Common",
@@ -13083,7 +13169,8 @@
           "maxStack": 1,
           "source": "RegisterMiscDrops",
           "itemNameZh": "沙鲨风筝",
-          "itemNameEn": "Sand Shark Kite"
+          "itemNameEn": "Sand Shark Kite",
+          "condition": "WindyEnoughForKiteDrops"
         },
         {
           "rule": "Common",
@@ -13131,7 +13218,8 @@
           "maxStack": 1,
           "source": "RegisterMiscDrops",
           "itemNameZh": "沙鲨风筝",
-          "itemNameEn": "Sand Shark Kite"
+          "itemNameEn": "Sand Shark Kite",
+          "condition": "WindyEnoughForKiteDrops"
         },
         {
           "rule": "Common",
@@ -13235,7 +13323,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_Betsy",
           "itemNameZh": "双足翼龙面具",
-          "itemNameEn": "Betsy Mask"
+          "itemNameEn": "Betsy Mask",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -13245,7 +13334,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_Betsy",
           "itemNameZh": "双足翼龙之翼",
-          "itemNameEn": "Betsy's Wings"
+          "itemNameEn": "Betsy's Wings",
+          "condition": "NotExpert"
         }
       ]
     },
@@ -14229,7 +14319,8 @@
           "maxStack": 1,
           "source": "RegisterBossTrophies",
           "itemNameZh": "光之女皇纪念章",
-          "itemNameEn": "Empress of Light Trophy"
+          "itemNameEn": "Empress of Light Trophy",
+          "condition": "LegacyHack_IsABoss"
         },
         {
           "rule": "BossBag",
@@ -14277,7 +14368,8 @@
           "maxStack": 1,
           "source": "RegisterBossTrophies",
           "itemNameZh": "史莱姆皇后纪念章",
-          "itemNameEn": "Queen Slime Trophy"
+          "itemNameEn": "Queen Slime Trophy",
+          "condition": "LegacyHack_IsABoss"
         },
         {
           "rule": "BossBag",
@@ -14412,7 +14504,8 @@
           "maxStack": 1,
           "source": "RegisterTownNPCDrops",
           "itemNameZh": "共鸣权杖",
-          "itemNameEn": "Resonance Scepter"
+          "itemNameEn": "Resonance Scepter",
+          "condition": "IsHardmode"
         }
       ]
     },
@@ -14430,7 +14523,8 @@
           "maxStack": 1,
           "source": "RegisterBossTrophies",
           "itemNameZh": "独眼巨鹿纪念章",
-          "itemNameEn": "Deerclops Trophy"
+          "itemNameEn": "Deerclops Trophy",
+          "condition": "LegacyHack_IsABoss"
         },
         {
           "rule": "BossBag",
@@ -14470,7 +14564,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_Deerclops",
           "itemNameZh": "独眼巨鹿面具",
-          "itemNameEn": "Deerclops Mask"
+          "itemNameEn": "Deerclops Mask",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -14480,7 +14575,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_Deerclops",
           "itemNameZh": "眼骨",
-          "itemNameEn": "Eye Bone"
+          "itemNameEn": "Eye Bone",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -14490,7 +14586,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_Deerclops",
           "itemNameZh": "眼球伞",
-          "itemNameEn": "Eyebrella"
+          "itemNameEn": "Eyebrella",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -14500,7 +14597,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_Deerclops",
           "itemNameZh": "收音机",
-          "itemNameEn": "Radio Thing"
+          "itemNameEn": "Radio Thing",
+          "condition": "NotExpert"
         },
         {
           "rule": "ByCondition",
@@ -14510,7 +14608,8 @@
           "maxStack": 1,
           "source": "RegisterBoss_Deerclops",
           "itemNameZh": "Dizzy的稀有壁虎帽",
-          "itemNameEn": "Dizzy's Rare Gecko Chester"
+          "itemNameEn": "Dizzy's Rare Gecko Chester",
+          "condition": "NotExpert"
         }
       ]
     },
@@ -14692,7 +14791,8 @@
           "maxStack": 6,
           "source": "RegisterMiscDrops",
           "itemNameZh": "骨头",
-          "itemNameEn": "Bone"
+          "itemNameEn": "Bone",
+          "condition": "IsExpert"
         }
       ]
     },

@@ -452,7 +452,8 @@
       "penetrate": 2,
       "magic": true,
       "usesLocalNPCImmunity": true,
-      "localNPCHitCooldown": 12
+      "localNPCHitCooldown": 12,
+      "frameCount": 6
     },
     {
       "id": 35,
@@ -727,7 +728,12 @@
       "nameZh": "钴链锯",
       "nameEn": "Cobalt Chainsaw",
       "width": 18,
-      "height": 18
+      "height": 18,
+      "aiStyle": 20,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "melee": true
     },
     {
       "id": 58,
@@ -736,7 +742,12 @@
       "nameEn": "Mythril Chainsaw",
       "width": 18,
       "height": 18,
-      "scale": 1.08
+      "scale": 1.08,
+      "aiStyle": 20,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "melee": true
     },
     {
       "id": 59,
@@ -745,7 +756,12 @@
       "nameEn": "Cobalt Drill",
       "width": 22,
       "height": 22,
-      "scale": 0.9
+      "scale": 0.9,
+      "aiStyle": 20,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "melee": true
     },
     {
       "id": 60,
@@ -754,7 +770,12 @@
       "nameEn": "Mythril Drill",
       "width": 22,
       "height": 22,
-      "scale": 0.9
+      "scale": 0.9,
+      "aiStyle": 20,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "melee": true
     },
     {
       "id": 61,
@@ -763,7 +784,12 @@
       "nameEn": "Adamantite Chainsaw",
       "width": 18,
       "height": 18,
-      "scale": 1.16
+      "scale": 1.16,
+      "aiStyle": 20,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "melee": true
     },
     {
       "id": 62,
@@ -772,7 +798,12 @@
       "nameEn": "Adamantite Drill",
       "width": 22,
       "height": 22,
-      "scale": 0.9
+      "scale": 0.9,
+      "aiStyle": 20,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "melee": true
     },
     {
       "id": 63,
@@ -885,7 +916,8 @@
       "ignoreWater": true,
       "width": 18,
       "height": 18,
-      "scale": 0.8
+      "scale": 0.8,
+      "frameCount": 4
     },
     {
       "id": 73,
@@ -1066,7 +1098,8 @@
       "usesLocalNPCImmunity": true,
       "width": 6,
       "height": 6,
-      "localNPCHitCooldown": -1
+      "localNPCHitCooldown": -1,
+      "frameCount": 7
     },
     {
       "id": 86,
@@ -1081,7 +1114,8 @@
       "ignoreWater": true,
       "width": 18,
       "height": 18,
-      "scale": 0.8
+      "scale": 0.8,
+      "frameCount": 4
     },
     {
       "id": 87,
@@ -1096,7 +1130,8 @@
       "ignoreWater": true,
       "width": 18,
       "height": 18,
-      "scale": 0.8
+      "scale": 0.8,
+      "frameCount": 4
     },
     {
       "id": 88,
@@ -1311,7 +1346,8 @@
       "aiStyle": 16,
       "hostile": true,
       "penetrate": -1,
-      "ranged": true
+      "ranged": true,
+      "frameCount": 2
     },
     {
       "id": 103,
@@ -1428,7 +1464,8 @@
       "height": 18,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 8
     },
     {
       "id": 112,
@@ -1439,7 +1476,8 @@
       "height": 18,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 6
     },
     {
       "id": 113,
@@ -1635,7 +1673,8 @@
       "height": 22,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 16
     },
     {
       "id": 128,
@@ -2264,7 +2303,8 @@
       "height": 34,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 2
     },
     {
       "id": 176,
@@ -2343,7 +2383,8 @@
       "alpha": 255,
       "extraUpdates": 3,
       "aiStyle": 36,
-      "timeLeft": 600
+      "timeLeft": 600,
+      "frameCount": 4
     },
     {
       "id": 182,
@@ -2452,7 +2493,8 @@
       "magic": true,
       "extraUpdates": 3,
       "aiStyle": 36,
-      "timeLeft": 600
+      "timeLeft": 600,
+      "frameCount": 4
     },
     {
       "id": 190,
@@ -2467,7 +2509,8 @@
       "alpha": 255,
       "ranged": true,
       "usesLocalNPCImmunity": true,
-      "localNPCHitCooldown": 14
+      "localNPCHitCooldown": 14,
+      "frameCount": 4
     },
     {
       "id": 191,
@@ -2478,7 +2521,8 @@
       "width": 18,
       "height": 18,
       "penetrate": -1,
-      "aiStyle": 26
+      "aiStyle": 26,
+      "frameCount": 18
     },
     {
       "id": 192,
@@ -2490,7 +2534,8 @@
       "height": 18,
       "penetrate": -1,
       "aiStyle": 26,
-      "scale": 1.025
+      "scale": 1.025,
+      "frameCount": 18
     },
     {
       "id": 193,
@@ -2502,7 +2547,8 @@
       "height": 18,
       "penetrate": -1,
       "aiStyle": 26,
-      "scale": 1.05
+      "scale": 1.05,
+      "frameCount": 18
     },
     {
       "id": 194,
@@ -2514,7 +2560,8 @@
       "height": 18,
       "penetrate": -1,
       "aiStyle": 26,
-      "scale": 1.075
+      "scale": 1.075,
+      "frameCount": 18
     },
     {
       "id": 195,
@@ -2559,7 +2606,8 @@
       "height": 26,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 4
     },
     {
       "id": 199,
@@ -2571,7 +2619,8 @@
       "aiStyle": 26,
       "friendly": true,
       "penetrate": -1,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 8
     },
     {
       "id": 200,
@@ -2582,7 +2631,8 @@
       "height": 28,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 10
     },
     {
       "id": 201,
@@ -2646,7 +2696,8 @@
       "alpha": 255,
       "aiStyle": 40,
       "timeLeft": 600,
-      "magic": true
+      "magic": true,
+      "frameCount": 5
     },
     {
       "id": 207,
@@ -2674,7 +2725,8 @@
       "friendly": true,
       "penetrate": -1,
       "width": 18,
-      "height": 36
+      "height": 36,
+      "frameCount": 5
     },
     {
       "id": 209,
@@ -2686,7 +2738,8 @@
       "width": 12,
       "height": 32,
       "aiStyle": 26,
-      "light": 0.5
+      "light": 0.5,
+      "frameCount": 12
     },
     {
       "id": 210,
@@ -2697,7 +2750,8 @@
       "friendly": true,
       "penetrate": -1,
       "width": 14,
-      "height": 30
+      "height": 30,
+      "frameCount": 12
     },
     {
       "id": 211,
@@ -2710,7 +2764,8 @@
       "friendly": true,
       "penetrate": -1,
       "light": 1.0,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 10
     },
     {
       "id": 212,
@@ -2728,7 +2783,12 @@
       "nameEn": "Palladium Drill",
       "width": 22,
       "height": 22,
-      "scale": 0.92
+      "scale": 0.92,
+      "aiStyle": 20,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "melee": true
     },
     {
       "id": 214,
@@ -2736,7 +2796,12 @@
       "nameZh": "钯金链锯",
       "nameEn": "Palladium Chainsaw",
       "width": 18,
-      "height": 18
+      "height": 18,
+      "aiStyle": 20,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "melee": true
     },
     {
       "id": 215,
@@ -2754,7 +2819,12 @@
       "nameEn": "Orichalcum Drill",
       "width": 22,
       "height": 22,
-      "scale": 0.93
+      "scale": 0.93,
+      "aiStyle": 20,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "melee": true
     },
     {
       "id": 217,
@@ -2763,7 +2833,12 @@
       "nameEn": "Orichalcum Chainsaw",
       "width": 18,
       "height": 18,
-      "scale": 1.12
+      "scale": 1.12,
+      "aiStyle": 20,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "melee": true
     },
     {
       "id": 218,
@@ -2781,7 +2856,12 @@
       "nameEn": "Titanium Drill",
       "width": 22,
       "height": 22,
-      "scale": 0.95
+      "scale": 0.95,
+      "aiStyle": 20,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "melee": true
     },
     {
       "id": 220,
@@ -2790,7 +2870,12 @@
       "nameEn": "Titanium Chainsaw",
       "width": 18,
       "height": 18,
-      "scale": 1.2
+      "scale": 1.2,
+      "aiStyle": 20,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "melee": true
     },
     {
       "id": 221,
@@ -2806,7 +2891,8 @@
       "timeLeft": 120,
       "penetrate": -1,
       "scale": 0.01,
-      "extraUpdates": 2
+      "extraUpdates": 2,
+      "frameCount": 3
     },
     {
       "id": 222,
@@ -2824,7 +2910,12 @@
       "nameEn": "Chlorophyte Drill",
       "width": 22,
       "height": 22,
-      "scale": 1.0
+      "scale": 1.0,
+      "aiStyle": 20,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "melee": true
     },
     {
       "id": 224,
@@ -2833,7 +2924,12 @@
       "nameEn": "Chlorophyte Chainsaw",
       "width": 18,
       "height": 18,
-      "scale": 1.1
+      "scale": 1.1,
+      "aiStyle": 20,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "melee": true
     },
     {
       "id": 225,
@@ -2888,7 +2984,8 @@
       "width": 30,
       "height": 30,
       "friendly": true,
-      "melee": true
+      "melee": true,
+      "frameCount": 5
     },
     {
       "id": 229,
@@ -2901,7 +2998,8 @@
       "friendly": true,
       "melee": true,
       "penetrate": -1,
-      "light": 0.2
+      "light": 0.2,
+      "frameCount": 4
     },
     {
       "id": 230,
@@ -2984,7 +3082,8 @@
       "height": 34,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 13
     },
     {
       "id": 237,
@@ -2994,7 +3093,8 @@
       "width": 28,
       "height": 28,
       "aiStyle": 45,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 4
     },
     {
       "id": 238,
@@ -3007,7 +3107,8 @@
       "width": 54,
       "height": 28,
       "aiStyle": 45,
-      "timeLeft": 18000
+      "timeLeft": 18000,
+      "frameCount": 6
     },
     {
       "id": 239,
@@ -3077,7 +3178,8 @@
       "width": 28,
       "height": 28,
       "aiStyle": 45,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 4
     },
     {
       "id": 244,
@@ -3090,7 +3192,8 @@
       "width": 54,
       "height": 28,
       "aiStyle": 45,
-      "timeLeft": 18000
+      "timeLeft": 18000,
+      "frameCount": 6
     },
     {
       "id": 245,
@@ -3149,7 +3252,8 @@
       "height": 12,
       "aiStyle": 2,
       "friendly": true,
-      "ranged": true
+      "ranged": true,
+      "frameCount": 5
     },
     {
       "id": 250,
@@ -3189,7 +3293,13 @@
       "nameEn": "Chlorophyte Jackhammer",
       "width": 18,
       "height": 18,
-      "scale": 1.1
+      "scale": 1.1,
+      "aiStyle": 20,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "melee": true,
+      "frameCount": 4
     },
     {
       "id": 253,
@@ -3214,7 +3324,8 @@
       "magic": true,
       "aiStyle": 47,
       "timeLeft": 900,
-      "light": 0.5
+      "light": 0.5,
+      "frameCount": 5
     },
     {
       "id": 255,
@@ -3390,7 +3501,8 @@
       "penetrate": -1,
       "minion": true,
       "width": 24,
-      "height": 16
+      "height": 16,
+      "frameCount": 12
     },
     {
       "id": 267,
@@ -3413,7 +3525,8 @@
       "friendly": true,
       "penetrate": -1,
       "width": 18,
-      "height": 32
+      "height": 32,
+      "frameCount": 8
     },
     {
       "id": 269,
@@ -3424,7 +3537,8 @@
       "friendly": true,
       "penetrate": -1,
       "width": 20,
-      "height": 26
+      "height": 26,
+      "frameCount": 7
     },
     {
       "id": 270,
@@ -3436,7 +3550,8 @@
       "aiStyle": 1,
       "alpha": 255,
       "hostile": true,
-      "penetrate": 3
+      "penetrate": 3,
+      "frameCount": 3
     },
     {
       "id": 271,
@@ -3504,7 +3619,8 @@
       "width": 14,
       "height": 14,
       "aiStyle": 1,
-      "hostile": true
+      "hostile": true,
+      "frameCount": 2
     },
     {
       "id": 276,
@@ -3515,7 +3631,8 @@
       "width": 14,
       "height": 14,
       "aiStyle": 1,
-      "hostile": true
+      "hostile": true,
+      "frameCount": 2
     },
     {
       "id": 277,
@@ -3964,7 +4081,8 @@
       "melee": true,
       "aiStyle": 36,
       "timeLeft": 600,
-      "extraUpdates": 3
+      "extraUpdates": 3,
+      "frameCount": 2
     },
     {
       "id": 308,
@@ -3977,7 +4095,8 @@
       "width": 80,
       "height": 74,
       "aiStyle": 53,
-      "timeLeft": 36000
+      "timeLeft": 36000,
+      "frameCount": 10
     },
     {
       "id": 309,
@@ -4043,7 +4162,8 @@
       "height": 30,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 12
     },
     {
       "id": 314,
@@ -4054,7 +4174,8 @@
       "friendly": true,
       "penetrate": -1,
       "width": 24,
-      "height": 40
+      "height": 40,
+      "frameCount": 13
     },
     {
       "id": 315,
@@ -4080,7 +4201,8 @@
       "penetrate": 1,
       "aiStyle": 36,
       "timeLeft": 600,
-      "magic": true
+      "magic": true,
+      "frameCount": 4
     },
     {
       "id": 317,
@@ -4093,7 +4215,8 @@
       "usesLocalNPCImmunity": true,
       "width": 28,
       "height": 28,
-      "localNPCHitCooldown": 10
+      "localNPCHitCooldown": 10,
+      "frameCount": 8
     },
     {
       "id": 318,
@@ -4115,7 +4238,8 @@
       "friendly": true,
       "penetrate": -1,
       "width": 36,
-      "height": 30
+      "height": 30,
+      "frameCount": 11
     },
     {
       "id": 320,
@@ -4140,7 +4264,8 @@
       "aiStyle": 55,
       "friendly": true,
       "melee": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 3
     },
     {
       "id": 322,
@@ -4178,7 +4303,8 @@
       "friendly": true,
       "penetrate": -1,
       "width": 26,
-      "height": 38
+      "height": 38,
+      "frameCount": 10
     },
     {
       "id": 325,
@@ -4303,7 +4429,8 @@
       "height": 28,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 11
     },
     {
       "id": 335,
@@ -4315,7 +4442,8 @@
       "aiStyle": 30,
       "friendly": true,
       "penetrate": 1,
-      "melee": true
+      "melee": true,
+      "frameCount": 4
     },
     {
       "id": 336,
@@ -4341,7 +4469,8 @@
       "aiStyle": 1,
       "friendly": true,
       "magic": true,
-      "extraUpdates": 1
+      "extraUpdates": 1,
+      "frameCount": 5
     },
     {
       "id": 338,
@@ -4432,7 +4561,8 @@
       "melee": true,
       "tileCollide": false,
       "aiStyle": 1,
-      "timeLeft": 240
+      "timeLeft": 240,
+      "frameCount": 3
     },
     {
       "id": 345,
@@ -4455,7 +4585,8 @@
       "hostile": true,
       "penetrate": -1,
       "aiStyle": 14,
-      "timeLeft": 300
+      "timeLeft": 300,
+      "frameCount": 2
     },
     {
       "id": 347,
@@ -4466,7 +4597,8 @@
       "height": 6,
       "aiStyle": 2,
       "hostile": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 2
     },
     {
       "id": 348,
@@ -4492,7 +4624,8 @@
       "hostile": true,
       "penetrate": -1,
       "aiStyle": 1,
-      "timeLeft": 900
+      "timeLeft": 900,
+      "frameCount": 5
     },
     {
       "id": 350,
@@ -4519,7 +4652,8 @@
       "height": 24,
       "aiStyle": 58,
       "hostile": true,
-      "tileCollide": false
+      "tileCollide": false,
+      "frameCount": 2
     },
     {
       "id": 352,
@@ -4541,7 +4675,8 @@
       "friendly": true,
       "penetrate": -1,
       "width": 18,
-      "height": 28
+      "height": 28,
+      "frameCount": 14
     },
     {
       "id": 354,
@@ -4697,7 +4832,12 @@
       "id": 369,
       "internalName": "SawtoothShark",
       "nameZh": "锯齿鲨",
-      "nameEn": "Sawtooth Shark"
+      "nameEn": "Sawtooth Shark",
+      "aiStyle": 20,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "melee": true
     },
     {
       "id": 370,
@@ -4721,7 +4861,8 @@
       "id": 373,
       "internalName": "Hornet",
       "nameZh": "黄蜂",
-      "nameEn": "Hornet"
+      "nameEn": "Hornet",
+      "frameCount": 3
     },
     {
       "id": 374,
@@ -4733,7 +4874,8 @@
       "id": 375,
       "internalName": "FlyingImp",
       "nameZh": "飞行小鬼",
-      "nameEn": "Flying Imp"
+      "nameEn": "Flying Imp",
+      "frameCount": 8
     },
     {
       "id": 376,
@@ -4745,7 +4887,8 @@
       "id": 377,
       "internalName": "SpiderHiver",
       "nameZh": "蜘蛛炮塔",
-      "nameEn": "Spider Turret"
+      "nameEn": "Spider Turret",
+      "frameCount": 9
     },
     {
       "id": 378,
@@ -4757,13 +4900,15 @@
       "id": 379,
       "internalName": "BabySpider",
       "nameZh": "蜘蛛宝宝",
-      "nameEn": "Baby Spider"
+      "nameEn": "Baby Spider",
+      "frameCount": 4
     },
     {
       "id": 380,
       "internalName": "ZephyrFish",
       "nameZh": "和风鱼",
-      "nameEn": "Zephyr Fish"
+      "nameEn": "Zephyr Fish",
+      "frameCount": 4
     },
     {
       "id": 381,
@@ -4787,31 +4932,36 @@
       "id": 384,
       "internalName": "Sharknado",
       "nameZh": "鲨鱼旋风",
-      "nameEn": "Sharknado"
+      "nameEn": "Sharknado",
+      "frameCount": 6
     },
     {
       "id": 385,
       "internalName": "SharknadoBolt",
       "nameZh": "鲨鱼旋风矢",
-      "nameEn": "Sharknado Bolt"
+      "nameEn": "Sharknado Bolt",
+      "frameCount": 3
     },
     {
       "id": 386,
       "internalName": "Cthulunado",
       "nameZh": "克苏鲁旋风",
-      "nameEn": "Cthulunado"
+      "nameEn": "Cthulunado",
+      "frameCount": 6
     },
     {
       "id": 387,
       "internalName": "Retanimini",
       "nameZh": "小激光眼",
-      "nameEn": "Retanimini"
+      "nameEn": "Retanimini",
+      "frameCount": 3
     },
     {
       "id": 388,
       "internalName": "Spazmamini",
       "nameZh": "小魔焰眼",
-      "nameEn": "Spazmamini"
+      "nameEn": "Spazmamini",
+      "frameCount": 3
     },
     {
       "id": 389,
@@ -4823,37 +4973,43 @@
       "id": 390,
       "internalName": "VenomSpider",
       "nameZh": "毒液蜘蛛",
-      "nameEn": "Venom Spider"
+      "nameEn": "Venom Spider",
+      "frameCount": 11
     },
     {
       "id": 391,
       "internalName": "JumperSpider",
       "nameZh": "跳跃蜘蛛",
-      "nameEn": "Jumper Spider"
+      "nameEn": "Jumper Spider",
+      "frameCount": 11
     },
     {
       "id": 392,
       "internalName": "DangerousSpider",
       "nameZh": "危险蜘蛛",
-      "nameEn": "Dangerous Spider"
+      "nameEn": "Dangerous Spider",
+      "frameCount": 11
     },
     {
       "id": 393,
       "internalName": "OneEyedPirate",
       "nameZh": "独眼海盗",
-      "nameEn": "One Eyed Pirate"
+      "nameEn": "One Eyed Pirate",
+      "frameCount": 15
     },
     {
       "id": 394,
       "internalName": "SoulscourgePirate",
       "nameZh": "恶魂海盗",
-      "nameEn": "Soulscourge Pirate"
+      "nameEn": "Soulscourge Pirate",
+      "frameCount": 15
     },
     {
       "id": 395,
       "internalName": "PirateCaptain",
       "nameZh": "海盗船长",
-      "nameEn": "Pirate Captain"
+      "nameEn": "Pirate Captain",
+      "frameCount": 15
     },
     {
       "id": 396,
@@ -4871,7 +5027,8 @@
       "id": 398,
       "internalName": "MiniMinotaur",
       "nameZh": "福恩",
-      "nameEn": "Faun"
+      "nameEn": "Faun",
+      "frameCount": 11
     },
     {
       "id": 399,
@@ -4982,7 +5139,8 @@
       "friendly": true,
       "ignoreWater": true,
       "width": 28,
-      "height": 40
+      "height": 40,
+      "frameCount": 6
     },
     {
       "id": 408,
@@ -4994,7 +5152,8 @@
       "aiStyle": 1,
       "friendly": true,
       "alpha": 255,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 2
     },
     {
       "id": 409,
@@ -5011,7 +5170,8 @@
       "magic": true,
       "aiStyle": 71,
       "timeLeft": 300,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 3
     },
     {
       "id": 410,
@@ -5163,7 +5323,8 @@
       "height": 28,
       "minion": true,
       "friendly": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 4
     },
     {
       "id": 424,
@@ -5210,7 +5371,12 @@
       "nameZh": "星旋链锯",
       "nameEn": "Vortex Chainsaw",
       "width": 22,
-      "height": 56
+      "height": 56,
+      "aiStyle": 20,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "melee": true
     },
     {
       "id": 428,
@@ -5218,7 +5384,12 @@
       "nameZh": "星旋钻头",
       "nameEn": "Vortex Drill",
       "width": 26,
-      "height": 54
+      "height": 54,
+      "aiStyle": 20,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "melee": true
     },
     {
       "id": 429,
@@ -5286,7 +5457,8 @@
       "height": 10,
       "aiStyle": 1,
       "hostile": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 4
     },
     {
       "id": 436,
@@ -5297,7 +5469,8 @@
       "height": 10,
       "aiStyle": 1,
       "hostile": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 4
     },
     {
       "id": 437,
@@ -5336,7 +5509,8 @@
       "friendly": true,
       "penetrate": -1,
       "magic": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 6
     },
     {
       "id": 440,
@@ -5393,7 +5567,8 @@
       "scale": 1.0,
       "ranged": true,
       "ignoreWater": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 4
     },
     {
       "id": 444,
@@ -5449,7 +5624,8 @@
       "tileCollide": false,
       "ignoreWater": true,
       "aiStyle": 79,
-      "timeLeft": 240
+      "timeLeft": 240,
+      "frameCount": 4
     },
     {
       "id": 448,
@@ -5461,7 +5637,8 @@
       "aiStyle": 80,
       "hostile": true,
       "penetrate": -1,
-      "tileCollide": false
+      "tileCollide": false,
+      "frameCount": 3
     },
     {
       "id": 449,
@@ -5488,7 +5665,8 @@
       "hostile": true,
       "penetrate": -1,
       "aiStyle": 14,
-      "timeLeft": 360
+      "timeLeft": 360,
+      "frameCount": 5
     },
     {
       "id": 451,
@@ -5540,7 +5718,8 @@
       "alpha": 255,
       "aiStyle": 83,
       "timeLeft": 600,
-      "tileCollide": false
+      "tileCollide": false,
+      "frameCount": 2
     },
     {
       "id": 455,
@@ -5568,7 +5747,8 @@
       "alpha": 255,
       "aiStyle": 85,
       "timeLeft": 600,
-      "tileCollide": false
+      "tileCollide": false,
+      "frameCount": 4
     },
     {
       "id": 457,
@@ -5595,7 +5775,8 @@
       "alpha": 255,
       "scale": 1.0,
       "ignoreWater": true,
-      "extraUpdates": 1
+      "extraUpdates": 1,
+      "frameCount": 3
     },
     {
       "id": 460,
@@ -5637,7 +5818,8 @@
       "alpha": 255,
       "extraUpdates": 3,
       "ignoreWater": true,
-      "tileCollide": false
+      "tileCollide": false,
+      "frameCount": 5
     },
     {
       "id": 463,
@@ -5678,7 +5860,8 @@
       "hostile": true,
       "alpha": 255,
       "ignoreWater": true,
-      "tileCollide": false
+      "tileCollide": false,
+      "frameCount": 4
     },
     {
       "id": 466,
@@ -5706,7 +5889,8 @@
       "hostile": true,
       "alpha": 255,
       "ignoreWater": true,
-      "extraUpdates": 1
+      "extraUpdates": 1,
+      "frameCount": 4
     },
     {
       "id": 468,
@@ -5719,7 +5903,8 @@
       "hostile": true,
       "alpha": 255,
       "ignoreWater": true,
-      "extraUpdates": 1
+      "extraUpdates": 1,
+      "frameCount": 4
     },
     {
       "id": 469,
@@ -5943,7 +6128,8 @@
       "ranged": true,
       "penetrate": -1,
       "aiStyle": 1,
-      "timeLeft": 1200
+      "timeLeft": 1200,
+      "frameCount": 5
     },
     {
       "id": 486,
@@ -6029,7 +6215,8 @@
       "penetrate": -1,
       "width": 18,
       "height": 32,
-      "aiStyle": 90
+      "aiStyle": 90,
+      "frameCount": 8
     },
     {
       "id": 493,
@@ -6124,7 +6311,8 @@
       "height": 34,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 12
     },
     {
       "id": 500,
@@ -6137,7 +6325,8 @@
       "penetrate": -1,
       "friendly": true,
       "ignoreWater": true,
-      "scale": 0.8
+      "scale": 0.8,
+      "frameCount": 4
     },
     {
       "id": 501,
@@ -6249,7 +6438,13 @@
       "nameEn": "Butcher's Chainsaw",
       "width": 22,
       "height": 22,
-      "scale": 1.2
+      "scale": 1.2,
+      "aiStyle": 20,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "melee": true,
+      "frameCount": 2
     },
     {
       "id": 510,
@@ -6361,7 +6556,8 @@
       "aiStyle": 94,
       "friendly": true,
       "alpha": 255,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 4
     },
     {
       "id": 519,
@@ -6373,7 +6569,8 @@
       "aiStyle": 16,
       "friendly": true,
       "penetrate": -1,
-      "tileCollide": false
+      "tileCollide": false,
+      "frameCount": 4
     },
     {
       "id": 520,
@@ -6451,7 +6648,8 @@
       "width": 30,
       "height": 24,
       "aiStyle": 97,
-      "timeLeft": 10800
+      "timeLeft": 10800,
+      "frameCount": 5
     },
     {
       "id": 526,
@@ -6554,7 +6752,8 @@
       "tileCollide": false,
       "width": 20,
       "height": 20,
-      "localNPCHitCooldown": 12
+      "localNPCHitCooldown": 12,
+      "frameCount": 21
     },
     {
       "id": 534,
@@ -6578,7 +6777,8 @@
       "friendly": true,
       "penetrate": -1,
       "magic": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 12
     },
     {
       "id": 536,
@@ -6632,7 +6832,8 @@
       "width": 18,
       "height": 30,
       "aiStyle": 102,
-      "timeLeft": 600
+      "timeLeft": 600,
+      "frameCount": 4
     },
     {
       "id": 540,
@@ -6899,7 +7100,8 @@
       "penetrate": -1,
       "ignoreWater": true,
       "alpha": 255,
-      "scale": 0.8
+      "scale": 0.8,
+      "frameCount": 4
     },
     {
       "id": 566,
@@ -6913,7 +7115,8 @@
       "alpha": 255,
       "extraUpdates": 3,
       "aiStyle": 36,
-      "timeLeft": 660
+      "timeLeft": 660,
+      "frameCount": 4
     },
     {
       "id": 567,
@@ -7025,7 +7228,8 @@
       "hostile": true,
       "aiStyle": 102,
       "timeLeft": 600,
-      "tileCollide": false
+      "tileCollide": false,
+      "frameCount": 2
     },
     {
       "id": 575,
@@ -7039,7 +7243,8 @@
       "penetrate": -1,
       "aiStyle": 107,
       "timeLeft": 420,
-      "alpha": 255
+      "alpha": 255,
+      "frameCount": 4
     },
     {
       "id": 576,
@@ -7171,7 +7376,8 @@
       "aiStyle": 1,
       "alpha": 255,
       "friendly": true,
-      "penetrate": 3
+      "penetrate": 3,
+      "frameCount": 4
     },
     {
       "id": 586,
@@ -7271,7 +7477,8 @@
       "hostile": true,
       "alpha": 255,
       "extraUpdates": 1,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 4
     },
     {
       "id": 594,
@@ -7295,7 +7502,8 @@
       "friendly": true,
       "melee": true,
       "width": 68,
-      "height": 64
+      "height": 64,
+      "frameCount": 28
     },
     {
       "id": 596,
@@ -7309,7 +7517,8 @@
       "ignoreWater": true,
       "aiStyle": 107,
       "timeLeft": 180,
-      "tileCollide": false
+      "tileCollide": false,
+      "frameCount": 4
     },
     {
       "id": 597,
@@ -7372,7 +7581,8 @@
       "aiStyle": 1,
       "alpha": 255,
       "friendly": true,
-      "extraUpdates": 30
+      "extraUpdates": 30,
+      "frameCount": 2
     },
     {
       "id": 602,
@@ -7384,7 +7594,8 @@
       "height": 10,
       "aiStyle": 114,
       "alpha": 255,
-      "friendly": true
+      "friendly": true,
+      "frameCount": 4
     },
     {
       "id": 603,
@@ -7515,7 +7726,8 @@
       "usesLocalNPCImmunity": true,
       "aiStyle": 117,
       "timeLeft": 60,
-      "localNPCHitCooldown": 6
+      "localNPCHitCooldown": 6,
+      "frameCount": 5
     },
     {
       "id": 613,
@@ -7528,7 +7740,8 @@
       "height": 24,
       "minion": true,
       "friendly": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 4
     },
     {
       "id": 614,
@@ -7540,7 +7753,8 @@
       "aiStyle": 113,
       "friendly": true,
       "penetrate": -1,
-      "alpha": 255
+      "alpha": 255,
+      "frameCount": 4
     },
     {
       "id": 615,
@@ -7553,7 +7767,9 @@
       "aiStyle": 75,
       "penetrate": -1,
       "ranged": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 7,
+      "friendly": false
     },
     {
       "id": 616,
@@ -7664,7 +7880,8 @@
       "tileCollide": false,
       "width": 50,
       "height": 80,
-      "localNPCHitCooldown": 5
+      "localNPCHitCooldown": 5,
+      "frameCount": 19
     },
     {
       "id": 624,
@@ -7776,7 +7993,8 @@
       "aiStyle": 75,
       "penetrate": -1,
       "ranged": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "friendly": false
     },
     {
       "id": 631,
@@ -7820,7 +8038,8 @@
       "magic": true,
       "width": 14,
       "height": 18,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 5
     },
     {
       "id": 634,
@@ -7834,7 +8053,8 @@
       "alpha": 255,
       "ignoreWater": true,
       "extraUpdates": 2,
-      "magic": true
+      "magic": true,
+      "frameCount": 4
     },
     {
       "id": 635,
@@ -7847,7 +8067,8 @@
       "alpha": 255,
       "friendly": true,
       "extraUpdates": 3,
-      "magic": true
+      "magic": true,
+      "frameCount": 4
     },
     {
       "id": 636,
@@ -7966,7 +8187,8 @@
       "alpha": 255,
       "sentry": true,
       "aiStyle": 123,
-      "timeLeft": 36000
+      "timeLeft": 36000,
+      "frameCount": 8
     },
     {
       "id": 644,
@@ -7996,7 +8218,8 @@
       "extraUpdates": 5,
       "penetrate": -1,
       "usesLocalNPCImmunity": true,
-      "localNPCHitCooldown": -1
+      "localNPCHitCooldown": -1,
+      "frameCount": 7
     },
     {
       "id": 646,
@@ -8057,7 +8280,8 @@
       "height": 20,
       "penetrate": -1,
       "friendly": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 4
     },
     {
       "id": 651,
@@ -8082,7 +8306,8 @@
       "width": 18,
       "height": 18,
       "tileCollide": false,
-      "aiStyle": 7
+      "aiStyle": 7,
+      "frameCount": 6
     },
     {
       "id": 653,
@@ -8183,7 +8408,8 @@
       "ignoreWater": true,
       "aiStyle": 129,
       "timeLeft": 240,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 4
     },
     {
       "id": 660,
@@ -8239,7 +8465,8 @@
       "height": 54,
       "aiStyle": 130,
       "timeLeft": 36000,
-      "sentry": true
+      "sentry": true,
+      "frameCount": 7
     },
     {
       "id": 664,
@@ -8265,7 +8492,8 @@
       "timeLeft": 36000,
       "width": 28,
       "height": 58,
-      "sentry": true
+      "sentry": true,
+      "frameCount": 9
     },
     {
       "id": 666,
@@ -8291,7 +8519,8 @@
       "timeLeft": 36000,
       "width": 28,
       "height": 60,
-      "sentry": true
+      "sentry": true,
+      "frameCount": 9
     },
     {
       "id": 668,
@@ -8429,7 +8658,8 @@
       "width": 26,
       "height": 54,
       "aiStyle": 134,
-      "timeLeft": 36000
+      "timeLeft": 36000,
+      "frameCount": 6
     },
     {
       "id": 678,
@@ -8442,7 +8672,8 @@
       "width": 26,
       "height": 54,
       "aiStyle": 134,
-      "timeLeft": 36000
+      "timeLeft": 36000,
+      "frameCount": 6
     },
     {
       "id": 679,
@@ -8455,7 +8686,8 @@
       "width": 26,
       "height": 54,
       "aiStyle": 134,
-      "timeLeft": 36000
+      "timeLeft": 36000,
+      "frameCount": 6
     },
     {
       "id": 680,
@@ -8493,7 +8725,8 @@
       "ignoreWater": true,
       "aiStyle": 1,
       "timeLeft": 30,
-      "scale": 1.2
+      "scale": 1.2,
+      "frameCount": 4
     },
     {
       "id": 683,
@@ -8576,7 +8809,8 @@
       "penetrate": -1,
       "sentry": true,
       "aiStyle": 137,
-      "timeLeft": 36000
+      "timeLeft": 36000,
+      "frameCount": 6
     },
     {
       "id": 689,
@@ -8593,7 +8827,8 @@
       "penetrate": -1,
       "sentry": true,
       "aiStyle": 137,
-      "timeLeft": 36000
+      "timeLeft": 36000,
+      "frameCount": 6
     },
     {
       "id": 690,
@@ -8610,7 +8845,8 @@
       "penetrate": -1,
       "sentry": true,
       "aiStyle": 137,
-      "timeLeft": 36000
+      "timeLeft": 36000,
+      "frameCount": 8
     },
     {
       "id": 691,
@@ -8625,7 +8861,8 @@
       "penetrate": -1,
       "sentry": true,
       "aiStyle": 138,
-      "timeLeft": 36000
+      "timeLeft": 36000,
+      "frameCount": 4
     },
     {
       "id": 692,
@@ -8640,7 +8877,8 @@
       "penetrate": -1,
       "sentry": true,
       "aiStyle": 138,
-      "timeLeft": 36000
+      "timeLeft": 36000,
+      "frameCount": 4
     },
     {
       "id": 693,
@@ -8655,7 +8893,8 @@
       "penetrate": -1,
       "sentry": true,
       "aiStyle": 138,
-      "timeLeft": 36000
+      "timeLeft": 36000,
+      "frameCount": 4
     },
     {
       "id": 694,
@@ -8670,7 +8909,8 @@
       "localNPCHitCooldown": 30,
       "alpha": 255,
       "width": 144,
-      "height": 144
+      "height": 144,
+      "frameCount": 4
     },
     {
       "id": 695,
@@ -8685,7 +8925,8 @@
       "localNPCHitCooldown": 30,
       "alpha": 255,
       "width": 144,
-      "height": 144
+      "height": 144,
+      "frameCount": 4
     },
     {
       "id": 696,
@@ -8700,7 +8941,8 @@
       "localNPCHitCooldown": 30,
       "alpha": 255,
       "width": 144,
-      "height": 144
+      "height": 144,
+      "frameCount": 5
     },
     {
       "id": 697,
@@ -8768,7 +9010,8 @@
       "usesLocalNPCImmunity": true,
       "localNPCHitCooldown": -1,
       "ignoreWater": true,
-      "tileCollide": false
+      "tileCollide": false,
+      "frameCount": 4
     },
     {
       "id": 701,
@@ -8782,7 +9025,8 @@
       "width": 20,
       "height": 20,
       "friendly": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 3
     },
     {
       "id": 702,
@@ -8796,7 +9040,8 @@
       "width": 20,
       "height": 20,
       "friendly": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 4
     },
     {
       "id": 703,
@@ -8810,7 +9055,8 @@
       "width": 20,
       "height": 20,
       "friendly": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 8
     },
     {
       "id": 704,
@@ -8840,7 +9086,8 @@
       "aiStyle": 75,
       "penetrate": -1,
       "ranged": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "friendly": false
     },
     {
       "id": 706,
@@ -8856,7 +9103,8 @@
       "penetrate": -1,
       "aiStyle": 1,
       "timeLeft": 300,
-      "localNPCHitCooldown": 10
+      "localNPCHitCooldown": 10,
+      "frameCount": 8
     },
     {
       "id": 707,
@@ -8905,7 +9153,8 @@
       "alpha": 255,
       "ignoreWater": true,
       "extraUpdates": 1,
-      "scale": 0.6
+      "scale": 0.6,
+      "frameCount": 3
     },
     {
       "id": 710,
@@ -8952,7 +9201,8 @@
       "magic": true,
       "aiStyle": 1,
       "timeLeft": 600,
-      "extraUpdates": 1
+      "extraUpdates": 1,
+      "frameCount": 8
     },
     {
       "id": 713,
@@ -8980,7 +9230,9 @@
       "aiStyle": 75,
       "penetrate": -1,
       "ranged": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 7,
+      "friendly": false
     },
     {
       "id": 715,
@@ -9214,7 +9466,8 @@
       "friendly": true,
       "extraUpdates": 1,
       "aiStyle": 29,
-      "timeLeft": 90
+      "timeLeft": 90,
+      "frameCount": 4
     },
     {
       "id": 732,
@@ -9227,7 +9480,8 @@
       "aiStyle": 44,
       "friendly": true,
       "penetrate": 1,
-      "melee": true
+      "melee": true,
+      "frameCount": 4
     },
     {
       "id": 733,
@@ -9252,7 +9506,8 @@
       "width": 30,
       "height": 24,
       "aiStyle": 154,
-      "timeLeft": 10800
+      "timeLeft": 10800,
+      "frameCount": 8
     },
     {
       "id": 735,
@@ -9265,7 +9520,8 @@
       "melee": true,
       "penetrate": -1,
       "width": 68,
-      "height": 64
+      "height": 64,
+      "frameCount": 28
     },
     {
       "id": 736,
@@ -9275,7 +9531,8 @@
       "width": 10,
       "height": 10,
       "aiStyle": 10,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 3
     },
     {
       "id": 737,
@@ -9285,7 +9542,8 @@
       "width": 10,
       "height": 10,
       "aiStyle": 10,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 3
     },
     {
       "id": 738,
@@ -9295,7 +9553,8 @@
       "width": 10,
       "height": 10,
       "aiStyle": 10,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 3
     },
     {
       "id": 739,
@@ -9504,7 +9763,8 @@
       "tileCollide": false,
       "width": 10,
       "height": 10,
-      "aiStyle": 156
+      "aiStyle": 156,
+      "frameCount": 5
     },
     {
       "id": 756,
@@ -9541,7 +9801,8 @@
       "minion": true,
       "friendly": true,
       "width": 20,
-      "height": 30
+      "height": 30,
+      "frameCount": 24
     },
     {
       "id": 759,
@@ -9557,7 +9818,8 @@
       "localNPCHitCooldown": 15,
       "aiStyle": 158,
       "width": 10,
-      "height": 10
+      "height": 10,
+      "frameCount": 5
     },
     {
       "id": 760,
@@ -9627,37 +9889,43 @@
       "height": 18,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 10
     },
     {
       "id": 766,
       "internalName": "KiteBlue",
       "nameZh": "",
-      "nameEn": ""
+      "nameEn": "",
+      "frameCount": 4
     },
     {
       "id": 767,
       "internalName": "KiteBlueAndYellow",
       "nameZh": "",
-      "nameEn": ""
+      "nameEn": "",
+      "frameCount": 4
     },
     {
       "id": 768,
       "internalName": "KiteRed",
       "nameZh": "",
-      "nameEn": ""
+      "nameEn": "",
+      "frameCount": 4
     },
     {
       "id": 769,
       "internalName": "KiteRedAndYellow",
       "nameZh": "",
-      "nameEn": ""
+      "nameEn": "",
+      "frameCount": 4
     },
     {
       "id": 770,
       "internalName": "KiteYellow",
       "nameZh": "",
-      "nameEn": ""
+      "nameEn": "",
+      "frameCount": 4
     },
     {
       "id": 771,
@@ -9687,7 +9955,8 @@
       "aiStyle": 16,
       "friendly": true,
       "penetrate": -1,
-      "tileCollide": false
+      "tileCollide": false,
+      "frameCount": 4
     },
     {
       "id": 774,
@@ -9698,7 +9967,8 @@
       "height": 26,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 8
     },
     {
       "id": 775,
@@ -9762,7 +10032,8 @@
       "penetrate": -1,
       "ranged": true,
       "usesLocalNPCImmunity": true,
-      "localNPCHitCooldown": -1
+      "localNPCHitCooldown": -1,
+      "frameCount": 4
     },
     {
       "id": 780,
@@ -9818,7 +10089,8 @@
       "penetrate": -1,
       "ranged": true,
       "usesLocalNPCImmunity": true,
-      "localNPCHitCooldown": -1
+      "localNPCHitCooldown": -1,
+      "frameCount": 4
     },
     {
       "id": 784,
@@ -10232,7 +10504,8 @@
       "height": 26,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 10
     },
     {
       "id": 816,
@@ -10243,7 +10516,8 @@
       "friendly": true,
       "penetrate": -1,
       "width": 26,
-      "height": 32
+      "height": 32,
+      "frameCount": 17
     },
     {
       "id": 817,
@@ -10254,7 +10528,8 @@
       "height": 26,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 18
     },
     {
       "id": 818,
@@ -10297,7 +10572,8 @@
       "tileCollide": true,
       "penetrate": -1,
       "aiStyle": 163,
-      "timeLeft": 86400
+      "timeLeft": 86400,
+      "frameCount": 4
     },
     {
       "id": 821,
@@ -10308,7 +10584,8 @@
       "friendly": true,
       "penetrate": -1,
       "width": 20,
-      "height": 36
+      "height": 36,
+      "frameCount": 23
     },
     {
       "id": 822,
@@ -10326,7 +10603,8 @@
       "id": 824,
       "internalName": "KiteBunny",
       "nameZh": "",
-      "nameEn": ""
+      "nameEn": "",
+      "frameCount": 4
     },
     {
       "id": 825,
@@ -10337,13 +10615,15 @@
       "friendly": true,
       "penetrate": -1,
       "width": 26,
-      "height": 32
+      "height": 32,
+      "frameCount": 26
     },
     {
       "id": 826,
       "internalName": "KitePigron",
       "nameZh": "",
-      "nameEn": ""
+      "nameEn": "",
+      "frameCount": 3
     },
     {
       "id": 827,
@@ -10355,13 +10635,15 @@
       "id": 828,
       "internalName": "KiteJellyfishBlue",
       "nameZh": "",
-      "nameEn": ""
+      "nameEn": "",
+      "frameCount": 2
     },
     {
       "id": 829,
       "internalName": "KiteJellyfishPink",
       "nameZh": "",
-      "nameEn": ""
+      "nameEn": "",
+      "frameCount": 2
     },
     {
       "id": 830,
@@ -10382,7 +10664,8 @@
       "friendly": true,
       "minion": true,
       "aiStyle": 164,
-      "timeLeft": 60
+      "timeLeft": 60,
+      "frameCount": 6
     },
     {
       "id": 832,
@@ -10401,7 +10684,8 @@
       "usesLocalNPCImmunity": true,
       "width": 26,
       "height": 20,
-      "localNPCHitCooldown": 10
+      "localNPCHitCooldown": 10,
+      "frameCount": 10
     },
     {
       "id": 834,
@@ -10414,7 +10698,8 @@
       "usesLocalNPCImmunity": true,
       "width": 20,
       "height": 30,
-      "localNPCHitCooldown": 10
+      "localNPCHitCooldown": 10,
+      "frameCount": 12
     },
     {
       "id": 835,
@@ -10427,7 +10712,8 @@
       "usesLocalNPCImmunity": true,
       "width": 20,
       "height": 30,
-      "localNPCHitCooldown": 10
+      "localNPCHitCooldown": 10,
+      "frameCount": 12
     },
     {
       "id": 836,
@@ -10437,7 +10723,8 @@
       "width": 4,
       "height": 4,
       "aiStyle": 112,
-      "hostile": true
+      "hostile": true,
+      "frameCount": 4
     },
     {
       "id": 837,
@@ -10450,7 +10737,8 @@
       "alpha": 255,
       "friendly": true,
       "magic": true,
-      "penetrate": 3
+      "penetrate": 3,
+      "frameCount": 3
     },
     {
       "id": 838,
@@ -10462,13 +10750,15 @@
       "id": 839,
       "internalName": "KiteBunnyCorrupt",
       "nameZh": "",
-      "nameEn": ""
+      "nameEn": "",
+      "frameCount": 4
     },
     {
       "id": 840,
       "internalName": "KiteBunnyCrimson",
       "nameZh": "",
-      "nameEn": ""
+      "nameEn": "",
+      "frameCount": 4
     },
     {
       "id": 841,
@@ -10541,7 +10831,8 @@
       "height": 4,
       "penetrate": -1,
       "aiStyle": 166,
-      "timeLeft": 300
+      "timeLeft": 300,
+      "frameCount": 4
     },
     {
       "id": 852,
@@ -10553,7 +10844,8 @@
       "id": 853,
       "internalName": "KiteUnicorn",
       "nameZh": "",
-      "nameEn": ""
+      "nameEn": "",
+      "frameCount": 4
     },
     {
       "id": 854,
@@ -10564,7 +10856,8 @@
       "friendly": true,
       "penetrate": -1,
       "width": 26,
-      "height": 32
+      "height": 32,
+      "frameCount": 19
     },
     {
       "id": 855,
@@ -10575,7 +10868,8 @@
       "height": 12,
       "penetrate": -1,
       "aiStyle": 166,
-      "timeLeft": 1000
+      "timeLeft": 1000,
+      "frameCount": 4
     },
     {
       "id": 856,
@@ -10621,7 +10915,8 @@
       "friendly": true,
       "penetrate": -1,
       "width": 26,
-      "height": 20
+      "height": 20,
+      "frameCount": 14
     },
     {
       "id": 859,
@@ -10632,7 +10927,8 @@
       "friendly": true,
       "penetrate": -1,
       "width": 20,
-      "height": 32
+      "height": 32,
+      "frameCount": 24
     },
     {
       "id": 860,
@@ -10643,7 +10939,8 @@
       "height": 20,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 14
     },
     {
       "id": 861,
@@ -10653,7 +10950,8 @@
       "width": 10,
       "height": 10,
       "aiStyle": 2,
-      "friendly": true
+      "friendly": true,
+      "frameCount": 4
     },
     {
       "id": 862,
@@ -10665,7 +10963,8 @@
       "aiStyle": 16,
       "friendly": true,
       "penetrate": -1,
-      "ranged": true
+      "ranged": true,
+      "frameCount": 4
     },
     {
       "id": 863,
@@ -10677,7 +10976,8 @@
       "aiStyle": 16,
       "friendly": true,
       "penetrate": -1,
-      "ranged": true
+      "ranged": true,
+      "frameCount": 4
     },
     {
       "id": 864,
@@ -10694,7 +10994,8 @@
       "tileCollide": false,
       "localNPCHitCooldown": 10,
       "aiStyle": 169,
-      "timeLeft": 60
+      "timeLeft": 60,
+      "frameCount": 2
     },
     {
       "id": 865,
@@ -10722,7 +11023,8 @@
       "melee": true,
       "extraUpdates": 1,
       "usesLocalNPCImmunity": true,
-      "localNPCHitCooldown": -1
+      "localNPCHitCooldown": -1,
+      "frameCount": 4
     },
     {
       "id": 867,
@@ -10769,7 +11071,8 @@
       "height": 6,
       "penetrate": -1,
       "alpha": 75,
-      "aiStyle": 14
+      "aiStyle": 14,
+      "frameCount": 4
     },
     {
       "id": 871,
@@ -10844,7 +11147,8 @@
       "height": 20,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 11
     },
     {
       "id": 876,
@@ -10903,7 +11207,8 @@
       "ignoreWater": true,
       "friendly": true,
       "aiStyle": 183,
-      "timeLeft": 18
+      "timeLeft": 18,
+      "frameCount": 8
     },
     {
       "id": 881,
@@ -10914,7 +11219,8 @@
       "height": 20,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 12
     },
     {
       "id": 882,
@@ -10927,7 +11233,8 @@
       "height": 20,
       "penetrate": -1,
       "friendly": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 20
     },
     {
       "id": 883,
@@ -10940,7 +11247,8 @@
       "height": 20,
       "penetrate": -1,
       "friendly": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 3
     },
     {
       "id": 884,
@@ -10951,7 +11259,8 @@
       "height": 20,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 14
     },
     {
       "id": 885,
@@ -10962,7 +11271,8 @@
       "height": 20,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 10
     },
     {
       "id": 886,
@@ -10973,7 +11283,8 @@
       "height": 20,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 8
     },
     {
       "id": 887,
@@ -10986,7 +11297,8 @@
       "height": 20,
       "penetrate": -1,
       "friendly": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 3
     },
     {
       "id": 888,
@@ -10999,7 +11311,8 @@
       "height": 20,
       "penetrate": -1,
       "friendly": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 36
     },
     {
       "id": 889,
@@ -11010,7 +11323,8 @@
       "height": 20,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 11
     },
     {
       "id": 890,
@@ -11021,7 +11335,8 @@
       "height": 20,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 12
     },
     {
       "id": 891,
@@ -11032,7 +11347,8 @@
       "height": 20,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 15
     },
     {
       "id": 892,
@@ -11043,7 +11359,8 @@
       "height": 20,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 6
     },
     {
       "id": 893,
@@ -11056,7 +11373,8 @@
       "height": 20,
       "penetrate": -1,
       "friendly": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 4
     },
     {
       "id": 894,
@@ -11067,7 +11385,8 @@
       "height": 20,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 8
     },
     {
       "id": 895,
@@ -11080,7 +11399,8 @@
       "height": 20,
       "penetrate": -1,
       "friendly": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 6
     },
     {
       "id": 896,
@@ -11093,7 +11413,8 @@
       "height": 20,
       "penetrate": -1,
       "friendly": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 16
     },
     {
       "id": 897,
@@ -11104,7 +11425,8 @@
       "height": 20,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 11
     },
     {
       "id": 898,
@@ -11117,7 +11439,8 @@
       "height": 20,
       "penetrate": -1,
       "friendly": true,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 16
     },
     {
       "id": 899,
@@ -11128,7 +11451,8 @@
       "height": 20,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 14
     },
     {
       "id": 900,
@@ -11139,7 +11463,8 @@
       "height": 20,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 14
     },
     {
       "id": 901,
@@ -11150,7 +11475,8 @@
       "height": 20,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 12
     },
     {
       "id": 902,
@@ -11232,7 +11558,8 @@
       "friendly": true,
       "penetrate": 1,
       "aiStyle": 175,
-      "timeLeft": 3600
+      "timeLeft": 3600,
+      "frameCount": 12
     },
     {
       "id": 909,
@@ -11244,7 +11571,8 @@
       "height": 12,
       "aiStyle": 2,
       "hostile": true,
-      "penetrate": 1
+      "penetrate": 1,
+      "frameCount": 6
     },
     {
       "id": 910,
@@ -11307,7 +11635,8 @@
       "tileCollide": false,
       "width": 18,
       "height": 18,
-      "extraUpdates": 2
+      "extraUpdates": 2,
+      "frameCount": 6
     },
     {
       "id": 917,
@@ -11364,7 +11693,8 @@
       "height": 6,
       "aiStyle": 1,
       "hostile": true,
-      "penetrate": 1
+      "penetrate": 1,
+      "frameCount": 3
     },
     {
       "id": 921,
@@ -11473,7 +11803,8 @@
       "ignoreWater": true,
       "friendly": true,
       "aiStyle": 183,
-      "timeLeft": 18
+      "timeLeft": 18,
+      "frameCount": 8
     },
     {
       "id": 930,
@@ -11550,7 +11881,8 @@
       "height": 20,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 12
     },
     {
       "id": 935,
@@ -11716,7 +12048,8 @@
       "minion": true,
       "friendly": true,
       "width": 26,
-      "height": 26
+      "height": 26,
+      "frameCount": 12
     },
     {
       "id": 952,
@@ -11739,7 +12072,8 @@
       "usesLocalNPCImmunity": true,
       "aiStyle": 117,
       "timeLeft": 60,
-      "localNPCHitCooldown": 80
+      "localNPCHitCooldown": 80,
+      "frameCount": 5
     },
     {
       "id": 954,
@@ -11777,7 +12111,8 @@
       "friendly": true,
       "penetrate": -1,
       "width": 20,
-      "height": 28
+      "height": 28,
+      "frameCount": 11
     },
     {
       "id": 957,
@@ -11790,7 +12125,8 @@
       "height": 20,
       "friendly": true,
       "penetrate": -1,
-      "ignoreWater": true
+      "ignoreWater": true,
+      "frameCount": 12
     },
     {
       "id": 958,
@@ -11801,7 +12137,8 @@
       "height": 20,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 17
     },
     {
       "id": 959,
@@ -11812,7 +12149,8 @@
       "height": 20,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 12
     },
     {
       "id": 960,
@@ -11823,7 +12161,8 @@
       "width": 20,
       "height": 20,
       "penetrate": -1,
-      "aiStyle": 26
+      "aiStyle": 26,
+      "frameCount": 20
     },
     {
       "id": 961,
@@ -11849,7 +12188,8 @@
       "hostile": true,
       "ignoreWater": true,
       "aiStyle": 1,
-      "timeLeft": 220
+      "timeLeft": 220,
+      "frameCount": 3
     },
     {
       "id": 963,
@@ -11865,7 +12205,8 @@
       "tileCollide": false,
       "width": 30,
       "height": 48,
-      "localNPCHitCooldown": 20
+      "localNPCHitCooldown": 20,
+      "frameCount": 13
     },
     {
       "id": 964,
@@ -11909,7 +12250,8 @@
       "width": 18,
       "height": 60,
       "aiStyle": 53,
-      "timeLeft": 36000
+      "timeLeft": 36000,
+      "frameCount": 3
     },
     {
       "id": 967,
@@ -11919,7 +12261,8 @@
       "width": 14,
       "height": 14,
       "aiStyle": 28,
-      "friendly": true
+      "friendly": true,
+      "frameCount": 8
     },
     {
       "id": 968,
@@ -11931,7 +12274,8 @@
       "aiStyle": 2,
       "friendly": true,
       "ranged": true,
-      "alpha": 255
+      "alpha": 255,
+      "frameCount": 24
     },
     {
       "id": 969,
@@ -11944,7 +12288,8 @@
       "magic": true,
       "tileCollide": true,
       "width": 56,
-      "height": 64
+      "height": 64,
+      "frameCount": 8
     },
     {
       "id": 970,
@@ -11959,7 +12304,8 @@
       "friendly": true,
       "minion": true,
       "aiStyle": 164,
-      "timeLeft": 60
+      "timeLeft": 60,
+      "frameCount": 6
     },
     {
       "id": 971,
@@ -12091,7 +12437,8 @@
       "localNPCHitCooldown": -1,
       "melee": true,
       "aiStyle": 189,
-      "timeLeft": 30
+      "timeLeft": 30,
+      "frameCount": 5
     },
     {
       "id": 979,
@@ -12297,7 +12644,8 @@
       "height": 20,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 16
     },
     {
       "id": 995,
@@ -12310,7 +12658,8 @@
       "penetrate": -1,
       "ignoreWater": true,
       "width": 240,
-      "height": 104
+      "height": 104,
+      "frameCount": 20
     },
     {
       "id": 996,
@@ -12348,7 +12697,8 @@
       "height": 20,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 10
     },
     {
       "id": 999,
@@ -12411,7 +12761,8 @@
       "height": 26,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 16
     },
     {
       "id": 1004,
@@ -12422,7 +12773,8 @@
       "height": 26,
       "aiStyle": 26,
       "friendly": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 15
     },
     {
       "id": 1005,
@@ -12547,7 +12899,8 @@
       "aiStyle": 25,
       "friendly": true,
       "hostile": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 11
     },
     {
       "id": 1015,
@@ -12643,7 +12996,8 @@
       "aiStyle": 25,
       "friendly": true,
       "hostile": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 16
     },
     {
       "id": 1023,
@@ -12667,7 +13021,8 @@
       "aiStyle": 25,
       "friendly": true,
       "hostile": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 8
     },
     {
       "id": 1025,
@@ -12679,7 +13034,8 @@
       "aiStyle": 25,
       "friendly": true,
       "hostile": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 4
     },
     {
       "id": 1026,
@@ -12691,7 +13047,8 @@
       "aiStyle": 25,
       "friendly": true,
       "hostile": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 4
     },
     {
       "id": 1027,
@@ -12703,7 +13060,8 @@
       "aiStyle": 25,
       "friendly": true,
       "hostile": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 5
     },
     {
       "id": 1028,
@@ -12811,7 +13169,8 @@
       "aiStyle": 25,
       "friendly": true,
       "hostile": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 4
     },
     {
       "id": 1037,
@@ -12835,7 +13194,8 @@
       "aiStyle": 25,
       "friendly": true,
       "hostile": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 8
     },
     {
       "id": 1039,
@@ -12931,7 +13291,8 @@
       "aiStyle": 25,
       "friendly": true,
       "hostile": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 12
     },
     {
       "id": 1047,
@@ -12979,7 +13340,8 @@
       "aiStyle": 25,
       "friendly": true,
       "hostile": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 16
     },
     {
       "id": 1051,
@@ -13034,7 +13396,8 @@
       "id": 1055,
       "internalName": "Ghoulder",
       "nameZh": "鬼石",
-      "nameEn": "Ghoulder"
+      "nameEn": "Ghoulder",
+      "frameCount": 10
     },
     {
       "id": 1056,
@@ -13347,7 +13710,8 @@
       "penetrate": -1,
       "melee": true,
       "usesLocalNPCImmunity": true,
-      "localNPCHitCooldown": 10
+      "localNPCHitCooldown": 10,
+      "frameCount": 3
     },
     {
       "id": 1079,
@@ -13483,7 +13847,8 @@
       "penetrate": -1,
       "melee": true,
       "usesLocalNPCImmunity": true,
-      "localNPCHitCooldown": 10
+      "localNPCHitCooldown": 10,
+      "frameCount": 2
     },
     {
       "id": 1089,
@@ -13539,7 +13904,8 @@
       "penetrate": -1,
       "melee": true,
       "usesLocalNPCImmunity": true,
-      "localNPCHitCooldown": 10
+      "localNPCHitCooldown": 10,
+      "frameCount": 54
     },
     {
       "id": 1093,
@@ -13553,7 +13919,8 @@
       "penetrate": -1,
       "melee": true,
       "usesLocalNPCImmunity": true,
-      "localNPCHitCooldown": 10
+      "localNPCHitCooldown": 10,
+      "frameCount": 28
     },
     {
       "id": 1094,
@@ -13581,7 +13948,8 @@
       "penetrate": -1,
       "melee": true,
       "usesLocalNPCImmunity": true,
-      "localNPCHitCooldown": 10
+      "localNPCHitCooldown": 10,
+      "frameCount": 12
     },
     {
       "id": 1096,
@@ -13595,7 +13963,8 @@
       "penetrate": -1,
       "melee": true,
       "usesLocalNPCImmunity": true,
-      "localNPCHitCooldown": 10
+      "localNPCHitCooldown": 10,
+      "frameCount": 12
     },
     {
       "id": 1097,
@@ -13623,7 +13992,8 @@
       "penetrate": -1,
       "melee": true,
       "usesLocalNPCImmunity": true,
-      "localNPCHitCooldown": 10
+      "localNPCHitCooldown": 10,
+      "frameCount": 11
     },
     {
       "id": 1099,
@@ -13698,7 +14068,8 @@
       "height": 26,
       "aiStyle": 205,
       "friendly": true,
-      "tileCollide": true
+      "tileCollide": true,
+      "frameCount": 7
     },
     {
       "id": 1106,
@@ -13766,7 +14137,8 @@
       "scale": 1.0,
       "melee": true,
       "ignoreWater": true,
-      "penetrate": -1
+      "penetrate": -1,
+      "frameCount": 4
     }
   ]
 }

@@ -60,6 +60,27 @@ namespace TerrariaMod.Data
         [NonSerialized] private Dictionary<int, Texture2D> _wallMap;
         [NonSerialized] private Dictionary<int, Sprite> _itemMap;
         [NonSerialized] private Dictionary<string, Texture2D> _playerMap;
+        [NonSerialized] private Dictionary<int, Sprite[]> _animatedItemFrames;
+
+        // Exact Main.InitializeItemAnimations (@ 0x10322bc): (frameCount, ticksPerFrame)
+        private static readonly Dictionary<int, (int frames, int ticks)> AnimatedItems = new Dictionary<int, (int, int)>
+        {
+            [75] = (8, 5),    // Fallen Star (Star Cannon ammo: 22x208 -> 8 frames of 22x26)
+            [520] = (4, 6),   // Soul of Light
+            [521] = (4, 6),   // Soul of Night
+            [547] = (4, 6),   // Soul of Fright
+            [548] = (4, 6),   // Soul of Might
+            [549] = (4, 6),   // Soul of Sight
+            [575] = (4, 6),   // Soul of Flight
+            [3453] = (4, 6),  // Vortex Booster / Fragment
+            [3454] = (4, 6),
+            [3455] = (4, 6),
+            [3580] = (4, 6),
+            [3581] = (4, 4),
+            [4068] = (4, 6),
+            [4069] = (4, 6),
+            [4070] = (3, 60)
+        };
 
         public void EnsureIndex()
         {
@@ -101,7 +122,38 @@ namespace TerrariaMod.Data
         public Sprite GetItemSprite(int itemId)
         {
             EnsureIndex();
-            return _itemMap.TryGetValue(itemId, out var sp) ? sp : null;
+            if (!_itemMap.TryGetValue(itemId, out var sp) || sp == null)
+                return null;
+
+            if (AnimatedItems.TryGetValue(itemId, out var anim) && anim.frames > 1 && sp.texture != null)
+            {
+                if (_animatedItemFrames == null)
+                    _animatedItemFrames = new Dictionary<int, Sprite[]>();
+                if (!_animatedItemFrames.TryGetValue(itemId, out var frames))
+                {
+                    Texture2D tex = sp.texture;
+                    if (tex.height >= anim.frames * 8)
+                    {
+                        int fh = tex.height / anim.frames;
+                        frames = new Sprite[anim.frames];
+                        float ppu = sp.pixelsPerUnit > 0f ? sp.pixelsPerUnit : 16f;
+                        for (int i = 0; i < anim.frames; i++)
+                        {
+                            int yFromBottom = tex.height - (i + 1) * fh;
+                            frames[i] = Sprite.Create(tex, new Rect(0, yFromBottom, tex.width, fh), new Vector2(0.5f, 0.5f), ppu);
+                        }
+                    }
+                    _animatedItemFrames[itemId] = frames;
+                }
+                if (frames != null && frames.Length > 0)
+                {
+                    int idx = anim.ticks > 0 && Application.isPlaying
+                        ? ((int)(Time.time * (60f / anim.ticks)) % frames.Length)
+                        : 0;
+                    return frames[idx];
+                }
+            }
+            return sp;
         }
 
         public Texture2D GetPlayerTexture(string key)

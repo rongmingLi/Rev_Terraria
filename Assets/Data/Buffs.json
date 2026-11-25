@@ -862,7 +862,10 @@
       "descriptionZh": "魔法伤害降低 ",
       "descriptionEn": "Magic damage reduced by ",
       "isDebuff": true,
-      "noSave": true
+      "noSave": true,
+      "manaPotionDurationTicks": 300,
+      "stackDurationCapTicks": 600,
+      "magicDamagePenaltyPerSecond": 0.05
     },
     {
       "id": 95,
@@ -3392,7 +3395,8 @@
       "nameZh": "腾灵",
       "nameEn": "High Spirits",
       "descriptionZh": "略微提高的移动速度、挖矿速度和放置速度",
-      "descriptionEn": "Slightly increased movement speed, mining speed, and placement speed"
+      "descriptionEn": "Slightly increased movement speed, mining speed, and placement speed",
+      "stackDurationCapTicks": 43200
     },
     {
       "id": 384,

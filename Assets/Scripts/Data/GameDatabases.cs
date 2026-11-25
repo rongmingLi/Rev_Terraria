@@ -67,6 +67,7 @@ namespace TerrariaMod.Data
 
         public int width;
         public int height;
+        public int frameCount = 1;
         public float scale = 1f;
         public int alpha;
         public bool sentry;
@@ -113,6 +114,16 @@ namespace TerrariaMod.Data
         public bool noTimeDisplay;
         public bool vanityPet;
         public bool lightPet;
+        public int manaPotionDurationTicks;
+        public int stackDurationCapTicks;
+        public float magicDamagePenaltyPerSecond;
+
+        public float ExtendedDuration(float current, float added)
+        {
+            return stackDurationCapTicks > 0
+                ? Math.Min(stackDurationCapTicks / 60f, current + added)
+                : Math.Max(current, added);
+        }
 
         public int Id => id;
         public string InternalName => internalName;
@@ -300,8 +311,8 @@ namespace TerrariaMod.Data
     [Serializable]
     public class NpcDropRuleDefinition
     {
-        public string condition;
         public string rule;
+        public string condition;
         public int itemId;
         public string itemNameZh;
         public string itemNameEn;
@@ -360,8 +371,21 @@ namespace TerrariaMod.Data
     }
 
     [Serializable]
+    public class ArmorSetEffects
+    {
+        public int defense;
+        public int maxTurrets;
+        public int maxMana;
+        public int rangedCrit;
+        public float ammoSaveChance;
+        public bool coldImmune;
+        public bool freeSpaceGun;
+    }
+
+    [Serializable]
     public class ArmorSetDefinition
     {
+        public ArmorSetEffects effects;
         public string benefit;
         public string descriptionKey;
         public string descriptionZh;
@@ -393,6 +417,8 @@ namespace TerrariaMod.Data
     [Serializable]
     public class ShopItemDefinition
     {
+        public string condition;
+        public int requiredItem;
         public int itemId;
         public string nameZh;
         public string nameEn;

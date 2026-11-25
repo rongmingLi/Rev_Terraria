@@ -59,7 +59,10 @@
       ],
       "legIds": [
         729
-      ]
+      ],
+      "effects": {
+        "defense": 1
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Wood()",
@@ -74,7 +77,10 @@
       ],
       "legIds": [
         735
-      ]
+      ],
+      "effects": {
+        "defense": 1
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Wood()",
@@ -89,7 +95,10 @@
       ],
       "legIds": [
         732
-      ]
+      ],
+      "effects": {
+        "defense": 1
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Wood()",
@@ -104,7 +113,10 @@
       ],
       "legIds": [
         738
-      ]
+      ],
+      "effects": {
+        "defense": 1
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Wood()",
@@ -119,7 +131,10 @@
       ],
       "legIds": [
         926
-      ]
+      ],
+      "effects": {
+        "defense": 1
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Wood()",
@@ -134,7 +149,10 @@
       ],
       "legIds": [
         2511
-      ]
+      ],
+      "effects": {
+        "defense": 1
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Wood()",
@@ -149,7 +167,10 @@
       ],
       "legIds": [
         2514
-      ]
+      ],
+      "effects": {
+        "defense": 1
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.AshWood()",
@@ -179,7 +200,10 @@
       ],
       "legIds": [
         76
-      ]
+      ],
+      "effects": {
+        "defense": 2
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MetalTier1()",
@@ -194,7 +218,10 @@
       ],
       "legIds": [
         689
-      ]
+      ],
+      "effects": {
+        "defense": 2
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MetalTier1()",
@@ -209,7 +236,10 @@
       ],
       "legIds": [
         77
-      ]
+      ],
+      "effects": {
+        "defense": 2
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MetalTier1()",
@@ -224,7 +254,10 @@
       ],
       "legIds": [
         77
-      ]
+      ],
+      "effects": {
+        "defense": 2
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MetalTier2()",
@@ -239,7 +272,10 @@
       ],
       "legIds": [
         78
-      ]
+      ],
+      "effects": {
+        "defense": 3
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MetalTier2()",
@@ -254,7 +290,10 @@
       ],
       "legIds": [
         79
-      ]
+      ],
+      "effects": {
+        "defense": 3
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MetalTier2()",
@@ -269,7 +308,10 @@
       ],
       "legIds": [
         79
-      ]
+      ],
+      "effects": {
+        "defense": 3
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MetalTier2()",
@@ -284,7 +326,10 @@
       ],
       "legIds": [
         692
-      ]
+      ],
+      "effects": {
+        "defense": 3
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MetalTier2()",
@@ -299,7 +344,10 @@
       ],
       "legIds": [
         695
-      ]
+      ],
+      "effects": {
+        "defense": 3
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Platinum()",
@@ -314,7 +362,10 @@
       ],
       "legIds": [
         698
-      ]
+      ],
+      "effects": {
+        "defense": 4
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Pumpkin()",
@@ -374,7 +425,10 @@
       ],
       "legIds": [
         3376
-      ]
+      ],
+      "effects": {
+        "ammoSaveChance": 0.2
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Necro()",
@@ -389,7 +443,10 @@
       ],
       "legIds": [
         153
-      ]
+      ],
+      "effects": {
+        "rangedCrit": 10
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Necro()",
@@ -404,7 +461,10 @@
       ],
       "legIds": [
         153
-      ]
+      ],
+      "effects": {
+        "rangedCrit": 10
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.BeetleDamage()",
@@ -412,13 +472,13 @@
       "descriptionZh": "甲虫增加你的近战伤害和速度",
       "descriptionEn": "Beetles increase your melee damage and speed",
       "headIds": [
-        2
-      ],
-      "bodyIds": [
         2199
       ],
-      "legIds": [
+      "bodyIds": [
         2200
+      ],
+      "legIds": [
+        2202
       ]
     },
     {
@@ -427,13 +487,13 @@
       "descriptionZh": "甲虫保护你不受伤害",
       "descriptionEn": "Beetles protect you from damage",
       "headIds": [
-        2
-      ],
-      "bodyIds": [
         2199
       ],
-      "legIds": [
+      "bodyIds": [
         2201
+      ],
+      "legIds": [
+        2202
       ]
     },
     {
@@ -551,7 +611,10 @@
       "bodyIds": [
         1282
       ],
-      "legIds": []
+      "legIds": [],
+      "effects": {
+        "maxMana": 60
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MagicHat()",
@@ -564,7 +627,10 @@
       "bodyIds": [
         1283
       ],
-      "legIds": []
+      "legIds": [],
+      "effects": {
+        "maxMana": 60
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MagicHat()",
@@ -577,7 +643,10 @@
       "bodyIds": [
         1284
       ],
-      "legIds": []
+      "legIds": [],
+      "effects": {
+        "maxMana": 60
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MagicHat()",
@@ -590,7 +659,10 @@
       "bodyIds": [
         1285
       ],
-      "legIds": []
+      "legIds": [],
+      "effects": {
+        "maxMana": 60
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MagicHat()",
@@ -603,7 +675,10 @@
       "bodyIds": [
         1286
       ],
-      "legIds": []
+      "legIds": [],
+      "effects": {
+        "maxMana": 60
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MagicHat()",
@@ -616,7 +691,10 @@
       "bodyIds": [
         1287
       ],
-      "legIds": []
+      "legIds": [],
+      "effects": {
+        "maxMana": 60
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MagicHat()",
@@ -629,7 +707,10 @@
       "bodyIds": [
         2279
       ],
-      "legIds": []
+      "legIds": [],
+      "effects": {
+        "maxMana": 60
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MagicHat()",
@@ -642,7 +723,10 @@
       "bodyIds": [
         4256
       ],
-      "legIds": []
+      "legIds": [],
+      "effects": {
+        "maxMana": 60
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.ShadowScale()",
@@ -683,13 +767,13 @@
       "descriptionZh": "魔法伤害降低40%并将其转化为治愈力\n对敌人造成的魔法伤害将治疗生命值最低的玩家",
       "descriptionEn": "Reduces Magic damage by 40% and converts it to healing force\nMagic damage done to enemies heals the player with lowest health",
       "headIds": [
-        1
-      ],
-      "bodyIds": [
         1503
       ],
-      "legIds": [
+      "bodyIds": [
         1504
+      ],
+      "legIds": [
+        1505
       ]
     },
     {
@@ -698,13 +782,13 @@
       "descriptionZh": "所造成的魔法伤害还能伤及附近的其他敌人",
       "descriptionEn": "Magic damage done will hurt extra nearby enemies",
       "headIds": [
-        1
-      ],
-      "bodyIds": [
         2189
       ],
-      "legIds": [
+      "bodyIds": [
         1504
+      ],
+      "legIds": [
+        1505
       ]
     },
     {
@@ -720,7 +804,10 @@
       ],
       "legIds": [
         125
-      ]
+      ],
+      "effects": {
+        "freeSpaceGun": true
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Frost()",
@@ -786,7 +873,10 @@
       "legIds": [
         805,
         980
-      ]
+      ],
+      "effects": {
+        "coldImmune": true
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Mining()",
@@ -813,13 +903,13 @@
       "descriptionZh": "召唤强大的叶状水晶射向附近的敌人\n所受伤害降低5%",
       "descriptionEn": "Summons a powerful leaf crystal to shoot at nearby enemies\nReduces damage taken by 5%",
       "headIds": [
-        1
-      ],
-      "bodyIds": [
         1001
       ],
-      "legIds": [
+      "bodyIds": [
         1004
+      ],
+      "legIds": [
+        1005
       ]
     },
     {
@@ -828,13 +918,13 @@
       "descriptionZh": "召唤强大的叶状水晶来射击附近的敌人\n仆从数量上限增加2个",
       "descriptionEn": "Summons a powerful leaf crystal to shoot at nearby enemies\nIncreases your max number of minions by 2",
       "headIds": [
-        1
-      ],
-      "bodyIds": [
         5524
       ],
-      "legIds": [
+      "bodyIds": [
         1004
+      ],
+      "legIds": [
+        1005
       ]
     },
     {
@@ -921,13 +1011,13 @@
       "descriptionZh": "魔力值消耗降低14%",
       "descriptionEn": "14% reduced mana costs",
       "headIds": [
-        1
-      ],
-      "bodyIds": [
         371
       ],
-      "legIds": [
+      "bodyIds": [
         374
+      ],
+      "legIds": [
+        375
       ]
     },
     {
@@ -936,13 +1026,13 @@
       "descriptionZh": "近战速度提高15%",
       "descriptionEn": "15% increased melee speed",
       "headIds": [
-        1
-      ],
-      "bodyIds": [
         372
       ],
-      "legIds": [
+      "bodyIds": [
         374
+      ],
+      "legIds": [
+        375
       ]
     },
     {
@@ -951,14 +1041,17 @@
       "descriptionZh": "20%几率省下弹药",
       "descriptionEn": "20% chance to save ammo",
       "headIds": [
-        1
-      ],
-      "bodyIds": [
         373
       ],
-      "legIds": [
+      "bodyIds": [
         374
-      ]
+      ],
+      "legIds": [
+        375
+      ],
+      "effects": {
+        "ammoSaveChance": 0.2
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MythrilCaster()",
@@ -966,13 +1059,13 @@
       "descriptionZh": "魔力值消耗降低17%",
       "descriptionEn": "17% reduced mana costs",
       "headIds": [
-        1
-      ],
-      "bodyIds": [
         376
       ],
-      "legIds": [
+      "bodyIds": [
         379
+      ],
+      "legIds": [
+        380
       ]
     },
     {
@@ -981,13 +1074,13 @@
       "descriptionZh": "近战暴击率提高10%",
       "descriptionEn": "10% increased melee critical strike chance",
       "headIds": [
-        1
-      ],
-      "bodyIds": [
         377
       ],
-      "legIds": [
+      "bodyIds": [
         379
+      ],
+      "legIds": [
+        380
       ]
     },
     {
@@ -996,14 +1089,17 @@
       "descriptionZh": "20%几率省下弹药",
       "descriptionEn": "20% chance to save ammo",
       "headIds": [
-        1
-      ],
-      "bodyIds": [
         378
       ],
-      "legIds": [
+      "bodyIds": [
         379
-      ]
+      ],
+      "legIds": [
+        380
+      ],
+      "effects": {
+        "ammoSaveChance": 0.2
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.AdamantiteCaster()",
@@ -1011,13 +1107,13 @@
       "descriptionZh": "魔力值消耗降低19%",
       "descriptionEn": "19% reduced mana costs",
       "headIds": [
-        1
-      ],
-      "bodyIds": [
         400
       ],
-      "legIds": [
+      "bodyIds": [
         403
+      ],
+      "legIds": [
+        404
       ]
     },
     {
@@ -1026,13 +1122,13 @@
       "descriptionZh": "近战速度和移动速度各提高20%",
       "descriptionEn": "20% increased melee and movement speed",
       "headIds": [
-        1
-      ],
-      "bodyIds": [
         401
       ],
-      "legIds": [
+      "bodyIds": [
         403
+      ],
+      "legIds": [
+        404
       ]
     },
     {
@@ -1041,14 +1137,17 @@
       "descriptionZh": "25%几率省下弹药",
       "descriptionEn": "25% chance to save ammo",
       "headIds": [
-        1
-      ],
-      "bodyIds": [
         402
       ],
-      "legIds": [
+      "bodyIds": [
         403
-      ]
+      ],
+      "legIds": [
+        404
+      ],
+      "effects": {
+        "ammoSaveChance": 0.25
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.Palladium()",
@@ -1388,7 +1487,10 @@
       ],
       "legIds": [
         3802
-      ]
+      ],
+      "effects": {
+        "maxTurrets": 1
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.ApprenticeTier2()",
@@ -1403,7 +1505,10 @@
       ],
       "legIds": [
         3799
-      ]
+      ],
+      "effects": {
+        "maxTurrets": 1
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.HuntressTier2()",
@@ -1418,7 +1523,10 @@
       ],
       "legIds": [
         3805
-      ]
+      ],
+      "effects": {
+        "maxTurrets": 1
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MonkTier2()",
@@ -1433,7 +1541,10 @@
       ],
       "legIds": [
         3808
-      ]
+      ],
+      "effects": {
+        "maxTurrets": 1
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.SquireTier3()",
@@ -1448,7 +1559,10 @@
       ],
       "legIds": [
         3873
-      ]
+      ],
+      "effects": {
+        "maxTurrets": 1
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.ApprenticeTier3()",
@@ -1463,7 +1577,10 @@
       ],
       "legIds": [
         3876
-      ]
+      ],
+      "effects": {
+        "maxTurrets": 1
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.HuntressTier3()",
@@ -1478,7 +1595,10 @@
       ],
       "legIds": [
         3879
-      ]
+      ],
+      "effects": {
+        "maxTurrets": 1
+      }
     },
     {
       "benefit": "Method$Terraria.DataStructures.ArmorSetBonuses.Benefits.MonkTier3()",
@@ -1493,7 +1613,10 @@
       ],
       "legIds": [
         3882
-      ]
+      ],
+      "effects": {
+        "maxTurrets": 1
+      }
     }
   ]
 }
