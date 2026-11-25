@@ -35,3 +35,7 @@ Thumbs.db
 # Unity crash recovery scenes
 /Assets/_Recovery/
 /Assets/_Recovery.meta
+
+# Externalized project docs and offline tools (merged into parent directory)
+/Docs/
+/Tools/
