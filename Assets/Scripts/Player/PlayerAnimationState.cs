@@ -90,8 +90,34 @@ namespace TerrariaMod.Player
         public static int SwingBodyFrame(double elapsedFraction)
         {
             double remaining = 1 - elapsedFraction;
-            return remaining < 0.333 ? 3 : remaining <= 0.666 ? 2 : 1;
+            return remaining < 0.333 ? 3 : remaining < 0.666 ? 2 : 1;
         }
+
+        // Native CreateCompositeData (@ 0x1ad2e9c..0x1ad2ed8): row 1 (y=56) when armored, row 3 (y=168) when unarmored.
+        public static int GetCompositeShoulderRow(bool hasBodyArmor) => hasBodyArmor ? 1 : 3;
+
+        // Native CreateCompositeData (@ 0x1ad2b80..0x1ad2f84): compShoulderOverFrontArm is false for arm columns 3, 4 and bodyFrame 5.
+        public static bool ShouldCompositeShoulderCoverFrontArm(int bodyFrame, int frontColumn) =>
+            frontColumn != 3 && frontColumn != 4 && bodyFrame != 5;
+
+        // Native SetItemAnimation (@ 0x1333308): Max(1, (int)(useAnimation * player.meleeSpeed)), where meleeSpeedMult = 1 / meleeSpeed.
+        public static int ComputeSwingAnimationTicks(int effectiveAnimTicks, double meleeSpeedMultiplier)
+        {
+            double clampedSpeed = Math.Max(0.25, meleeSpeedMultiplier);
+            return Math.Max(1, (int)(effectiveAnimTicks / clampedSpeed));
+        }
+
+        // Native ActuallyUseMiningTool (@ 0x13fba80..0x13fbab4): (int)((float)useTime * player.pickSpeed) for pick >= 1.
+        public static int ComputePickaxeHitTicks(int effectiveUseTicks, double pickSpeedFactor)
+        {
+            float clampedFactor = (float)Math.Max(0.3, Math.Min(1.0, pickSpeedFactor));
+            int ticks = (int)((float)effectiveUseTicks * clampedFactor);
+            return Math.Max(1, ticks);
+        }
+
+        // Native TryHittingWall (@ 0x13fc7a4..0x13fc7b4): itemTime = sItem.useTime / 2.
+        public static int ComputeHammerWallHitTicks(int effectiveUseTicks) =>
+            Math.Max(1, effectiveUseTicks / 2);
 
         public static double LocalAimAngle(double worldAngleDegrees, int gravityDirection) =>
             worldAngleDegrees * gravityDirection;

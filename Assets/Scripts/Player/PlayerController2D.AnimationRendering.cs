@@ -43,32 +43,53 @@ namespace TerrariaMod.Player
                 PlayerAnimationState.CompositeFrame(bodyRow, out frontArmCol, out frontArmRow, out backArmRow);
                 backArmCol = frontArmCol;
 
+                if (_channelToolKeepAlive > 0f)
+                    _channelToolKeepAlive = Mathf.Max(0f, _channelToolKeepAlive - dt);
+
                 if (_swingTimer > 0f)
                 {
-                    _swingTimer -= dt;
-                    if (_swingTimer <= 0f)
+                    if (_swingJustStarted)
                     {
-                        if (_autoContinueSwingThisFrame && _swingDuration > 0f)
+                        // Render exact t = 0f (itemAnimation == itemAnimationMax) on the start frame
+                        _swingJustStarted = false;
+                    }
+                    else
+                    {
+                        _swingTimer -= dt;
+                        if (_swingTimer <= 0f)
                         {
-                            // Wrap phase seamlessly so continuous tool/weapon swings never drop a frame
-                            _swingTimer = (_swingTimer % _swingDuration) + _swingDuration;
-                        }
-                        else
-                        {
-                            _swingTimer = 0f;
-                            RefreshHeldItemSprite();
+                            if (_autoContinueSwingThisFrame && _swingDuration > 0f)
+                            {
+                                // Wrap phase seamlessly and signal PlayerInteraction to fire native per-swing hooks (sound/turn)
+                                _swingTimer = (_swingTimer % _swingDuration) + _swingDuration;
+                                _swingWrappedThisFrame = true;
+                            }
+                            else
+                            {
+                                _swingTimer = 0f;
+                                RefreshHeldItemSprite();
+                            }
                         }
                     }
                 }
                 _autoContinueSwingThisFrame = false;
 
-                if (IsSwinging)
+                if (_channelToolKeepAlive > 0f)
                 {
-                    float t = 1f - (_swingTimer / _swingDuration);
+                    float localAim = Mathf.Clamp((float)PlayerAnimationState.LocalAimAngle(_swingAimAngleDeg, GravDir), -80f, 80f);
+                    bodyRow = PlayerAnimationState.ItemBodyFrame(5, 0.5, bodyRow, localAim);
+                    PlayerAnimationState.CompositeFrame(bodyRow, out frontArmCol, out frontArmRow, out backArmRow);
+                    backArmCol = frontArmCol;
+                    SetCompositeArmFront(true, PlayerAnimationState.CompositeArmStretch.ThreeQuarters, localAim + 90f);
+                    _heldPivot.localRotation = Quaternion.identity;
+                    _heldItemSr.enabled = false;
+                }
+                else if (IsSwinging)
+                {
+                    float t = Mathf.Clamp01(1f - (_swingTimer / _swingDuration));
                     float localAim = (float)PlayerAnimationState.LocalAimAngle(_swingAimAngleDeg, GravDir);
-                    if (_swingUseStyle == 5 && !_swingIsBow)
-                        localAim = Mathf.Clamp(localAim, -80f, 80f);
-                    bodyRow = PlayerAnimationState.ItemBodyFrame(_swingUseStyle, t, bodyRow, localAim);
+                    float bodyAim = (_swingUseStyle == 5 && !_swingIsBow) ? Mathf.Clamp(localAim, -80f, 80f) : localAim;
+                    bodyRow = PlayerAnimationState.ItemBodyFrame(_swingUseStyle, t, bodyRow, bodyAim);
                     PlayerAnimationState.CompositeFrame(bodyRow, out frontArmCol, out frontArmRow, out backArmRow);
                     backArmCol = frontArmCol;
                     UpdateSwingPose(t, bodyRow, localAim);
@@ -121,6 +142,7 @@ namespace TerrariaMod.Player
             SetListFrame(_headSr, _headFrames, bodyRow);
             SetListFrame(_eyeWhiteSr, _eyeWhiteFrames, bodyRow);
             SetListFrame(_eyeIrisSr, _eyeIrisFrames, bodyRow);
+            SetListFrame(_legSkinSr, _legSkinFrames, legRow);
             SetListFrame(_legsSr, _legFrames, legRow);
             SetListFrame(_shoesSr, _shoeFrames, legRow);
 
@@ -145,22 +167,31 @@ namespace TerrariaMod.Player
 
             if (_swingUseStyle == 5)
             {
-                // Shoot / Aim (bows, guns, staves) with vanilla composite arm rotation
+                // 1:1 Shoot / Aim (bows, repeaters, guns, launchers, staves) with vanilla composite arm & full [-90..+90] barrel aim
                 var def = _inventory?.GetActiveUseItemDef();
                 bool isBow = def?.UsesBowPose == true;
+                bool isStaff = def?.UsesStaffPose == true;
                 var stretch = isBow
                     ? PlayerAnimationState.CompositeArmStretch.Full
                     : PlayerAnimationState.CompositeArmStretch.ThreeQuarters;
-                float clampedAim = Mathf.Clamp(localAim, -80f, 80f);
-                SetCompositeArmFront(true, stretch, clampedAim + 90f);
+                float clampedArmAim = Mathf.Clamp(localAim, -85f, 85f);
+                SetCompositeArmFront(true, stretch, clampedArmAim + 90f);
 
-                Vector2 shoulder = new Vector2(-0.34f, 1.625f);
-                float rad = clampedAim * Mathf.Deg2Rad;
-                float armLen = isBow ? 0.72f : 0.62f;
-                handPos = isBow
-                    ? new Vector2(-2f / 16f, Height * 0.5f)
-                    : shoulder + new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * armLen;
-                toolAngle = _swingIsBow || (def?.UsesFirearmPose ?? false) ? localAim : localAim - 45f;
+                if (!isStaff)
+                {
+                    // Native ItemCheck_ApplyUseStyle (@ 0x13e4db0): itemLocation sits at player MountedCenter + slight aim offset
+                    float rad = localAim * Mathf.Deg2Rad;
+                    float forwardTiles = isBow ? 0.08f : 0.22f;
+                    handPos = new Vector2(-2f / 16f + Mathf.Cos(rad) * forwardTiles, Height * 0.5f + Mathf.Sin(rad) * forwardTiles);
+                    toolAngle = localAim;
+                }
+                else
+                {
+                    Vector2 shoulder = new Vector2(-0.34f, 1.625f);
+                    float rad = clampedArmAim * Mathf.Deg2Rad;
+                    handPos = shoulder + new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * 0.62f;
+                    toolAngle = localAim - 45f;
+                }
             }
             else if (_swingUseStyle == 3 || _swingUseStyle == 13)
             {
@@ -187,21 +218,18 @@ namespace TerrariaMod.Player
             }
             else
             {
-                // Vanilla useStyle 1: hand grips each of the 3 native arm frames (1 -> 2 -> 3)
-                // while tool rotation sweeps at a uniform angular velocity across the full swing.
-                // Vanilla useStyle 1 poses & sweep matching PlayerItemPose.Swing:
-                // Position tracks the native 3 arm frames and angle sweeps
-                // (remaining - 0.5) * 3.5 + 0.3 rad (+117.5 deg -> -83.1 deg total angle).
-                int swingFrame = _swingUseStyle == 1 ? bodyRow : PlayerAnimationState.SwingBodyFrame(t);
-                if (swingFrame == 1)
-                    handPos = new Vector2(-0.52f, 2.00f);
-                else if (swingFrame == 2)
-                    handPos = new Vector2(0.25f, 2.00f);
-                else
-                    handPos = new Vector2(0.44f, 1.38f);
+                // 1:1 Vanilla ItemCheck_ApplyUseStyle (@ 0x13e640c..0x13e77a0) via PlayerItemPose.Swing:
+                // Width/height-bucketed grip location relative to feet & (-2.05..+1.45 rad XNA CW => +117.46..-83.08 deg Unity CCW).
+                var def = _inventory?.GetActiveUseItemDef();
+                int itemId = def != null ? def.id : _swingItemId;
+                double texW = _heldItemSr != null && _heldItemSr.sprite != null ? _heldItemSr.sprite.rect.width : 32.0;
+                double texH = _heldItemSr != null && _heldItemSr.sprite != null ? _heldItemSr.sprite.rect.height : 32.0;
+                bool betterGrip = PlayerItemPose.IsBetterMeleeItemLocation(itemId);
+                PlayerItemPose pose = PlayerItemPose.Swing(t, texW, texH, betterGrip, itemId);
+                handPos = new Vector2((float)(pose.X / 16.0), (float)(pose.Y / 16.0));
 
                 SetCompositeArmFront(false, PlayerAnimationState.CompositeArmStretch.Full, 0f);
-                toolAngle = Mathf.Lerp(72.5f, -128.1f, t);
+                toolAngle = (float)(pose.Rotation * Mathf.Rad2Deg);
             }
 
             _heldPivot.localPosition = new Vector3(handPos.x, handPos.y, -0.05f);

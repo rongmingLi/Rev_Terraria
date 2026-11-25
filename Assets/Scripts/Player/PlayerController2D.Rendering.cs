@@ -35,12 +35,13 @@ namespace TerrariaMod.Player
             _bobRoot.SetParent(_riderRoot, false);
             _bobRoot.localPosition = Vector3.zero;
 
-            // Render order: wings (7) behind body; legs/shoes (10..12) sit inside minecart/mount (13); torso/head/arms (14..24) remain visible above rim
+            // Render order: wings (7) behind body; legs/shoes (11..14) sit inside minecart/mount (15); head/helmet (24..29) sit behind HeldItem (30) & FrontArm (35..38)
             _wingsSr = CreateLayerRenderer("Wings", _bobRoot, 7);
             _wingsSr.enabled = false;
             _backHandSr = CreateLayerRenderer("BackHand", _bobRoot, 8);
             _backSleeveSr = CreateLayerRenderer("BackSleeve", _bobRoot, 9);
             _backShirtSr = CreateLayerRenderer("BackShirt", _bobRoot, 10);
+            _legSkinSr = CreateLayerRenderer("LegSkin", _riderRoot, 11);
             _legsSr = CreateLayerRenderer("Legs", _riderRoot, 12);
             _shoesSr = CreateLayerRenderer("Shoes", _riderRoot, 13);
             _armorLegsSr = CreateLayerRenderer("ArmorLegs", _riderRoot, 14);
@@ -75,12 +76,14 @@ namespace TerrariaMod.Player
             _frontArmSkinSr = CreateLayerRenderer("FrontArmSkin", _frontArmPivot, 35);
             _frontSleeveSr = CreateLayerRenderer("FrontSleeve", _frontArmPivot, 36);
             _frontHandSr = CreateLayerRenderer("FrontShirt", _frontArmPivot, 37);
-            _frontArmPatchSr = CreateLayerRenderer("FrontArmPatch", _frontArmPivot, 38);
+            _frontArmPatchSr = CreateLayerRenderer("FrontArmPatch", _frontArmPivot, 37);
+            _frontArmHandSkinSr = CreateLayerRenderer("FrontArmHandSkin", _frontArmPivot, 38);
             _frontShoulderSkinSr = CreateLayerRenderer("FrontShoulderSkin", _bobRoot, 23);
             _frontShoulderUnderSr = CreateLayerRenderer("FrontShoulderUnder", _bobRoot, 23);
             _frontShoulderShirtSr = CreateLayerRenderer("FrontShoulderShirt", _bobRoot, 23);
             _frontShoulderPatchSr = CreateLayerRenderer("FrontShoulderPatch", _bobRoot, 23);
-            _armorHeadSr = CreateLayerRenderer("ArmorHead", _riderRoot, 45);
+            // Native DrawPlayer_21_Head draws helmets before DrawPlayer_27_HeldItem (30) and DrawPlayer_28_ArmOverItemComposite (35..38)
+            _armorHeadSr = CreateLayerRenderer("ArmorHead", _riderRoot, 29);
             _stonedSr = CreateLayerRenderer("StonedStatue", _riderRoot, 46);
             _armorLegsSr.enabled = false;
             _armorHeadSr.enabled = false;
@@ -91,17 +94,20 @@ namespace TerrariaMod.Player
                 SliceVerticalFrames(_catalog.GetPlayerTexture("Player_0_0"), _headFrames);
                 SliceVerticalFrames(_catalog.GetPlayerTexture("Player_0_1"), _eyeWhiteFrames);
                 SliceVerticalFrames(_catalog.GetPlayerTexture("Player_0_2"), _eyeIrisFrames);
-                SliceVerticalFrames(_catalog.GetPlayerTexture("Player_0_10"), _legFrames);
+                SliceVerticalFrames(_catalog.GetPlayerTexture("Player_0_10"), _legSkinFrames);
+                SliceVerticalFrames(_catalog.GetPlayerTexture("Player_0_11"), _legFrames);
                 SliceVerticalFrames(_catalog.GetPlayerTexture("Player_0_12"), _shoeFrames);
                 SliceMinecartFrames(LoadExtraPlayerTexture("Mount_Minecart"), _minecartFrames);
                 _stonedSprite = SliceWholeBottomAnchored(LoadStandaloneExtraTexture("Extra_37"));
 
                 _bodySkinGrid = SliceSheetGrid(_catalog.GetPlayerTexture("Player_0_3"), 9, 4);
                 _bodyUnderGrid = SliceSheetGrid(_catalog.GetPlayerTexture("Player_0_4"), 9, 4);
+                _handsGrid = SliceSheetGrid(_catalog.GetPlayerTexture("Player_0_5"), 9, 4);
                 _bodyShirtGrid = SliceSheetGrid(_catalog.GetPlayerTexture("Player_0_6"), 9, 4);
                 SliceVerticalFrames(_catalog.GetPlayerTexture("Player_Hair_1"), _hairFrames);
                 _frontArmSkinGrid = SliceSheetGrid(_catalog.GetPlayerTexture("Player_0_7"), 9, 4);
                 _frontSleeveGrid = SliceSheetGrid(_catalog.GetPlayerTexture("Player_0_8"), 9, 4);
+                _armHandGrid = SliceSheetGrid(_catalog.GetPlayerTexture("Player_0_9"), 9, 4);
                 _frontHandGrid = SliceSheetGrid(_catalog.GetPlayerTexture("Player_0_13"), 9, 4);
                 _backSleeveGrid = _frontSleeveGrid;
                 _backHandGrid = _frontArmSkinGrid;
@@ -117,6 +123,7 @@ namespace TerrariaMod.Player
 
             _backHandSr.color = skinCol;
             _backSleeveSr.color = underCol;
+            _legSkinSr.color = skinCol;
             _legsSr.color = pantsCol;
             _shoesSr.color = shoeCol;
             _underTorsoSr.color = underCol;
@@ -128,6 +135,7 @@ namespace TerrariaMod.Player
             _frontArmSkinSr.color = skinCol;
             _frontSleeveSr.color = underCol;
             _frontHandSr.color = shirtCol;
+            _frontArmHandSkinSr.color = skinCol;
 
             SetGridFrame(_underTorsoSr, _bodyUnderGrid, 0, 0);
             SetGridFrame(_torsoSr, _bodySkinGrid, 0, 0);
@@ -168,11 +176,28 @@ namespace TerrariaMod.Player
             if (_heldItemSr.sprite != null)
             {
                 Bounds bounds = _heldItemSr.sprite.bounds;
+                int effStyle = def != null ? def.useStyle : 0;
+                bool isSwingStyle1 = !holdFront && !holdUp && (effStyle == 1 ||
+                    (effStyle == 0 && def != null && (def.pick > 0 || def.axe > 0 || def.hammer > 0 || def.damage > 0)));
                 if (holdUp)
                     _heldItemSr.transform.localPosition = new Vector3(0.06f, bounds.extents.y * itemScale * 0.78f, 0f);
-                else if (def?.useStyle == 5 && def.UsesBowPose)
+                else if (def != null && def.useStyle == 5 && !def.UsesStaffPose)
+                {
+                    // Native DrawPlayer_27_HeldItem (@ 0x1af3e74..0x1af4190):
+                    // Non-staff useStyle 5 weapons (bows, repeaters, guns, launchers) anchor at left-edge vertical center (0, height*0.5)
+                    // with a forward holdout offset (~8px for vertical bows, ~2px for horizontal repeaters/firearms).
+                    float holdoutPx = def.UsesBowPose ? 7f : 2f;
                     _heldItemSr.transform.localPosition = itemScale * new Vector3(
-                        10f / 16f - bounds.min.x, -bounds.center.y, 0f);
+                        (holdoutPx / 16f) - bounds.min.x, -bounds.center.y, 0f);
+                }
+                else if (isSwingStyle1 && (def == null || (def.heldGrip.x == 0f && def.heldGrip.y == 0f)))
+                {
+                    // Native DrawPlayer_27_HeldItem (@ 0x1af2678..0x1af2860): exact bottom-left pixel (0, height) + per-item adjust.
+                    PlayerItemPose.GetSwingOriginAdjustPx(def != null ? def.id : 0, out double adjX, out double adjY);
+                    _heldItemSr.transform.localPosition = -itemScale * new Vector3(
+                        bounds.min.x + (float)(adjX / 16.0),
+                        bounds.min.y + (float)(adjY / 16.0), 0f);
+                }
                 else
                 {
                     Vector2 grip = HeldItemGripPoint(def, holdFront);
@@ -405,8 +430,10 @@ namespace TerrariaMod.Player
             }
 
             if (_headSr != null) _headSr.color = skinCol;
+            if (_legSkinSr != null) _legSkinSr.color = skinCol;
             if (_backHandSr != null) _backHandSr.color = skinCol;
             if (_frontArmSkinSr != null) _frontArmSkinSr.color = skinCol;
+            if (_frontArmHandSkinSr != null) _frontArmHandSkinSr.color = skinCol;
 
             if (_eyeWhiteSr != null) _eyeWhiteSr.color = eyeWhiteCol;
             if (_eyeIrisSr != null) _eyeIrisSr.color = eyeCol;

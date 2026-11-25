@@ -83,6 +83,7 @@ namespace TerrariaMod.Player
             AssignComposite(_frontShoulderShirtSr, armor, 0, 1, Color.white);
             _underTorsoSr.enabled = _frontSleeveSr.enabled = _backSleeveSr.enabled = false;
             _frontArmPatchSr.enabled = _frontShoulderPatchSr.enabled = _frontShoulderUnderSr.enabled = false;
+            if (_frontArmHandSkinSr != null) _frontArmHandSkinSr.enabled = false;
         }
 
         private static void ReadCompositeFrame(SpriteRenderer renderer, ref int column, ref int row)

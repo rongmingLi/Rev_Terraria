@@ -69,7 +69,7 @@ namespace TerrariaMod.Player
             if (def.createTile >= 0 || def.createWall > 0) return true;
             if (def.useAmmo > 0 || def.shoot > 0 || def.damage > 0) return true;
             if (def.healLife > 0 || def.healMana > 0 || def.buffType > 0 || def.mountType >= 0) return true;
-            if (IsUtilityUseItem(def.id)) return true;
+            if (IsUtilityUseItem(def)) return true;
             return def.id == ItemID.Wrench || def.id == ItemID.BlueWrench || def.id == ItemID.GreenWrench ||
                    def.id == ItemID.YellowWrench || def.id == ItemID.WireCutter;
         }
@@ -87,10 +87,10 @@ namespace TerrariaMod.Player
             return false;
         }
 
-        private static bool IsUtilityUseItem(int itemId)
+        private static bool IsUtilityUseItem(ItemDefinition def)
         {
-            return itemId == ItemID.LifeCrystal ||
-                   itemId == ItemID.ManaCrystal ||
+            int itemId = def.id;
+            return def.lifeIncrease > 0 || def.manaIncreaseOnUse > 0 ||
                    itemId == ItemID.MagicMirror ||
                    itemId == ItemID.IceMirror ||
                    itemId == ItemID.RecallPotion ||
@@ -167,18 +167,18 @@ namespace TerrariaMod.Player
                 }
                 return;
             }
-            if (def.id == ItemID.LifeCrystal)
+            if (def.lifeIncrease > 0)
             {
-                if (_player.TryUseLifeCrystal())
+                if (_player.TryUseLifeCrystal(def.lifeIncrease, def.lifeMinimum, def.lifeCap))
                 {
                     _inventory.ConsumeSelected(1);
                     _player.TriggerSwing(animSec, def.useStyle > 0 ? def.useStyle : 4);
                 }
                 return;
             }
-            if (def.id == ItemID.ManaCrystal)
+            if (def.manaIncreaseOnUse > 0)
             {
-                if (_player.TryUseManaCrystal())
+                if (_player.TryUseManaCrystal(def.manaIncreaseOnUse, def.manaCap))
                 {
                     _inventory.ConsumeSelected(1);
                     _player.TriggerSwing(animSec, def.useStyle > 0 ? def.useStyle : 4);
@@ -202,7 +202,7 @@ namespace TerrariaMod.Player
             }
             if (def.healLife > 0)
             {
-                if (_player.TryHealLife(def.healLife, def.potion))
+                if (TryUseHealingItem(def))
                 {
                     if (def.consumable) _inventory.ConsumeSelected(1);
                     _player.TriggerSwing(animSec, def.useStyle > 0 ? def.useStyle : 2);
@@ -236,7 +236,7 @@ namespace TerrariaMod.Player
                 if (def.consumable)
                 {
                     float sec = def.buffTime > 0 ? def.buffTime / 60f : 180f;
-                    _player.AddBuff(def.buffType, sec);
+                    if (!_player.TryAddBuff(def.buffType, sec)) return;
                     _inventory.ConsumeSelected(1);
                     _player.TriggerSwing(animSec, def.useStyle > 0 ? def.useStyle : 2);
                     return;
@@ -269,6 +269,10 @@ namespace TerrariaMod.Player
         private void TryQuickBuff()
         {
             if (_inventory == null || _player == null) return;
+            int activeFoodTier = _player.HasBuff(BuffID.WellFed3) ? 3 :
+                (_player.HasBuff(BuffID.WellFed2) ? 2 : (_player.HasBuff(BuffID.WellFed) ? 1 : 0));
+            ItemDefinition bestFood = null;
+            int bestFoodTier = activeFoodTier;
             for (int i = 0; i < InventoryModel.MainSlotCount; i++)
             {
                 var slot = _inventory.GetSlot(i);
@@ -276,13 +280,24 @@ namespace TerrariaMod.Player
                 var def = _inventory.GetItemDef(slot.itemId);
                 if (def == null || !def.consumable || def.buffType <= 0) continue;
                 if (def.healLife > 0 || def.healMana > 0) continue;
+                int tier = PlayerController2D.FoodTier(def.buffType);
+                if (tier > 0)
+                {
+                    if (tier > bestFoodTier || (tier == bestFoodTier && bestFood != null && def.buffTime > bestFood.buffTime))
+                    {
+                        bestFood = def;
+                        bestFoodTier = tier;
+                    }
+                    continue;
+                }
                 if (_player.HasBuff(def.buffType)) continue;
                 if (PlayerController2D.IsDebuff(def.buffType)) continue;
 
                 float sec = def.buffTime > 0 ? def.buffTime / 60f : 180f;
-                _player.AddBuff(def.buffType, sec);
-                _inventory.ConsumeItem(def.id, 1);
+                if (_player.TryAddBuff(def.buffType, sec)) _inventory.ConsumeItem(def.id, 1);
             }
+            if (bestFood != null && _player.TryAddBuff(bestFood.buffType, bestFood.buffTime / 60f))
+                _inventory.ConsumeItem(bestFood.id, 1);
         }
 
         private void TryQuickMount()
@@ -319,14 +334,19 @@ namespace TerrariaMod.Player
             }
         }
 
+        private bool TryUseHealingItem(ItemDefinition def)
+        {
+            if (!_player.TryHealLife(def.healLife, def.potion, def.potionDelayMin, def.potionDelayMax)) return false;
+            if (def.buffType > 0 && def.buffTime > 0) _player.AddBuff(def.buffType, def.buffTime / 60f);
+            return true;
+        }
+
         private void TryQuickHeal()
         {
             if (_inventory == null || _player == null || _player.SaveData == null) return;
             if (_player.SaveData.StatLife >= _player.SaveData.StatLifeMax) return;
 
-            int bestItemId = 0;
-            int bestHeal = 0;
-            bool bestPotion = false;
+            ItemDefinition best = null;
             for (int i = 0; i < InventoryModel.MainSlotCount; i++)
             {
                 var slot = _inventory.GetSlot(i);
@@ -335,16 +355,11 @@ namespace TerrariaMod.Player
                 if (def == null || def.healLife <= 0) continue;
                 if (def.potion && _player.PotionDelay > 0f) continue;
 
-                if (def.healLife > bestHeal)
-                {
-                    bestHeal = def.healLife;
-                    bestItemId = def.id;
-                    bestPotion = def.potion;
-                }
+                if (best == null || def.healLife > best.healLife) best = def;
             }
 
-            if (bestItemId > 0 && _player.TryHealLife(bestHeal, bestPotion))
-                _inventory.ConsumeItem(bestItemId, 1);
+            if (best != null && TryUseHealingItem(best) && best.consumable)
+                _inventory.ConsumeItem(best.id, 1);
         }
 
         private static float GetItemSeconds(int ticks, float fallbackSec)

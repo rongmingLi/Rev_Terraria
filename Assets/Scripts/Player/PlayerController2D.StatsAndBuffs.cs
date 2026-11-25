@@ -36,20 +36,40 @@ namespace TerrariaMod.Player
             return def;
         }
 
-        public float GetDamageMultiplier(bool isBow = false)
+        public float GetDamageMultiplier(bool isBow = false, bool isMagic = false)
         {
             float mult = 1f + _prefixDamageBonus + _accessoryDamageBonus + ActiveArmorSet.BonusDamageMult;
             if (HasBuff(BuffID.Wrath)) mult += 0.10f;
             if (HasBuff(BuffID.WellFed3)) mult += 0.10f;
             else if (HasBuff(BuffID.WellFed2)) mult += 0.075f;
             else if (HasBuff(BuffID.WellFed)) mult += 0.05f;
-            if (isBow && HasBuff(BuffID.Archery)) mult *= 1.10f;
+            if (isBow)
+            {
+                mult += _accessoryRangedDamageBonus;
+                mult *= (1f + _accessoryArrowDamageBonus);
+                // Vanilla Archery buff (BuffID 16): +20% arrow damage (1.20x)
+                if (HasBuff(BuffID.Archery)) mult *= 1.20f;
+            }
+            if (isMagic && GameDataRegistry.IsInitialized)
+            {
+                var sickness = GameDataRegistry.Buffs.GetById(BuffID.ManaSickness);
+                for (int i = 0; sickness != null && i < MaxBuffs; i++)
+                    if (BuffType[i] == sickness.id) mult *= 1f - BuffTime[i] * sickness.magicDamagePenaltyPerSecond;
+            }
             return mult;
         }
 
-        public int GetBonusCrit()
+        public float GetRangedDamageMultiplier(bool isArrowWeapon)
         {
-            int c = _prefixCritBonus + ActiveArmorSet.BonusCrit;
+            if (isArrowWeapon) return GetDamageMultiplier(isBow: true, isMagic: false);
+            return GetDamageMultiplier(isBow: false, isMagic: false) + _accessoryRangedDamageBonus;
+        }
+
+        public int GetBonusCrit(ItemDefinition weapon = null)
+        {
+            int c = _prefixCritBonus + _accessoryCritBonus + ActiveArmorSet.BonusCrit;
+            if (weapon != null && (weapon.ranged || weapon.useAmmo > 0))
+                c += (ActiveArmorSet.Effects?.rangedCrit ?? 0) + _accessoryRangedCritBonus;
             if (HasBuff(BuffID.Rage)) c += 10;
             if (HasBuff(BuffID.WellFed3)) c += 4;
             else if (HasBuff(BuffID.WellFed2)) c += 3;
@@ -89,15 +109,47 @@ namespace TerrariaMod.Player
             return m;
         }
 
-        public float GetMiningSpeedMultiplier()
+        /// <summary>
+        /// 1:1 Vanilla `Player.pickSpeed` (@ 0x988, `UpdateBuffs` @ 0x134b224, `UpdateEquips` @ 0x1355e10..0x1360ab8):
+        /// Inverse duration multiplier clamped to [0.30f, 1.0f] applied ONLY to pickaxes (`sItem.pick >= 1`).
+        /// </summary>
+        public float GetPickSpeedFactor()
         {
-            return ActiveArmorSet.MiningSpeedMult > 0f ? ActiveArmorSet.MiningSpeedMult : 1f;
+            float pickSpeed = 1.0f;
+            if (ActiveArmorSet.BenefitKey == "Mining")
+            {
+                pickSpeed -= 0.30f;
+            }
+            else
+            {
+                if (_inventory != null)
+                {
+                    int bodyId = _inventory.GetEquipSlot(1).itemId;
+                    int legId = _inventory.GetEquipSlot(2).itemId;
+                    if (bodyId == ItemID.MiningShirt || bodyId == ItemID.UpgradedMiningBody) pickSpeed -= 0.10f;
+                    if (legId == ItemID.MiningPants || legId == ItemID.UpgradedMiningLegs) pickSpeed -= 0.10f;
+                }
+            }
+            if (HasBuff(BuffID.Mining)) pickSpeed -= 0.25f;
+            if (HasBuff(BuffID.SugarRush)) pickSpeed -= 0.20f;
+            if (HasBuff(BuffID.WellFed3)) pickSpeed -= 0.15f;
+            else if (HasBuff(BuffID.WellFed2)) pickSpeed -= 0.10f;
+            else if (HasBuff(BuffID.WellFed)) pickSpeed -= 0.05f;
+
+            if (_hasAncientChisel) pickSpeed -= 0.25f;
+            bool day = _world == null || _world.DayTime;
+            if (_hasCelestialStone || (_hasSunStone && day) || (_hasMoonStone && !day))
+                pickSpeed -= 0.15f;
+
+            return Mathf.Clamp(pickSpeed, 0.30f, 1.0f);
         }
+
+        public float GetMiningSpeedMultiplier() => 1f / GetPickSpeedFactor();
 
         public int GetEffectiveMaxMana()
         {
             int baseMax = _saveData != null ? _saveData.StatManaMax : 20;
-            return baseMax + _prefixManaBonus + _accessoryManaBonus;
+            return baseMax + _prefixManaBonus + _accessoryManaBonus + (ActiveArmorSet.Effects?.maxMana ?? 0);
         }
 
         public bool HasBuff(int buffType)
@@ -108,16 +160,41 @@ namespace TerrariaMod.Player
             return false;
         }
 
-        public void AddBuff(int buffType, float seconds)
+        public static int FoodTier(int buffType)
         {
-            if (buffType <= 0 || seconds <= 0f) return;
-            if (IsAnkhDebuffBlocked(buffType)) return;
+            switch (buffType)
+            {
+                case BuffID.WellFed: return 1;
+                case BuffID.WellFed2: return 2;
+                case BuffID.WellFed3: return 3;
+                default: return 0;
+            }
+        }
+
+        public void AddBuff(int buffType, float seconds) => TryAddBuff(buffType, seconds);
+
+        public bool TryAddBuff(int buffType, float seconds)
+        {
+            if (buffType <= 0 || seconds <= 0f || IsAnkhDebuffBlocked(buffType)) return false;
+            if (ActiveArmorSet.Effects?.coldImmune == true && (buffType == BuffID.Frozen || buffType == BuffID.Chilled)) return false;
+            int foodTier = FoodTier(buffType);
+            if (foodTier > 0)
+            {
+                for (int i = MaxBuffs - 1; i >= 0; i--)
+                {
+                    int activeTier = FoodTier(BuffType[i]);
+                    if (activeTier > 0 && activeTier != foodTier) RemoveBuffAt(i);
+                }
+            }
             for (int i = 0; i < MaxBuffs; i++)
             {
                 if (BuffType[i] == buffType)
                 {
-                    if (seconds > BuffTime[i]) BuffTime[i] = seconds;
-                    return;
+                    var definition = GameDataRegistry.IsInitialized ? GameDataRegistry.Buffs.GetById(buffType) : null;
+                    if (definition != null) seconds = definition.ExtendedDuration(BuffTime[i], seconds);
+                    if (seconds <= BuffTime[i]) return false;
+                    BuffTime[i] = seconds;
+                    return true;
                 }
             }
             for (int i = 0; i < MaxBuffs; i++)
@@ -126,9 +203,10 @@ namespace TerrariaMod.Player
                 {
                     BuffType[i] = buffType;
                     BuffTime[i] = seconds;
-                    return;
+                    return true;
                 }
             }
+            return false;
         }
 
         public static bool IsDebuff(int buffType)
@@ -319,7 +397,7 @@ namespace TerrariaMod.Player
                 _visualRoot.gameObject.SetActive(true);
         }
 
-        public bool TryHealLife(int amount, bool applyPotionDelay)
+        public bool TryHealLife(int amount, bool applyPotionDelay, int delayMin = 0, int delayMax = 0)
         {
             if (IsDead || _saveData == null || amount <= 0 || _saveData.StatLife >= _saveData.StatLifeMax) return false;
             if (applyPotionDelay && PotionDelay > 0f) return false;
@@ -331,7 +409,9 @@ namespace TerrariaMod.Player
                 PopupTextManager.SpawnCombatHeal(healed, Center);
             if (applyPotionDelay)
             {
-                float potSec = GetPotionCooldownDuration();
+                int ticks = delayMin > 0 ? delayMin : 3600;
+                if (delayMax > ticks) ticks = UnityEngine.Random.Range(ticks, delayMax + 1);
+                float potSec = Mathf.FloorToInt(ticks * (GetPotionCooldownDuration() / 60f)) / 60f;
                 PotionDelay = potSec;
                 AddBuff(BuffID.PotionSickness, potSec);
             }
@@ -342,9 +422,13 @@ namespace TerrariaMod.Player
 
         public bool TryHealMana(int amount)
         {
-            if (IsDead || _saveData == null || amount <= 0 || _saveData.StatMana >= _saveData.StatManaMax) return false;
+            int maxMana = GetEffectiveMaxMana();
+            if (IsDead || _saveData == null || amount <= 0 || _saveData.StatMana >= maxMana) return false;
             int before = _saveData.StatMana;
-            _saveData.StatMana = Mathf.Min(_saveData.StatManaMax, _saveData.StatMana + amount);
+            _saveData.StatMana = Mathf.Min(maxMana, _saveData.StatMana + amount);
+            var sickness = GameDataRegistry.IsInitialized ? GameDataRegistry.Buffs.GetById(BuffID.ManaSickness) : null;
+            if (sickness != null)
+                AddBuff(sickness.id, sickness.manaPotionDurationTicks / 60f);
             int gained = _saveData.StatMana - before;
             if (gained > 0)
                 PopupTextManager.SpawnCombatMana(gained, Center);
@@ -352,21 +436,21 @@ namespace TerrariaMod.Player
             return true;
         }
 
-        public bool TryUseLifeCrystal()
+        public bool TryUseLifeCrystal(int increase = 20, int minimum = 0, int cap = 400)
         {
-            if (_saveData == null || _saveData.StatLifeMax >= 400) return false;
-            _saveData.StatLifeMax = Mathf.Min(400, _saveData.StatLifeMax + 20);
-            _saveData.StatLife = Mathf.Min(_saveData.StatLifeMax, _saveData.StatLife + 20);
+            if (IsDead || _saveData == null || increase <= 0 || _saveData.StatLifeMax < minimum || _saveData.StatLifeMax >= cap) return false;
+            _saveData.StatLifeMax = Mathf.Min(cap, _saveData.StatLifeMax + increase);
+            _saveData.StatLife = Mathf.Min(_saveData.StatLifeMax, _saveData.StatLife + increase);
             SoundManager.PlayMenu(true);
             DustManager.SpawnTileDust(WorldMap.WorldToTileX(Center.x), WorldMap.WorldToTileY(Center.y), TileID.Heart, 10);
             return true;
         }
 
-        public bool TryUseManaCrystal()
+        public bool TryUseManaCrystal(int increase = 20, int cap = 200)
         {
-            if (_saveData == null || _saveData.StatManaMax >= 200) return false;
-            _saveData.StatManaMax = Mathf.Min(200, _saveData.StatManaMax + 20);
-            _saveData.StatMana = Mathf.Min(_saveData.StatManaMax, _saveData.StatMana + 20);
+            if (IsDead || _saveData == null || increase <= 0 || _saveData.StatManaMax >= cap) return false;
+            _saveData.StatManaMax = Mathf.Min(cap, _saveData.StatManaMax + increase);
+            _saveData.StatMana = Mathf.Min(GetEffectiveMaxMana(), _saveData.StatMana + increase);
             SoundManager.PlayMenu(true);
             return true;
         }
@@ -591,13 +675,8 @@ namespace TerrariaMod.Player
                 bodyId == ItemID.HuntressAltShirt || bodyId == ItemID.MonkAltShirt)
                 MaxTurrets += 1;
 
-            bool isApprenticeT2 = headId == ItemID.ApprenticeHat && bodyId == ItemID.ApprenticeRobe && legId == ItemID.ApprenticeTrousers;
-            bool isApprenticeT3 = headId == ItemID.ApprenticeAltHead && bodyId == ItemID.ApprenticeAltShirt && legId == ItemID.ApprenticeAltPants;
-            if (isApprenticeT2 || isApprenticeT3)
-            {
-                HasApprenticeSetBonus = true;
-                MaxTurrets += 1;
-            }
+            MaxTurrets += ActiveArmorSet.Effects?.maxTurrets ?? 0;
+            HasApprenticeSetBonus = setKey == "ApprenticeTier2" || setKey == "ApprenticeTier3";
 
             // Armor Set Bonuses (+maxMinions / +whipRange / +summonerSpeed)
             switch (setKey)

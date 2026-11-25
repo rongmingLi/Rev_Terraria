@@ -59,8 +59,32 @@ namespace TerrariaMod.Player
         private float _swingAimAngleDeg;
         private bool _swingIsBow;
         private bool _autoContinueSwingThisFrame;
+        private bool _swingJustStarted;
+        private bool _swingWrappedThisFrame;
+        private int _channelToolItemId;
+        private float _channelToolKeepAlive;
 
         public void RequestContinuousToolSwing() => _autoContinueSwingThisFrame = true;
+
+        public bool ConsumeSwingWrappedThisFrame()
+        {
+            bool wrapped = _swingWrappedThisFrame;
+            _swingWrappedThisFrame = false;
+            return wrapped;
+        }
+
+        public void RequestChannelTool(int itemId, float aimAngleDeg)
+        {
+            if (IsSleeping) ExitFurnitureAndRopePose();
+            _channelToolItemId = itemId;
+            _channelToolKeepAlive = 0.08f;
+            _swingAimAngleDeg = aimAngleDeg;
+            _swingUseStyle = 5;
+            _swingIsBow = false;
+        }
+
+        public bool IsChannelingTool(int itemId) =>
+            !IsDead && !IsStoned && _channelToolKeepAlive > 0f && (itemId <= 0 || _channelToolItemId == itemId);
 
         private Transform _visualRoot;
         private Transform _riderRoot;
@@ -68,6 +92,7 @@ namespace TerrariaMod.Player
         private Transform _frontArmPivot;
         private SpriteRenderer _backHandSr;
         private SpriteRenderer _backSleeveSr;
+        private SpriteRenderer _legSkinSr;
         private SpriteRenderer _legsSr;
         private SpriteRenderer _shoesSr;
         private SpriteRenderer _underTorsoSr;
@@ -79,6 +104,7 @@ namespace TerrariaMod.Player
         private SpriteRenderer _frontArmSkinSr;
         private SpriteRenderer _frontSleeveSr;
         private SpriteRenderer _frontHandSr;
+        private SpriteRenderer _frontArmHandSkinSr;
         private SpriteRenderer _heldItemSr;
         private SpriteRenderer _armorHeadSr;
         private SpriteRenderer _armorLegsSr;
@@ -92,6 +118,7 @@ namespace TerrariaMod.Player
         private readonly List<Sprite> _headFrames = new List<Sprite>();
         private readonly List<Sprite> _eyeWhiteFrames = new List<Sprite>();
         private readonly List<Sprite> _eyeIrisFrames = new List<Sprite>();
+        private readonly List<Sprite> _legSkinFrames = new List<Sprite>();
         private readonly List<Sprite> _legFrames = new List<Sprite>();
         private readonly List<Sprite> _shoeFrames = new List<Sprite>();
         private readonly List<Sprite> _minecartFrames = new List<Sprite>();
@@ -114,6 +141,8 @@ namespace TerrariaMod.Player
         private Sprite[,] _frontArmSkinGrid;
         private Sprite[,] _frontSleeveGrid;
         private Sprite[,] _frontHandGrid;
+        private Sprite[,] _handsGrid;
+        private Sprite[,] _armHandGrid;
         private Sprite[,] _backHandGrid;
         private Sprite[,] _backSleeveGrid;
         private readonly List<Sprite> _hairFrames = new List<Sprite>();
@@ -291,6 +320,8 @@ namespace TerrariaMod.Player
                 _swingTimer = _swingDuration;
                 _swingItemId = itemId;
                 _swingUseStyle = style;
+                _swingJustStarted = true;
+                _swingWrappedThisFrame = false;
             }
             _swingAimAngleDeg = aimAngleDeg;
             _swingIsBow = isBow;

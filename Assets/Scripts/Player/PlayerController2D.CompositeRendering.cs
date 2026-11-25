@@ -56,16 +56,18 @@ namespace TerrariaMod.Player
             Color under = stoned ? new Color(0.42f, 0.44f, 0.47f) : new Color(0.61f, 0.33f, 0.25f) * dye;
             Color armorColor = stoned ? shirt : dye;
             int torsoCol = bodyRow == 5 ? 1 : 0;
+            int shoulderRow = PlayerAnimationState.GetCompositeShoulderRow(armor != null);
 
             AssignComposite(_torsoSr, _bodySkinGrid, torsoCol, 0, _frontArmSkinSr.color);
-            AssignComposite(_underTorsoSr, armor == null ? _bodyUnderGrid : null, torsoCol, 0, under);
+            // Native CreateCompositeData (@ 0x1ad2eb0..0x1ad2eec): unarmored undershirt torso collar lives at row 2 (y=112) in Player_0_6.
+            AssignComposite(_underTorsoSr, armor == null ? _bodyShirtGrid : null, torsoCol, 2, under);
             AssignComposite(_bodyShirtSr, armor ?? _bodyShirtGrid, torsoCol, 0, armor != null ? armorColor : shirt);
 
             AssignComposite(_backHandSr, _frontArmSkinGrid, backCol, backRow, _backHandSr.color);
             AssignComposite(_backSleeveSr, armor == null ? _frontSleeveGrid : null, backCol, backRow, under);
             AssignComposite(_backShirtSr, armor ?? _frontHandGrid, backCol, backRow, armor != null ? armorColor : shirt);
-            AssignComposite(_backShoulderUnderSr, armor == null ? _bodyUnderGrid : null, 1, 1, under);
-            AssignComposite(_backShoulderShirtSr, armor ?? _bodyShirtGrid, 1, 1, armor != null ? armorColor : shirt);
+            AssignComposite(_backShoulderUnderSr, armor == null ? _bodyUnderGrid : null, 1, shoulderRow, under);
+            AssignComposite(_backShoulderShirtSr, armor ?? _bodyShirtGrid, 1, shoulderRow, armor != null ? armorColor : shirt);
 
             int armCol = frontCol;
             int armRow = frontRow;
@@ -82,15 +84,20 @@ namespace TerrariaMod.Player
             AssignComposite(_frontArmSkinSr, _frontArmSkinGrid, armCol, armRow, _frontArmSkinSr.color);
             AssignComposite(_frontSleeveSr, armor == null ? _frontSleeveGrid : null, armCol, armRow, under);
             AssignComposite(_frontHandSr, armor ?? _frontHandGrid, armCol, armRow, armor != null ? armorColor : shirt);
-            AssignComposite(_frontArmPatchSr, armor == null ? _bodyShirtGrid : null, armCol, armRow, shirt);
+            AssignComposite(_frontArmPatchSr, null, 0, 0, shirt);
+            if (_frontArmHandSkinSr != null)
+            {
+                _frontArmHandSkinSr.enabled = true;
+                AssignComposite(_frontArmHandSkinSr, _armHandGrid, armCol, armRow, _frontArmSkinSr.color);
+            }
             UpdateFrontArmSwingPivot(useCompositeFront, armRotDeg);
-            AssignComposite(_frontShoulderSkinSr, _frontArmSkinGrid, 0, 1, _frontArmSkinSr.color);
-            AssignComposite(_frontShoulderUnderSr, armor == null ? _frontSleeveGrid : null, 0, 1, under);
-            AssignComposite(_frontShoulderShirtSr, armor ?? _frontHandGrid, 0, 1, armor != null ? armorColor : shirt);
-            AssignComposite(_frontShoulderPatchSr, armor == null ? _bodyShirtGrid : null, 0, 1, shirt);
+            AssignComposite(_frontShoulderSkinSr, _frontArmSkinGrid, 0, shoulderRow, _frontArmSkinSr.color);
+            AssignComposite(_frontShoulderUnderSr, armor == null ? _bodyUnderGrid : null, 0, shoulderRow, under);
+            AssignComposite(_frontShoulderShirtSr, armor ?? _bodyShirtGrid, 0, shoulderRow, armor != null ? armorColor : shirt);
+            AssignComposite(_frontShoulderPatchSr, null, 0, 0, shirt);
 
-            // The native two-pass draw puts the shoulder below raised/jump arms, above walking arms.
-            int shoulderOrder = bodyRow == 1 || bodyRow == 2 || bodyRow == 5 ? 31 : 39;
+            // Native CreateCompositeData (@ 0x1ad2b80..0x1ad2f84) compShoulderOverFrontArm:
+            int shoulderOrder = PlayerAnimationState.ShouldCompositeShoulderCoverFrontArm(bodyRow, frontCol) ? 39 : 31;
             _frontShoulderSkinSr.sortingOrder = shoulderOrder;
             _frontShoulderUnderSr.sortingOrder = shoulderOrder + 1;
             _frontShoulderShirtSr.sortingOrder = shoulderOrder + 2;
@@ -121,6 +128,7 @@ namespace TerrariaMod.Player
             if (_frontSleeveSr != null) _frontSleeveSr.transform.localPosition = offset;
             if (_frontHandSr != null) _frontHandSr.transform.localPosition = offset;
             if (_frontArmPatchSr != null) _frontArmPatchSr.transform.localPosition = offset;
+            if (_frontArmHandSkinSr != null) _frontArmHandSkinSr.transform.localPosition = offset;
         }
 
         private static void AssignComposite(SpriteRenderer renderer, Sprite[,] grid, int col, int row, Color color)

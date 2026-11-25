@@ -7,6 +7,7 @@ namespace TerrariaMod.Player
         public bool HasActiveSet;
         public string BenefitKey;
         public string DescriptionZh;
+        public ArmorSetEffects Effects;
         public int BonusDefense;
         public float BonusDamageMult;
         public int BonusCrit;
@@ -14,6 +15,7 @@ namespace TerrariaMod.Player
         public float BonusMeleeSpeed;
         public float ManaCostMult;
         public float MiningSpeedMult;
+        public float AmmoSaveChance;
         public float BonusLifeRegen;
         public bool KnockbackImmune;
         public bool FireImmune;
@@ -44,6 +46,9 @@ namespace TerrariaMod.Player
                 stats.HasActiveSet = true;
                 stats.BenefitKey = s.ShortBenefitName;
                 stats.DescriptionZh = !string.IsNullOrEmpty(s.descriptionZh) ? s.descriptionZh : s.descriptionEn;
+                stats.Effects = s.effects;
+                stats.BonusDefense = s.effects?.defense ?? 0;
+                stats.AmmoSaveChance = s.effects?.ammoSaveChance ?? 0f;
                 ApplyBenefitStats(ref stats, stats.BenefitKey);
                 break;
             }
@@ -54,12 +59,8 @@ namespace TerrariaMod.Player
         {
             switch (key)
             {
-                case "Wood": st.BonusDefense += 1; break;
                 case "AshWood": st.BonusDefense += 1; st.FireImmune = true; break;
                 case "Cactus": st.BonusDefense += 1; st.Thorns = true; break;
-                case "MetalTier1": st.BonusDefense += 2; break;
-                case "MetalTier2": st.BonusDefense += 3; break;
-                case "Platinum": st.BonusDefense += 4; break;
                 case "Pumpkin": st.BonusDamageMult += 0.10f; break;
                 case "Gladiator": st.KnockbackImmune = true; break;
                 case "Ninja": st.BonusMoveSpeed += 0.20f; break;
@@ -68,21 +69,15 @@ namespace TerrariaMod.Player
                 case "Crimson": st.BonusLifeRegen += 2.0f; break;
                 case "Molten": st.BonusDamageMult += 0.10f; st.FireImmune = true; break;
                 case "Jungle": st.ManaCostMult *= 0.84f; break;
-                case "Meteor": st.ManaCostMult *= 0.50f; break;
-                case "Necro": st.BonusCrit += 10; break;
-                case "Fossil": st.BonusCrit += 8; break;
                 case "Bee": st.BonusDamageMult += 0.10f; break;
                 case "ObsidianOutlaw": st.BonusDamageMult += 0.15f; st.BonusMeleeSpeed += 0.15f; break;
                 case "Spider": st.BonusDamageMult += 0.12f; break;
                 case "CobaltMelee": st.BonusMeleeSpeed += 0.15f; break;
                 case "CobaltCaster": st.ManaCostMult *= 0.86f; break;
-                case "CobaltRanged": st.BonusCrit += 10; break;
                 case "MythrilMelee": st.BonusCrit += 10; break;
                 case "MythrilCaster": st.ManaCostMult *= 0.83f; break;
-                case "MythrilRanged": st.BonusDamageMult += 0.10f; break;
                 case "AdamantiteMelee": st.BonusMeleeSpeed += 0.20f; st.BonusMoveSpeed += 0.20f; break;
                 case "AdamantiteCaster": st.ManaCostMult *= 0.81f; break;
-                case "AdamantiteRanged": st.BonusCrit += 12; break;
                 case "Palladium": st.BonusLifeRegen += 2.5f; break;
                 case "Orichalcum": st.BonusDamageMult += 0.12f; break;
                 case "Titanium": st.BonusDefense += 4; break;
@@ -107,7 +102,6 @@ namespace TerrariaMod.Player
                 case "Stardust": st.BonusDamageMult += 0.25f; break;
                 case "CrystalAssassin": st.BonusDamageMult += 0.10f; st.BonusCrit += 10; break;
                 case "Wizard": st.BonusCrit += 10; break;
-                case "MagicHat": st.BonusDamageMult += 0.08f; break;
             }
         }
     }

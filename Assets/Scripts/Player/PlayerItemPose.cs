@@ -17,6 +17,37 @@ namespace TerrariaMod.Player
             Rotation = rotation;
         }
 
+        // Native ItemID.Sets.BetterMeleeItemLocation (@ 0x1a6b304..0x1a6b32c): only BreakerBlade (426).
+        public static bool IsBetterMeleeItemLocation(int itemId) => itemId == 426;
+
+        // Native DrawPlayer_27_HeldItem (@ 0x1af20f8..0x1af2284): per-item pixel shift from bottom-left origin (0, height).
+        public static void GetSwingOriginAdjustPx(int itemId, out double adjustX, out double adjustY)
+        {
+            switch (itemId)
+            {
+                case 426:  // BreakerBlade
+                case 797:  // FleshGrinder
+                case 1506: // SpectrePickaxe
+                    adjustX = 6;
+                    adjustY = 6;
+                    return;
+                case 104:  // TheBreaker
+                case 204:  // WarAxeoftheNight variant / MeteorHamaxe
+                case 3349: // ExoticScimitar
+                case 5094:
+                case 5095: // LucyTheAxe
+                case 5096:
+                case 5097:
+                    adjustX = 4;
+                    adjustY = 4;
+                    return;
+                default:
+                    adjustX = 0;
+                    adjustY = 0;
+                    return;
+            }
+        }
+
         public static PlayerItemPose Swing(double progress, double width, double height, bool betterGrip, int itemId)
         {
             double remaining = 1 - Math.Max(0, Math.Min(1, progress));
@@ -28,7 +59,8 @@ namespace TerrariaMod.Player
                 if (broadswordAdjustment) offset += 8;
                 else if (itemId == 671) offset += 12;
                 x = width * 0.5 - offset;
-                downY = height * 0.5 - offset;
+                // Native ItemCheck_ApplyUseStyle (@ 0x13e6434..0x13e74a0): itemLocation.Y = position.Y + 24f.
+                downY = 24;
                 gripX = -4; gripY = 1;
             }
             else if (remaining < 0.666)

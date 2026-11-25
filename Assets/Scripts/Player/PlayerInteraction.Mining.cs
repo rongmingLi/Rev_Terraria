@@ -25,10 +25,6 @@ namespace TerrariaMod.Player
             if (power < TileRules.GetRequiredPickPower(type) || power <= 0)
                 return;
 
-            // Apply Mining Armor set speed bonus
-            if (_player != null)
-                _useCooldown /= Mathf.Max(1f, _player.GetMiningSpeedMultiplier());
-
             int maxDamage = TileRules.GetTileMaxDamage(type);
             int totalDamage = AddHitTileDamage(tx, ty, power, maxDamage);
             bool metallic = type == TileID.Stone || type == TileID.Iron || type == TileID.Copper || type == TileID.Silver || type == TileID.Gold || type == TileID.Containers || type == TileID.Anvils || type == TileID.Furnaces;
@@ -387,14 +383,20 @@ namespace TerrariaMod.Player
             }
         }
 
-        private void TryMineWall(ItemDefinition tool, int tx, int ty)
+        private void TryMineWall(ItemDefinition tool, int tx, int ty, int effUseTicks = 0)
         {
             ushort wall = _world.GetWallType(tx, ty);
             if (wall == 0 || tool.hammer <= 0) return;
             if (!HasOpenWallEdge(tx, ty)) return;
 
+            // Native TryHittingWall (@ 0x13fc7a4..0x13fc7b4): background walls break at 2x rate (useTime / 2) for non-channeled hammers.
+            if (!tool.channel && effUseTicks > 0)
+                _useCooldown = PlayerAnimationState.ComputeHammerWallHitTicks(effUseTicks) / 60f;
+
             _world.SetWall(tx, ty, 0);
             TileFraming.FrameNeighborhood(_world, tx, ty);
+            SoundManager.PlayDig(false);
+            DustManager.SpawnColorBurst(new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty)), new Color(0.55f, 0.48f, 0.42f, 0.9f), 6, 3.5f);
 
             int dropId = TileRules.GetDropItemForWall(wall);
             if (dropId > 0)

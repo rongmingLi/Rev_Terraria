@@ -29,7 +29,9 @@ namespace TerrariaMod.Player
             float inputX = isStoned ? 0f : TerrariaInput.HorizontalAxisRaw();
             if (!isStoned && Mathf.Abs(_virtualMoveX) > 0.05f) inputX = _virtualMoveX;
 
-            if (!isStoned && _swingTimer <= 0f && Mathf.Abs(inputX) > 0.05f)
+            var activeUseDef = _inventory != null ? _inventory.GetActiveUseItemDef() : null;
+            bool allowUseTurn = _channelToolKeepAlive <= 0f && activeUseDef != null && activeUseDef.useTurn && !activeUseDef.channel;
+            if (!isStoned && (_swingTimer <= 0f || allowUseTurn) && Mathf.Abs(inputX) > 0.05f)
                 _facing = inputX > 0 ? 1 : -1;
 
             bool spaceDown = !isStoned && _pendingSpaceDown;

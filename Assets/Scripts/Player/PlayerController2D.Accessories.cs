@@ -45,8 +45,19 @@ namespace TerrariaMod.Player
         private bool _hasStarVeil;
         private bool _hasHoneycomb;
         private bool _hasMagiluminescence;
+        private bool _hasAncientChisel;
+        private bool _hasSunStone;
+        private bool _hasMoonStone;
+        private bool _hasCelestialStone;
+        private bool _hasMagicQuiver;
+        private bool _hasMoltenQuiver;
+        private bool _hasRifleScope;
         private float _accessoryMoveSpeedBonus;
         private float _accessoryDamageBonus;
+        private float _accessoryRangedDamageBonus;
+        private float _accessoryArrowDamageBonus;
+        private int _accessoryCritBonus;
+        private int _accessoryRangedCritBonus;
         private int _accessoryArmorPen;
         private int _accessoryManaBonus;
 
@@ -55,6 +66,9 @@ namespace TerrariaMod.Player
         public bool HasMeleeAutoReuseGlove => _hasMeleeAutoReuse;
         public bool HasMagmaStone => _hasMagmaStone;
         public bool HasMagiluminescence => _hasMagiluminescence;
+        public bool HasMagicQuiver => _hasMagicQuiver;
+        public bool HasMoltenQuiver => _hasMoltenQuiver;
+        public bool HasRifleScope => _hasRifleScope;
 
         private void ResetExpandedAccessories()
         {
@@ -65,8 +79,14 @@ namespace TerrariaMod.Player
             _hasMeleeAutoReuse = _hasTitanKnockback = _hasMagmaStone = false;
             _hasPhilosophersStone = _hasNaturesGift = _hasMagicCuffs = false;
             _hasCrossNecklace = _hasStarVeil = _hasHoneycomb = _hasMagiluminescence = false;
+            _hasAncientChisel = _hasSunStone = _hasMoonStone = _hasCelestialStone = false;
+            _hasMagicQuiver = _hasMoltenQuiver = _hasRifleScope = false;
             _accessoryMoveSpeedBonus = 0f;
             _accessoryDamageBonus = 0f;
+            _accessoryRangedDamageBonus = 0f;
+            _accessoryArrowDamageBonus = 0f;
+            _accessoryCritBonus = 0;
+            _accessoryRangedCritBonus = 0;
             _accessoryArmorPen = 0;
             _accessoryManaBonus = 0;
             LavaImmuneMax = 0f;
@@ -236,6 +256,58 @@ namespace TerrariaMod.Player
                 case ItemID.StarVeil:
                     _hasCrossNecklace = true;
                     _hasStarVeil = true;
+                    break;
+                case ItemID.AncientChisel:
+                    _hasAncientChisel = true;
+                    break;
+                case ItemID.SunStone:
+                    _hasSunStone = true;
+                    break;
+                case ItemID.MoonStone:
+                    _hasMoonStone = true;
+                    break;
+                case ItemID.CelestialStone:
+                case ItemID.CelestialShell:
+                    _hasCelestialStone = true;
+                    _accessoryDamageBonus += 0.10f;
+                    _accessoryCritBonus += 2;
+                    break;
+                // Ranged Accessories: Emblems, Quivers & Scopes
+                case ItemID.RangerEmblem:
+                    _accessoryRangedDamageBonus += 0.15f;
+                    break;
+                case ItemID.WarriorEmblem:
+                case ItemID.SorcererEmblem:
+                    _accessoryDamageBonus += 0.15f;
+                    break;
+                case ItemID.AvengerEmblem:
+                    _accessoryDamageBonus += 0.12f;
+                    break;
+                case ItemID.DestroyerEmblem:
+                    _accessoryDamageBonus += 0.10f;
+                    _accessoryCritBonus += 8;
+                    break;
+                case ItemID.EyeoftheGolem:
+                    _accessoryCritBonus += 10;
+                    break;
+                case ItemID.MagicQuiver:
+                case ItemID.StalkersQuiver:
+                    _hasMagicQuiver = true;
+                    _accessoryArrowDamageBonus += 0.10f;
+                    break;
+                case ItemID.MoltenQuiver:
+                    _hasMagicQuiver = true;
+                    _hasMoltenQuiver = true;
+                    _accessoryArrowDamageBonus += 0.10f;
+                    break;
+                case ItemID.RifleScope:
+                    _hasRifleScope = true;
+                    break;
+                case ItemID.SniperScope:
+                case ItemID.ReconScope:
+                    _hasRifleScope = true;
+                    _accessoryRangedDamageBonus += 0.10f;
+                    _accessoryRangedCritBonus += 10;
                     break;
             }
         }
