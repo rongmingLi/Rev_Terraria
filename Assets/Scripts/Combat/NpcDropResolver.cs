@@ -184,7 +184,7 @@ namespace TerrariaMod.Combat
                 case "IsBloodMoonAndNotFromStatue": return world != null && !world.DayTime && !spawnedFromStatue &&
                     events != null && events.IsBloodMoon;
                 case "IsHardmode": return TownNpcManager.IsHardmode;
-                case "BeatAnyMechBoss": return TownNpcManager.DownedMechBoss;
+                case "BeatAnyMechBoss": return world != null && world.MechanicalBosses.Any;
                 default: return false;
             }
         }

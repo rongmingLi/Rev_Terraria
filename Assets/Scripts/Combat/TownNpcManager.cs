@@ -27,7 +27,6 @@ namespace TerrariaMod.Combat
             set => FishingSystem.DownedBoss3 = value;
         }
         public static bool IsHardmode => DownedWallOfFlesh || FishingSystem.HardMode;
-        public static bool DownedMechBoss { get; private set; }
         public static bool DownedWallOfFlesh { get; set; }
         public static bool DownedGoblinArmy { get; set; }
         public static bool VisitedOcean { get; set; }
@@ -92,7 +91,6 @@ namespace TerrariaMod.Combat
             DownedQueenBee = false;
             DownedSkeletron = false;
             DownedWallOfFlesh = false;
-            DownedMechBoss = false;
             DownedGoblinArmy = false;
             VisitedOcean = false;
             EnemiesDefeatedCount = 0;
@@ -101,7 +99,7 @@ namespace TerrariaMod.Combat
             FishingSystem.AnglerQuestFinished = false;
         }
 
-        public static void NotifyNpcDefeated(int npcId, bool isBoss)
+        public static void NotifyNpcDefeated(WorldMap world, int npcId, bool isBoss)
         {
             EnemiesDefeatedCount++;
             if (!isBoss) return;
@@ -114,14 +112,19 @@ namespace TerrariaMod.Combat
                 case NPCID.QueenBee: DownedQueenBee = true; break;
                 case NPCID.SkeletronHead: DownedSkeletron = true; break;
                 case NPCID.SkeletronPrime:
-                case NPCID.TheDestroyer: DownedMechBoss = true; break;
+                    world.MechanicalBosses.SkeletronPrime = world.MechanicalBosses.Any = true;
+                    break;
+                case NPCID.TheDestroyer:
+                    world.MechanicalBosses.Destroyer = world.MechanicalBosses.Any = true;
+                    break;
                 case NPCID.Spazmatism:
                 case NPCID.Retinazer:
-                    int twin = npcId == NPCID.Retinazer ? NPCID.Spazmatism : NPCID.Retinazer;
-                    if (!EnemyEntity.ActiveEnemies.Exists(enemy => enemy != null && enemy.IsAlive && enemy.NpcId == twin))
-                        DownedMechBoss = true;
+                    world.MechanicalBosses.Twins = world.MechanicalBosses.Any = true;
                     break;
-                case NPCID.WallofFlesh: DownedWallOfFlesh = true; break;
+                case NPCID.WallofFlesh:
+                    DownedWallOfFlesh = true;
+                    world.HardMode = true;
+                    break;
             }
         }
 

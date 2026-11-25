@@ -857,7 +857,7 @@ namespace TerrariaMod.Combat
                 LastEndedBossDefeated = true;
             }
             WorldEventManager.Instance?.OnEnemyKilled(_npcId, DisplayName, _manager);
-            TownNpcManager.NotifyNpcDefeated(_npcId, _isBoss && broadcastBossDefeat);
+            TownNpcManager.NotifyNpcDefeated(_world, _npcId, _isBoss && broadcastBossDefeat);
             if (_worldCtrl != null)
             {
                 float coinVal = _midasTimer > 0f ? _coinValue * 1.3f : _coinValue;

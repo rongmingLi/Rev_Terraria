@@ -35,8 +35,16 @@ namespace TerrariaMod.Combat
                 return;
             }
 
-            DropLoot(broadcastBossDefeat: true);
-            DestroyLinkedParts();
+            bool encounterEnded = true;
+            if (_npcId == NPCID.Retinazer || _npcId == NPCID.Spazmatism)
+            {
+                int partnerId = _npcId == NPCID.Retinazer ? NPCID.Spazmatism : NPCID.Retinazer;
+                encounterEnded = !ActiveEnemies.Exists(npc => npc != null && npc._world == _world &&
+                    npc._npcId == partnerId && npc.IsAlive);
+            }
+            DropLoot(broadcastBossDefeat: encounterEnded);
+            // Keep the surviving twin in combat. Despawn still cleans up the encounter as a pair.
+            if (encounterEnded) DestroyLinkedParts();
             Destroy(gameObject);
         }
 
