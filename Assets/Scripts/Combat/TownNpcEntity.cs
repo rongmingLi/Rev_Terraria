@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TerrariaMod.Core;
 using TerrariaMod.Data;
 using TerrariaMod.ID;
+using TerrariaMod.Player;
 using TerrariaMod.World;
 using UnityEngine;
 
@@ -213,7 +214,28 @@ namespace TerrariaMod.Combat
             return TownNpcHappiness.Evaluate(_world, this);
         }
 
-        public List<ShopEntry> GetShopStock()
+        public static bool CanOffer(ShopItemDefinition item, InventoryModel inventory, SceneMetrics biome, WorldMap world, bool bloodMoon)
+        {
+            if (item == null || (item.requiredItem > 0 && (inventory == null || !inventory.HasItemInInventory(item.requiredItem))))
+                return false;
+            switch (item.condition)
+            {
+                case null:
+                case "": return true;
+                case "Night": return world != null && !world.DayTime;
+                case "BloodMoon": return bloodMoon;
+                case "Snow": return biome != null && biome.ZoneSnow;
+                case "NotTheBeesOutsideRemix": return world != null && world.NotTheBeesWorld && !world.RemixWorld;
+                case "JungleOrAnniversaryNotTheBees": return (biome != null && biome.ZoneJungle) ||
+                    (world != null && world.TenthAnniversaryWorld && world.NotTheBeesWorld && !world.RemixWorld);
+                case "Hardmode": return TownNpcManager.IsHardmode;
+                case "SkeletronDefeated": return TownNpcManager.DownedSkeletron;
+                case "EvilBossOrSkeletronOrHardmode": return TownNpcManager.DownedEvilBoss || TownNpcManager.DownedSkeletron || TownNpcManager.IsHardmode;
+                default: return false;
+            }
+        }
+
+        public List<ShopEntry> GetShopStock(InventoryModel inventory = null, SceneMetrics biome = null)
         {
             var list = new List<ShopEntry>();
             var happy = GetHappinessReport();
@@ -227,13 +249,15 @@ namespace TerrariaMod.Combat
                     for (int i = 0; i < shop.items.Count; i++)
                     {
                         var it = shop.items[i];
+                        if (!CanOffer(it, inventory, biome, _world, WorldEventManager.Instance != null && WorldEventManager.Instance.IsBloodMoon))
+                            continue;
                         long rawPrice = System.Math.Max(1L, it.price);
                         long adjPrice = System.Math.Max(1L, (long)System.Math.Round(rawPrice * mult));
                         list.Add(new ShopEntry { ItemId = it.itemId, PriceCopper = adjPrice });
                     }
                 }
             }
-            if (list.Count == 0 && Kind == TownNpcKind.Merchant)
+            if (!GameDataRegistry.IsInitialized && Kind == TownNpcKind.Merchant)
             {
                 for (int i = 0; i < MerchantStock.Length; i++)
                 {

@@ -357,8 +357,7 @@ namespace TerrariaMod.Player
                 }
             }
             if (column == 2)
-                return !string.IsNullOrEmpty(def.internalName) &&
-                       def.internalName.IndexOf("Dye", StringComparison.OrdinalIgnoreCase) >= 0;
+                return def.armorDye;
             return false;
         }
 
@@ -487,10 +486,11 @@ namespace TerrariaMod.Player
                 for (int i = CoinSlotStart; i < CoinSlotStart + CoinSlotCount; i++)
                     if (_slots[i].IsEmpty || (_slots[i].itemId == itemId && _slots[i].stack < maxStack)) return true;
             }
-            if (IsAmmoItem(def))
+            if (FitsAmmoSlot(def))
             {
                 for (int i = AmmoSlotStart; i < AmmoSlotStart + AmmoSlotCount; i++)
-                    if (_slots[i].IsEmpty || (_slots[i].itemId == itemId && _slots[i].stack < maxStack)) return true;
+                    if ((_slots[i].IsEmpty && CanFillEmptyAmmoSlot(def)) ||
+                        (_slots[i].itemId == itemId && _slots[i].stack < maxStack)) return true;
             }
 
             for (int i = 0; i < MainSlotCount; i++)
@@ -519,9 +519,9 @@ namespace TerrariaMod.Player
                 NormalizeCoinOverflow();
             }
             // Specialized Ammo slots (54..57)
-            else if (IsAmmoItem(def))
+            else if (FitsAmmoSlot(def))
             {
-                remaining = AddIntoRange(itemId, remaining, prefix, maxStack, AmmoSlotStart, AmmoSlotStart + AmmoSlotCount);
+                remaining = AddIntoRange(itemId, remaining, prefix, maxStack, AmmoSlotStart, AmmoSlotStart + AmmoSlotCount, CanFillEmptyAmmoSlot(def));
             }
 
             if (remaining > 0)
@@ -533,7 +533,7 @@ namespace TerrariaMod.Player
             return remaining;
         }
 
-        private int AddIntoRange(int itemId, int remaining, byte prefix, int maxStack, int start, int end)
+        private int AddIntoRange(int itemId, int remaining, byte prefix, int maxStack, int start, int end, bool allowEmpty = true)
         {
             for (int i = start; i < end && remaining > 0; i++)
             {
@@ -544,6 +544,7 @@ namespace TerrariaMod.Player
                     remaining -= add;
                 }
             }
+            if (!allowEmpty) return remaining;
             for (int i = start; i < end && remaining > 0; i++)
             {
                 if (_slots[i].IsEmpty)
@@ -595,9 +596,19 @@ namespace TerrariaMod.Player
             return ConsumeActiveUseItem(amount);
         }
 
+        private static bool FitsAmmoSlot(ItemDefinition def)
+        {
+            return def != null && (IsAmmoItem(def) || def.bait > 0 || def.paint > 0 || def.paintCoating > 0);
+        }
+
+        private static bool CanFillEmptyAmmoSlot(ItemDefinition def)
+        {
+            return IsAmmoItem(def) && !def.skipEmptyAmmoSlot && def.bait == 0 && def.paint == 0 && def.paintCoating == 0;
+        }
+
         public static bool IsAmmoItem(ItemDefinition def)
         {
-            return def != null && def.ammo > 0 && GetCoinValue(def.id) == 0 && def.id != ItemID.Acorn;
+            return def != null && def.ammo > 0 && !def.notAmmo && GetCoinValue(def.id) == 0;
         }
 
         public bool CanSlotAccept(int slotIndex, int itemId)
@@ -606,7 +617,10 @@ namespace TerrariaMod.Player
             if (slotIndex >= CoinSlotStart && slotIndex < CoinSlotStart + CoinSlotCount)
                 return GetCoinValue(itemId) > 0;
             if (slotIndex >= AmmoSlotStart && slotIndex < AmmoSlotStart + AmmoSlotCount)
-                return IsAmmoItem(GetItemDef(itemId));
+            {
+                var def = GetItemDef(itemId);
+                return FitsAmmoSlot(def);
+            }
             return true;
         }
 
@@ -714,8 +728,10 @@ namespace TerrariaMod.Player
             {
                 if (_slots[i].IsEmpty || CanSlotAccept(i, _slots[i].itemId)) continue;
                 var misplaced = _slots[i];
-                _slots[i].Clear();
-                AddIntoRange(misplaced.itemId, misplaced.stack, misplaced.prefix, 9999, 0, MainSlotCount);
+                int maxStack = GetItemDef(misplaced.itemId)?.maxStack ?? 9999;
+                int remaining = AddIntoRange(misplaced.itemId, misplaced.stack, misplaced.prefix, maxStack, 0, MainSlotCount);
+                if (remaining == 0) _slots[i].Clear();
+                else _slots[i].stack = remaining;
             }
             Changed?.Invoke();
         }

@@ -491,7 +491,23 @@ namespace TerrariaMod.UI
                     Sprite sp = _catalog != null ? _catalog.GetItemSprite(slot.itemId) : null;
                     _slotIcon[i].sprite = sp;
                     _slotIcon[i].enabled = sp != null;
-                    _slotCount[i].text = slot.stack > 1 ? slot.stack.ToString() : string.Empty;
+                    if (slot.stack > 1)
+                    {
+                        _slotCount[i].text = slot.stack.ToString();
+                    }
+                    else
+                    {
+                        var itemDef = _inventory.GetItemDef(slot.itemId);
+                        if (itemDef != null && itemDef.useAmmo > 0)
+                        {
+                            int ammoTotal = _inventory.CountCompatibleAmmo(itemDef, out bool hasEndless);
+                            _slotCount[i].text = ammoTotal > 0 ? ammoTotal.ToString() : (hasEndless ? "∞" : "0");
+                        }
+                        else
+                        {
+                            _slotCount[i].text = string.Empty;
+                        }
+                    }
                 }
             }
 

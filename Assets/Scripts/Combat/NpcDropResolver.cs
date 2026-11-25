@@ -22,34 +22,42 @@ namespace TerrariaMod.Combat
             Vector2 pos,
             TerrariaWorldController worldCtrl,
             bool isExpert = false,
-            bool isMaster = false)
+            bool isMaster = false,
+            bool spawnedFromStatue = false)
         {
             if (worldCtrl == null) return;
 
-            // 2. Evaluate NPCDrops.json rules for this NPC
+            // Resolve the bag before settling coins. Some bags pay the NPC value on opening.
             var rules = GameDataRegistry.IsInitialized ? GameDataRegistry.NpcDrops.GetDropsForNpc(npcId) : null;
-            bool droppedFromCatalog = false;
+            bool hasGelRule = false;
+            bool hasLensRule = false;
             if (rules != null)
             {
                 for (int i = 0; i < rules.Count; i++)
                 {
                     var rule = rules[i];
-                    if (!EvaluateRule(rule, pos, worldCtrl, isExpert, isMaster, isBoss)) continue;
-                    droppedFromCatalog = true;
-                    if (rule.rule == "BossBag" && GameDataRegistry.Items.TryGet(rule.itemId, out var bag)
+                    if (rule == null) continue;
+                    hasGelRule |= rule.itemId == ItemID.Gel;
+                    hasLensRule |= rule.itemId == ItemID.Lens;
+                    bool dropped = EvaluateRule(rule, pos, worldCtrl, isExpert, isMaster, isBoss, spawnedFromStatue);
+                    if (dropped && rule.rule == "BossBag" && GameDataRegistry.Items.TryGet(rule.itemId, out var bag)
                         && bag.openCoinNpcId == npcId)
                         coinValue = 0;
                 }
             }
 
+            if (GameDataRegistry.IsInitialized)
+                foreach (var rule in GameDataRegistry.NpcDrops.GlobalDrops)
+                    EvaluateRule(rule, pos, worldCtrl, isExpert, isMaster, isBoss, spawnedFromStatue);
+
             SpawnCoinsFromValue(coinValue, pos, worldCtrl);
 
-            // 3. Baseline drops for static-array pools (e.g. Slimes -> Gel, Demon Eye -> Lens, Boss -> Healing Potions)
-            if (aiStyle == 1 && npcId != NPCID.KingSlime)
+            // Baseline drops for static-array pools (e.g. Slimes -> Gel, Demon Eye -> Lens, Boss -> Healing Potions)
+            if (aiStyle == 1 && npcId != NPCID.KingSlime && !hasGelRule)
             {
                 SpawnWithScatter(worldCtrl, ItemID.Gel, Random.Range(1, 3), pos);
             }
-            else if (npcId == NPCID.DemonEye && !droppedFromCatalog)
+            else if (npcId == NPCID.DemonEye && !hasLensRule)
             {
                 if (Random.value < 0.35f)
                     SpawnWithScatter(worldCtrl, ItemID.Lens, 1, pos);
@@ -79,12 +87,14 @@ namespace TerrariaMod.Combat
             TerrariaWorldController worldCtrl,
             bool isExpert,
             bool isMaster,
-            bool isBoss)
+            bool isBoss,
+            bool spawnedFromStatue)
         {
             if (rule == null || string.IsNullOrEmpty(rule.rule)) return false;
 
-            if (rule.rule == "ByCondition" && !string.IsNullOrEmpty(rule.condition) &&
-                !MeetsCondition(rule.condition, isExpert, isBoss, worldCtrl.World)) return false;
+            if (rule.rule == "ByCondition" && !MeetsCondition(rule.condition, isExpert, isBoss, worldCtrl.World,
+                WorldEventManager.Instance, spawnedFromStatue))
+                return false;
 
             switch (rule.rule)
             {
@@ -159,6 +169,26 @@ namespace TerrariaMod.Combat
             }
         }
 
+        public static bool MeetsCondition(string condition, bool expert, bool boss, WorldMap world, WorldEventManager events, bool spawnedFromStatue = false)
+        {
+            switch (condition)
+            {
+                case "NotExpert": return !expert;
+                case "IsExpert": return expert;
+                case "LegacyHack_IsABoss": return boss;
+                case "LegacyHack_IsBossAndNotExpert": return boss && !expert;
+                case "LegacyHack_IsBossAndExpert": return boss && expert;
+                case "IsCrimsonAndNotExpert": return !expert && world != null && world.IsCrimson;
+                case "IsCorruptionAndNotExpert": return !expert && world != null && !world.IsCrimson;
+                case "WindyEnoughForKiteDrops": return events != null && System.Math.Abs(events.WindSpeed) >= 0.4f;
+                case "IsBloodMoonAndNotFromStatue": return world != null && !world.DayTime && !spawnedFromStatue &&
+                    events != null && events.IsBloodMoon;
+                case "IsHardmode": return TownNpcManager.IsHardmode;
+                case "BeatAnyMechBoss": return TownNpcManager.DownedMechBoss;
+                default: return false;
+            }
+        }
+
         private static void SpawnCoinsFromValue(float baseValue, Vector2 pos, TerrariaWorldController worldCtrl)
         {
             if (baseValue <= 0f) return;
@@ -175,21 +205,6 @@ namespace TerrariaMod.Combat
             if (gold > 0) SpawnWithScatter(worldCtrl, ItemID.GoldCoin, gold, pos);
             if (silver > 0) SpawnWithScatter(worldCtrl, ItemID.SilverCoin, silver, pos);
             if (copper > 0) SpawnWithScatter(worldCtrl, ItemID.CopperCoin, copper, pos);
-        }
-
-        private static bool MeetsCondition(string condition, bool expert, bool boss, WorldMap world)
-        {
-            switch (condition)
-            {
-                case "NotExpert": return !expert;
-                case "IsExpert": return expert;
-                case "LegacyHack_IsABoss": return boss;
-                case "LegacyHack_IsBossAndNotExpert": return boss && !expert;
-                case "LegacyHack_IsBossAndExpert": return boss && expert;
-                case "IsCrimsonAndNotExpert": return !expert && world != null && world.IsCrimson;
-                case "IsCorruptionAndNotExpert": return !expert && world != null && !world.IsCrimson;
-                default: return false;
-            }
         }
 
         private static int RollStack(int minStack, int maxStack)

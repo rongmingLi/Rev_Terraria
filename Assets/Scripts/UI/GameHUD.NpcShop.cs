@@ -137,7 +137,7 @@ namespace TerrariaMod.UI
         {
             if (_shopPanel == null || _activeNpc == null) return;
             if (_reforgePanel != null && _reforgePanel.activeSelf) CloseReforgePanel();
-            _currentShopStock = _activeNpc.GetShopStock();
+            _currentShopStock = _activeNpc.GetShopStock(_inventory, _bootstrap?.ActiveMetrics);
             _shopPage = 0;
             _selectedShopIdx = _currentShopStock.Count > 0 ? 0 : -1;
             var happy = _activeNpc.GetHappinessReport();
@@ -216,6 +216,12 @@ namespace TerrariaMod.UI
             if (_selectedShopIdx < 0 || _selectedShopIdx >= _currentShopStock.Count) return;
             var entry = _currentShopStock[_selectedShopIdx];
 
+            var available = _activeNpc?.GetShopStock(_inventory, _bootstrap?.ActiveMetrics);
+            if (available == null || !available.Exists(it => it.ItemId == entry.ItemId && it.PriceCopper == entry.PriceCopper))
+            {
+                OpenMerchantShop();
+                return;
+            }
             if (!_inventory.TrySpendCopper(entry.PriceCopper))
             {
                 ShowToast("钱币不足！", 1.5f);

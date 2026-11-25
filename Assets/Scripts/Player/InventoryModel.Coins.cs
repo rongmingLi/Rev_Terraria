@@ -52,6 +52,28 @@ namespace TerrariaMod.Player
             }
         }
 
+        internal bool TryCraft(RecipeDatabase recipes, RecipeDefinition recipe)
+        {
+            if (recipe.stack <= 0 || GetItemDef(recipe.result) == null) return false;
+            // A craft can free a slot, split the result, or roll a different prefix.
+            // Evaluate all changes together before notifying inventory observers.
+            var draft = new InventoryModel(_db);
+            Array.Copy(_slots, draft._slots, _slots.Length);
+            foreach (var ingredient in recipe.ingredients)
+            {
+                var group = recipes.GetGroupIdsForIngredient(recipe, ingredient.id);
+                bool consumed = group == null
+                    ? draft.ConsumeItem(ingredient.id, ingredient.stack)
+                    : draft.ConsumeAny(group, ingredient.stack);
+                if (!consumed) return false;
+            }
+            byte prefix = PrefixUtility.RollRandomPrefix(GetItemDef(recipe.result));
+            if (draft.AddItem(recipe.result, recipe.stack, prefix) != 0) return false;
+            Array.Copy(draft._slots, _slots, _slots.Length);
+            Changed?.Invoke();
+            return true;
+        }
+
         public void PopulateCounts(Dictionary<int, int> counts)
         {
             counts.Clear();
@@ -120,27 +142,40 @@ namespace TerrariaMod.Player
             return remaining == 0;
         }
 
-        public bool FindAndConsumeAmmo(int ammoType, out ItemDefinition ammoDef)
+        public bool FindAndConsumeAmmo(int ammoType, ItemDefinition weaponDef, out ItemDefinition ammoDef)
         {
-            return FindAndConsumeAmmo(ammoType, null, out ammoDef);
+            return FindAndConsumeAmmo(ammoType, out ammoDef, conserveAmmo: false);
         }
 
-        public bool FindAndConsumeAmmo(int ammoType, ItemDefinition weaponDef, out ItemDefinition ammoDef)
+        public bool FindAndConsumeAmmo(int ammoType, out ItemDefinition ammoDef, bool conserveAmmo = false)
         {
             ammoDef = null;
             if (ammoType <= 0 || _db == null) return false;
-            int weaponKind = ClassifyWeaponAmmoFamily(ammoType, weaponDef);
-            // Vanilla checks Ammo slots (54..57) first, then main inventory (0..49)
-            for (int pass = 0; pass < 2; pass++)
+            // 1:1 Vanilla Player.PickAmmo (@ 0x14065e8..0x14066d8):
+            // CoinGun (ammoType == 71) checks Coin slots (50..53) first, then Ammo slots (54..57), then Main (0..49).
+            // All other weapons check Ammo slots (54..57) first, then Main inventory (0..49).
+            int passes = ammoType == ItemID.CopperCoin ? 3 : 2;
+            for (int pass = 0; pass < passes; pass++)
             {
-                int start = pass == 0 ? AmmoSlotStart : 0;
-                int end = pass == 0 ? AmmoSlotStart + AmmoSlotCount : MainSlotCount;
+                int start, end;
+                if (ammoType == ItemID.CopperCoin)
+                {
+                    if (pass == 0) { start = CoinSlotStart; end = CoinSlotStart + CoinSlotCount; }
+                    else if (pass == 1) { start = AmmoSlotStart; end = TotalSlotCount; }
+                    else { start = 0; end = MainSlotCount; }
+                }
+                else
+                {
+                    start = pass == 0 ? AmmoSlotStart : 0;
+                    end = pass == 0 ? TotalSlotCount : MainSlotCount;
+                }
                 for (int i = start; i < end; i++)
                 {
                     if (_slots[i].IsEmpty) continue;
-                    if (_db.TryGet(_slots[i].itemId, out var def) && IsCompatibleAmmo(ammoType, weaponKind, def))
+                    if (_db.TryGet(_slots[i].itemId, out var def) && def.ammo == ammoType)
                     {
                         ammoDef = def;
+                        if (!def.consumable || conserveAmmo) return true;
                         _slots[i].stack -= 1;
                         if (_slots[i].stack <= 0)
                             _slots[i].Clear();
@@ -152,40 +187,24 @@ namespace TerrariaMod.Player
             return false;
         }
 
-        private static int ClassifyWeaponAmmoFamily(int ammoType, ItemDefinition weaponDef)
+        public int CountCompatibleAmmo(ItemDefinition weaponDef, out bool hasEndlessAmmo)
         {
-            string name = weaponDef != null ? (weaponDef.internalName ?? string.Empty) : string.Empty;
-            if (name.IndexOf("Bow", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                name.IndexOf("Repeater", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                name.IndexOf("Tsunami", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                name.IndexOf("Phantasm", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                (weaponDef != null && weaponDef.shoot == 1))
-                return 1; // Arrows
-            if (name.IndexOf("Musket", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                name.IndexOf("Pistol", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                name.IndexOf("Handgun", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                name.IndexOf("Shark", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                name.IndexOf("Rifle", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                name.IndexOf("Shotgun", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                name.IndexOf("Revolver", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                name.IndexOf("Blaster", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                ammoType == 14)
-                return 2; // Bullets
-            if (ammoType == 5)
-                return 1; // Items.json dumps useAmmo=5 for early bows
-            return 0;
-        }
-
-        private static bool IsCompatibleAmmo(int ammoType, int weaponKind, ItemDefinition ammoDef)
-        {
-            if (ammoDef == null || ammoDef.ammo <= 0) return false;
-            if (ammoDef.ammo == ammoType) return true;
-            string n = ammoDef.internalName ?? string.Empty;
-            if (weaponKind == 1)
-                return n.EndsWith("Arrow", StringComparison.OrdinalIgnoreCase) || ammoDef.id == ItemID.WoodenArrow;
-            if (weaponKind == 2)
-                return n.EndsWith("Bullet", StringComparison.OrdinalIgnoreCase) || n == "MusketBall" || n == "MeteorShot" || ammoDef.id == 97;
-            return false;
+            hasEndlessAmmo = false;
+            if (weaponDef == null || weaponDef.useAmmo <= 0 || _db == null) return 0;
+            int ammoType = weaponDef.useAmmo;
+            int total = 0;
+            for (int i = 0; i < TotalSlotCount; i++)
+            {
+                if (_slots[i].IsEmpty) continue;
+                if (_db.TryGet(_slots[i].itemId, out var def) && def.ammo == ammoType)
+                {
+                    if (!def.consumable)
+                        hasEndlessAmmo = true;
+                    else
+                        total += _slots[i].stack;
+                }
+            }
+            return total;
         }
 
         public static long GetCoinValue(int itemId)

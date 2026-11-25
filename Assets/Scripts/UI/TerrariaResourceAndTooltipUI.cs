@@ -139,6 +139,8 @@ namespace TerrariaMod.UI
             if (effDmg > 0) _sb.Append($"暴击：{PrefixUtility.GetEffectiveCrit(def, prefix)}%  ");
             if (effKb > 0f) _sb.Append($"击退：{effKb:0.#}  ");
             if (def.mana > 0) _sb.Append($"魔力：{PrefixUtility.GetEffectiveMana(def, prefix)}  ");
+            if (def.fishingPole > 0) _sb.Append($"钓力 {def.fishingPole}%  ");
+            if (def.bait > 0) _sb.Append($"鱼饵力 {def.bait}%  ");
             if (def.pick > 0) _sb.Append($"镐力：{def.pick}%  ");
             if (def.axe > 0) _sb.Append($"斧力：{def.axe * 5}%  ");
             if (def.hammer > 0) _sb.Append($"锤力：{def.hammer}%  ");
@@ -146,7 +148,7 @@ namespace TerrariaMod.UI
             if (def.healLife > 0) _sb.Append($"恢复生命：+{def.healLife}  ");
             if (def.healMana > 0) _sb.Append($"恢复魔力：+{def.healMana}  ");
             if (def.accessory) _sb.Append("可装备饰品（右键穿戴）  ");
-            if (def.material) _sb.Append("材料  ");
+            if (def.material || GameDataRegistry.Recipes?.IsMaterial(def.id) == true) _sb.Append("材料  ");
 
             if (!string.IsNullOrEmpty(def.tooltipZh))
             {

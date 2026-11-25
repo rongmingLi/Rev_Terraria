@@ -21,6 +21,9 @@ namespace TerrariaMod.World
         public int WorldId = 1;
         public int GameMode;
         public bool IsCrimson;
+        public bool NotTheBeesWorld;
+        public bool RemixWorld;
+        public bool TenthAnniversaryWorld;
 
         public int Width { get; private set; }
         public int Height { get; private set; }

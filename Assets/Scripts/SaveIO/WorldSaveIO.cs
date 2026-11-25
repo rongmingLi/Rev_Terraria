@@ -128,6 +128,9 @@ namespace TerrariaMod.SaveIO
                     WorldId = summary.WorldId,
                     GameMode = summary.GameMode,
                     IsCrimson = summary.IsCrimson ?? false,
+                    NotTheBeesWorld = summary.NotTheBeesWorld,
+                    RemixWorld = summary.RemixWorld,
+                    TenthAnniversaryWorld = summary.TenthAnniversaryWorld,
                     SpawnX = summary.SpawnTileX,
                     SpawnY = summary.SpawnTileY,
                     SurfaceLayer = summary.SurfaceLayer,
@@ -507,10 +510,10 @@ namespace TerrariaMod.SaveIO
             writer.Write(world.GameMode);
             if (ver >= 222) writer.Write(false);
             if (ver >= 227) writer.Write(false);
-            if (ver >= 238) writer.Write(false);
+            if (ver >= 238) writer.Write(world.TenthAnniversaryWorld);
             if (ver >= 239) writer.Write(false);
-            if (ver >= 241) writer.Write(false);
-            if (ver >= 249) writer.Write(false);
+            if (ver >= 241) writer.Write(world.NotTheBeesWorld);
+            if (ver >= 249) writer.Write(world.RemixWorld);
             if (ver >= 266) writer.Write(false);
             if (ver >= 267) writer.Write(false);
 

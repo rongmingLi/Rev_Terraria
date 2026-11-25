@@ -369,9 +369,7 @@ namespace TerrariaMod.UI
                     ItemDefinition ingDef = null;
                     _itemDb?.TryGet(ing.id, out ingDef);
                     string ingName = ingDef != null && !string.IsNullOrEmpty(ingDef.nameZh) ? ingDef.nameZh : $"#{ing.id}";
-                    if (rec.groups != null && rec.groups.Contains("Wood") && ing.id == ItemID.Wood) ingName = "任意木材";
-                    else if (rec.groups != null && rec.groups.Contains("IronBar") && (ing.id == ItemID.IronBar || ing.id == ItemID.LeadBar)) ingName = "铁锭/铅锭";
-                    else if (rec.groups != null && rec.groups.Contains("Sand") && ing.id == ItemID.SandBlock) ingName = "任意沙块";
+                    ingName = _recipeDb.GetGroupDisplayName(rec, ing.id) ?? ingName;
                     int have = _recipeDb.GetAvailableIngredientCount(rec, ing, _invCounts);
                     sb.AppendLine($"{ingName}: {have}/{ing.stack}");
                 }

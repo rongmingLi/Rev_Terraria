@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Newtonsoft.Json;
 using TerrariaMod.ID;
 using TerrariaMod.Player;
 using TerrariaMod.World;
@@ -33,6 +34,8 @@ namespace TerrariaMod.Data
     {
         public string version;
         public int count;
+        [Newtonsoft.Json.JsonProperty] public Dictionary<string, int[]> groups { get; set; }
+        [Newtonsoft.Json.JsonProperty] public Dictionary<string, string> groupNamesZh { get; set; }
         public List<RecipeDefinition> recipes = new List<RecipeDefinition>();
     }
 
@@ -45,11 +48,10 @@ namespace TerrariaMod.Data
         public const int AdjRangeX = 4;
         public const int AdjRangeY = 3;
 
-        private static readonly int[] WoodGroupIds = { 9, 619, 620, 621, 911, 1729, 2503, 2504, 5215 };
-        private static readonly int[] IronBarGroupIds = { 22, 704 };
-        private static readonly int[] SandGroupIds = { 169, 370, 408, 1246 };
-        private static readonly int[] PressurePlateGroupIds = { 529, 541, 542, 543, 852, 853, 1151, 3625 };
-
+        private Dictionary<string, int[]> _groups;
+        private Dictionary<string, string> _groupNamesZh;
+        private readonly HashSet<int> _materialIds = new HashSet<int>();
+        public bool IsMaterial(int itemId) => _materialIds.Contains(itemId);
         private readonly List<RecipeDefinition> _recipes = new List<RecipeDefinition>();
         private readonly Dictionary<int, int> _tempCounts = new Dictionary<int, int>();
 
@@ -70,14 +72,28 @@ namespace TerrariaMod.Data
         public void LoadFromJson(string json)
         {
             _recipes.Clear();
-            var root = JsonUtility.FromJson<RecipeDatabaseRoot>(json);
+            _materialIds.Clear();
+            var root = JsonConvert.DeserializeObject<RecipeDatabaseRoot>(json);
             if (root == null || root.recipes == null)
             {
                 Debug.LogError("[RecipeDatabase] Failed to parse Recipes.json");
                 return;
             }
+            _groups = root.groups;
+            _groupNamesZh = root.groupNamesZh;
             Version = root.version;
             _recipes.AddRange(root.recipes);
+            foreach (var recipe in _recipes)
+            {
+                if (recipe?.ingredients == null) continue;
+                foreach (var ingredient in recipe.ingredients)
+                {
+                    if (ingredient == null || ingredient.id <= 0) continue;
+                    _materialIds.Add(ingredient.id);
+                    var group = GetGroupIdsForIngredient(recipe, ingredient.id);
+                    if (group != null) _materialIds.UnionWith(group);
+                }
+            }
         }
 
         public static void UpdateCraftingEnvironment(
@@ -108,9 +124,9 @@ namespace TerrariaMod.Data
                     if (world.Liquid[idx] > 0)
                     {
                         byte lt = world.LiquidType[idx];
-                        if (lt == 0 || lt == 1) nearWater = true; // 0/1 = Water in WorldMap
-                        else if (lt == 2) nearLava = true;
-                        else if (lt == 3) nearHoney = true;
+                        if (lt == LiquidSim.LiquidWater) nearWater = true;
+                        else if (lt == LiquidSim.LiquidLava) nearLava = true;
+                        else if (lt == LiquidSim.LiquidHoney) nearHoney = true;
                     }
 
                     if (!world.IsActive(x, y)) continue;
@@ -147,16 +163,25 @@ namespace TerrariaMod.Data
             }
         }
 
+        private string GetIngredientGroup(RecipeDefinition recipe, int ingredientId)
+        {
+            if (recipe.groups == null || _groups == null) return null;
+            foreach (string group in recipe.groups)
+                if (_groups.TryGetValue(group, out var ids) && ids != null && Array.IndexOf(ids, ingredientId) >= 0)
+                    return group;
+            return null;
+        }
+
         public int[] GetGroupIdsForIngredient(RecipeDefinition recipe, int ingredientId)
         {
-            if (recipe.groups != null && recipe.groups.Count > 0)
-            {
-                if (ingredientId == ItemID.Wood && recipe.groups.Contains("Wood")) return WoodGroupIds;
-                if ((ingredientId == ItemID.IronBar || ingredientId == ItemID.LeadBar) && recipe.groups.Contains("IronBar")) return IronBarGroupIds;
-                if (ingredientId == ItemID.SandBlock && recipe.groups.Contains("Sand")) return SandGroupIds;
-                if (recipe.groups.Contains("PressurePlate") && Array.IndexOf(PressurePlateGroupIds, ingredientId) >= 0) return PressurePlateGroupIds;
-            }
-            return null;
+            string group = GetIngredientGroup(recipe, ingredientId);
+            return group == null ? null : _groups[group];
+        }
+
+        public string GetGroupDisplayName(RecipeDefinition recipe, int ingredientId)
+        {
+            string group = GetIngredientGroup(recipe, ingredientId);
+            return group != null && _groupNamesZh != null && _groupNamesZh.TryGetValue(group, out var name) ? name : group;
         }
 
         public int GetAvailableIngredientCount(RecipeDefinition recipe, RecipeIngredient ing, Dictionary<int, int> invCounts)
@@ -203,8 +228,16 @@ namespace TerrariaMod.Data
             for (int i = 0; i < recipe.ingredients.Count; i++)
             {
                 var ing = recipe.ingredients[i];
-                if (GetAvailableIngredientCount(recipe, ing, invCounts) < ing.stack)
-                    return false;
+                if (ing == null || ing.stack <= 0) return false;
+                int[] group = GetGroupIdsForIngredient(recipe, ing.id);
+                long required = ing.stack;
+                for (int j = 0; j < i; j++)
+                {
+                    var previous = recipe.ingredients[j];
+                    if (previous.id == ing.id || (group != null && Array.IndexOf(group, previous.id) >= 0))
+                        required += previous.stack;
+                }
+                if (GetAvailableIngredientCount(recipe, ing, invCounts) < required) return false;
             }
             return true;
         }
@@ -238,23 +271,7 @@ namespace TerrariaMod.Data
             if (!CanCraft(recipe, _tempCounts, adjTiles, nearWater, nearHoney, nearLava))
                 return false;
 
-            if (!inventory.CanAcceptAny(recipe.result))
-                return false;
-
-            // Consume ingredients
-            for (int i = 0; i < recipe.ingredients.Count; i++)
-            {
-                var ing = recipe.ingredients[i];
-                int[] groupIds = GetGroupIdsForIngredient(recipe, ing.id);
-                if (groupIds != null)
-                    inventory.ConsumeAny(groupIds, ing.stack);
-                else
-                    inventory.ConsumeItem(ing.id, ing.stack);
-            }
-
-            byte rolledPrefix = PrefixUtility.RollRandomPrefix(inventory.GetItemDef(recipe.result));
-            int leftover = inventory.AddItem(recipe.result, recipe.stack, rolledPrefix);
-            return leftover == 0;
+            return inventory.TryCraft(this, recipe);
         }
 
         public static string FormatRequirements(RecipeDefinition recipe)

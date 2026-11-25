@@ -26,6 +26,8 @@ namespace TerrariaMod.Combat
             get => FishingSystem.DownedBoss3;
             set => FishingSystem.DownedBoss3 = value;
         }
+        public static bool IsHardmode => DownedWallOfFlesh || FishingSystem.HardMode;
+        public static bool DownedMechBoss { get; private set; }
         public static bool DownedWallOfFlesh { get; set; }
         public static bool DownedGoblinArmy { get; set; }
         public static bool VisitedOcean { get; set; }
@@ -90,6 +92,7 @@ namespace TerrariaMod.Combat
             DownedQueenBee = false;
             DownedSkeletron = false;
             DownedWallOfFlesh = false;
+            DownedMechBoss = false;
             DownedGoblinArmy = false;
             VisitedOcean = false;
             EnemiesDefeatedCount = 0;
@@ -110,6 +113,14 @@ namespace TerrariaMod.Combat
                 case NPCID.BrainofCthulhu: DownedEvilBoss = true; break;
                 case NPCID.QueenBee: DownedQueenBee = true; break;
                 case NPCID.SkeletronHead: DownedSkeletron = true; break;
+                case NPCID.SkeletronPrime:
+                case NPCID.TheDestroyer: DownedMechBoss = true; break;
+                case NPCID.Spazmatism:
+                case NPCID.Retinazer:
+                    int twin = npcId == NPCID.Retinazer ? NPCID.Spazmatism : NPCID.Retinazer;
+                    if (!EnemyEntity.ActiveEnemies.Exists(enemy => enemy != null && enemy.IsAlive && enemy.NpcId == twin))
+                        DownedMechBoss = true;
+                    break;
                 case NPCID.WallofFlesh: DownedWallOfFlesh = true; break;
             }
         }
@@ -229,13 +240,7 @@ namespace TerrariaMod.Combat
                 if (slot.IsEmpty) continue;
                 var def = _inventory.GetItemDef(slot.itemId);
                 if (def == null) continue;
-                if (def.useAmmo == 14 || def.ammo == 14) return true;
-                if (!string.IsNullOrEmpty(def.internalName) &&
-                    (def.internalName.IndexOf("Bullet", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                     def.internalName.IndexOf("Musket", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                     def.internalName.IndexOf("Gun", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                     def.internalName.IndexOf("Minishark", StringComparison.OrdinalIgnoreCase) >= 0))
-                    return true;
+                if (def.useAmmo == ItemID.MusketBall || def.ammo == ItemID.MusketBall) return true;
             }
             return false;
         }

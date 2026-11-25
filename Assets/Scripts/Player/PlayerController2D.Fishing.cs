@@ -127,7 +127,7 @@ namespace TerrariaMod.Player
             var activeSlot = _inventory.GetActiveUseSlot();
             if (!activeSlot.IsEmpty)
             {
-                int p = FishingSystem.GetPolePower(activeSlot.itemId);
+                int p = (_inventory.GetItemDef(activeSlot.itemId)?.fishingPole ?? 0);
                 if (p > 0)
                 {
                     polePower = p;
@@ -140,7 +140,7 @@ namespace TerrariaMod.Player
             {
                 var slot = _inventory.GetSlot(i);
                 if (slot.IsEmpty) continue;
-                int p = FishingSystem.GetPolePower(slot.itemId);
+                int p = (_inventory.GetItemDef(slot.itemId)?.fishingPole ?? 0);
                 if (p > polePower)
                 {
                     polePower = p;
@@ -167,7 +167,7 @@ namespace TerrariaMod.Player
             {
                 var slot = _inventory.GetSlot(i);
                 if (slot.IsEmpty) continue;
-                int bp = FishingSystem.GetBaitPower(slot.itemId);
+                int bp = (_inventory.GetItemDef(slot.itemId)?.bait ?? 0);
                 if (bp >= 1)
                 {
                     baitPower = bp;
@@ -182,7 +182,7 @@ namespace TerrariaMod.Player
             {
                 var slot = _inventory.GetSlot(i);
                 if (slot.IsEmpty) continue;
-                int bp = FishingSystem.GetBaitPower(slot.itemId);
+                int bp = (_inventory.GetItemDef(slot.itemId)?.bait ?? 0);
                 if (bp >= 1)
                 {
                     baitPower = bp;
@@ -283,7 +283,7 @@ namespace TerrariaMod.Player
         {
             if (def == null) return false;
             if (def.id == 4608 || def.id == 5341) return true;
-            return FishingSystem.GetPolePower(def.id) > 0;
+            return def.fishingPole > 0;
         }
 
         /// <summary>
@@ -335,7 +335,7 @@ namespace TerrariaMod.Player
                 return true;
             }
 
-            int polePower = FishingSystem.GetPolePower(def.id);
+            int polePower = def.fishingPole;
             if (polePower <= 0)
                 return false;
             int poleAnimationTicks = def.useAnimation > 0 ? def.useAnimation : def.useTime;
@@ -372,7 +372,7 @@ namespace TerrariaMod.Player
             RefreshFishingEquipSnapshot();
             int bobberProjId = OverrideFishingBobber >= 0
                 ? OverrideFishingBobber
-                : FishingSystem.GetPoleBobberProjectile(def.id, def);
+                : def.shoot;
 
             Vector2 dir = targetWorld - Center;
             if (dir.sqrMagnitude < 0.01f)
@@ -477,7 +477,7 @@ namespace TerrariaMod.Player
                 {
                     var slot = _inventory.GetSlot(i);
                     if (slot.IsEmpty) continue;
-                    if (targetBaitType > 0 ? slot.itemId == targetBaitType : FishingSystem.GetBaitPower(slot.itemId) > 0)
+                    if (targetBaitType > 0 ? slot.itemId == targetBaitType : (_inventory.GetItemDef(slot.itemId)?.bait ?? 0) > 0)
                     {
                         foundSlot = i;
                         foundType = slot.itemId;
@@ -489,7 +489,7 @@ namespace TerrariaMod.Player
             if (foundSlot < 0)
                 return 0;
 
-            int baitPower = FishingSystem.GetBaitPower(foundType);
+            int baitPower = (_inventory.GetItemDef(foundType)?.bait ?? 0);
             if (FishingSystem.ShouldConsumeBait(baitPower, foundType, caughtItemRare, spawnedEnemy, AccTackleBox))
             {
                 var slot = _inventory.GetSlot(foundSlot);
