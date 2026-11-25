@@ -407,7 +407,7 @@ namespace TerrariaMod.Combat
                     continue;
                 }
 
-                if (_aiStyle == 16)
+                if (_aiStyle == 16 || RangedCombatRules.IsRocketStyleExplosive(_projId))
                 {
                     Explode();
                     Destroy(gameObject);
@@ -431,6 +431,7 @@ namespace TerrariaMod.Combat
 
                 // Clear EnemyEntity's internal immune timer when local/static immunity is active so hits are never swallowed
                 enemy.TakeDamage(finalDmg, kbDir, _knockBack, isCrit, GetEffectiveArmorPenetration());
+                OnFriendlyProjectileHitEnemy(enemy, pos);
 
                 // Post-hit Whip Tag OnHit & Whip lock-on / tag application / multihit decay
                 if (_player != null)
@@ -482,9 +483,21 @@ namespace TerrariaMod.Combat
 
                 if (_penetrate > 0)
                 {
+                    // Nail Gun (514) pins onto the struck enemy and detonates after 1.0s!
+                    if (_projId == 514)
+                    {
+                        PinNailToEnemy(enemy);
+                        return true;
+                    }
+                    // Crystal Dart (477) ricochets toward another nearby enemy on hit!
+                    if (_projId == 477 && _penetrate > 1)
+                    {
+                        SteerRicochetTowardNextEnemy(enemy);
+                    }
                     _penetrate--;
                     if (_penetrate <= 0)
                     {
+                        OnRangedProjectileTerminatedAt(pos);
                         Destroy(gameObject);
                         return false;
                     }

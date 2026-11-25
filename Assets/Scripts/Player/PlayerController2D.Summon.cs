@@ -35,6 +35,7 @@ namespace TerrariaMod.Player
 
         private float _tagTickAccum;
         private EnemyManager _cachedEnemyMgr;
+        private TerrariaWorldController _cachedWorldCtrl;
 
         // BuffID.Sets.TimeLeftDoesNotDecrease (+0x28): minion & pet buffs never count down
         private static readonly HashSet<int> PersistentSummonAndPetBuffs = new HashSet<int>
@@ -561,10 +562,13 @@ namespace TerrariaMod.Player
         public ProjectileEntity SpawnSubProjectile(int projId, Vector2 pos, Vector2 vel, int damage, float kb)
         {
             if (_world == null) return null;
+            if (_cachedWorldCtrl == null) _cachedWorldCtrl = FindAnyObjectByType<TerrariaWorldController>();
             var go = new GameObject($"SubProj_{projId}");
             var proj = go.AddComponent<ProjectileEntity>();
-            Sprite sp = _cachedEnemyMgr != null ? _cachedEnemyMgr.GetProjectileSprite(projId) : null;
-            proj.InitializeFromDef(projId, _world, null, this, sp, pos, vel, damage, kb, 0, 0, forceFriendly: true);
+            Sprite[] frames = _cachedEnemyMgr != null ? _cachedEnemyMgr.GetProjectileFrames(projId) : null;
+            Sprite sp = (frames != null && frames.Length > 0) ? frames[0] : (_cachedEnemyMgr != null ? _cachedEnemyMgr.GetProjectileSprite(projId) : null);
+            proj.SetSpriteFrames(frames);
+            proj.InitializeFromDef(projId, _world, _cachedWorldCtrl, this, sp, pos, vel, damage, kb, 0, 0, forceFriendly: true);
             return proj;
         }
 

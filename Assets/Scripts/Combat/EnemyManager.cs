@@ -36,6 +36,7 @@ namespace TerrariaMod.Combat
         private Sprite _arrowSprite;
         private readonly Dictionary<int, Sprite[]> _npcFrameCache = new Dictionary<int, Sprite[]>();
         private readonly Dictionary<int, Sprite> _projSpriteCache = new Dictionary<int, Sprite>();
+        private readonly Dictionary<int, Sprite[]> _projFramesCache = new Dictionary<int, Sprite[]>();
         private readonly RuntimeSpriteCache _runtimeSprites = new RuntimeSpriteCache();
         private float _spawnTimer = 2f;
 
@@ -317,9 +318,46 @@ namespace TerrariaMod.Combat
             if (_projSpriteCache.TryGetValue(projId, out var cached))
                 return cached != null ? cached : _arrowSprite;
 
-            Sprite sp = LoadSingleSprite($"Projectile_{projId}", $"Assets/Sprites/Projectile/Projectile_{projId}.png");
+            Sprite[] frames = GetProjectileFrames(projId);
+            Sprite sp = (frames != null && frames.Length > 0) ? frames[0] : null;
             _projSpriteCache[projId] = sp;
             return sp != null ? sp : _arrowSprite;
+        }
+
+        public Sprite[] GetProjectileFrames(int projId)
+        {
+            if (projId <= 0) return _arrowSprite != null ? new[] { _arrowSprite } : null;
+            if (_projFramesCache.TryGetValue(projId, out var cached))
+                return cached;
+
+            string key = $"Projectile_{projId}";
+            string path = $"Assets/Sprites/Projectile/{key}.png";
+            Texture2D tex = ResolveTexture(key, path);
+            if (tex == null)
+            {
+                _projFramesCache[projId] = null;
+                return null;
+            }
+
+            var def = GameDataRegistry.IsInitialized ? GameDataRegistry.Projectiles.GetById(projId) : null;
+            int frameCount = (def != null && def.frameCount > 1) ? def.frameCount : 1;
+            if (projId == 85) frameCount = 7; // Flamethrower (98x686 -> 7 frames of 98x98)
+            if (frameCount <= 1 || tex.height < frameCount * 4)
+            {
+                var single = new[] { _runtimeSprites.GetOrCreate(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 16f) };
+                _projFramesCache[projId] = single;
+                return single;
+            }
+
+            int fh = tex.height / frameCount;
+            var arr = new Sprite[frameCount];
+            for (int i = 0; i < frameCount; i++)
+            {
+                int yFromBot = tex.height - (i + 1) * fh;
+                arr[i] = _runtimeSprites.GetOrCreate(tex, new Rect(0, yFromBot, tex.width, fh), new Vector2(0.5f, 0.5f), 16f);
+            }
+            _projFramesCache[projId] = arr;
+            return arr;
         }
 
         public Sprite[] GetNpcFrames(int npcId)

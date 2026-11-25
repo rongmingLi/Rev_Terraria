@@ -55,6 +55,13 @@ namespace TerrariaMod.Combat
         private int _bouncesLeft;
         private bool _returning;
         private bool _usesGravity = true;
+        private SpriteRenderer _sr;
+        private Sprite[] _frames;
+        private Sprite[] _ownedRuntimeFrames;
+        private int _fixedRandomFrame = -1;
+        private bool _framePointsRight;
+
+        public void SetSpriteFrames(Sprite[] frames) => _frames = frames;
 
         private readonly Dictionary<int, float> _hitTimers = new Dictionary<int, float>();
         private static readonly List<int> TempKeys = new List<int>();
@@ -68,6 +75,12 @@ namespace TerrariaMod.Combat
         private void OnDisable()
         {
             ActiveProjectiles.Remove(this);
+            if (_ownedRuntimeFrames != null)
+            {
+                for (int i = 0; i < _ownedRuntimeFrames.Length; i++)
+                    if (_ownedRuntimeFrames[i] != null) Destroy(_ownedRuntimeFrames[i]);
+                _ownedRuntimeFrames = null;
+            }
         }
 
         public void Initialize(
@@ -130,7 +143,7 @@ namespace TerrariaMod.Combat
                 _tileCollide = def.tileCollide;
                 _friendly = forceFriendly || def.friendly;
                 _hostile = forceHostile || (!forceFriendly && def.hostile);
-                _extraUpdates = Mathf.Clamp(def.extraUpdates, 0, 3);
+                _extraUpdates = Mathf.Clamp(def.extraUpdates, 0, 8);
                 _life = def.timeLeft > 0 ? Mathf.Clamp(def.timeLeft / 60f, 0.25f, 30f) : 6f;
                 float wTiles = def.width > 0 ? def.width / 16f : 0.6f;
                 float hTiles = def.height > 0 ? def.height / 16f : 0.6f;
@@ -156,20 +169,48 @@ namespace TerrariaMod.Combat
 
             _maxLife = _life;
             if (_aiStyle == 8) _bouncesLeft = 5;
-            _usesGravity = (_aiStyle == 1 && _extraUpdates == 0 && _projId != ProjectileID.Bullet && _projId != ProjectileID.MeteorShot && _projId != ProjectileID.CrystalBullet)
-                           || _aiStyle == 2 || _aiStyle == 14 || _aiStyle == 15 || _aiStyle == 16;
+            _usesGravity = !RangedCombatRules.IsZeroGravityRangedProjectile(_projId, _aiStyle, _extraUpdates) &&
+                           (_aiStyle == 1 || _aiStyle == 2 || _aiStyle == 10 || _aiStyle == 14 || _aiStyle == 15 || _aiStyle == 16 || _aiStyle == 33 || _aiStyle == 68 || _aiStyle == 93);
 
             transform.position = new Vector3(startPos.x, startPos.y, -0.15f);
             if (def != null && def.scale > 0f && !Mathf.Approximately(def.scale, 1f))
                 transform.localScale = Vector3.one * Mathf.Clamp(def.scale, 0.5f, 2.5f);
 
-            var sr = gameObject.AddComponent<SpriteRenderer>();
-            sr.sprite = sprite;
-            sr.sortingOrder = 15;
+            _sr = gameObject.AddComponent<SpriteRenderer>();
+            int defFrameCount = (def != null && def.frameCount > 1) ? def.frameCount : (_projId == 85 ? 7 : 1);
+            if ((_frames == null || _frames.Length == 0) && defFrameCount > 1 && sprite != null && sprite.texture != null && sprite.texture.height >= defFrameCount * 4)
+            {
+                Texture2D tex = sprite.texture;
+                int fh = tex.height / defFrameCount;
+                _ownedRuntimeFrames = new Sprite[defFrameCount];
+                for (int i = 0; i < defFrameCount; i++)
+                {
+                    int yBot = tex.height - (i + 1) * fh;
+                    _ownedRuntimeFrames[i] = Sprite.Create(tex, new Rect(0, yBot, tex.width, fh), new Vector2(0.5f, 0.5f), 16f);
+                }
+                _frames = _ownedRuntimeFrames;
+            }
+            if (_frames != null && _frames.Length > 0)
+            {
+                // Pew-matic Horn (968) & Cluster/Stynger shrapnel pick a random sprite variant; others animate sequentially
+                if (_projId == 968 || _projId == 249 || _projId == 779 || _projId == 783 || _projId == 862 || _projId == 863)
+                {
+                    _fixedRandomFrame = Random.Range(0, _frames.Length);
+                    sprite = _frames[_fixedRandomFrame];
+                }
+                else
+                {
+                    sprite = _frames[0];
+                }
+            }
+            _sr.sprite = sprite;
+            _sr.sortingOrder = 15;
+            if (sprite != null)
+                _framePointsRight = sprite.rect.width > sprite.rect.height * 1.15f;
             if (def != null && def.alpha > 0 && def.alpha < 255)
             {
                 float a = Mathf.Clamp(1f - def.alpha / 255f, 0.25f, 1f);
-                sr.color = new Color(1f, 1f, 1f, a);
+                _sr.color = new Color(1f, 1f, 1f, a);
             }
             _originalDamage = _damage;
             _maxPenetrate = _penetrate;
@@ -194,11 +235,16 @@ namespace TerrariaMod.Combat
             _elapsed += dt;
             if (_life <= 0f)
             {
-                if (_aiStyle == 16)
+                if (_aiStyle == 16 || RangedCombatRules.IsRocketStyleExplosive(_projId) || _projId == 514)
                     Explode();
+                else if (_projId == 444)
+                    PopXenopopperBubble();
+                else if (_projId == 442)
+                    SpawnElectrosphereField(transform.position);
                 Destroy(gameObject);
                 return;
             }
+            UpdateAnimatedProjectileSprite();
 
             TickHitCooldowns(dt);
             TickThreeTierImmunity(dt);
@@ -333,7 +379,13 @@ namespace TerrariaMod.Combat
                     }
 
                     if (projGrav > 0f)
-                        _vel.y = Mathf.Max(-TerrariaPhysics.ProjectileMaxFallSpeed, _vel.y - projGrav * dt);
+                    {
+                        // Vanilla Shimmer Arrow (1006): inverted gravity floats upward toward the sky!
+                        if (_projId == 1006)
+                            _vel.y = Mathf.Min(TerrariaPhysics.ProjectileMaxFallSpeed, _vel.y + projGrav * dt);
+                        else
+                            _vel.y = Mathf.Max(-TerrariaPhysics.ProjectileMaxFallSpeed, _vel.y - projGrav * dt);
+                    }
                 }
                 UpdateRotation();
             }
@@ -374,16 +426,19 @@ namespace TerrariaMod.Combat
                         int curTy = WorldMap.WorldToTileY(cur.y);
                         if (curTx != tx && TileRules.IsSolid(_world, tx, curTy)) _vel.x = -_vel.x;
                         if (curTy != ty && TileRules.IsSolid(_world, curTx, ty)) _vel.y = -_vel.y;
+                        // Chlorophyte Arrow (225) & Crystal Dart (477) smart-bounce toward nearest enemy!
+                        if (_projId == 225 || _projId == 477)
+                        {
+                            var near = FindNearestEnemy(cur, 26f);
+                            if (near != null && CanHitLine(cur, near.Center))
+                                _vel = (near.Center - (Vector2)cur).normalized * Mathf.Max(14f, _vel.magnitude);
+                        }
                         DustManager.SpawnColorBurst(cur, new Color(0.55f, 0.85f, 1f, 0.9f), 5, 3.5f);
                         return true;
                     }
 
-                    if (_dropItemId > 0 && _worldCtrl != null)
-                    {
-                        float dropChance = _dropItemId == ItemID.WoodenArrow ? 0.25f : 0.12f;
-                        if (Random.value < dropChance)
-                            _worldCtrl.SpawnDrop(_dropItemId, 1, transform.position);
-                    }
+                    // Terraria 1.4+: arrows/bullets/rockets shatter on solid impact without dropping ammo items back into the world
+                    OnRangedProjectileTerminatedAt(cur);
                     Destroy(gameObject);
                     return false;
                 }
@@ -463,11 +518,39 @@ namespace TerrariaMod.Combat
             }
         }
 
+        private void UpdateAnimatedProjectileSprite()
+        {
+            if (_sr == null || _frames == null || _frames.Length <= 1 || _fixedRandomFrame >= 0 || IsHeldChannelTool)
+                return;
+
+            if (_projId == 85) // Flamethrower: progress 0..6 across lifetime with expanding scale & fade
+            {
+                float progress = Mathf.Clamp01(_elapsed / Mathf.Max(0.05f, _maxLife));
+                int idx = Mathf.Clamp((int)(progress * _frames.Length), 0, _frames.Length - 1);
+                _sr.sprite = _frames[idx];
+                float sc = Mathf.Lerp(0.35f, 1.15f, progress);
+                transform.localScale = Vector3.one * sc;
+                _sr.color = new Color(1f, 0.85f, 0.55f, Mathf.Clamp01(1.15f - progress * 0.85f));
+                return;
+            }
+
+            int frameIdx = ((int)(_elapsed * 16f)) % _frames.Length;
+            _sr.sprite = _frames[frameIdx];
+        }
+
         private void UpdateRotation()
         {
             Vector2 dir = _vel.sqrMagnitude > 0.01f ? _vel : _initialDir;
-            float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
-            transform.rotation = Quaternion.Euler(0f, 0f, angle);
+            float baseAngle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            if (_framePointsRight)
+            {
+                if (_sr != null) _sr.flipY = dir.x < 0f;
+                transform.rotation = Quaternion.Euler(0f, 0f, baseAngle);
+            }
+            else
+            {
+                transform.rotation = Quaternion.Euler(0f, 0f, baseAngle - 90f);
+            }
         }
 
         // =====================================================================

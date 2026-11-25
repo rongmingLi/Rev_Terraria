@@ -58,6 +58,12 @@ namespace TerrariaMod.Player
         private readonly RuntimeSpriteCache _crackSpriteCache = new RuntimeSpriteCache();
         private Transform _crackRoot;
         private float _useCooldown;
+        private int _burstShotsRemaining;
+        private float _burstShotInterval;
+        private float _burstShotTimer;
+        private int _burstWeaponItemId;
+        private byte _burstWeaponPrefix;
+        private int _channeledRangedVolleyCount;
         private float _lastPylonTeleportTime = -10f;
         private bool _isPrimaryPressed;
         private bool _primaryConsumedThisPress;
@@ -247,28 +253,72 @@ namespace TerrariaMod.Player
             if (_player.IsSwinging)
                 CheckMeleeHits();
 
+            TickBurstRangedShots(Time.deltaTime, pointerValid, screen);
+
             if (_isPrimaryPressed && !overUI)
             {
                 var holdDef = _inventory != null ? _inventory.GetActiveUseItemDef() : null;
-                if (holdDef != null && (holdDef.pick > 0 || holdDef.axe > 0 || holdDef.hammer > 0))
+                if (holdDef != null && RangedCombatRules.IsChanneledRangedWeapon(holdDef))
                 {
-                    _player.RequestContinuousToolSwing();
-                    if (!_player.IsSwingingItem(holdDef.id))
-                    {
-                        byte toolPrefix = _inventory.GetActiveUseSlot().prefix;
-                        int effAnimTicks = PrefixUtility.GetEffectiveUseTime(holdDef.useAnimation > 0 ? holdDef.useAnimation : holdDef.useTime, toolPrefix);
-                        float meleeSpd = Mathf.Max(0.25f, _player.GetMeleeSpeedMultiplier());
-                        float animSec = GetItemSeconds(effAnimTicks, 0.25f) / meleeSpd;
-                        int toolStyle = holdDef.useStyle > 0 ? holdDef.useStyle : 1;
-                        _hitEnemiesThisSwing.Clear();
-                        Vector3 wpAim = pointerValid
+                    Vector3 wpAim = (_lockOn != null && _lockOn.Enabled)
+                        ? (Vector3)_lockOn.PredictedPosition
+                        : (pointerValid
                             ? _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z))
-                            : (Vector3)(_player.Center + new Vector2(_player.Facing * 3f, 0f));
-                        if (Mathf.Abs(wpAim.x - _player.Center.x) > 0.25f)
+                            : (Vector3)(_player.Center + new Vector2(_player.Facing * 4f, 0f)));
+                    if (Mathf.Abs(wpAim.x - _player.Center.x) > 0.1f)
+                        _player.SetFacing(wpAim.x > _player.Center.x ? 1 : -1);
+                    _player.RequestChannelTool(holdDef.id, ComputeAimAngleDeg(wpAim));
+                    EnsureHeldChannelToolProjectile(holdDef, wpAim);
+                }
+                else if (holdDef != null && (holdDef.pick > 0 || holdDef.axe > 0 || holdDef.hammer > 0 || holdDef.id == ItemID.WireKite))
+                {
+                    Vector3 wpAim = pointerValid
+                        ? _camera.ScreenToWorldPoint(new Vector3(screen.x, screen.y, -_camera.transform.position.z))
+                        : (Vector3)(_player.Center + new Vector2(_player.Facing * 3f, 0f));
+                    float aimDeg = ComputeAimAngleDeg(wpAim);
+
+                    if (holdDef.channel && holdDef.shoot > 0)
+                    {
+                        // 1:1 Vanilla AI_020 / channel tools (Drills, Chainsaws, Jackhammers, WireKite):
+                        // Hide static item sprite, continuously track cursor direction, and keep a single held projectile alive.
+                        if (Mathf.Abs(wpAim.x - _player.Center.x) > 0.1f)
                             _player.SetFacing(wpAim.x > _player.Center.x ? 1 : -1);
-                        _player.TriggerSwing(animSec, toolStyle, ComputeAimAngleDeg(wpAim));
+                        _player.RequestChannelTool(holdDef.id, aimDeg);
+                        EnsureHeldChannelToolProjectile(holdDef, wpAim);
+                    }
+                    else
+                    {
+                        _player.RequestContinuousToolSwing();
+                        bool wrappedCycle = _player.ConsumeSwingWrappedThisFrame();
+                        bool startingFresh = !_player.IsSwingingItem(holdDef.id);
+                        if (startingFresh || wrappedCycle)
+                        {
+                            byte toolPrefix = _inventory.GetActiveUseSlot().prefix;
+                            int rawAnim = holdDef.useAnimation > 0 ? holdDef.useAnimation : holdDef.useTime;
+                            int effAnimTicks = PrefixUtility.GetEffectiveUseTime(rawAnim, toolPrefix);
+                            float meleeSpd = Mathf.Max(0.25f, _player.GetMeleeSpeedMultiplier());
+                            int animTicks = PlayerAnimationState.ComputeSwingAnimationTicks(effAnimTicks, meleeSpd);
+                            float animSec = animTicks / 60f;
+                            int toolStyle = holdDef.useStyle > 0 ? holdDef.useStyle : 1;
+                            _hitEnemiesThisSwing.Clear();
+                            // Native ItemCheck_StartActualUse (@ 0x13df8d0) & useTurn: face cursor at swing start unless walking with useTurn
+                            float moveX = TerrariaInput.HorizontalAxisRaw();
+                            if (startingFresh || !holdDef.useTurn || Mathf.Abs(moveX) <= 0.05f)
+                            {
+                                if (Mathf.Abs(wpAim.x - _player.Center.x) > 0.25f)
+                                    _player.SetFacing(wpAim.x > _player.Center.x ? 1 : -1);
+                            }
+                            if (startingFresh)
+                                _player.TriggerSwing(animSec, toolStyle, aimDeg);
+                            SoundManager.PlaySwing();
+                        }
                     }
                 }
+            }
+            else
+            {
+                _channeledRangedVolleyCount = 0;
+                _player.ConsumeSwingWrappedThisFrame();
             }
 
             if (_isPrimaryPressed && !overUI && _useCooldown <= 0f)
@@ -306,13 +356,16 @@ namespace TerrariaMod.Player
                     {
                         _useCooldown = GetItemSeconds(def.useTime > 0 ? def.useTime : def.useAnimation, 0.25f);
                         _primaryConsumedThisPress = true;
-                        return;
                     }
+                    return;
                 }
-                bool isWeapon = def.useAmmo > 0 || def.shoot > 0 || (def.damage > 0 && def.pick <= 0 && def.axe <= 0 && def.hammer <= 0);
+                bool isChanneledTool = def.channel && (def.pick > 0 || def.axe > 0 || def.hammer > 0 || def.id == ItemID.WireKite);
+                bool isPetOrMount = def.mountType >= 0 || (def.buffType > 0 && def.damage <= 0 && !def.summon && !def.sentry);
+                bool canAttack = def.ammo <= 0 || def.useStyle > 0;
+                bool isWeapon = canAttack && !isPetOrMount && !isChanneledTool && (def.useAmmo > 0 || def.shoot > 0 || (def.damage > 0 && def.pick <= 0 && def.axe <= 0 && def.hammer <= 0));
                 bool isConsumableOrUtility = !isWeapon && def.pick <= 0 && def.axe <= 0 && def.hammer <= 0 &&
                                              def.createTile < 0 && def.createWall <= 0 &&
-                                             (def.healLife > 0 || def.healMana > 0 || def.buffType > 0 || def.mountType >= 0 || IsUtilityUseItem(def.id));
+                                             (def.healLife > 0 || def.healMana > 0 || def.buffType > 0 || def.mountType >= 0 || IsUtilityUseItem(def));
                 if (isWeapon)
                 {
                     _primaryConsumedThisPress = true;
@@ -344,12 +397,21 @@ namespace TerrariaMod.Player
             int effAnimTicks = PrefixUtility.GetEffectiveUseTime(rawAnim, prefix);
             bool isTool = def.pick > 0 || def.axe > 0 || def.hammer > 0;
             float meleeSpd = Mathf.Max(0.25f, _player.GetMeleeSpeedMultiplier());
-            float mineSpd = isTool ? Mathf.Max(0.25f, _player.GetMiningSpeedMultiplier()) : 1f;
-            float useSec = GetItemSeconds(effUseTicks, 0.25f) / (isTool ? Mathf.Max(meleeSpd, mineSpd) : 1f);
-            float animSec = GetItemSeconds(effAnimTicks, useSec) / meleeSpd;
+
+            // 1:1 Vanilla decoupling of itemAnimation (meleeSpeed) vs toolTime/itemTime (pickSpeed for pick >= 1 only, raw useTime for axes/hammers/drills)
+            int hitTicks;
+            if (def.channel)
+                hitTicks = Mathf.Max(1, effUseTicks);
+            else if (def.pick > 0)
+                hitTicks = PlayerAnimationState.ComputePickaxeHitTicks(effUseTicks, _player.GetPickSpeedFactor());
+            else
+                hitTicks = Mathf.Max(1, effUseTicks);
+
+            float useSec = hitTicks / 60f;
+            float animSec = PlayerAnimationState.ComputeSwingAnimationTicks(effAnimTicks, meleeSpd) / 60f;
             _useCooldown = useSec;
             int effectiveStyle = def.useStyle > 0 ? def.useStyle : (isTool ? 1 : 0);
-            if (!_player.IsSwingingItem(def.id))
+            if (!def.channel && !_player.IsSwingingItem(def.id))
             {
                 float dx = WorldMap.TileToWorldX(tx) - _player.Center.x;
                 if (Mathf.Abs(dx) > 0.25f)
@@ -357,6 +419,8 @@ namespace TerrariaMod.Player
                 _hitEnemiesThisSwing.Clear();
                 Vector2 targetWorld = new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty));
                 _player.TriggerSwing(animSec, effectiveStyle, ComputeAimAngleDeg(targetWorld));
+                if (effectiveStyle == 1)
+                    SoundManager.PlaySwing();
             }
 
             if (TryUseWiringTool(def, tx, ty))
@@ -398,13 +462,47 @@ namespace TerrariaMod.Player
                         DustManager.SpawnTileDust(tx, ty, ht, 4);
                     }
                     else
-                        TryMineWall(def, tx, ty);
+                        TryMineWall(def, tx, ty, effUseTicks);
                 }
                 else
                 {
-                    TryMineWall(def, tx, ty);
+                    TryMineWall(def, tx, ty, effUseTicks);
                 }
             }
+        }
+
+        private void EnsureHeldChannelToolProjectile(ItemDefinition def, Vector3 aimWorldPos)
+        {
+            if (def == null || def.shoot <= 0 || _player == null) return;
+            for (int i = ProjectileEntity.ActiveProjectiles.Count - 1; i >= 0; i--)
+            {
+                var active = ProjectileEntity.ActiveProjectiles[i];
+                if (active != null && active.Owner == _player && active.SourceItemId == def.id && active.IsHeldChannelTool)
+                {
+                    active.TargetWorldPos = aimWorldPos;
+                    return;
+                }
+            }
+
+            byte prefix = _inventory != null ? _inventory.GetActiveUseSlot().prefix : (byte)0;
+            int totalDmg = Mathf.Max(1, Mathf.RoundToInt(PrefixUtility.GetEffectiveDamage(def, prefix) * _player.GetDamageMultiplier(isMagic: def.magic)));
+            float totalKb = PrefixUtility.GetEffectiveKnockBack(def, prefix) * _player.GetMeleeKnockBackMultiplier();
+            int critChance = PrefixUtility.GetEffectiveCrit(def, prefix) + _player.GetBonusCrit(def);
+            Vector2 aimDir = ((Vector2)aimWorldPos - _player.Center).normalized;
+            if (aimDir.sqrMagnitude < 0.01f) aimDir = new Vector2(_player.Facing, 0f);
+
+            var projGo = new GameObject($"HeldToolProj_{def.shoot}");
+            var proj = projGo.AddComponent<ProjectileEntity>();
+            proj.SourceItemId = def.id;
+            proj.TargetWorldPos = aimWorldPos;
+            proj.BonusArmorPenetration = _player.GetArmorPenetration(prefix) - _player.GetArmorPenetration(0);
+            Sprite projSp = _enemyMgr != null ? _enemyMgr.GetProjectileSprite(def.shoot) : null;
+            if ((projSp == null || def.shoot == 445) && _catalog != null)
+            {
+                var itemSp = _catalog.GetItemSprite(def.id);
+                if (itemSp != null) projSp = itemSp;
+            }
+            proj.InitializeFromDef(def.shoot, _world, _worldCtrl, _player, projSp, _player.Center + aimDir * 1.1f, aimDir, totalDmg, totalKb, critChance, 0, forceFriendly: true);
         }
     }
 }
