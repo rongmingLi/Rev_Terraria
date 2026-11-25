@@ -3,6 +3,14 @@ using System.Collections.Generic;
 
 namespace TerrariaMod.World
 {
+    public struct MechanicalBossProgress
+    {
+        public bool Destroyer;
+        public bool Twins;
+        public bool SkeletronPrime;
+        public bool Any;
+    }
+
     /// <summary>
     /// Compact column-major Terraria world tile storage.
     /// Zero per-tile heap allocations; supports 4200x1200+ vanilla worlds smoothly.
@@ -21,6 +29,8 @@ namespace TerrariaMod.World
         public int WorldId = 1;
         public int GameMode;
         public bool IsCrimson;
+        public MechanicalBossProgress MechanicalBosses;
+        public bool HardMode;
         public bool NotTheBeesWorld;
         public bool RemixWorld;
         public bool TenthAnniversaryWorld;

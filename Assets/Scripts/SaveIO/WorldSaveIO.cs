@@ -28,6 +28,8 @@ namespace TerrariaMod.SaveIO
 
         public int GameMode;
         public bool? IsCrimson;
+        public MechanicalBossProgress MechanicalBosses;
+        public bool HardMode;
         public bool DrunkWorld;
         public bool ForTheWorthyWorld;
         public bool TenthAnniversaryWorld;
@@ -53,6 +55,10 @@ namespace TerrariaMod.SaveIO
     /// </summary>
     public static class WorldSaveIO
     {
+        // From the byte after downedMechBossAny to hardMode (world versions 135+):
+        // three bosses, three rescued NPCs, four events, orb/meteor flags, orb count, altar count.
+        private const int BytesBeforeHardMode = 3 + 3 + 4 + 2 + 1 + sizeof(int);
+
         public static WorldHeaderSummary ReadSummary(string wldPath)
         {
             if (!File.Exists(wldPath))
@@ -128,6 +134,8 @@ namespace TerrariaMod.SaveIO
                     WorldId = summary.WorldId,
                     GameMode = summary.GameMode,
                     IsCrimson = summary.IsCrimson ?? false,
+                    MechanicalBosses = summary.MechanicalBosses,
+                    HardMode = summary.HardMode,
                     NotTheBeesWorld = summary.NotTheBeesWorld,
                     RemixWorld = summary.RemixWorld,
                     TenthAnniversaryWorld = summary.TenthAnniversaryWorld,
@@ -222,7 +230,7 @@ namespace TerrariaMod.SaveIO
 
                 if (preservedHeader != null && preservedHeader.Length > 0)
                 {
-                    byte[] headerToWrite = PatchPreservedHeaderTime(preservedHeader, version, world.Time, world.DayTime, world.IsCrimson);
+                    byte[] headerToWrite = PatchPreservedHeader(preservedHeader, version, world);
                     writer.Write(headerToWrite);
                 }
                 else
@@ -408,7 +416,9 @@ namespace TerrariaMod.SaveIO
             if (ver >= 266) summary.NoTrapsWorld = reader.ReadBoolean();
             if (ver >= 267) summary.ZenithWorld = reader.ReadBoolean();
 
+            if (ver >= 302) reader.ReadBoolean(); // skyblock seed
             reader.ReadInt64(); // creationTime
+            if (ver >= 284) reader.ReadInt64(); // lastPlayed
             reader.ReadByte();  // moonType
             for (int i = 0; i < 3; i++) reader.ReadInt32(); // treeX
             for (int i = 0; i < 4; i++) reader.ReadInt32(); // treeStyle
@@ -433,6 +443,19 @@ namespace TerrariaMod.SaveIO
                 {
                     reader.BaseStream.Seek(14, SeekOrigin.Current); // moonPhase, bloodMoon, eclipse, dungeonX/Y
                     summary.IsCrimson = reader.ReadBoolean();
+                    if (reader.BaseStream.Position + 8 <= limit)
+                    {
+                        reader.BaseStream.Seek(4, SeekOrigin.Current); // Eye, evil boss, Skeletron, Queen Bee
+                        summary.MechanicalBosses.Destroyer = reader.ReadBoolean();
+                        summary.MechanicalBosses.Twins = reader.ReadBoolean();
+                        summary.MechanicalBosses.SkeletronPrime = reader.ReadBoolean();
+                        summary.MechanicalBosses.Any = reader.ReadBoolean();
+                        if (reader.BaseStream.Position + BytesBeforeHardMode < limit)
+                        {
+                            reader.BaseStream.Seek(BytesBeforeHardMode, SeekOrigin.Current);
+                            summary.HardMode = reader.ReadBoolean();
+                        }
+                    }
                 }
             }
             else
@@ -443,52 +466,49 @@ namespace TerrariaMod.SaveIO
             }
         }
 
-        private static byte[] PatchPreservedHeaderTime(byte[] preservedHeader, int ver, double time, bool dayTime, bool isCrimson)
+        private static byte[] PatchPreservedHeader(byte[] header, int version, WorldMap world)
         {
-            var probe = new WorldHeaderSummary { FormatVersion = ver };
-            int timeOffset = -1;
-            int endAfterRock = -1;
-            using (var ms = new MemoryStream(preservedHeader, writable: false))
-            using (var br = new BinaryReader(ms, Encoding.UTF8, leaveOpen: false))
+            var summary = new WorldHeaderSummary { FormatVersion = version };
+            using var input = new MemoryStream(header, writable: false);
+            using var reader = new BinaryReader(input);
+            ReadHeaderCore(reader, summary, 0, header.Length);
+            int timeOffset = summary.TimeOffsetInHeader;
+            if (timeOffset < 0)
             {
-                try
-                {
-                    ReadHeaderCore(br, probe, 0, preservedHeader.Length);
-                    timeOffset = probe.TimeOffsetInHeader;
-                    endAfterRock = (int)ms.Position;
-                }
-                catch
-                {
-                    return preservedHeader;
-                }
+                if (input.Position != header.Length)
+                    throw new InvalidDataException("Incomplete world time in preserved header.");
+                timeOffset = header.Length; // Legacy project header ended after rockLayer.
             }
 
-            if (timeOffset >= 0 && timeOffset + 9 <= preservedHeader.Length)
-            {
-                byte[] patched = (byte[])preservedHeader.Clone();
-                if (patched.Length == timeOffset + 9)
-                    Array.Resize(ref patched, timeOffset + 24);
-                if (patched.Length >= timeOffset + 24)
-                    patched[timeOffset + 23] = isCrimson ? (byte)1 : (byte)0;
-                byte[] timeBytes = BitConverter.GetBytes(time);
-                Buffer.BlockCopy(timeBytes, 0, patched, timeOffset, 8);
-                patched[timeOffset + 8] = dayTime ? (byte)1 : (byte)0;
-                return patched;
-            }
+            const int crimsonOffset = 23;
+            const int mechOffset = 28;
+            const int hardModeOffset = mechOffset + 4 + BytesBeforeHardMode;
+            int length = header.Length - timeOffset;
+            if (length < mechOffset + 4 && length != 0 && length != 9 && length != crimsonOffset + 1)
+                throw new InvalidDataException("Incomplete boss progression in preserved world header.");
 
-            // Upgrade legacy minimal headers that ended immediately after RockLayer
-            if (timeOffset < 0 && endAfterRock == preservedHeader.Length)
-            {
-                byte[] extended = new byte[preservedHeader.Length + 24];
-                Buffer.BlockCopy(preservedHeader, 0, extended, 0, preservedHeader.Length);
-                byte[] timeBytes = BitConverter.GetBytes(time);
-                Buffer.BlockCopy(timeBytes, 0, extended, preservedHeader.Length, 8);
-                extended[preservedHeader.Length + 8] = dayTime ? (byte)1 : (byte)0;
-                extended[preservedHeader.Length + 23] = isCrimson ? (byte)1 : (byte)0;
-                return extended;
-            }
+            byte[] patched = new byte[Math.Max(header.Length, timeOffset + hardModeOffset + 1)];
+            Buffer.BlockCopy(header, 0, patched, 0, header.Length);
+            using var output = new MemoryStream(patched);
+            using var writer = new BinaryWriter(output);
+            output.Position = timeOffset;
+            writer.Write(world.Time);
+            writer.Write(world.DayTime);
+            output.Position = timeOffset + crimsonOffset;
+            writer.Write(world.IsCrimson);
+            output.Position = timeOffset + mechOffset;
+            WriteMechanicalBosses(writer, world.MechanicalBosses);
+            output.Position = timeOffset + hardModeOffset;
+            writer.Write(world.HardMode);
+            return patched;
+        }
 
-            return preservedHeader;
+        private static void WriteMechanicalBosses(BinaryWriter writer, MechanicalBossProgress bosses)
+        {
+            writer.Write(bosses.Destroyer);
+            writer.Write(bosses.Twins);
+            writer.Write(bosses.SkeletronPrime);
+            writer.Write(bosses.Any);
         }
 
         private static void WriteMinimalHeader(BinaryWriter writer, WorldMap world, int ver)
@@ -517,7 +537,10 @@ namespace TerrariaMod.SaveIO
             if (ver >= 266) writer.Write(false);
             if (ver >= 267) writer.Write(false);
 
-            writer.Write(DateTime.UtcNow.ToBinary());
+            if (ver >= 302) writer.Write(false); // skyblock seed
+            long timestamp = DateTime.UtcNow.ToBinary();
+            writer.Write(timestamp);
+            if (ver >= 284) writer.Write(timestamp); // lastPlayed
             writer.Write((byte)0);
             for (int i = 0; i < 3; i++) writer.Write(world.Width);
             for (int i = 0; i < 4; i++) writer.Write(0);
@@ -539,6 +562,10 @@ namespace TerrariaMod.SaveIO
             writer.Write(0); // dungeon X
             writer.Write(0); // dungeon Y
             writer.Write(world.IsCrimson);
+            writer.Write(0); // Eye, evil boss, Skeletron, Queen Bee
+            WriteMechanicalBosses(writer, world.MechanicalBosses);
+            writer.Write(new byte[BytesBeforeHardMode]);
+            writer.Write(world.HardMode);
         }
 
         private static void LoadWorldTiles(BinaryReader reader, WorldMap world, int ver, bool[] importance)
