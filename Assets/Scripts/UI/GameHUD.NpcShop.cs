@@ -217,23 +217,17 @@ namespace TerrariaMod.UI
             var entry = _currentShopStock[_selectedShopIdx];
 
             var available = _activeNpc?.GetShopStock(_inventory, _bootstrap?.ActiveMetrics);
-            if (available == null || !available.Exists(it => it.ItemId == entry.ItemId && it.PriceCopper == entry.PriceCopper))
+            switch (_inventory.BuyShopItem(entry, available))
             {
-                OpenMerchantShop();
-                return;
-            }
-            if (!_inventory.TrySpendCopper(entry.PriceCopper))
-            {
-                ShowToast("钱币不足！", 1.5f);
-                return;
-            }
-            byte rolled = PrefixUtility.RollRandomPrefix(_inventory.GetItemDef(entry.ItemId));
-            if (_inventory.AddItem(entry.ItemId, 1, rolled) > 0)
-            {
-                // Refund if bag is completely full
-                _inventory.AddCoins(entry.PriceCopper);
-                ShowToast("背包已满！", 1.5f);
-                return;
+                case ShopPurchaseResult.OfferChanged:
+                    OpenMerchantShop();
+                    return;
+                case ShopPurchaseResult.InsufficientCoins:
+                    ShowToast("钱币不足！", 1.5f);
+                    return;
+                case ShopPurchaseResult.InventoryFull:
+                    ShowToast("背包已满！", 1.5f);
+                    return;
             }
             SoundManager.PlayMenu(true);
             RefreshShopView();

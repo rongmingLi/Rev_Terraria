@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
+using TerrariaMod.Combat;
 using TerrariaMod.Data;
 using TerrariaMod.ID;
 using TerrariaMod.SaveIO;
 
 namespace TerrariaMod.Player
 {
+    public enum ShopPurchaseResult { Purchased, OfferChanged, InsufficientCoins, InventoryFull }
+
     public partial class InventoryModel
     {
         public void ExportToSave(PlayerSaveData save)
@@ -255,6 +258,26 @@ namespace TerrariaMod.Player
             if (silv > 0) AddItem(ItemID.SilverCoin, silv);
             if (copp > 0) AddItem(ItemID.CopperCoin, copp);
             Changed?.Invoke();
+        }
+
+        public ShopPurchaseResult BuyShopItem(ShopEntry offer, List<ShopEntry> currentStock)
+        {
+            if (offer.PriceCopper <= 0 || currentStock == null ||
+                !currentStock.Exists(item => item.ItemId == offer.ItemId && item.PriceCopper == offer.PriceCopper))
+                return ShopPurchaseResult.OfferChanged;
+            long balance = GetTotalCopper();
+            if (balance < offer.PriceCopper) return ShopPurchaseResult.InsufficientCoins;
+
+            // Payment can free a slot. Commit only when both the change and the item fit.
+            var draft = new InventoryModel(_db);
+            Array.Copy(_slots, draft._slots, _slots.Length);
+            draft.TrySpendCopper(offer.PriceCopper);
+            byte prefix = PrefixUtility.RollRandomPrefix(GetItemDef(offer.ItemId));
+            if (draft.GetTotalCopper() != balance - offer.PriceCopper || draft.AddItem(offer.ItemId, 1, prefix) != 0)
+                return ShopPurchaseResult.InventoryFull;
+            Array.Copy(draft._slots, _slots, _slots.Length);
+            Changed?.Invoke();
+            return ShopPurchaseResult.Purchased;
         }
 
         public bool TrySpendCopper(long cost)

@@ -260,19 +260,22 @@
           "itemId": 534,
           "nameZh": "霰弹枪",
           "nameEn": "Shotgun",
-          "price": 250000
+          "price": 250000,
+          "condition": "Hardmode"
         },
         {
           "itemId": 1432,
           "nameZh": "空心子弹",
           "nameEn": "Empty Bullet",
-          "price": 5
+          "price": 5,
+          "condition": "Hardmode"
         },
         {
           "itemId": 2177,
           "nameZh": "弹药箱",
           "nameEn": "Ammo Box",
-          "price": 100000
+          "price": 100000,
+          "condition": "Hardmode"
         },
         {
           "itemId": 1261,
