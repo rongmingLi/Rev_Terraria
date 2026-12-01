@@ -41,6 +41,8 @@ namespace TerrariaMod.SaveIO
 
         public int SpawnTileX;
         public int SpawnTileY;
+        public int DungeonX;
+        public int DungeonY;
         public double SurfaceLayer;
         public double RockLayer;
         public double Time = 13500.0;
@@ -136,11 +138,18 @@ namespace TerrariaMod.SaveIO
                     IsCrimson = summary.IsCrimson ?? false,
                     MechanicalBosses = summary.MechanicalBosses,
                     HardMode = summary.HardMode,
+                    DrunkWorld = summary.DrunkWorld,
+                    ForTheWorthyWorld = summary.ForTheWorthyWorld,
                     NotTheBeesWorld = summary.NotTheBeesWorld,
                     RemixWorld = summary.RemixWorld,
                     TenthAnniversaryWorld = summary.TenthAnniversaryWorld,
+                    DontStarveWorld = summary.DontStarveWorld,
+                    NoTrapsWorld = summary.NoTrapsWorld,
+                    ZenithWorld = summary.ZenithWorld,
                     SpawnX = summary.SpawnTileX,
                     SpawnY = summary.SpawnTileY,
+                    DungeonX = summary.DungeonX,
+                    DungeonY = summary.DungeonY,
                     SurfaceLayer = summary.SurfaceLayer,
                     RockLayer = summary.RockLayer,
                     Time = summary.Time,
@@ -198,9 +207,9 @@ namespace TerrariaMod.SaveIO
             {
                 string bakPath = wldPath + ".bak";
                 File.Copy(wldPath, bakPath, overwrite: true);
-                File.Delete(wldPath);
+                File.Replace(tmpPath, wldPath, null);
             }
-            File.Move(tmpPath, wldPath);
+            else File.Move(tmpPath, wldPath);
         }
 
         public static byte[] SerializeWorld(WorldMap world)
@@ -441,7 +450,9 @@ namespace TerrariaMod.SaveIO
                 summary.DayTime = reader.ReadBoolean();
                 if (reader.BaseStream.Position + 15 <= limit)
                 {
-                    reader.BaseStream.Seek(14, SeekOrigin.Current); // moonPhase, bloodMoon, eclipse, dungeonX/Y
+                    reader.BaseStream.Seek(6, SeekOrigin.Current); // moonPhase, bloodMoon, eclipse
+                    summary.DungeonX = reader.ReadInt32();
+                    summary.DungeonY = reader.ReadInt32();
                     summary.IsCrimson = reader.ReadBoolean();
                     if (reader.BaseStream.Position + 8 <= limit)
                     {
@@ -494,6 +505,9 @@ namespace TerrariaMod.SaveIO
             output.Position = timeOffset;
             writer.Write(world.Time);
             writer.Write(world.DayTime);
+            output.Position = timeOffset + 15; // moonPhase/bloodMoon/eclipse precede dungeon coordinates
+            writer.Write(world.DungeonX);
+            writer.Write(world.DungeonY);
             output.Position = timeOffset + crimsonOffset;
             writer.Write(world.IsCrimson);
             output.Position = timeOffset + mechOffset;
@@ -528,14 +542,14 @@ namespace TerrariaMod.SaveIO
             writer.Write(world.Width);
 
             writer.Write(world.GameMode);
-            if (ver >= 222) writer.Write(false);
-            if (ver >= 227) writer.Write(false);
+            if (ver >= 222) writer.Write(world.DrunkWorld);
+            if (ver >= 227) writer.Write(world.ForTheWorthyWorld);
             if (ver >= 238) writer.Write(world.TenthAnniversaryWorld);
-            if (ver >= 239) writer.Write(false);
+            if (ver >= 239) writer.Write(world.DontStarveWorld);
             if (ver >= 241) writer.Write(world.NotTheBeesWorld);
             if (ver >= 249) writer.Write(world.RemixWorld);
-            if (ver >= 266) writer.Write(false);
-            if (ver >= 267) writer.Write(false);
+            if (ver >= 266) writer.Write(world.NoTrapsWorld);
+            if (ver >= 267) writer.Write(world.ZenithWorld);
 
             if (ver >= 302) writer.Write(false); // skyblock seed
             long timestamp = DateTime.UtcNow.ToBinary();
@@ -559,8 +573,8 @@ namespace TerrariaMod.SaveIO
             writer.Write(0); // moon phase
             writer.Write(false); // blood moon
             writer.Write(false); // eclipse
-            writer.Write(0); // dungeon X
-            writer.Write(0); // dungeon Y
+            writer.Write(world.DungeonX);
+            writer.Write(world.DungeonY);
             writer.Write(world.IsCrimson);
             writer.Write(0); // Eye, evil boss, Skeletron, Queen Bee
             WriteMechanicalBosses(writer, world.MechanicalBosses);

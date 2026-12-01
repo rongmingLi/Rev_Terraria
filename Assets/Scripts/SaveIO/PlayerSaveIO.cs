@@ -12,6 +12,10 @@ namespace TerrariaMod.SaveIO
         public byte Difficulty;
         public long PlayTimeTicks;
         public int Hair;
+        public byte SkinVariant;
+        // Hair, eyes, skin, shirt, undershirt, pants, shoes, in the .plr RGB order.
+        public byte[] AppearanceColors = { 181, 94, 46, 51, 77, 133, 255, 209, 176,
+            194, 115, 84, 156, 84, 64, 64, 94, 166, 77, 56, 46 };
         public int StatLife;
         public int StatLifeMax;
         public int StatMana;
@@ -125,6 +129,8 @@ namespace TerrariaMod.SaveIO
         public static void SaveFullPlayer(PlayerSaveData data, string plrPath)
         {
             if (data == null) throw new ArgumentNullException(nameof(data));
+            if (data.AppearanceColors == null || data.AppearanceColors.Length != 21)
+                throw new InvalidDataException("角色颜色必须包含七组 RGB");
             string dir = Path.GetDirectoryName(plrPath);
             if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
                 Directory.CreateDirectory(dir);
@@ -151,6 +157,8 @@ namespace TerrariaMod.SaveIO
                             writer.Write(data.StatManaMax > 0 ? data.StatManaMax : 20);
                         }
 
+                        ms.Position = colorsOffset;
+                        writer.Write(data.AppearanceColors);
                         long armorStart = colorsOffset + 21;
                         if (armorStart + 150 <= plain.Length)
                         {
@@ -197,9 +205,9 @@ namespace TerrariaMod.SaveIO
             if (File.Exists(plrPath))
             {
                 File.Copy(plrPath, plrPath + ".bak", overwrite: true);
-                File.Delete(plrPath);
+                File.Replace(tmpPath, plrPath, null);
             }
-            File.Move(tmpPath, plrPath);
+            else File.Move(tmpPath, plrPath);
         }
 
         public static void WriteMinimalPlayer(string plrPath, PlayerSummary data, int formatVersion = 279)
@@ -250,9 +258,9 @@ namespace TerrariaMod.SaveIO
                 reader.ReadByte(); // hideMisc
 
             if (summary.FormatVersion >= 107)
-                reader.ReadByte(); // skinVariant
+                summary.SkinVariant = reader.ReadByte(); // skinVariant
             else if (summary.FormatVersion >= 18)
-                reader.ReadBoolean(); // male
+                summary.SkinVariant = reader.ReadBoolean() ? (byte)0 : (byte)4; // male
 
             statsOffset = (int)reader.BaseStream.Position;
             summary.StatLife = reader.ReadInt32();
@@ -280,6 +288,8 @@ namespace TerrariaMod.SaveIO
                 reader.ReadInt32();
 
             colorsOffset = (int)reader.BaseStream.Position;
+            summary.AppearanceColors = reader.ReadBytes(21);
+            if (summary.AppearanceColors.Length != 21) throw new InvalidDataException("角色颜色数据不完整");
         }
 
         private static byte[] BuildStandalonePlayerBytes(PlayerSummary data, int formatVersion)
@@ -299,7 +309,7 @@ namespace TerrariaMod.SaveIO
                 writer.Write((byte)0);      // hairDye
                 writer.Write((ushort)0);    // hideVisibleAccessory
                 writer.Write((byte)0);      // hideMisc
-                writer.Write((byte)0);      // skinVariant
+                writer.Write(data.SkinVariant); // skinVariant
                 writer.Write(data.StatLife > 0 ? data.StatLife : 100);
                 writer.Write(data.StatLifeMax > 0 ? data.StatLifeMax : 100);
                 writer.Write(data.StatMana >= 0 ? data.StatMana : 20);
@@ -316,7 +326,7 @@ namespace TerrariaMod.SaveIO
                 if (formatVersion >= 254) writer.Write(0);
 
                 // 7 RGB colors (21 bytes) + armor (20 * 5 = 100) + dye (10 * 5 = 50)
-                writer.Write(new byte[21]);
+                writer.Write(data.AppearanceColors);
                 var full = data as PlayerSaveData;
                 for (int i = 0; i < PlayerSaveData.EquipSlotCount; i++)
                 {

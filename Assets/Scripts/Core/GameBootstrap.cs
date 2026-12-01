@@ -14,7 +14,7 @@ namespace TerrariaMod.Core
     /// loads ItemDatabase & GameContentCatalog, initializes WorldMap from persistent save or
     /// bundled tutorial/World.bytes, wires PlayerController2D + Interaction + GameHUD + SaveIO.
     /// </summary>
-    public class GameBootstrap : MonoBehaviour
+    public partial class GameBootstrap : MonoBehaviour
     {
         public GameContentCatalog catalog;
         public Camera mainCamera;
@@ -42,18 +42,33 @@ namespace TerrariaMod.Core
         private readonly SceneMetrics _sceneMetrics = new SceneMetrics();
         private WorldEventManager _eventMgr;
         private GameHUD _hud;
+        private const string PlayerInvincibilityPrefKey = "TerrariaMod.PlayerInvincibility";
 
         public WorldMap ActiveWorld => _world;
         public PlayerSaveData ActivePlayerSave => _playerSave;
         public PlayerInteraction ActiveInteraction => _interaction;
         public TerrariaWorldController WorldController => _worldCtrl;
         public SceneMetrics ActiveMetrics => _sceneMetrics;
+        public bool CanUsePlayerInvincibility => Application.isEditor || Debug.isDebugBuild || IsDevelopmentSession;
+        public bool PlayerInvincibilityEnabled => CanUsePlayerInvincibility &&
+            PlayerPrefs.GetInt(PlayerInvincibilityPrefKey, 0) != 0;
+
+        public void SetPlayerInvincibility(bool enabled)
+        {
+            if (!CanUsePlayerInvincibility) return;
+            PlayerPrefs.SetInt(PlayerInvincibilityPrefKey, enabled ? 1 : 0);
+            PlayerPrefs.Save();
+            _player?.SetInvincible(enabled);
+            _hud?.RefreshInvincibilityButtonLabel();
+            _hud?.ShowToast(enabled ? "无敌已开启" : "无敌已关闭", 2f);
+        }
 
         private string SaveRoot => Path.Combine(Application.persistentDataPath, "TerrariaModSaves");
         private string WorldsDir => Path.Combine(SaveRoot, "Worlds");
+        private string DevWorldsDir => Path.Combine(SaveRoot, "DevWorlds");
         private string LastWorldPointerPath => Path.Combine(SaveRoot, "LastWorld.txt");
         private string WorldSavePath => Path.Combine(SaveRoot, "ActiveWorld.wld");
-        private string PlayerSavePath => Path.Combine(SaveRoot, "ActivePlayer.plr");
+        private string PlayerSavePath => _selectedPlayerPath ?? Path.Combine(SaveRoot, "ActivePlayer.plr");
         private string _activeWorldFileName = "Tutorial.wld";
 
         private string ResolveWorldFileName(WorldMap world)
@@ -67,7 +82,7 @@ namespace TerrariaMod.Core
             return $"{raw}.wld";
         }
 
-        private string ActiveWorldSavePath => Path.Combine(WorldsDir, _activeWorldFileName);
+        private string ActiveWorldSavePath => _selectedWorldPath ?? Path.Combine(IsDevelopmentSession ? DevWorldsDir : WorldsDir, _activeWorldFileName);
 
         private void Start()
         {
@@ -84,8 +99,10 @@ namespace TerrariaMod.Core
             }
 
             InitializeItemDatabase();
-            CreateSubSystems();
-            LoadOrCreateSession(preferPersistentSave: true);
+            _sessionLibrary = new SessionLibrary(SaveRoot);
+            _sessionLibrary.ImportPreviousSession();
+            var menu = new GameObject("StartupMenu").AddComponent<StartupMenu>();
+            menu.Initialize(this, _sessionLibrary, catalog);
         }
 
         private void Update()
@@ -120,7 +137,6 @@ namespace TerrariaMod.Core
             }
             mainCamera.transform.position = Vector3.Lerp(mainCamera.transform.position, target, 1f - Mathf.Exp(-cameraSmooth * Time.deltaTime));
             _worldCtrl?.SyncToCamera();
-            _parallaxBg?.SyncToCamera();
 
             _eventMgr?.Step(_world, Time.deltaTime, _player, _enemyMgr, _sceneMetrics);
 
@@ -137,18 +153,19 @@ namespace TerrariaMod.Core
                 bool goblin = _eventMgr != null && _eventMgr.IsGoblinArmy;
                 SoundManager.Instance?.UpdateMusic(_sceneMetrics, _world, raining, blood, slime, goblin);
             }
+            _parallaxBg?.SyncToCamera();
         }
 
         public void SaveSession()
         {
             if (_world == null || _playerSave == null) return;
             Directory.CreateDirectory(SaveRoot);
-            Directory.CreateDirectory(WorldsDir);
-            _activeWorldFileName = ResolveWorldFileName(_world);
+            Directory.CreateDirectory(IsDevelopmentSession ? DevWorldsDir : WorldsDir);
+            _activeWorldFileName = _selectedWorldPath != null ? Path.GetFileName(_selectedWorldPath) : ResolveWorldFileName(_world);
             _inventory.ExportToSave(_playerSave);
             WorldSaveIO.SaveWorld(_world, ActiveWorldSavePath);
-            WorldSaveIO.SaveWorld(_world, WorldSavePath);
-            File.WriteAllText(LastWorldPointerPath, _activeWorldFileName);
+            if (!IsDevelopmentSession && _selectedWorldPath == null) WorldSaveIO.SaveWorld(_world, WorldSavePath);
+            if (IsDevelopmentSession) File.WriteAllText(LastWorldPointerPath, _activeWorldFileName);
             PlayerSaveIO.SaveFullPlayer(_playerSave, PlayerSavePath);
             _hud?.ShowToast($"已保存存档 ({_world.WorldName})");
         }
@@ -171,6 +188,8 @@ namespace TerrariaMod.Core
 
         public void ResetToTutorial()
         {
+            if (!IsDevelopmentSession) return;
+            _selectedWorldPath = null;
             _activeWorldFileName = "Tutorial.wld";
             LoadOrCreateSession(preferPersistentSave: false);
             _hud?.ShowToast("已重置为原版 Tutorial 初始测试区");
@@ -178,7 +197,9 @@ namespace TerrariaMod.Core
 
         public void SwitchToSavedTutorial()
         {
-            string tutPath = Path.Combine(WorldsDir, "Tutorial.wld");
+            if (!IsDevelopmentSession) return;
+            _selectedWorldPath = null;
+            string tutPath = Path.Combine(DevWorldsDir, "Tutorial.wld");
             if (File.Exists(tutPath))
             {
                 _world = WorldSaveIO.LoadWorld(tutPath);
@@ -195,15 +216,16 @@ namespace TerrariaMod.Core
 
         public void GenerateNewWorld(WorldGenConfig config)
         {
+            if (!IsDevelopmentSession) return;
+            _selectedWorldPath = null;
             if (_playerSave == null)
                 _playerSave = new PlayerSaveData { Name = "ModPlayer", StatLife = 100, StatLifeMax = 100, StatMana = 20, StatManaMax = 20 };
 
             _world = WorldGenerator.Generate(config);
             Directory.CreateDirectory(SaveRoot);
-            Directory.CreateDirectory(WorldsDir);
+            Directory.CreateDirectory(DevWorldsDir);
             _activeWorldFileName = ResolveWorldFileName(_world);
             WorldSaveIO.SaveWorld(_world, ActiveWorldSavePath);
-            WorldSaveIO.SaveWorld(_world, WorldSavePath);
             File.WriteAllText(LastWorldPointerPath, _activeWorldFileName);
             BindLoadedWorldToSystems(buildTestPool: false);
             _hud?.ShowToast($"已生成新世界「{_world.WorldName}」({config.Size}) · 种子 {config.SeedText}", 3.5f);
@@ -219,12 +241,17 @@ namespace TerrariaMod.Core
             _hud?.ShowToast(_world.DayTime ? "已切换至白天 (12:00)" : "已切换至夜晚 (21:45)");
         }
 
-        private void OnPlayerDied(string message) => _hud?.AddVanillaMessage(message, VanillaChatColors.Death, 10f);
+        private void OnPlayerDied(string message)
+        {
+            _hud?.AddVanillaMessage(message, VanillaChatColors.Death, 10f);
+            ApplyCharacterDeathRules();
+        }
         private void OnChestOpened(WorldChest chest) => _hud?.OpenChest(chest);
         private void OnActionToast(string message) => _hud?.ShowToast(message, 2.8f);
 
         public void BuildTestWaterPoolNearPlayer()
         {
+            if (!IsDevelopmentSession) return;
             if (_world == null || _player == null) return;
             int ptx = WorldMap.WorldToTileX(_player.Center.x);
             int feetY = WorldMap.WorldToTileY(_player.transform.position.y + 0.1f);
@@ -236,6 +263,7 @@ namespace TerrariaMod.Core
 
         public void GrantPhase6TestKitToPlayer()
         {
+            if (!IsDevelopmentSession) return;
             if (_inventory == null) return;
             Phase6TestArenaBuilder.GrantPhase6TestInventory(_inventory);
             _hud?.ShowToast("已发放 Phase 6 全套验收道具至背包/钱币/弹药栏", 3f);
@@ -243,15 +271,15 @@ namespace TerrariaMod.Core
 
         public void SwitchToMinecartTestWorld()
         {
+            if (!IsDevelopmentSession) return;
             if (_playerSave == null)
                 _playerSave = new PlayerSaveData { Name = "ModPlayer", StatLife = 100, StatLifeMax = 100, StatMana = 20, StatManaMax = 20 };
 
             _world = MinecartTestWorldBuilder.Build(_itemDb);
             Directory.CreateDirectory(SaveRoot);
-            Directory.CreateDirectory(WorldsDir);
+            Directory.CreateDirectory(DevWorldsDir);
             _activeWorldFileName = "MinecartTest.wld";
             WorldSaveIO.SaveWorld(_world, ActiveWorldSavePath);
-            WorldSaveIO.SaveWorld(_world, WorldSavePath);
             File.WriteAllText(LastWorldPointerPath, _activeWorldFileName);
             MinecartTestWorldBuilder.GrantTestKit(_inventory);
             BindLoadedWorldToSystems(buildTestPool: false);
@@ -260,15 +288,15 @@ namespace TerrariaMod.Core
 
         public void SwitchToPCVerifyTestWorld()
         {
+            if (!IsDevelopmentSession) return;
             if (_playerSave == null)
                 _playerSave = new PlayerSaveData { Name = "ModPlayer", StatLife = 100, StatLifeMax = 100, StatMana = 20, StatManaMax = 20 };
 
             _world = PCVerifyTestWorldBuilder.Build(_itemDb);
             Directory.CreateDirectory(SaveRoot);
-            Directory.CreateDirectory(WorldsDir);
+            Directory.CreateDirectory(DevWorldsDir);
             _activeWorldFileName = "PCVerifyTest.wld";
             WorldSaveIO.SaveWorld(_world, ActiveWorldSavePath);
-            WorldSaveIO.SaveWorld(_world, WorldSavePath);
             File.WriteAllText(LastWorldPointerPath, _activeWorldFileName);
             PCVerifyTestWorldBuilder.GrantTestKit(_inventory);
             BindLoadedWorldToSystems(buildTestPool: false);
@@ -277,6 +305,7 @@ namespace TerrariaMod.Core
 
         public void TriggerSlimeRainForTest()
         {
+            if (!IsDevelopmentSession) return;
             if (_eventMgr == null) return;
             if (!_eventMgr.StartSlimeRain())
                 _hud?.ShowToast("史莱姆雨正在进行中", 1.8f);
@@ -284,6 +313,7 @@ namespace TerrariaMod.Core
 
         public void ApplyStonedBuffForTest()
         {
+            if (!IsDevelopmentSession) return;
             if (_player == null) return;
             _player.AddBuff(ID.BuffID.Stoned, 8.0f);
             _hud?.ShowToast("已施加石化状态 (8秒)：双倍重力与高额坠落伤害", 2.5f);
@@ -293,6 +323,7 @@ namespace TerrariaMod.Core
 
         public bool ToggleEnemySpawn()
         {
+            if (!IsDevelopmentSession) return IsEnemySpawnEnabled;
             if (_enemyMgr == null) return false;
             _enemyMgr.AutoSpawnEnabled = !_enemyMgr.AutoSpawnEnabled;
             _hud?.ShowToast(_enemyMgr.AutoSpawnEnabled ? "自动刷怪：已开启" : "自动刷怪：已关闭（不会自然刷怪）", 2.5f);
@@ -301,6 +332,7 @@ namespace TerrariaMod.Core
 
         public int ClearAllEnemies()
         {
+            if (!IsDevelopmentSession) return 0;
             int cleared = _enemyMgr != null ? _enemyMgr.ClearAllEnemies() : 0;
             _hud?.ShowToast($"已清除 {cleared} 只怪物", 2.2f);
             return cleared;
@@ -385,7 +417,8 @@ namespace TerrariaMod.Core
                 if (File.Exists(LastWorldPointerPath))
                 {
                     string ptr = File.ReadAllText(LastWorldPointerPath).Trim();
-                    string p = Path.Combine(WorldsDir, ptr);
+                    string p = Path.Combine(DevWorldsDir, ptr);
+                    if (!File.Exists(p)) p = Path.Combine(WorldsDir, ptr);
                     if (File.Exists(p)) { selectedWld = p; _activeWorldFileName = ptr; }
                 }
                 if (selectedWld == null && File.Exists(WorldSavePath))
@@ -462,10 +495,12 @@ namespace TerrariaMod.Core
             _worldCtrl.Initialize(_world, catalog, _itemDb, mainCamera);
             _player.Initialize(_world, _inventory, catalog);
             _player.BindSaveData(_playerSave);
+            _player.SetInvincible(PlayerInvincibilityEnabled);
             _player.Died -= OnPlayerDied;
             _player.Died += OnPlayerDied;
             _worldCtrl.SetPlayerLightSource(_player.transform, _inventory);
             _enemyMgr.Initialize(_world, _worldCtrl, _player, catalog);
+            _enemyMgr.DebugShortcutsEnabled = IsDevelopmentSession;
             _townNpcMgr?.ClearSpawnedTownNpcs(_guideNpc);
             _guideNpc.Initialize(_world, catalog);
             _interaction.Initialize(_world, _worldCtrl, _inventory, _player, mainCamera, catalog, _enemyMgr);
@@ -481,7 +516,8 @@ namespace TerrariaMod.Core
             if (mainCamera != null)
                 mainCamera.transform.position = new Vector3(_player.transform.position.x, _player.transform.position.y + 1.5f, -10f);
 
-            _parallaxBg?.Initialize(_world, catalog, mainCamera);
+            _sceneMetrics.Evaluate(_world, WorldMap.WorldToTileX(_player.Center.x), WorldMap.WorldToTileY(_player.Center.y));
+            _parallaxBg?.Initialize(_world, catalog, mainCamera, _sceneMetrics, _eventMgr);
             _eventMgr?.ResetForWorld(_world);
             if (buildTestPool)
             {
