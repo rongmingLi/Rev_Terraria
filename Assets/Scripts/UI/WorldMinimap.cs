@@ -6,6 +6,7 @@ using TerrariaMod.ID;
 using TerrariaMod.Player;
 using TerrariaMod.World;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -45,16 +46,22 @@ namespace TerrariaMod.UI
         private RectTransform _fullPlayerDot;
         private RectTransform _fullBossDot;
         private RectTransform _fullSpawnDot;
-        private RectTransform _fullShimmerBadge;
-        private RectTransform _fullLeftOceanBadge;
-        private RectTransform _fullRightOceanBadge;
-        private Vector2 _shimmerTilePos;
-        private Vector2 _leftOceanTilePos;
-        private Vector2 _rightOceanTilePos;
-        private Vector2 _nearestLakeTilePos;
-        private bool _hasShimmerPos;
-        private bool _hasOceanPos;
-        private bool _hasNearestLake;
+
+        private sealed class MapLandmark
+        {
+            public string Key;
+            public string DockLabel;
+            public string BadgeLabel;
+            public Color Color;
+            public Vector2Int SafeGroundTile; // (tx, groundY): feet stand on (tx, groundY) & (tx+1, groundY)
+            public bool Available;
+            public RectTransform BadgeRt;
+            public GameObject DockBtnGo;
+        }
+
+        private readonly System.Collections.Generic.List<MapLandmark> _landmarks = new System.Collections.Generic.List<MapLandmark>();
+        private Transform _fullDockContainer;
+        private Transform _fullMapOverlayParent;
 
         private RectTransform _miniPanelRt;
         private float _revealTimer;
@@ -142,61 +149,274 @@ namespace TerrariaMod.UI
 
         private void ScanWorldLandmarks()
         {
-            _hasShimmerPos = false;
-            _hasOceanPos = false;
-            _hasNearestLake = false;
+            _landmarks.Clear();
             if (_world == null) return;
 
-            long shimSumX = 0, shimSumY = 0, shimCount = 0;
-            int shimMinX = int.MaxValue;
-            float bestLakeDist = float.MaxValue;
             int w = _world.Width, h = _world.Height;
-            int oceanW = Mathf.Max(70, (int)(w * 0.065f));
-            for (int x = 0; x < w; x += 2)
+            int surfY = Mathf.Clamp((int)_world.SurfaceLayer, 40, h - 100);
+            int oceanW = Mathf.Max(70, Mathf.Min(380, (int)(w * 0.085f)));
+
+            // Single fast stride-2 pass to locate all major biomes & structures
+            long shimSumX = 0, shimSumY = 0, shimCount = 0; int shimMinX = int.MaxValue;
+            long desertSumX = 0, desertCount = 0;
+            long snowSumX = 0, snowCount = 0;
+            long jungleSumX = 0, jungleCount = 0;
+            long evilSumX = 0, evilCount = 0;
+            long templeSumX = 0, templeSumY = 0, templeCount = 0;
+            int bestIslandX = -1, bestIslandY = -1, bestIslandDist = int.MaxValue;
+            int bestCloudX = -1, bestCloudY = -1, bestCloudDist = int.MaxValue;
+            int bestHellX = -1, bestHellY = -1, bestHellDist = int.MaxValue;
+            int bestMushroomX = -1, bestMushroomY = -1, bestMushroomDist = int.MaxValue;
+            int bestAshX = -1, bestAshY = -1, bestAshDist = int.MaxValue;
+            int leftShoreX = -1, rightShoreX = -1;
+
+            for (int x = 10; x < w - 10; x += 2)
             {
                 int col = x * h;
-                for (int y = 0; y < h; y += 2)
+                bool inOcean = x < oceanW || x > w - oceanW;
+                for (int y = 10; y < h - 10; y += 2)
                 {
                     int idx = col + y;
-                    if (_world.Liquid[idx] >= 32)
+                    if (_world.Liquid[idx] >= 32 && _world.LiquidType[idx] == 3)
                     {
-                        byte lt = _world.LiquidType[idx];
-                        if (lt == 3)
+                        shimSumX += x; shimSumY += y; shimCount++;
+                        if (x < shimMinX) shimMinX = x;
+                    }
+
+                    if ((_world.Flags[idx] & 1) == 0) continue;
+                    ushort t = _world.TileType[idx];
+
+                    if (y < surfY + 30)
+                    {
+                        if (inOcean && t == TileID.Sand && _world.Liquid[idx] == 0)
                         {
-                            shimSumX += x;
-                            shimSumY += y;
-                            shimCount++;
-                            if (x < shimMinX) shimMinX = x;
+                            if (x < oceanW && x > leftShoreX) leftShoreX = x;
+                            if (x > w - oceanW && (rightShoreX < 0 || x < rightShoreX)) rightShoreX = x;
                         }
-                        else if (lt == 0 && x > oceanW + 10 && x < w - oceanW - 10 && y < _world.SurfaceLayer + 16)
+                        else if (!inOcean)
                         {
-                            float d = Mathf.Abs(x - _world.SpawnX);
-                            if (d < bestLakeDist)
+                            if (t == TileID.SnowBlock || t == TileID.IceBlock) { snowSumX += x; snowCount++; }
+                            else if (t == TileID.JungleGrass) { jungleSumX += x; jungleCount++; }
+                            else if (t == TileID.Ebonstone || t == TileID.CorruptGrass || t == TileID.Crimstone || t == TileID.CrimsonGrass) { evilSumX += x; evilCount++; }
+                            else if (t == TileID.Sandstone || t == TileID.HardenedSand) { desertSumX += x; desertCount++; }
+                            else if (t == TileID.Sunplate)
                             {
-                                bestLakeDist = d;
-                                _hasNearestLake = true;
-                                _nearestLakeTilePos = new Vector2(x, y);
+                                int d = Math.Abs(x - _world.SpawnX);
+                                if (d < bestIslandDist) { bestIslandDist = d; bestIslandX = x; bestIslandY = y; }
                             }
+                            else if ((t == TileID.Cloud || t == 196) && y < surfY - 40)
+                            {
+                                int d = Math.Abs(x - _world.SpawnX);
+                                if (d < bestCloudDist) { bestCloudDist = d; bestCloudX = x; bestCloudY = y; }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        if (t == TileID.Sandstone || t == TileID.HardenedSand)
+                        {
+                            if (!inOcean && y < h - 240) { desertSumX += x; desertCount++; }
+                        }
+                        else if (t == TileID.LihzahrdBrick) { templeSumX += x; templeSumY += y; templeCount++; }
+                        else if (t == TileID.MushroomGrass && y < h - 220)
+                        {
+                            int d = Math.Abs(x - w / 2);
+                            if (d < bestMushroomDist) { bestMushroomDist = d; bestMushroomX = x; bestMushroomY = y; }
+                        }
+                        else if (t == TileID.AshGrass && y > h - 220)
+                        {
+                            int d = Math.Abs(x - _world.SpawnX);
+                            if (d < bestAshDist) { bestAshDist = d; bestAshX = x; bestAshY = y; }
+                        }
+                        else if ((t == 75 || t == 76) && y > h - 220)
+                        {
+                            int d = Math.Abs(x - w / 2);
+                            if (d < bestHellDist) { bestHellDist = d; bestHellX = x; bestHellY = y; }
                         }
                     }
                 }
             }
-            if (shimCount > 0)
+
+            void AddLandmark(string key, string dock, string badge, Color col, int tx, int ty, int rx, int ry, bool surface)
             {
-                _hasShimmerPos = true;
-                float cy = shimSumY / (float)shimCount;
-                float cx = shimSumX / (float)shimCount;
-                // Place teleport target cleanly near the left shoreline inside the dome so player lands beside Shimmer safely
-                _shimmerTilePos = new Vector2(Mathf.Max(cx - 22f, shimMinX + 2f), cy - 6f);
+                if (TryFindSafeLandingSpot(_world, tx, ty, rx, ry, surface, out Vector2Int safe))
+                {
+                    _landmarks.Add(new MapLandmark
+                    {
+                        Key = key, DockLabel = dock, BadgeLabel = badge, Color = col,
+                        SafeGroundTile = safe, Available = true
+                    });
+                }
             }
 
+            // 1. Spawn
+            AddLandmark("Spawn", "出生点", "★ 出生点", new Color(0.98f, 0.88f, 0.42f, 1f),
+                _world.SpawnX, _world.SpawnY, 24, 30, true);
+
+            // 2-3. Left & Right Oceans (dry inner beach shore, never inside water)
             if (w >= 600)
             {
-                int waterLine = (int)(h * 0.28f) + 2;
-                _hasOceanPos = true;
-                _leftOceanTilePos = new Vector2(Mathf.Min(45f, w * 0.03f), waterLine - 2f);
-                _rightOceanTilePos = new Vector2(Mathf.Max(w - 45f, w * 0.97f), waterLine - 2f);
+                int lx = leftShoreX > 20 ? leftShoreX : Mathf.Min(oceanW + 10, (int)(w * 0.08f));
+                int rx = rightShoreX > 0 ? rightShoreX : Mathf.Max(w - oceanW - 10, (int)(w * 0.92f));
+                AddLandmark("LeftOcean", "左海洋", "▼ 左海洋", new Color(0.32f, 0.78f, 1f, 1f), lx, surfY - 20, 80, 40, true);
+                AddLandmark("RightOcean", "右海洋", "▼ 右海洋", new Color(0.32f, 0.78f, 1f, 1f), rx, surfY - 20, 80, 40, true);
             }
+
+            // 4. Desert
+            if (desertCount > 20)
+                AddLandmark("Desert", "沙漠", "▲ 沙漠", new Color(0.95f, 0.82f, 0.45f, 1f), (int)(desertSumX / desertCount), surfY - 20, 90, 40, true);
+
+            // 5. Snow
+            if (snowCount > 20)
+                AddLandmark("Snow", "雪原", "❄ 雪原", new Color(0.75f, 0.92f, 1f, 1f), (int)(snowSumX / snowCount), surfY - 20, 90, 40, true);
+
+            // 6. Jungle
+            if (jungleCount > 20)
+                AddLandmark("Jungle", "丛林", "♣ 丛林", new Color(0.42f, 0.88f, 0.40f, 1f), (int)(jungleSumX / jungleCount), surfY - 20, 90, 40, true);
+
+            // 7. Corruption / Crimson
+            if (evilCount > 20)
+            {
+                string evilDock = _world.IsCrimson ? "猩红" : "腐化";
+                string evilBadge = _world.IsCrimson ? "♦ 猩红之地" : "♦ 腐化之地";
+                Color evilCol = _world.IsCrimson ? new Color(0.98f, 0.42f, 0.42f, 1f) : new Color(0.72f, 0.52f, 1f, 1f);
+                AddLandmark("Evil", evilDock, evilBadge, evilCol, (int)(evilSumX / evilCount), surfY - 20, 90, 40, true);
+            }
+
+            // 8. Dungeon
+            if (_world.DungeonX > 20 && _world.DungeonX < w - 20)
+                AddLandmark("Dungeon", "地牢", "■ 地牢", new Color(0.72f, 0.78f, 0.92f, 1f), _world.DungeonX, Mathf.Max(20, _world.DungeonY), 60, 40, true);
+
+            // 9. Lihzahrd Temple (dry interior floor)
+            if (templeCount > 20)
+                AddLandmark("Temple", "神庙", "▲ 丛林神庙", new Color(0.92f, 0.62f, 0.30f, 1f), (int)(templeSumX / templeCount), (int)(templeSumY / templeCount), 60, 45, false);
+
+            // 10. Floating Island (prefer nearest Sunplate house island over sky lake)
+            if (bestIslandX > 0)
+                AddLandmark("SkyIsland", "浮空岛", "☁ 浮空岛", new Color(0.65f, 0.92f, 1f, 1f), bestIslandX, bestIslandY, 30, 20, false);
+            else if (bestCloudX > 0)
+                AddLandmark("SkyIsland", "浮空岛", "☁ 浮空岛", new Color(0.65f, 0.92f, 1f, 1f), bestCloudX, bestCloudY, 40, 20, false);
+
+            // 11. Underworld (dry obsidian house or ash ledge above lava)
+            int hellX = bestHellX > 0 ? bestHellX : w / 2;
+            int hellY = bestHellY > 0 ? bestHellY : h - 135;
+            AddLandmark("Underworld", "地狱", "🔥 地狱", new Color(1f, 0.50f, 0.25f, 1f), hellX, hellY, 120, 45, false);
+
+            // 12. Aether / Shimmer (dry stone shore right beside Shimmer pool)
+            if (shimCount > 0)
+            {
+                int scx = (int)(shimSumX / shimCount);
+                int scy = (int)(shimSumY / shimCount);
+                int shoreX = Mathf.Max(20, Mathf.Min(scx - 16, shimMinX - 3));
+                AddLandmark("Shimmer", "微光湖", "✦ 以太微光湖", new Color(0.88f, 0.52f, 1f, 1f), shoreX, scy - 4, 55, 35, false);
+            }
+
+            // 13. Underground Glowing Mushroom Biome
+            if (bestMushroomX > 0)
+                AddLandmark("Mushroom", "发光蘑菇", "❖ 发光蘑菇", new Color(0.42f, 0.72f, 1f, 1f), bestMushroomX, bestMushroomY, 60, 35, false);
+
+            // 14. Underworld Ash Forest
+            if (bestAshX > 0)
+                AddLandmark("AshForest", "灰烬林", "❖ 灰烬森林", new Color(0.98f, 0.54f, 0.36f, 1f), bestAshX, bestAshY, 60, 35, false);
+
+            RebuildFullMapLandmarkUI();
+        }
+
+        private static bool IsHazardTile(ushort t)
+        {
+            return t == 48 || t == 232 || t == 58 || t == 37 || t == 162 || t == 137 || t == 135 || t == 138 || t == 141;
+        }
+
+        public static bool IsSafeStandingSpot(WorldMap world, int tx, int groundY)
+        {
+            if (world == null) return false;
+            if (tx < 6 || tx > world.Width - 8 || groundY < 10 || groundY > world.Height - 8)
+                return false;
+
+            // Both floor tiles directly under the player's 2-wide feet must be solid and non-hazardous
+            if (!TileRules.IsSolid(world, tx, groundY) || !TileRules.IsSolid(world, tx + 1, groundY))
+                return false;
+            if (IsHazardTile(world.GetTileType(tx, groundY)) || IsHazardTile(world.GetTileType(tx + 1, groundY)))
+                return false;
+
+            // 2x3 body headspace above groundY must be clear of solids, hazards, and ALL liquids (water/lava/honey/shimmer)
+            for (int dx = 0; dx < 2; dx++)
+            {
+                if (world.Liquid[world.Index(tx + dx, groundY)] > 0) return false;
+                for (int dy = 1; dy <= 3; dy++)
+                {
+                    int cy = groundY - dy;
+                    int idx = world.Index(tx + dx, cy);
+                    if (world.Liquid[idx] > 0) return false;
+                    if (TileRules.IsSolid(world, tx + dx, cy)) return false;
+                    if (world.IsActive(tx + dx, cy) && IsHazardTile(world.TileType[idx])) return false;
+                }
+            }
+            return true;
+        }
+
+        public static bool TryFindSafeLandingSpot(WorldMap world, int targetX, int targetY, int radiusX, int radiusY, bool preferSurface, out Vector2Int safeGround)
+        {
+            safeGround = new Vector2Int(Mathf.Clamp(targetX, 6, world.Width - 8), Mathf.Clamp(targetY, 10, world.Height - 8));
+            if (world == null) return false;
+
+            int minX = 6, maxX = world.Width - 8;
+            int minY = 10, maxY = world.Height - 8;
+            targetX = Mathf.Clamp(targetX, minX, maxX);
+            targetY = Mathf.Clamp(targetY, minY, maxY);
+
+            if (preferSurface)
+            {
+                int scanMaxY = Mathf.Min(maxY, (int)world.SurfaceLayer + 50);
+                for (int dx = 0; dx <= radiusX; dx++)
+                {
+                    int tries = dx == 0 ? 1 : 2;
+                    for (int s = 0; s < tries; s++)
+                    {
+                        int x = s == 0 ? targetX + dx : targetX - dx;
+                        if (x < minX || x > maxX) continue;
+                        for (int y = 12; y <= scanMaxY; y++)
+                        {
+                            if (TileRules.IsSolid(world, x, y))
+                            {
+                                if (IsSafeStandingSpot(world, x, y))
+                                {
+                                    safeGround = new Vector2Int(x, y);
+                                    return true;
+                                }
+                                break; // hit water-covered or obstructed surface on this column, try next column
+                            }
+                            if (world.Liquid[world.Index(x, y)] > 0)
+                                break; // surface column is underwater, skip to dry land!
+                        }
+                    }
+                }
+            }
+
+            // General outward search (underground, islands, underworld, shimmer, or surface fallback)
+            int maxR = Mathf.Max(radiusX, radiusY);
+            for (int r = 0; r <= maxR; r++)
+            {
+                int rx = Mathf.Min(r, radiusX);
+                int ry = Mathf.Min(r, radiusY);
+                for (int dx = -rx; dx <= rx; dx++)
+                {
+                    int x = targetX + dx;
+                    if (x < minX || x > maxX) continue;
+                    for (int dy = -ry; dy <= ry; dy++)
+                    {
+                        if (Mathf.Abs(dx) != rx && Mathf.Abs(dy) != ry) continue;
+                        int y = targetY + dy;
+                        if (y < minY || y > maxY) continue;
+                        if (IsSafeStandingSpot(world, x, y))
+                        {
+                            safeGround = new Vector2Int(x, y);
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
         }
 
         public void OpenFullMapWithPreview()
@@ -433,20 +653,42 @@ namespace TerrariaMod.UI
                     case TileID.CorruptGrass: return new Color32(118, 92, 168, 255);
                     case TileID.CrimsonGrass: return new Color32(196, 56, 62, 255);
                     case TileID.JungleGrass: return new Color32(94, 172, 46, 255);
+                    case TileID.MushroomGrass: return new Color32(58, 126, 255, 255);
+                    case TileID.MushroomTrees:
+                    case TileID.MushroomPlants: return new Color32(106, 178, 255, 255);
+                    case TileID.HallowedGrass: return new Color32(78, 193, 227, 255);
+                    case TileID.AshGrass: return new Color32(182, 74, 54, 255);
+                    case TileID.TreeAsh: return new Color32(120, 56, 48, 255);
                     case TileID.Stone: return new Color32(118, 122, 130, 255);
                     case TileID.Ebonstone: return new Color32(84, 72, 112, 255);
                     case TileID.Crimstone: return new Color32(142, 52, 58, 255);
                     case TileID.Sand: return new Color32(218, 198, 118, 255);
+                    case TileID.HardenedSand: return new Color32(198, 152, 92, 255);
+                    case TileID.Sandstone: return new Color32(174, 112, 68, 255);
+                    case TileID.SandstoneBrick: return new Color32(204, 182, 116, 255);
+                    case TileID.DesertFossil: return new Color32(154, 136, 102, 255);
                     case TileID.SnowBlock: return new Color32(212, 230, 240, 255);
                     case TileID.IceBlock: return new Color32(142, 206, 238, 255);
                     case TileID.Mud: return new Color32(106, 78, 72, 255);
                     case TileID.Ash: return new Color32(68, 62, 70, 255);
-                    case TileID.Copper: return new Color32(196, 118, 68, 255);
-                    case TileID.Iron: return new Color32(162, 140, 128, 255);
-                    case TileID.Silver: return new Color32(192, 204, 214, 255);
-                    case TileID.Gold: return new Color32(236, 198, 56, 255);
+                    case TileID.Granite: return new Color32(46, 52, 86, 255);
+                    case TileID.Marble: return new Color32(224, 228, 236, 255);
+                    case TileID.Hive: return new Color32(214, 152, 34, 255);
+                    case TileID.LihzahrdBrick: return new Color32(118, 68, 36, 255);
+                    case TileID.BlueDungeonBrick: return new Color32(62, 78, 108, 255);
+                    case TileID.GreenDungeonBrick: return new Color32(62, 96, 82, 255);
+                    case TileID.PinkDungeonBrick: return new Color32(118, 68, 96, 255);
+                    case TileID.Copper:
+                    case TileID.Tin: return new Color32(196, 118, 68, 255);
+                    case TileID.Iron:
+                    case TileID.Lead: return new Color32(162, 140, 128, 255);
+                    case TileID.Silver:
+                    case TileID.Tungsten: return new Color32(192, 204, 214, 255);
+                    case TileID.Gold:
+                    case TileID.Platinum: return new Color32(236, 198, 56, 255);
                     case TileID.Demonite: return new Color32(128, 98, 210, 255);
                     case TileID.Crimtane: return new Color32(210, 56, 72, 255);
+                    case TileID.Hellstone: return new Color32(188, 62, 42, 255);
                     case TileID.WoodBlock:
                     case TileID.Platforms:
                     case TileID.WorkBenches:
@@ -457,6 +699,10 @@ namespace TerrariaMod.UI
                     case TileID.Trees:
                     case TileID.PalmTree:
                         return new Color32(118, 86, 56, 255);
+                    case TileID.VanityTreeSakura:
+                        return new Color32(236, 142, 186, 255);
+                    case TileID.VanityTreeYellowWillow:
+                        return new Color32(226, 206, 88, 255);
                     case TileID.Containers:
                     case TileID.Containers2:
                         return new Color32(236, 194, 48, 255);
@@ -471,8 +717,29 @@ namespace TerrariaMod.UI
                 }
             }
 
-            if (_world.GetWallType(tx, ty) > 0)
+            ushort wall = _world.GetWallType(tx, ty);
+            if (wall > 0)
+            {
+                if (wall == WallID.MushroomUnsafe || wall == WallID.Mushroom)
+                    return new Color32(26, 54, 132, 255);
+                if (wall == WallID.BlueDungeonUnsafe || wall == WallID.BlueDungeonSlabUnsafe || wall == WallID.BlueDungeonTileUnsafe)
+                    return new Color32(36, 46, 68, 255);
+                if (wall == WallID.GreenDungeonUnsafe || wall == WallID.GreenDungeonSlabUnsafe || wall == WallID.GreenDungeonTileUnsafe)
+                    return new Color32(36, 58, 48, 255);
+                if (wall == WallID.PinkDungeonUnsafe || wall == WallID.PinkDungeonSlabUnsafe || wall == WallID.PinkDungeonTileUnsafe)
+                    return new Color32(72, 38, 58, 255);
+                if (wall == WallID.GraniteUnsafe)
+                    return new Color32(24, 28, 52, 255);
+                if (wall == WallID.MarbleUnsafe)
+                    return new Color32(142, 146, 158, 255);
+                if (wall == WallID.HiveUnsafe)
+                    return new Color32(118, 78, 20, 255);
+                if (wall == WallID.LihzahrdBrickUnsafe)
+                    return new Color32(64, 34, 18, 255);
+                if (wall == WallID.Sandstone || wall == WallID.HardenedSand)
+                    return new Color32(114, 72, 42, 255);
                 return new Color32(68, 52, 44, 255);
+            }
 
             return ty < _world.SurfaceLayer
                 ? new Color32(134, 194, 248, 255)
@@ -508,14 +775,19 @@ namespace TerrariaMod.UI
             {
                 float pct = _fullPreviewAll ? 100f : (_exploredCount * 100f) / Mathf.Max(1, _world.Width * _world.Height);
                 string modeStr = _fullPreviewAll ? "[全图预览中]" : "[探索迷雾]";
-                _fullStatsText.text = $"{_world.WorldName} ({_world.Width}×{_world.Height})  {modeStr} {pct:F1}%  (M开全图 / Tab切小地图 / Esc关闭)";
+                _fullStatsText.text = $"{_world.WorldName} ({_world.Width}×{_world.Height})  {modeStr} {pct:F1}%  (点击任意位置传送 / 滚轮缩放 / M或Esc关闭)";
             }
 
             PlaceNormalizedDot(_fullPlayerDot, _player.Center.x, -_player.Center.y, visible: true);
             PlaceNormalizedDot(_fullSpawnDot, _world.SpawnX + 0.5f, _world.SpawnY, visible: true);
-            PlaceNormalizedBadge(_fullShimmerBadge, _shimmerTilePos.x, _shimmerTilePos.y, new Vector2(0f, -18f), visible: _fullPreviewAll && _hasShimmerPos);
-            PlaceNormalizedBadge(_fullLeftOceanBadge, _leftOceanTilePos.x, _leftOceanTilePos.y, new Vector2(0f, 18f), visible: _fullPreviewAll && _hasOceanPos);
-            PlaceNormalizedBadge(_fullRightOceanBadge, _rightOceanTilePos.x, _rightOceanTilePos.y, new Vector2(0f, 18f), visible: _fullPreviewAll && _hasOceanPos);
+            for (int i = 0; i < _landmarks.Count; i++)
+            {
+                var lm = _landmarks[i];
+                if (!lm.Available || lm.BadgeRt == null || lm.Key == "Spawn") continue;
+                int idx = _world.Index(lm.SafeGroundTile.x, lm.SafeGroundTile.y);
+                bool show = _fullPreviewAll || (_explored != null && idx >= 0 && idx < _explored.Length && _explored[idx]);
+                PlaceNormalizedBadge(lm.BadgeRt, lm.SafeGroundTile.x + 0.5f, lm.SafeGroundTile.y, new Vector2(0f, 14f), show);
+            }
 
             var boss = EnemyEntity.ActiveBoss;
             if (boss != null && boss.IsAlive)
@@ -648,35 +920,31 @@ namespace TerrariaMod.UI
                 fullBgImg.color = panelBg;
             }
 
-            var fullRawGo = new GameObject("FullMapImg", typeof(RectTransform), typeof(RawImage), typeof(Button));
+            var fullRawGo = new GameObject("FullMapImg", typeof(RectTransform), typeof(RawImage), typeof(FullMapClickReceiver));
             fullRawGo.transform.SetParent(_fullPanel.transform, false);
             var frRt = fullRawGo.GetComponent<RectTransform>();
             frRt.anchorMin = Vector2.zero;
             frRt.anchorMax = Vector2.one;
-            frRt.offsetMin = new Vector2(10f, 10f);
-            frRt.offsetMax = new Vector2(-10f, -36f);
+            frRt.offsetMin = new Vector2(10f, 44f);
+            frRt.offsetMax = new Vector2(-10f, -38f);
             _fullImage = fullRawGo.GetComponent<RawImage>();
             _fullImage.texture = _mapTex;
-            fullRawGo.GetComponent<Button>().onClick.AddListener(ToggleFullMap);
+            fullRawGo.GetComponent<FullMapClickReceiver>().OnMapClick = OnFullMapClicked;
+            _fullMapOverlayParent = fullRawGo.transform;
 
             var titleGo = new GameObject("FullMapStats", typeof(RectTransform), typeof(Text));
             titleGo.transform.SetParent(_fullPanel.transform, false);
             var tRt = titleGo.GetComponent<RectTransform>();
             tRt.anchorMin = new Vector2(0f, 1f);
             tRt.anchorMax = new Vector2(1f, 1f);
-            tRt.pivot = new Vector2(0.5f, 1f);
-            tRt.anchoredPosition = new Vector2(0f, -6f);
-            tRt.sizeDelta = new Vector2(-16f, 24f);
+            tRt.pivot = new Vector2(0f, 1f);
+            tRt.offsetMin = new Vector2(14f, -32f);
+            tRt.offsetMax = new Vector2(-206f, -6f);
             _fullStatsText = titleGo.GetComponent<Text>();
             _fullStatsText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             _fullStatsText.fontSize = 13;
             _fullStatsText.color = accentColor;
-            _fullStatsText.alignment = TextAnchor.MiddleCenter;
-
-            CreateFullMapActionBtn("GotoLeftOceanBtn", _fullPanel.transform, new Vector2(-334f, -6f), 62f, "去左海洋", () => TeleportPlayerToLandmark(_leftOceanTilePos.x, _leftOceanTilePos.y - 4f));
-            CreateFullMapActionBtn("GotoLakeBtn", _fullPanel.transform, new Vector2(-266f, -6f), 62f, "去近水池", () => { if (_hasNearestLake) TeleportPlayerToLandmark(_nearestLakeTilePos.x, _nearestLakeTilePos.y - 4f); });
-            CreateFullMapActionBtn("GotoShimmerBtn", _fullPanel.transform, new Vector2(-196f, -6f), 66f, "去微光湖", () => TeleportPlayerToLandmark(_shimmerTilePos.x, _shimmerTilePos.y));
-            CreateFullMapActionBtn("GotoRightOceanBtn", _fullPanel.transform, new Vector2(-124f, -6f), 62f, "去右海洋", () => TeleportPlayerToLandmark(_rightOceanTilePos.x, _rightOceanTilePos.y - 4f));
+            _fullStatsText.alignment = TextAnchor.MiddleLeft;
 
             var previewBtnGo = new GameObject("PreviewAllBtn", typeof(RectTransform), typeof(Image), typeof(Button));
             previewBtnGo.transform.SetParent(_fullPanel.transform, false);
@@ -684,8 +952,8 @@ namespace TerrariaMod.UI
             pbRt.anchorMin = new Vector2(1f, 1f);
             pbRt.anchorMax = new Vector2(1f, 1f);
             pbRt.pivot = new Vector2(1f, 1f);
-            pbRt.anchoredPosition = new Vector2(-12f, -6f);
-            pbRt.sizeDelta = new Vector2(106f, 24f);
+            pbRt.anchoredPosition = new Vector2(-84f, -6f);
+            pbRt.sizeDelta = new Vector2(110f, 26f);
             previewBtnGo.GetComponent<Image>().color = new Color(0.22f, 0.30f, 0.48f, 0.95f);
             previewBtnGo.GetComponent<Button>().onClick.AddListener(ToggleFullWorldPreview);
             var pbTxtGo = new GameObject("Label", typeof(RectTransform), typeof(Text));
@@ -701,23 +969,153 @@ namespace TerrariaMod.UI
             pbTxt.text = "切换全图预览";
             pbTxt.raycastTarget = false;
 
+            CreateFullMapActionBtn("CloseFullMapBtn", _fullPanel.transform, new Vector2(-12f, -7f), 64f, "× 关闭", CloseFullMap);
+
+            // Bottom quick-teleport dock bar (auto-spaced, zero overlap)
+            var dockGo = new GameObject("LandmarkTeleportDock", typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup));
+            dockGo.transform.SetParent(_fullPanel.transform, false);
+            var dockRt = dockGo.GetComponent<RectTransform>();
+            dockRt.anchorMin = new Vector2(0f, 0f);
+            dockRt.anchorMax = new Vector2(1f, 0f);
+            dockRt.pivot = new Vector2(0.5f, 0f);
+            dockRt.offsetMin = new Vector2(10f, 8f);
+            dockRt.offsetMax = new Vector2(-10f, 38f);
+            dockGo.GetComponent<Image>().color = new Color(0.08f, 0.11f, 0.20f, 0.92f);
+            var hlg = dockGo.GetComponent<HorizontalLayoutGroup>();
+            hlg.spacing = 6f;
+            hlg.padding = new RectOffset(8, 8, 3, 3);
+            hlg.childAlignment = TextAnchor.MiddleCenter;
+            hlg.childControlWidth = true;
+            hlg.childControlHeight = true;
+            hlg.childForceExpandWidth = true;
+            hlg.childForceExpandHeight = true;
+            _fullDockContainer = dockGo.transform;
+
             _fullSpawnDot = CreateMarker("SpawnDot", fullRawGo.transform, _spawnIconSp, Color.white, _spawnIconSp != null ? 16f : 8f);
             _fullPlayerDot = CreateMarker("PlayerDot", fullRawGo.transform, _guideHeadSp, Color.white, _guideHeadSp != null ? 18f : 10f);
             _fullBossDot = CreateMarker("BossDot", fullRawGo.transform, _bossHeadSp, Color.white, _bossHeadSp != null ? 20f : 12f);
-            _fullShimmerBadge = CreateMapLabelBadge("ShimmerBadge", fullRawGo.transform, "▲ 以太微光湖", new Color(0.86f, 0.45f, 1f, 1f));
-            _fullLeftOceanBadge = CreateMapLabelBadge("LeftOceanBadge", fullRawGo.transform, "▼ 左海洋", new Color(0.28f, 0.72f, 1f, 1f));
-            _fullRightOceanBadge = CreateMapLabelBadge("RightOceanBadge", fullRawGo.transform, "▼ 右海洋", new Color(0.28f, 0.72f, 1f, 1f));
             _fullPanel.SetActive(false);
         }
 
-        private void TeleportPlayerToLandmark(float tileX, float tileY)
+        private void RebuildFullMapLandmarkUI()
         {
-            if (_player == null || _world == null) return;
-            int tx = Mathf.Clamp(Mathf.RoundToInt(tileX), 4, _world.Width - 5);
-            int ty = Mathf.Clamp(Mathf.RoundToInt(tileY), 4, _world.Height - 6);
-            while (ty > 4 && (TileRules.IsSolid(_world, tx, ty) || TileRules.IsSolid(_world, tx, ty - 1)))
-                ty--;
-            _player.transform.position = new Vector3(tx + 0.5f, -ty, -0.1f);
+            if (_fullDockContainer != null)
+            {
+                for (int i = _fullDockContainer.childCount - 1; i >= 0; i--)
+                    Destroy(_fullDockContainer.GetChild(i).gameObject);
+            }
+
+            if (_fullMapOverlayParent != null)
+            {
+                for (int i = _fullMapOverlayParent.childCount - 1; i >= 0; i--)
+                {
+                    var child = _fullMapOverlayParent.GetChild(i);
+                    if (child.name.StartsWith("LandmarkBadge_"))
+                        Destroy(child.gameObject);
+                }
+            }
+
+            foreach (var lm in _landmarks)
+            {
+                if (!lm.Available) continue;
+                var captured = lm;
+
+                if (_fullDockContainer != null)
+                {
+                    var btnGo = new GameObject("TpBtn_" + lm.Key, typeof(RectTransform), typeof(Image), typeof(Button));
+                    btnGo.transform.SetParent(_fullDockContainer, false);
+                    btnGo.GetComponent<Image>().color = new Color(0.16f, 0.23f, 0.38f, 0.95f);
+                    btnGo.GetComponent<Button>().onClick.AddListener(() => TeleportPlayerToLandmark(captured));
+
+                    var txtGo = new GameObject("Label", typeof(RectTransform), typeof(Text));
+                    txtGo.transform.SetParent(btnGo.transform, false);
+                    var txtRt = txtGo.GetComponent<RectTransform>();
+                    txtRt.anchorMin = Vector2.zero; txtRt.anchorMax = Vector2.one;
+                    txtRt.offsetMin = Vector2.zero; txtRt.offsetMax = Vector2.zero;
+                    var txt = txtGo.GetComponent<Text>();
+                    txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                    txt.fontSize = 11;
+                    txt.fontStyle = FontStyle.Bold;
+                    txt.color = lm.Color;
+                    txt.alignment = TextAnchor.MiddleCenter;
+                    txt.text = lm.DockLabel;
+                    txt.raycastTarget = false;
+                    lm.DockBtnGo = btnGo;
+                }
+
+                if (_fullMapOverlayParent != null && lm.Key != "Spawn")
+                {
+                    lm.BadgeRt = CreateMapLabelBadge("LandmarkBadge_" + lm.Key, _fullMapOverlayParent, lm.BadgeLabel, lm.Color, () => TeleportPlayerToLandmark(captured));
+                }
+            }
+        }
+
+        private sealed class FullMapClickReceiver : MonoBehaviour, IPointerClickHandler
+        {
+            public Action<PointerEventData> OnMapClick;
+            public void OnPointerClick(PointerEventData eventData) => OnMapClick?.Invoke(eventData);
+        }
+
+        private void OnFullMapClicked(PointerEventData eventData)
+        {
+            if (!_fullOpen || _fullImage == null || _world == null || _player == null) return;
+            if (eventData.button != PointerEventData.InputButton.Left && eventData.button != PointerEventData.InputButton.Right)
+                return;
+
+            var rt = _fullImage.rectTransform;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, eventData.position, eventData.pressEventCamera, out Vector2 local))
+                return;
+
+            Rect rect = rt.rect;
+            if (rect.width <= 1f || rect.height <= 1f) return;
+
+            float nx = Mathf.Clamp01((local.x - rect.xMin) / rect.width);
+            float ny = Mathf.Clamp01((local.y - rect.yMin) / rect.height);
+            Rect uv = _fullImage.uvRect;
+            float u = Mathf.Clamp01(uv.x + nx * uv.width);
+            float v = Mathf.Clamp01(uv.y + ny * uv.height);
+
+            int tx = Mathf.Clamp(Mathf.RoundToInt(u * (_world.Width - 1)), 10, _world.Width - 11);
+            int ty = Mathf.Clamp(Mathf.RoundToInt((1f - v) * (_world.Height - 1)), 10, _world.Height - 11);
+
+            if (!TryFindSafeLandingSpot(_world, tx, ty, 24, 24, false, out Vector2Int safe))
+                safe = FindNearestOpenAirTile(_world, tx, ty, 24);
+
+            _player.TeleportToTile(safe.x, safe.y);
+            RevealAroundPlayer();
+            CloseFullMap();
+        }
+
+        private static Vector2Int FindNearestOpenAirTile(WorldMap world, int tx, int ty, int radius)
+        {
+            for (int r = 0; r <= radius; r++)
+            {
+                for (int dy = -r; dy <= r; dy++)
+                {
+                    for (int dx = -r; dx <= r; dx++)
+                    {
+                        if (Math.Abs(dx) != r && Math.Abs(dy) != r) continue;
+                        int cx = tx + dx;
+                        int cy = ty + dy;
+                        if (cx < 6 || cx >= world.Width - 6 || cy < 6 || cy >= world.Height - 6) continue;
+                        if (!TileRules.IsSolid(world, cx, cy) && !TileRules.IsSolid(world, cx, cy - 1) && !TileRules.IsSolid(world, cx, cy - 2))
+                            return new Vector2Int(cx, cy);
+                    }
+                }
+            }
+            return new Vector2Int(tx, ty);
+        }
+
+        private void TeleportPlayerToLandmark(MapLandmark lm)
+        {
+            if (lm == null || !lm.Available || _player == null || _world == null) return;
+            Vector2Int safe = lm.SafeGroundTile;
+            // Re-validate in case the player mined or flooded the landmark after world load
+            if (!IsSafeStandingSpot(_world, safe.x, safe.y))
+                TryFindSafeLandingSpot(_world, safe.x, safe.y, 40, 24, false, out safe);
+
+            _player.TeleportToTile(safe.x, safe.y);
+            RevealAroundPlayer();
             ToggleFullMap();
         }
 
@@ -747,15 +1145,18 @@ namespace TerrariaMod.UI
             txt.raycastTarget = false;
         }
 
-        private static RectTransform CreateMapLabelBadge(string name, Transform parent, string text, Color textColor)
+        private static RectTransform CreateMapLabelBadge(string name, Transform parent, string text, Color textColor, UnityEngine.Events.UnityAction onClick = null)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(parent, false);
             var rt = go.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(96f, 18f);
+            rt.sizeDelta = new Vector2(Mathf.Max(74f, text.Length * 11f + 16f), 18f);
             var bg = go.GetComponent<Image>();
-            bg.color = new Color(0.06f, 0.08f, 0.14f, 0.86f);
-            bg.raycastTarget = false;
+            bg.color = new Color(0.06f, 0.09f, 0.16f, 0.88f);
+            bg.raycastTarget = onClick != null;
+            var btn = go.GetComponent<Button>();
+            if (onClick != null) btn.onClick.AddListener(onClick);
+            else btn.interactable = false;
 
             var tGo = new GameObject("Label", typeof(RectTransform), typeof(Text));
             tGo.transform.SetParent(go.transform, false);

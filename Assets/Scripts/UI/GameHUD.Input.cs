@@ -65,6 +65,7 @@ namespace TerrariaMod.UI
             }
 
             // Debug hotkeys isolated to F5/F6/F9/F10/F12 (keeping F7=SpawnEnemy, F8=SummonBoss in EnemyManager conflict-free)
+            if (_bootstrap == null || !_bootstrap.IsDevelopmentSession) return;
             if (TerrariaInput.GetActionDown(InputActionId.DebugToggleDayNight))
             {
                 _bootstrap?.ToggleDayNight();

@@ -144,6 +144,7 @@ namespace TerrariaMod.UI
         private Sprite _spInfoDepth;
         private RectTransform _buffBarRt;
         private Text _toggleSpawnBtnText;
+        private Text _autoSwingBtnText;
         private readonly GameObject[] _buffSlotGo = new GameObject[PlayerController2D.MaxBuffs];
         private readonly Image[] _buffSlotIcon = new Image[PlayerController2D.MaxBuffs];
         private readonly Text[] _buffSlotText = new Text[PlayerController2D.MaxBuffs];
