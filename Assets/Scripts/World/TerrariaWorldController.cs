@@ -69,6 +69,8 @@ namespace TerrariaMod.World
         private int _lastPlayerTorchTy = int.MinValue;
         private bool _lastHoldingTorch;
         private bool _showWires;
+        private readonly BiomeTreeArt _treeArt = new();
+        private System.Func<int, TreeTextures> _getTreeArtDelegate;
 
         public WorldMap World => _world;
         public WorldLighting Lighting => _lighting;
@@ -81,6 +83,7 @@ namespace TerrariaMod.World
                 _getTileTexDelegate = GetTileTex;
                 _getWallTexDelegate = GetWallTex;
                 _getSpecialTexDelegate = GetSpecialTex;
+                _getTreeArtDelegate = _treeArt.Get;
                 _getMaterialDelegate = GetMaterialForTexture;
                 _notifyLightingDelegate = NotifyLightingChangedAround;
                 _onTileWashedDelegate = OnTileWashedByLiquid;
@@ -131,6 +134,7 @@ namespace TerrariaMod.World
             foreach (var material in _materialCache.Values)
                 if (material != null) Destroy(material);
             _materialCache.Clear();
+            _treeArt.Dispose();
             if (_ownsBaseSpriteMat && _baseSpriteMat != null) Destroy(_baseSpriteMat);
             _baseSpriteMat = null;
         }
@@ -340,7 +344,7 @@ namespace TerrariaMod.World
             foreach (var chunk in _activeChunks.Values)
             {
                 if (!chunk.IsDirty) continue;
-                chunk.Rebuild(_world, _getTileTexDelegate ?? GetTileTex, _getWallTexDelegate ?? GetWallTex, _getSpecialTexDelegate ?? GetSpecialTex, _getMaterialDelegate ?? GetMaterialForTexture, _lighting, _showWires);
+                chunk.Rebuild(_world, _getTileTexDelegate ?? GetTileTex, _getWallTexDelegate ?? GetWallTex, _getSpecialTexDelegate ?? GetSpecialTex, _getMaterialDelegate ?? GetMaterialForTexture, _lighting, _showWires, _catalog, _getTreeArtDelegate ?? _treeArt.Get);
             }
         }
 
@@ -455,7 +459,7 @@ namespace TerrariaMod.World
                 if (inView && forceAllOnScreen)
                 {
                     EnsureLightingCoversChunk(chunk);
-                    chunk.Rebuild(_world, _getTileTexDelegate ?? GetTileTex, _getWallTexDelegate ?? GetWallTex, _getSpecialTexDelegate ?? GetSpecialTex, _getMaterialDelegate ?? GetMaterialForTexture, _lighting, _showWires);
+                    chunk.Rebuild(_world, _getTileTexDelegate ?? GetTileTex, _getWallTexDelegate ?? GetWallTex, _getSpecialTexDelegate ?? GetSpecialTex, _getMaterialDelegate ?? GetMaterialForTexture, _lighting, _showWires, _catalog, _getTreeArtDelegate ?? _treeArt.Get);
                 }
                 else
                     _prewarmQueue.Add(chunk);
@@ -471,7 +475,7 @@ namespace TerrariaMod.World
             for (int i = 0; i < budget; i++)
             {
                 EnsureLightingCoversChunk(_prewarmQueue[i]);
-                _prewarmQueue[i].Rebuild(_world, _getTileTexDelegate ?? GetTileTex, _getWallTexDelegate ?? GetWallTex, _getSpecialTexDelegate ?? GetSpecialTex, _getMaterialDelegate ?? GetMaterialForTexture, _lighting, _showWires);
+                _prewarmQueue[i].Rebuild(_world, _getTileTexDelegate ?? GetTileTex, _getWallTexDelegate ?? GetWallTex, _getSpecialTexDelegate ?? GetSpecialTex, _getMaterialDelegate ?? GetMaterialForTexture, _lighting, _showWires, _catalog, _getTreeArtDelegate ?? _treeArt.Get);
             }
         }
 

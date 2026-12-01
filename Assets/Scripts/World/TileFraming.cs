@@ -30,6 +30,143 @@ namespace TerrariaMod.World
             (1, 1), // 15: U|D|L|R (interior solid)
         };
 
+        private static void FrameCactus(WorldMap world, int x, int y)
+        {
+            int idx = world.Index(x, y);
+            bool up = world.InBounds(x, y - 1) && world.IsActive(x, y - 1) && world.GetTileType(x, y - 1) == TileID.Cactus;
+            bool down = world.InBounds(x, y + 1) && world.IsActive(x, y + 1) && world.GetTileType(x, y + 1) == TileID.Cactus;
+            bool left = world.InBounds(x - 1, y) && world.IsActive(x - 1, y) && world.GetTileType(x - 1, y) == TileID.Cactus;
+            bool right = world.InBounds(x + 1, y) && world.IsActive(x + 1, y) && world.GetTileType(x + 1, y) == TileID.Cactus;
+
+            // Find base sand type below this cactus stalk or adjacent main stalk to pick biome row (0/54/108/162)
+            ushort sandType = FindCactusSandSoil(world, x, y);
+            int biomeRowY = sandType switch
+            {
+                TileID.Ebonsand => 54,
+                TileID.Pearlsand => 108,
+                TileID.Crimsand => 162,
+                _ => 0
+            };
+
+            // Determine whether this tile is on the main trunk (supported directly by sand underneath)
+            bool onMainTrunk = IsSupportedBySand(world, x, y);
+
+            int col;
+            int row;
+            if (onMainTrunk)
+            {
+                bool leftArmBase = left && !(world.InBounds(x - 1, y + 1) && world.IsActive(x - 1, y + 1) && world.GetTileType(x - 1, y + 1) == TileID.Cactus);
+                bool rightArmBase = right && !(world.InBounds(x + 1, y + 1) && world.IsActive(x + 1, y + 1) && world.GetTileType(x + 1, y + 1) == TileID.Cactus);
+
+                if (leftArmBase && rightArmBase) { col = 5; row = !up ? 0 : 2; }
+                else if (rightArmBase) { col = 1; row = !up ? 0 : 2; }
+                else if (leftArmBase) { col = 4; row = !up ? 0 : 2; }
+                else
+                {
+                    col = 0;
+                    row = !up ? 0 : (!down ? 2 : 1);
+                }
+            }
+            else if (left) // Right-side branch arm (main trunk is to the left)
+            {
+                if (!up && !down) { col = 6; row = 1; }
+                else if (!up) { col = 2; row = 0; }
+                else if (!down) { col = 2; row = 2; }
+                else { col = 2; row = 1; }
+            }
+            else if (right) // Left-side branch arm (main trunk is to the right)
+            {
+                if (!up && !down) { col = 6; row = 2; }
+                else if (!up) { col = 3; row = 0; }
+                else if (!down) { col = 3; row = 2; }
+                else { col = 3; row = 1; }
+            }
+            else
+            {
+                // Upper continuation of a side arm: check which side the arm connects to below
+                int scanY = y;
+                bool connectsLeft = false;
+                bool connectsRight = false;
+                for (int step = 0; step < 10 && world.InBounds(x, scanY) && world.IsActive(x, scanY) && world.GetTileType(x, scanY) == TileID.Cactus; step++, scanY++)
+                {
+                    if (world.InBounds(x - 1, scanY) && world.IsActive(x - 1, scanY) && world.GetTileType(x - 1, scanY) == TileID.Cactus) { connectsLeft = true; break; }
+                    if (world.InBounds(x + 1, scanY) && world.IsActive(x + 1, scanY) && world.GetTileType(x + 1, scanY) == TileID.Cactus) { connectsRight = true; break; }
+                }
+                if (connectsLeft) { col = 2; row = !up ? 0 : 1; }
+                else if (connectsRight) { col = 3; row = !up ? 0 : 1; }
+                else { col = 0; row = !up ? 0 : (!down ? 2 : 1); }
+            }
+
+            world.FrameX[idx] = (short)(col * 18);
+            world.FrameY[idx] = (short)(biomeRowY + row * 18);
+        }
+
+        private static bool IsSupportedBySand(WorldMap world, int x, int y)
+        {
+            int scanY = y;
+            for (int i = 0; i < 20 && world.InBounds(x, scanY) && world.IsActive(x, scanY) && world.GetTileType(x, scanY) == TileID.Cactus; i++)
+                scanY++;
+            if (!world.InBounds(x, scanY) || !world.IsActive(x, scanY)) return false;
+            ushort t = world.GetTileType(x, scanY);
+            return t == TileID.Sand || t == TileID.Ebonsand || t == TileID.Pearlsand || t == TileID.Crimsand;
+        }
+
+        private static ushort FindCactusSandSoil(WorldMap world, int x, int y)
+        {
+            for (int dx = 0; dx <= 1; dx++)
+            {
+                int[] offsets = dx == 0 ? new[] { 0 } : new[] { -1, 1 };
+                foreach (int ox in offsets)
+                {
+                    int sx = x + ox;
+                    int sy = y;
+                    if (!world.InBounds(sx, sy)) continue;
+                    while (sy < world.Height - 2 && world.IsActive(sx, sy) && world.GetTileType(sx, sy) == TileID.Cactus)
+                        sy++;
+                    if (world.InBounds(sx, sy) && world.IsActive(sx, sy))
+                    {
+                        ushort t = world.GetTileType(sx, sy);
+                        if (t == TileID.Sand || t == TileID.Ebonsand || t == TileID.Pearlsand || t == TileID.Crimsand)
+                            return t;
+                    }
+                }
+            }
+            return TileID.Sand;
+        }
+
+        private static void FramePalmTree(WorldMap world, int x, int y)
+        {
+            int idx = world.Index(x, y);
+            bool up = world.InBounds(x, y - 1) && world.IsActive(x, y - 1) && world.GetTileType(x, y - 1) == TileID.PalmTree;
+            bool down = world.InBounds(x, y + 1) && world.IsActive(x, y + 1) && world.GetTileType(x, y + 1) == TileID.PalmTree;
+            int variant = (((x * 73856093) ^ (y * 19349663)) & 0x7fffffff) % 3;
+
+            if (!up)
+            {
+                world.FrameX[idx] = 22;
+                world.FrameY[idx] = (short)(variant * 22);
+            }
+            else if (!down)
+            {
+                world.FrameX[idx] = 66;
+                world.FrameY[idx] = (short)(variant * 22);
+            }
+            else
+            {
+                world.FrameX[idx] = 0;
+                world.FrameY[idx] = (short)(variant * 22);
+            }
+        }
+
+        private static void FrameMushroomTree(WorldMap world, int x, int y)
+        {
+            int idx = world.Index(x, y);
+            bool up = world.InBounds(x, y - 1) && world.IsActive(x, y - 1) && world.GetTileType(x, y - 1) == TileID.MushroomTrees;
+            int variant = (((x * 73856093) ^ (y * 19349663)) & 0x7fffffff) % 3;
+            world.FrameX[idx] = (short)(up ? 0 : 18);
+            world.FrameY[idx] = (short)(variant * 18);
+        }
+
         public static void FrameTile(WorldMap world, int x, int y)
         {
             if (!world.InBounds(x, y) || !world.IsActive(x, y))
@@ -40,6 +177,21 @@ namespace TerrariaMod.World
             if (type == TileID.MinecartTrack)
             {
                 MinecartSystem.FrameTrack(world, x, y);
+                return;
+            }
+            if (type == TileID.Cactus)
+            {
+                FrameCactus(world, x, y);
+                return;
+            }
+            if (type == TileID.PalmTree)
+            {
+                FramePalmTree(world, x, y);
+                return;
+            }
+            if (type == TileID.MushroomTrees)
+            {
+                FrameMushroomTree(world, x, y);
                 return;
             }
             if (type == TileID.Platforms)

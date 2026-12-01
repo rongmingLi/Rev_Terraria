@@ -43,7 +43,34 @@ namespace TerrariaMod.World
                 {
                     TryGrowTree(world, x, y);
                 }
+                else if (type == TileID.JungleGrass && y > world.RockLayer && TempleEncounter.CanGrowBulbs(world) && Rng.Next(5) == 0)
+                {
+                    TempleEncounter.TryGrowBulb(world, x, y);
+                }
+                else if (TileRules.IsHerbTile(type))
+                {
+                    GrowHerb(world, x, y, type);
+                }
             }
+        }
+
+        private static void GrowHerb(WorldMap world, int x, int y, ushort type)
+        {
+            int index = world.Index(x, y);
+            short frameX = world.FrameX[index];
+            if (frameX < 0 || frameX % 18 != 0 || frameX / 18 >= 7) return;
+            bool bloom = (frameX / 18) switch
+            {
+                0 => world.DayTime,
+                1 => !world.DayTime,
+                5 => world.DayTime && world.Time >= WorldLighting.DayLength * 0.65,
+                _ => Rng.Next(3) == 0
+            };
+            ushort next = type == TileID.ImmatureHerbs
+                ? TileID.MatureHerbs
+                : bloom ? TileID.BloomingHerbs : TileID.MatureHerbs;
+            if (next != type)
+                world.SetTile(x, y, next, frameX: frameX, frameY: world.FrameY[index]);
         }
 
         private static void TrySpreadGrass(WorldMap world, int gx, int gy)
@@ -106,9 +133,25 @@ namespace TerrariaMod.World
             return type == TileID.Grass ||
                    type == TileID.CorruptGrass ||
                    type == TileID.CrimsonGrass ||
+                   type == TileID.CorruptJungleGrass ||
+                   type == TileID.CrimsonJungleGrass ||
                    type == TileID.HallowedGrass ||
                    type == TileID.JungleGrass ||
-                   type == TileID.MushroomGrass;
+                   type == TileID.MushroomGrass ||
+                   type == TileID.SnowBlock;
+        }
+
+        internal static ushort GetTreeSoil(WorldMap world, int x, int y)
+        {
+            const ushort type = TileID.Trees;
+            if (IsTreeSideRoot(world, x, y, type, out int offset) ||
+                IsTreeSideBranch(world, x, y, type, out offset))
+                x += offset;
+
+            // Read from the central trunk so branches spanning another column use the same soil.
+            while (world.IsActive(x, y) && world.GetTileType(x, y) == type)
+                y++;
+            return world.IsActive(x, y) ? world.GetTileType(x, y) : TileID.Grass;
         }
 
         public static bool IsLeftTreeRoot(WorldMap world, int x, int y, ushort treeType)
@@ -279,13 +322,58 @@ namespace TerrariaMod.World
             world.MarkTileAndNeighborsDirty(cx, cy);
         }
 
-        public static bool TryGrowTree(WorldMap world, int sx, int sy)
+        public static bool TryGrowTree(WorldMap world, int sx, int sy, Random random = null, ushort? overrideTreeType = null)
         {
             if (world == null || !world.InBounds(sx, sy + 1)) return false;
-            if (!IsTreeGrassSoil(world.GetTileType(sx, sy + 1))) return false;
+            ushort soil = world.GetTileType(sx, sy + 1);
+            var rng = random ?? Rng;
+
+            ushort treeType;
+            if (overrideTreeType.HasValue)
+            {
+                treeType = overrideTreeType.Value;
+                bool isGemTree = treeType >= TileID.TreeTopaz && treeType <= TileID.TreeAmber;
+                if (isGemTree)
+                {
+                    if (soil != TileID.Stone && soil != TileID.Ebonstone && soil != TileID.Crimstone && soil != TileID.Pearlstone)
+                        return false;
+                }
+                else if (treeType == TileID.TreeAsh)
+                {
+                    if (soil != TileID.AshGrass && soil != TileID.Ash) return false;
+                }
+                else if (!IsTreeGrassSoil(soil))
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                if (!IsTreeGrassSoil(soil)) return false;
+                treeType = TileID.Trees;
+                if (soil == TileID.Grass)
+                {
+                    int vanityRoll = rng.Next(28);
+                    if (vanityRoll == 0) treeType = TileID.VanityTreeSakura;
+                    else if (vanityRoll == 1) treeType = TileID.VanityTreeYellowWillow;
+                }
+            }
             if (world.IsHalfBrick(sx, sy + 1) || world.GetSlope(sx, sy + 1) != 0) return false;
 
-            int height = Rng.Next(7, 13);
+            int height;
+            if (treeType >= TileID.TreeTopaz && treeType <= TileID.TreeAmber)
+                height = rng.Next(7, 14);
+            else if (treeType == TileID.VanityTreeSakura || treeType == TileID.VanityTreeYellowWillow)
+                height = rng.Next(7, 12);
+            else
+                height = soil switch
+                {
+                    TileID.SnowBlock => rng.Next(9, 15),
+                    TileID.JungleGrass => rng.Next(11, 17),
+                    TileID.MushroomGrass => rng.Next(6, 10),
+                    _ => rng.Next(7, 13)
+                };
+
             for (int h = 1; h <= height + 2; h++)
             {
                 int cy = sy - h;
@@ -297,33 +385,33 @@ namespace TerrariaMod.World
             for (int h = 0; h < height; h++)
             {
                 int ty = sy - h;
-                short fy = (short)(Rng.Next(0, 3) * 22);
-                world.SetTile(sx, ty, TileID.Trees, active: true, frameX: 0, frameY: fy);
+                short fy = (short)(rng.Next(0, 3) * 22);
+                world.SetTile(sx, ty, treeType, active: true, frameX: 0, frameY: fy);
 
                 // Occasional side branch
-                if (h >= 2 && h < height - 2 && Rng.Next(4) == 0)
+                if (h >= 2 && h < height - 2 && rng.Next(4) == 0)
                 {
-                    int side = Rng.Next(2) == 0 ? -1 : 1;
+                    int side = rng.Next(2) == 0 ? -1 : 1;
                     int bx = sx + side;
                     if (world.InBounds(bx, ty) && !world.IsActive(bx, ty))
                     {
                         short bfx = side < 0 ? (short)44 : (short)66;
-                        short bfy = (short)(198 + Rng.Next(0, 3) * 22);
-                        world.SetTile(bx, ty, TileID.Trees, active: true, frameX: bfx, frameY: bfy);
+                        short bfy = (short)(198 + rng.Next(0, 3) * 22);
+                        world.SetTile(bx, ty, treeType, active: true, frameX: bfx, frameY: bfy);
                     }
                 }
             }
 
             // Grow left/right root flares on flat solid ground and align center base frame
-            bool canL = CanPlaceTreeRootAt(world, sx - 1, sy, -1, TileID.Trees);
-            bool canR = CanPlaceTreeRootAt(world, sx + 1, sy, +1, TileID.Trees);
-            bool placeL = canL && Rng.Next(3) != 0;
-            bool placeR = canR && Rng.Next(3) != 0;
+            bool canL = CanPlaceTreeRootAt(world, sx - 1, sy, -1, treeType);
+            bool canR = CanPlaceTreeRootAt(world, sx + 1, sy, +1, treeType);
+            bool placeL = canL && rng.Next(3) != 0;
+            bool placeR = canR && rng.Next(3) != 0;
             if (!placeL && !placeR && (canL || canR))
             {
                 if (canL && canR)
                 {
-                    if (Rng.Next(2) == 0) placeL = true;
+                    if (rng.Next(2) == 0) placeL = true;
                     else placeR = true;
                 }
                 else
@@ -333,15 +421,15 @@ namespace TerrariaMod.World
                 }
             }
             if (placeL)
-                world.SetTile(sx - 1, sy, TileID.Trees, active: true, frameX: 44, frameY: (short)(132 + Rng.Next(0, 3) * 22));
+                world.SetTile(sx - 1, sy, treeType, active: true, frameX: 44, frameY: (short)(132 + rng.Next(0, 3) * 22));
             if (placeR)
-                world.SetTile(sx + 1, sy, TileID.Trees, active: true, frameX: 22, frameY: (short)(132 + Rng.Next(0, 3) * 22));
+                world.SetTile(sx + 1, sy, treeType, active: true, frameX: 22, frameY: (short)(132 + rng.Next(0, 3) * 22));
             UpdateTreeBaseFrame(world, sx, sy);
 
             // Canopy sentinel at top
             int topY = sy - height;
-            short topFy = (short)(198 + Rng.Next(0, 3) * 22);
-            world.SetTile(sx, topY, TileID.Trees, active: true, frameX: 22, frameY: topFy);
+            short topFy = (short)(198 + rng.Next(0, 3) * 22);
+            world.SetTile(sx, topY, treeType, active: true, frameX: 22, frameY: topFy);
             world.MarkTileAndNeighborsDirty(sx, topY);
             world.MarkTileAndNeighborsDirty(sx, sy);
             return true;

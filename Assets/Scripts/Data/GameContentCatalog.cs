@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TerrariaMod.World;
 using UnityEngine;
 
 namespace TerrariaMod.Data
@@ -23,6 +24,41 @@ namespace TerrariaMod.Data
     {
         public string key;
         public Texture2D texture;
+    }
+
+    [Serializable]
+    public sealed class BiomeBackgroundTextures
+    {
+        public WorldBiome biome;
+        public Texture2D farSurface;
+        public Texture2D middleSurface;
+        public Texture2D nearSurface;
+        public Texture2D foregroundSurface;
+        public Texture2D underground;
+        public Texture2D cavern;
+        public Texture2D undergroundEdge;
+        public Texture2D cavernEdge;
+    }
+
+    [Serializable]
+    public struct BackdropTextureLayout
+    {
+        public Texture2D texture;
+        public Vector2 visibleRows;
+        public Color baseColor;
+    }
+
+    [Serializable]
+    public sealed class TreeTextures
+    {
+        public int soilTile;
+        public Texture2D trunk;
+        public Texture2D crown;
+        public Texture2D branches;
+        [Tooltip("Crown frame size in pixels. Frames have a two-pixel gutter.")]
+        public Vector2Int crownSize = new Vector2Int(80, 80);
+        [Tooltip("Branch frame size in pixels. Columns and rows have a two-pixel gutter.")]
+        public Vector2Int branchSize = new Vector2Int(40, 40);
     }
 
     /// <summary>
@@ -55,11 +91,15 @@ namespace TerrariaMod.Data
         public List<IntTextureEntry> wallTextures = new List<IntTextureEntry>();
         public List<IntSpriteEntry> itemSprites = new List<IntSpriteEntry>();
         public List<NamedTextureEntry> playerTextures = new List<NamedTextureEntry>();
+        public List<BiomeBackgroundTextures> biomeBackgrounds = new List<BiomeBackgroundTextures>();
+        [HideInInspector] public List<BackdropTextureLayout> backdropTextureLayouts = new List<BackdropTextureLayout>();
+        public List<TreeTextures> treeTextures = new List<TreeTextures>();
 
         [NonSerialized] private Dictionary<int, Texture2D> _tileMap;
         [NonSerialized] private Dictionary<int, Texture2D> _wallMap;
         [NonSerialized] private Dictionary<int, Sprite> _itemMap;
         [NonSerialized] private Dictionary<string, Texture2D> _playerMap;
+        [NonSerialized] private Dictionary<Texture2D, BackdropTextureLayout> _backdropLayouts;
         [NonSerialized] private Dictionary<int, Sprite[]> _animatedItemFrames;
 
         // Exact Main.InitializeItemAnimations (@ 0x10322bc): (frameCount, ticksPerFrame)
@@ -160,6 +200,44 @@ namespace TerrariaMod.Data
         {
             EnsureIndex();
             return _playerMap.TryGetValue(key, out var tex) ? tex : null;
+        }
+
+        public BiomeBackgroundTextures GetBiomeBackground(WorldBiome biome)
+        {
+            foreach (var entry in biomeBackgrounds)
+                if (entry != null && entry.biome == biome)
+                    return entry;
+            return null;
+        }
+
+        public bool TryGetBackdropLayout(Texture2D texture, out BackdropTextureLayout layout)
+        {
+            layout = default;
+            if (texture == null) return false;
+            if (_backdropLayouts == null)
+            {
+                _backdropLayouts = new Dictionary<Texture2D, BackdropTextureLayout>();
+                foreach (var entry in backdropTextureLayouts)
+                    if (entry.texture != null)
+                        _backdropLayouts[entry.texture] = entry;
+            }
+            return _backdropLayouts.TryGetValue(texture, out layout);
+        }
+
+#if UNITY_EDITOR
+        public void SetBackdropTextureLayouts(List<BackdropTextureLayout> layouts)
+        {
+            backdropTextureLayouts = layouts;
+            _backdropLayouts = null;
+        }
+#endif
+
+        public TreeTextures GetTreeTextures(int soilTile)
+        {
+            foreach (var entry in treeTextures)
+                if (entry != null && entry.soilTile == soilTile)
+                    return entry;
+            return null;
         }
     }
 }

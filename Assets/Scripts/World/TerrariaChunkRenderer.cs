@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TerrariaMod.Data;
 using TerrariaMod.ID;
 using UnityEngine;
 
@@ -90,7 +91,9 @@ namespace TerrariaMod.World
             Func<string, Texture2D> getSpecialTex,
             Func<Texture2D, int, Material> getMaterial,
             WorldLighting lighting = null,
-            bool showWires = false)
+            bool showWires = false,
+            GameContentCatalog catalog = null,
+            Func<int, TreeTextures> getTreeArt = null)
         {
             Initialize();
             IsDirty = false;
@@ -156,6 +159,9 @@ namespace TerrariaMod.World
                     if ((world.Flags[idx] & 1) != 0)
                     {
                         ushort tType = world.TileType[idx];
+                        // Vanilla invisible liquid drip emitters (Water/Lava/Honey) are never drawn as solid sprites
+                        if (tType == 373 || tType == 374 || tType == 375)
+                            continue;
                         Texture2D tex = getTileTex(tType);
                         if (tex != null)
                         {
@@ -184,45 +190,29 @@ namespace TerrariaMod.World
                                 cBL = cTL = cTR = cBR = ComputeTileLight(world, x, y, isWall: false);
                             }
 
-                            if (WorldEvolution.IsStandard22Tree(tType))
+                            if (WorldEvolution.IsStandard22Tree(tType) || tType == TileID.PalmTree || tType == TileID.MushroomTrees)
                             {
-                                if (tType == TileID.Trees && fx == 22 && fy >= 198 && getSpecialTex != null)
-                                {
-                                    Texture2D topsTex = getSpecialTex("Tree_Tops_0");
-                                    if (topsTex != null)
-                                    {
-                                        int variant = Mathf.Clamp((fy - 198) / 22, 0, Mathf.Max(0, topsTex.width / 82 - 1));
-                                        _canopyLayer.AddQuad(topsTex, x - 2f, -y - 1f, 5f, 5f, -0.02f, variant * 82f, 0f, 80f, 80f, cBL, cTL, cTR, cBR);
-                                        _canopyLayer.RegisterLastQuadWind(x, y, 0.18f, world.GetWallType(x, y) > 0);
-                                    }
-                                }
-                                else if (tType == TileID.Trees && (fx == 44 || fx == 66) && fy >= 198 && getSpecialTex != null)
-                                {
-                                    Texture2D brTex = getSpecialTex("Tree_Branches_0");
-                                    if (brTex != null)
-                                    {
-                                        int row = Mathf.Clamp((fy - 198) / 22, 0, Mathf.Max(0, brTex.height / 42 - 1));
-                                        float bx = fx == 44 ? x - 1.5f : x;
-                                        float uX = fx == 44 ? 0f : 42f;
-                                        _canopyLayer.AddQuad(brTex, bx, -y - 1.75f, 2.5f, 2.5f, -0.01f, uX, row * 42f, 40f, 40f, cBL, cTL, cTR, cBR);
-                                        _canopyLayer.RegisterLastQuadWind(x, y, 0.14f, world.GetWallType(x, y) > 0);
-                                    }
-                                }
-                                else
-                                {
-                                    float pw = Mathf.Min(20f, tex.width - fx);
-                                    float ph = Mathf.Min(20f, tex.height - fy);
-                                    _tileLayer.AddQuad(tex, x - 2f / 16f, -y - 1f - 2f / 16f, pw / 16f, ph / 16f, 0f, fx, fy, pw, ph, cBL, cTL, cTR, cBR);
-                                }
+                                DrawTreeTile(world, x, y, tType, tex, fx, fy, catalog, getTreeArt, getSpecialTex, cBL, cTL, cTR, cBR);
                             }
                             else if (tType == TileID.Torches)
                             {
                                 _tileLayer.AddQuad(tex, x - 2f / 16f, -y - 1f - 2f / 16f, 20f / 16f, 20f / 16f, 0f, fx, fy, 20f, 20f, cBL, cTL, cTR, cBR);
                             }
-                            else if (tType == TileID.Plants || tType == TileID.CorruptPlants ||
-                                     tType == TileID.JunglePlants || tType == TileID.MushroomPlants || tType == TileID.Plants2)
+                            else if (tType == TileID.DyePlants)
                             {
-                                float ch = Mathf.Min(20f, tex.height);
+                                int sourceX = TileRules.NormalizeDyePlantFrame(fx);
+                                if (sourceX + 32 <= tex.width && fy + 38 <= tex.height)
+                                    _tileLayer.AddQuad(tex, x - 0.5f, -y - 1f, 2f, 38f / 16f, 0f,
+                                        sourceX, fy, 32f, 38f, cBL, cTL, cTR, cBR);
+                            }
+                            else if (tType == TileID.Plants || tType == TileID.CorruptPlants ||
+                                     tType == TileID.JunglePlants || tType == TileID.MushroomPlants || tType == TileID.Plants2 ||
+                                     tType == TileID.CrimsonPlants || tType == TileID.JunglePlants2 ||
+                                     tType == TileID.HallowedPlants || tType == TileID.HallowedPlants2 ||
+                                     tType == TileID.AshPlants || tType == TileID.ImmatureHerbs ||
+                                     tType == TileID.MatureHerbs || tType == TileID.BloomingHerbs)
+                            {
+                                float ch = Mathf.Min(tType is TileID.JunglePlants2 or TileID.HallowedPlants2 ? 32f : 20f, tex.height - fy);
                                 _tileLayer.AddQuad(tex, x, -y - 1f, 1f, ch / 16f, 0f, fx, fy, 16f, ch, cBL, cTL, cTR, cBR);
                                 _tileLayer.RegisterLastQuadWind(x, y, 0.13f, world.GetWallType(x, y) > 0);
                             }
@@ -347,6 +337,192 @@ namespace TerrariaMod.World
 
             gameObject.SetActive(any);
         }
+
+        private static bool TryResolveDedicatedTreeArt(ushort type, bool crown, Func<string, Texture2D> getSpecialTex, out Texture2D texture, out Vector2Int size)
+        {
+            texture = null;
+            size = default;
+            if (getSpecialTex == null) return false;
+
+            int artIdx = -1;
+            int cw = 116, ch = 96;
+            if (type >= TileID.TreeTopaz && type <= TileID.TreeAmber)
+            {
+                artIdx = 22 + (type - TileID.TreeTopaz);
+            }
+            else if (type == TileID.VanityTreeSakura)
+            {
+                artIdx = 29;
+                cw = 118;
+            }
+            else if (type == TileID.VanityTreeYellowWillow)
+            {
+                artIdx = 30;
+                cw = 118;
+            }
+            else if (type == TileID.TreeAsh)
+            {
+                artIdx = 31;
+            }
+
+            if (artIdx < 0) return false;
+            size = crown ? new Vector2Int(cw, ch) : new Vector2Int(40, 40);
+            texture = getSpecialTex(crown ? $"Tree_Tops_{artIdx}" : $"Tree_Branches_{artIdx}");
+            return texture != null && texture.width >= (crown ? size.x : size.x * 2 + 2) && texture.height >= size.y;
+        }
+
+        private void DrawTreeTile(WorldMap world, int x, int y, ushort type, Texture2D trunk,
+            short frameX, short frameY, GameContentCatalog catalog, Func<int, TreeTextures> getTreeArt, Func<string, Texture2D> getSpecialTex,
+            Color32 bl, Color32 tl, Color32 tr, Color32 br)
+        {
+            if (type == TileID.MushroomTrees)
+            {
+                int sx = Mathf.Clamp(frameX, 0, Mathf.Max(0, trunk.width - 16));
+                int sy = Mathf.Clamp(frameY, 0, Mathf.Max(0, trunk.height - 16));
+                _tileLayer.AddQuad(trunk, x, -y - 1f, 1f, 1f, 0f, sx, sy, 16f, 16f, bl, tl, tr, br);
+
+                bool isTop = !world.InBounds(x, y - 1) || !world.IsActive(x, y - 1) || world.GetTileType(x, y - 1) != TileID.MushroomTrees;
+                if (isTop && getSpecialTex != null)
+                {
+                    Texture2D cap = getSpecialTex("Shroom_Tops");
+                    if (cap != null && cap.width >= 60 && cap.height >= 42)
+                    {
+                        int col = (((x * 73856093) ^ (y * 19349663)) & 0x7fffffff) % 3;
+                        if (col * 62 + 60 <= cap.width)
+                        {
+                            // Subtle glowing mushroom cap floor-light boost
+                            Color32 glowBL = new Color32((byte)Mathf.Max(bl.r, 85), (byte)Mathf.Max(bl.g, 115), (byte)Mathf.Max(bl.b, 210), 255);
+                            Color32 glowTL = new Color32((byte)Mathf.Max(tl.r, 85), (byte)Mathf.Max(tl.g, 115), (byte)Mathf.Max(tl.b, 210), 255);
+                            Color32 glowTR = new Color32((byte)Mathf.Max(tr.r, 85), (byte)Mathf.Max(tr.g, 115), (byte)Mathf.Max(tr.b, 210), 255);
+                            Color32 glowBR = new Color32((byte)Mathf.Max(br.r, 85), (byte)Mathf.Max(br.g, 115), (byte)Mathf.Max(br.b, 210), 255);
+                            float cw = 60f / 16f;
+                            float ch = 42f / 16f;
+                            _canopyLayer.AddQuad(cap, x + 0.5f - cw * 0.5f, -y - 0.35f, cw, ch, -0.02f,
+                                col * 62, 0, 60, 42, glowBL, glowTL, glowTR, glowBR);
+                            _canopyLayer.RegisterLastQuadWind(x, y, 0.08f, world.GetWallType(x, y) > 0);
+                        }
+                    }
+                }
+                return;
+            }
+
+            if (WorldEvolution.IsStandard22Tree(type))
+            {
+                bool isStandardOak = type == TileID.Trees;
+                ushort soil = type == TileID.TreeAsh ? TileID.AshGrass : (isStandardOak ? WorldEvolution.GetTreeSoil(world, x, y) : TileID.Grass);
+                TreeTextures style = (isStandardOak || type == TileID.TreeAsh) ? (catalog?.GetTreeTextures(soil) ?? getTreeArt?.Invoke(soil)) : null;
+                int localFrameX = frameX % 176;
+                bool hasSameBelow = world.InBounds(x, y + 1) && world.IsActive(x, y + 1) && world.GetTileType(x, y + 1) == type;
+                bool hasSameAbove = world.InBounds(x, y - 1) && world.IsActive(x, y - 1) && world.GetTileType(x, y - 1) == type;
+                bool legacySingleTop = !isStandardOak && localFrameX == 0 && frameY < 66 && hasSameBelow && !hasSameAbove;
+                bool crown = (frameY >= 198 && localFrameX == 22) || legacySingleTop;
+                if ((frameY >= 198 && (localFrameX == 22 || localFrameX == 44 || localFrameX == 66)) || legacySingleTop)
+                {
+                    bool rightBranch = !crown && localFrameX == 66;
+                    Texture2D texture = null;
+                    Vector2Int size = crown ? new Vector2Int(80, 80) : new Vector2Int(40, 40);
+                    bool configured = false;
+
+                    if (TryResolveDedicatedTreeArt(type, crown, getSpecialTex, out var dedTex, out var dedSize))
+                    {
+                        texture = dedTex;
+                        size = dedSize;
+                        configured = true;
+                    }
+                    else if (style != null)
+                    {
+                        size = crown ? style.crownSize : style.branchSize;
+                        texture = crown ? style.crown : style.branches;
+                        configured = size.x > 0 && size.y > 0 && texture != null &&
+                            texture.width >= (crown ? size.x : size.x * 2 + 2) && texture.height >= size.y;
+                    }
+                    if (!configured)
+                    {
+                        size = crown ? new Vector2Int(80, 80) : new Vector2Int(40, 40);
+                        texture = getSpecialTex?.Invoke(crown ? "Tree_Tops_0" : "Tree_Branches_0");
+                    }
+
+                    if (texture != null && texture.width >= (crown ? size.x : size.x * 2 + 2) && texture.height >= size.y)
+                    {
+                        int variant = legacySingleTop
+                            ? (((x * 73856093) ^ (y * 19349663)) & 0x7fffffff) % 3
+                            : (frameY - 198) / 22;
+                        int column = crown ? Mathf.Min(variant, (texture.width - size.x) / (size.x + 2))
+                                           : (rightBranch ? 1 : 0);
+                        int row = crown ? 0 : Mathf.Min(variant, (texture.height - size.y) / (size.y + 2));
+                        float width = size.x / 16f;
+                        float height = size.y / 16f;
+                        float left = crown ? x + 0.5f - width * 0.5f : rightBranch ? x : x + 1f - width;
+                        float bottom = crown ? -y - 1f : -y - 0.5f - height * 0.5f;
+                        Color tint = configured ? Color.white : TreeSoilTint(soil);
+                        _canopyLayer.AddQuad(texture, left, bottom, width, height, crown ? -0.02f : -0.01f,
+                            column * (size.x + 2), row * (size.y + 2), size.x, size.y,
+                            (Color)bl * tint, (Color)tl * tint, (Color)tr * tint, (Color)br * tint);
+                        _canopyLayer.RegisterLastQuadWind(x, y, crown ? 0.18f : 0.14f, world.GetWallType(x, y) > 0);
+                        if (!legacySingleTop) return;
+                    }
+                }
+
+                if (style?.trunk != null && style.trunk.width >= localFrameX + 20 && style.trunk.height >= frameY + 20)
+                {
+                    trunk = style.trunk;
+                    frameX = (short)localFrameX;
+                }
+                else if (isStandardOak)
+                {
+                    Color tint = Color.Lerp(Color.white, TreeSoilTint(soil), 0.65f);
+                    bl = (Color)bl * tint;
+                    tl = (Color)tl * tint;
+                    tr = (Color)tr * tint;
+                    br = (Color)br * tint;
+                }
+            }
+            else if (type == TileID.PalmTree && getSpecialTex != null)
+            {
+                bool isTop = !world.InBounds(x, y - 1) || !world.IsActive(x, y - 1) || world.GetTileType(x, y - 1) != TileID.PalmTree;
+                if (isTop)
+                {
+                    Texture2D palmTops = getSpecialTex("Tree_Tops_15");
+                    if (palmTops != null && palmTops.width >= 80 && palmTops.height >= 80)
+                    {
+                        int sy = y;
+                        while (sy < world.Height - 2 && world.IsActive(x, sy) && world.GetTileType(x, sy) == TileID.PalmTree)
+                            sy++;
+                        ushort soil = world.InBounds(x, sy) && world.IsActive(x, sy) ? world.GetTileType(x, sy) : TileID.Sand;
+                        int row = soil switch
+                        {
+                            TileID.Ebonsand => 1,
+                            TileID.Pearlsand => 2,
+                            TileID.Crimsand => 3,
+                            _ => 0
+                        };
+                        int col = (frameY / 22) % 3;
+                        if (col * 82 + 80 <= palmTops.width && row * 82 + 80 <= palmTops.height)
+                        {
+                            _canopyLayer.AddQuad(palmTops, x + 0.5f - 2.5f, -y - 1f, 5f, 5f, -0.02f,
+                                col * 82, row * 82, 80, 80, bl, tl, tr, br);
+                            _canopyLayer.RegisterLastQuadWind(x, y, 0.20f, world.GetWallType(x, y) > 0);
+                        }
+                    }
+                }
+            }
+
+            float widthPx = Mathf.Min(20, trunk.width - frameX);
+            float heightPx = Mathf.Min(20, trunk.height - frameY);
+            _tileLayer.AddQuad(trunk, x - 2f / 16f, -y - 1f - 2f / 16f, widthPx / 16f, heightPx / 16f, 0f,
+                frameX, frameY, widthPx, heightPx, bl, tl, tr, br);
+        }
+
+        private static Color TreeSoilTint(ushort soil) => soil switch
+        {
+            TileID.SnowBlock => new Color(0.59f, 0.91f, 1f),
+            TileID.JungleGrass => new Color(0.69f, 0.92f, 0.53f),
+            TileID.CorruptGrass => new Color(0.65f, 0.49f, 0.93f),
+            TileID.CrimsonGrass => new Color(1f, 0.48f, 0.52f),
+            TileID.HallowedGrass => new Color(1f, 0.78f, 0.98f),
+            TileID.MushroomGrass => new Color(0.52f, 0.66f, 1f),
+            _ => Color.white
+        };
 
         private static Color32 ScaleColor(Color32 c, float s) =>
             new Color32((byte)(c.r * s), (byte)(c.g * s), (byte)(c.b * s), c.a);

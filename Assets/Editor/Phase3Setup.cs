@@ -4,6 +4,7 @@ using System.IO;
 using System.Text.RegularExpressions;
 using TerrariaMod.Core;
 using TerrariaMod.Data;
+using TerrariaMod.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -50,6 +51,22 @@ namespace TerrariaMod.Editor
                     existing.GetPlayerTexture("Player_Hair_1") == null ||
                     existing.GetPlayerTexture("Tree_Tops_0") == null ||
                     existing.GetPlayerTexture("Background_7") == null ||
+                    existing.GetPlayerTexture("Background_42") == null ||
+                    existing.GetPlayerTexture("Background_217") == null ||
+                    existing.GetPlayerTexture("Cloud_0") == null ||
+                    existing.GetPlayerTexture("Cloud_40") == null ||
+                    existing.GetPlayerTexture("Star_0") == null ||
+                    existing.GetPlayerTexture("Moon_8") == null ||
+                    existing.GetPlayerTexture("Rain") == null ||
+                    existing.GetPlayerTexture("Extra_286") == null ||
+                    existing.GetPlayerTexture("Extra_287") == null ||
+                    existing.biomeBackgrounds == null ||
+                    existing.biomeBackgrounds.Count < 10 ||
+                    existing.GetBiomeBackground(WorldBiome.Snow)?.farSurface?.name != "Background_35" ||
+                    existing.GetBiomeBackground(WorldBiome.Mushroom)?.underground?.name != "Background_63" ||
+                    existing.GetBiomeBackground(WorldBiome.Jungle)?.underground?.name != "Background_154" ||
+                    existing.treeTextures == null ||
+                    existing.treeTextures.Count < 7 ||
                     existing.GetPlayerTexture("TileCracks") == null ||
                     existing.GetPlayerTexture("Mount_Minecart") == null ||
                     existing.GetPlayerTexture("Wires") == null ||
@@ -178,24 +195,17 @@ namespace TerrariaMod.Editor
                 }
             }
 
-            AddDirectoryPattern("Assets/Sprites/Player", "Player_0_*.png");
+            AddDirectoryPattern("Assets/Sprites/Player", "Player_*_*.png", @"^Player_\d+_\d+$");
             AddDirectoryPattern("Assets/Sprites/Player", "Player_0x*.png");
-            AddDirectoryPattern("Assets/Sprites/Player", "Player_Hair_*.png", @"^Player_Hair_([1-9]|1[0-9])$");
+            AddDirectoryPattern("Assets/Sprites/Player", "Player_Hair_*.png");
             AddDirectoryPattern("Assets/Sprites/Player", "Mount_*.png");
             AddDirectoryPattern("Assets/Sprites/Player", "Wings_*.png", @"^Wings_\d+$");
             AddDirectoryPattern("Assets/Sprites/Player", "Armor_Head_*.png", @"^Armor_Head_\d+$");
             AddDirectoryPattern("Assets/Sprites/Player", "Armor_Legs_*.png", @"^Armor_Legs_\d+$");
             AddDirectoryPattern("Assets/Sprites/Trees", "Tree_*.png");
 
-            if (Directory.Exists("Assets/Sprites/Background"))
-            {
-                int[] bgIds = { 0, 1, 2, 3, 4, 5, 7, 9, 11, 55 };
-                for (int i = 0; i < bgIds.Length; i++)
-                {
-                    string key = $"Background_{bgIds[i]}";
-                    AddNamedTexture(key, $"Assets/Sprites/Background/{key}.png");
-                }
-            }
+            AddDirectoryPattern("Assets/Sprites/Background", "Background_*.png", @"^Background_\d+$");
+            AddDirectoryPattern("Assets/Sprites/Clouds", "Cloud_*.png", @"^Cloud_\d+$");
 
             AddNamedTexture("TileCracks", "Assets/Sprites/Standalone/TileCracks.png");
 
@@ -216,6 +226,8 @@ namespace TerrariaMod.Editor
             {
                 "Dust|Assets/Sprites/Standalone/Dust.png",
                 "Extra_37|Assets/Sprites/Standalone/Extra_37.png",
+                "Extra_286|Assets/Sprites/Standalone/Extra_286.png",
+                "Extra_287|Assets/Sprites/Standalone/Extra_287.png",
                 "Bubble|Assets/Sprites/Standalone/Bubble.png",
                 "Trash|Assets/Sprites/Standalone/Trash.png",
                 "RecLeft|Assets/Sprites/Standalone/RecLeft.png",
@@ -262,7 +274,31 @@ namespace TerrariaMod.Editor
                 "UI_0x0eeccd06|Assets/Sprites/UI/UI_0x0eeccd06.png",
                 "UI_0xbccc1116|Assets/Sprites/UI/UI_0xbccc1116.png",
                 "Sun|Assets/Sprites/Standalone/Sun.png",
+                "Sun2|Assets/Sprites/Standalone/Sun2.png",
+                "Sun3|Assets/Sprites/Standalone/Sun3.png",
+                "SunOrb|Assets/Sprites/Standalone/SunOrb.png",
                 "Moon_0|Assets/Sprites/Standalone/Moon_0.png",
+                "Moon_1|Assets/Sprites/Standalone/Moon_1.png",
+                "Moon_2|Assets/Sprites/Standalone/Moon_2.png",
+                "Moon_3|Assets/Sprites/Standalone/Moon_3.png",
+                "Moon_4|Assets/Sprites/Standalone/Moon_4.png",
+                "Moon_5|Assets/Sprites/Standalone/Moon_5.png",
+                "Moon_6|Assets/Sprites/Standalone/Moon_6.png",
+                "Moon_7|Assets/Sprites/Standalone/Moon_7.png",
+                "Moon_8|Assets/Sprites/Standalone/Moon_8.png",
+                "Moon_Pumpkin|Assets/Sprites/Standalone/Moon_Pumpkin.png",
+                "Moon_Snow|Assets/Sprites/Standalone/Moon_Snow.png",
+                "Moon_Smiley|Assets/Sprites/Standalone/Moon_Smiley.png",
+                "Star_0|Assets/Sprites/Standalone/Star_0.png",
+                "Star_1|Assets/Sprites/Standalone/Star_1.png",
+                "Star_2|Assets/Sprites/Standalone/Star_2.png",
+                "Star_3|Assets/Sprites/Standalone/Star_3.png",
+                "Star_4|Assets/Sprites/Standalone/Star_4.png",
+                "Rain|Assets/Sprites/Standalone/Rain.png",
+                "Shroom_Tops|Assets/Sprites/Standalone/Shroom_Tops.png",
+                "Evil_Cactus|Assets/Sprites/Standalone/Evil_Cactus.png",
+                "Crimson_Cactus|Assets/Sprites/Standalone/Crimson_Cactus.png",
+                "Good_Cactus|Assets/Sprites/Standalone/Good_Cactus.png",
                 "MapBG1|Assets/Sprites/MapBG/MapBG1.png",
                 "MapBG2|Assets/Sprites/MapBG/MapBG2.png",
                 "NPC_Head_1|Assets/Sprites/MiniMap/NPC_Head_1.png",
@@ -274,9 +310,60 @@ namespace TerrariaMod.Editor
                 AddNamedTexture(parts[0], parts[1]);
             }
 
+            Texture2D LoadBg(int id) => id >= 0 ? AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Sprites/Background/Background_{id}.png") : null;
+            void AddBiomeBg(WorldBiome biome, int far, int mid, int near, int fg, int ug, int cav, int ugEdge, int cavEdge)
+            {
+                catalog.biomeBackgrounds.Add(new BiomeBackgroundTextures
+                {
+                    biome = biome,
+                    farSurface = LoadBg(far),
+                    middleSurface = LoadBg(mid),
+                    nearSurface = LoadBg(near),
+                    foregroundSurface = LoadBg(fg),
+                    underground = LoadBg(ug),
+                    cavern = LoadBg(cav),
+                    undergroundEdge = LoadBg(ugEdge),
+                    cavernEdge = LoadBg(cavEdge)
+                });
+            }
+
+            catalog.biomeBackgrounds.Clear();
+            AddBiomeBg(WorldBiome.Forest,      7,   9,  11,  55,   2,   5,   1,   4);
+            AddBiomeBg(WorldBiome.Snow,       35,  37,  39,  31, 165, 167, 164, 166);
+            AddBiomeBg(WorldBiome.Desert,     22,  20,  21,  21,  84, 122,  83, 121);
+            AddBiomeBg(WorldBiome.Jungle,     15,  16,  17,  17, 154, 156, 153, 155);
+            AddBiomeBg(WorldBiome.Corrupt,    25,  12,  13,  14, 194, 195, 121, 123);
+            AddBiomeBg(WorldBiome.Crimson,    42,  43,  44,  45, 189, 190, 121, 123);
+            AddBiomeBg(WorldBiome.Hallow,     51,  52,  53,  54, 200, 206,  75,   4);
+            AddBiomeBg(WorldBiome.Mushroom,  180, 181, 182, 183,  63,  65,  62,  64);
+            AddBiomeBg(WorldBiome.Ocean,     177, 178, 177, 178, 291,   5, 290,   4);
+            AddBiomeBg(WorldBiome.Underworld,125, 126, 125,  -1, 125, 127,   4,   4);
+
+            void AddTreeStyle(int soilTile, string trunkPath, string crownPath, string branchesPath, int crownW, int crownH, int branchW = 40, int branchH = 40)
+            {
+                catalog.treeTextures.Add(new TreeTextures
+                {
+                    soilTile = soilTile,
+                    trunk = AssetDatabase.LoadAssetAtPath<Texture2D>(trunkPath),
+                    crown = AssetDatabase.LoadAssetAtPath<Texture2D>(crownPath),
+                    branches = AssetDatabase.LoadAssetAtPath<Texture2D>(branchesPath),
+                    crownSize = new Vector2Int(crownW, crownH),
+                    branchSize = new Vector2Int(branchW, branchH)
+                });
+            }
+
+            catalog.treeTextures.Clear();
+            AddTreeStyle(TerrariaMod.ID.TileID.Grass,        "Assets/Sprites/Tiles/Tiles_5.png",   "Assets/Sprites/Trees/Tree_Tops_0.png", "Assets/Sprites/Trees/Tree_Branches_0.png",  80,  80);
+            AddTreeStyle(TerrariaMod.ID.TileID.CorruptGrass, "Assets/Sprites/Tiles/Tiles_5_0.png", "Assets/Sprites/Trees/Tree_Tops_1.png", "Assets/Sprites/Trees/Tree_Branches_1.png",  80,  80);
+            AddTreeStyle(TerrariaMod.ID.TileID.JungleGrass,  "Assets/Sprites/Tiles/Tiles_5_1.png", "Assets/Sprites/Trees/Tree_Tops_2.png", "Assets/Sprites/Trees/Tree_Branches_2.png", 114,  96);
+            AddTreeStyle(TerrariaMod.ID.TileID.HallowedGrass,"Assets/Sprites/Tiles/Tiles_5_2.png", "Assets/Sprites/Trees/Tree_Tops_3.png", "Assets/Sprites/Trees/Tree_Branches_3.png",  80, 140);
+            AddTreeStyle(TerrariaMod.ID.TileID.SnowBlock,    "Assets/Sprites/Tiles/Tiles_5_3.png", "Assets/Sprites/Trees/Tree_Tops_4.png", "Assets/Sprites/Trees/Tree_Branches_4.png",  80,  80);
+            AddTreeStyle(TerrariaMod.ID.TileID.CrimsonGrass, "Assets/Sprites/Tiles/Tiles_5_4.png", "Assets/Sprites/Trees/Tree_Tops_5.png", "Assets/Sprites/Trees/Tree_Branches_5.png",  80,  80);
+            AddTreeStyle(TerrariaMod.ID.TileID.AshGrass,     "Assets/Sprites/Tiles/Tiles_634.png", "Assets/Sprites/Trees/Tree_Tops_31.png","Assets/Sprites/Trees/Tree_Branches_31.png",116,  96);
+
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
-            Debug.Log($"[TerrariaMod] Catalog indexed: tiles={catalog.tileTextures.Count}, walls={catalog.wallTextures.Count}, items={catalog.itemSprites.Count}, namedTextures={catalog.playerTextures.Count}");
+            Debug.Log($"[TerrariaMod] Catalog indexed: tiles={catalog.tileTextures.Count}, walls={catalog.wallTextures.Count}, items={catalog.itemSprites.Count}, namedTextures={catalog.playerTextures.Count}, biomeBackgrounds={catalog.biomeBackgrounds.Count}, treeTextures={catalog.treeTextures.Count}");
             return catalog;
         }
 

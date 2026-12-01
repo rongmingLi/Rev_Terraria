@@ -4,6 +4,11 @@ using TerrariaMod.ID;
 
 namespace TerrariaMod.World
 {
+    public enum WorldBiome
+    {
+        Forest, Snow, Desert, Jungle, Corrupt, Crimson, Hallow, Mushroom, Ocean, Underworld
+    }
+
     /// <summary>
     /// Vanilla-aligned biome, depth, and utility tile scanner (Terraria.SceneMetrics).
     /// Drives music selection, enemy spawn pools, pylon biome checks, and HUD status.
@@ -52,6 +57,42 @@ namespace TerrariaMod.World
         public bool ZoneBeach { get; private set; }
         public bool ZoneTown => ActiveTownNpcCount >= 2 && ZoneOverworldHeight;
 
+        private int _desertBackdropWalls;
+
+        internal WorldBiome SurfaceBackdrop => ChooseBackdrop(surface: true);
+        internal WorldBiome CaveBackdrop => ChooseBackdrop(surface: false);
+
+        private WorldBiome ChooseBackdrop(bool surface)
+        {
+            WorldBiome preference = WorldBiome.Forest;
+            float strongest = 0f;
+            Consider(WorldBiome.Corrupt, EvilTiles, _isCompactWorld ? 100 : 180);
+            Consider(WorldBiome.Crimson, BloodTiles, _isCompactWorld ? 100 : 180);
+            Consider(WorldBiome.Hallow, HolyTiles, _isCompactWorld ? 80 : 125);
+            Consider(WorldBiome.Mushroom, MushroomTiles, _isCompactWorld ? 60 : 100);
+            Consider(WorldBiome.Jungle, JungleTiles, _isCompactWorld ? 90 : 140);
+            Consider(WorldBiome.Snow, SnowTiles, _isCompactWorld ? 240 : 600);
+
+            if (surface && ZoneBeach)
+                return preference == WorldBiome.Forest ? WorldBiome.Ocean : preference;
+            if (surface || _desertBackdropWalls >= 8)
+                Consider(WorldBiome.Desert, SandTiles, _isCompactWorld ? 240 : 600);
+            return preference;
+
+            void Consider(WorldBiome biome, int count, int minimum)
+            {
+                if (count < minimum) return;
+                float strength = count / (float)minimum;
+                if (strength <= strongest) return;
+                strongest = strength;
+                preference = biome;
+            }
+        }
+
+        internal static int GetUnderworldStart(int height) => height >= 1000
+            ? height - 200
+            : Math.Max(height - 90, (int)(height * 0.82));
+
         public void Evaluate(WorldMap world, int centerX, int centerY)
         {
             _isCompactWorld = world != null && world.Width < 3000;
@@ -61,6 +102,7 @@ namespace TerrariaMod.World
             JungleTiles = 0;
             SnowTiles = 0;
             SandTiles = 0;
+            _desertBackdropWalls = 0;
             MushroomTiles = 0;
             DungeonTiles = 0;
             GraveyardTiles = 0;
@@ -85,9 +127,7 @@ namespace TerrariaMod.World
 
             double surface = world.SurfaceLayer > 10 ? world.SurfaceLayer : world.Height * 0.28;
             double rock = world.RockLayer > surface ? world.RockLayer : world.Height * 0.38;
-            int underworldY = world.Height >= 1000
-                ? world.Height - 200
-                : Math.Max(world.Height - 90, (int)(world.Height * 0.82));
+            int underworldY = GetUnderworldStart(world.Height);
             int skyThreshold = Math.Max(14, (int)(surface * 0.42));
 
             ZoneSkyHeight = centerY < skyThreshold;
@@ -117,6 +157,9 @@ namespace TerrariaMod.World
                     ushort wall = world.WallType[idx];
                     if (IsDungeonWall(wall))
                         DungeonTiles++;
+                    if ((wall is WallID.Sandstone or WallID.HardenedSand) &&
+                        x >= centerX - 8 && x <= centerX + 8 && y >= centerY - 6 && y <= centerY + 6)
+                        _desertBackdropWalls++;
 
                     if ((world.Flags[idx] & 1) == 0) continue;
                     ushort t = world.TileType[idx];
