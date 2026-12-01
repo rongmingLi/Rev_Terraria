@@ -31,14 +31,22 @@ namespace TerrariaMod.World
         public bool IsCrimson;
         public MechanicalBossProgress MechanicalBosses;
         public bool HardMode;
+        public bool DrunkWorld;
+        public bool ForTheWorthyWorld;
         public bool NotTheBeesWorld;
         public bool RemixWorld;
         public bool TenthAnniversaryWorld;
+        public bool DontStarveWorld;
+        public bool NoTrapsWorld;
+        public bool ZenithWorld;
 
         public int Width { get; private set; }
         public int Height { get; private set; }
         public int SpawnX;
         public int SpawnY;
+        public int DungeonX;
+        public int DungeonY;
+        public WorldGenerationReport GenerationReport;
         public double SurfaceLayer;
         public double RockLayer;
         public double Time = 13500.0;
@@ -146,6 +154,7 @@ namespace TerrariaMod.World
         {
             if (!InBounds(x, y)) return;
             int idx = x * Height + y;
+            ushort previous = (Flags[idx] & 1) != 0 ? TileType[idx] : (ushort)0;
             if (active)
                 Flags[idx] = (byte)((Flags[idx] & ~31) | 1);
             else
@@ -157,12 +166,22 @@ namespace TerrariaMod.World
             FrameX[idx] = frameX;
             FrameY[idx] = frameY;
             MarkTileAndNeighborsDirty(x, y);
+            if (previous != TileType[idx] && ChunkDirty != null &&
+                IsActive(x, y - 1) && GetTileType(x, y - 1) == ID.TileID.Trees)
+            {
+                for (int top = y - 1; IsActive(x, top) && GetTileType(x, top) == ID.TileID.Trees; top--)
+                    if (top == y - 1 || (top + 1) % ChunkSize == 0)
+                        MarkTileAndNeighborsDirty(x, top);
+            }
         }
 
         public void ClearTile(int x, int y)
         {
             SetTile(x, y, 0, active: false, frameX: 0, frameY: 0);
         }
+
+        public bool InWorld(int x, int y, int fluff = 0) =>
+            x >= fluff && x < Width - fluff && y >= fluff && y < Height - fluff;
 
         // Bits: 0=Active, 1=HalfBrick, 2..4=Slope (0..4)
         public bool IsHalfBrick(int x, int y) => InBounds(x, y) && (Flags[x * Height + y] & 2) != 0;

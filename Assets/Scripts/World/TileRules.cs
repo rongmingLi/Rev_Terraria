@@ -10,6 +10,45 @@ namespace TerrariaMod.World
     /// </summary>
     public static class TileRules
     {
+        internal const int DyePlantFrameStride = 34;
+
+        internal static bool IsHerbTile(ushort type) =>
+            type is TileID.ImmatureHerbs or TileID.MatureHerbs or TileID.BloomingHerbs;
+
+        internal static int NormalizeDyePlantFrame(int frameX) =>
+            frameX >= 0 && frameX % DyePlantFrameStride != 0 && frameX % 18 == 0
+                ? frameX / 18 * DyePlantFrameStride
+                : frameX;
+
+        public static int GetDropItemForTile(ushort type, short frameX)
+        {
+            if (frameX < 0) return GetDropItemForTile(type);
+            if (IsHerbTile(type))
+            {
+                int style = frameX / 18;
+                if (style >= 7 || frameX % 18 != 0) return 0;
+                return type == TileID.ImmatureHerbs
+                    ? (style == 6 ? ItemID.ShiverthornSeeds : ItemID.DaybloomSeeds + style)
+                    : (style == 6 ? ItemID.Shiverthorn : ItemID.Daybloom + style);
+            }
+            if (type == TileID.DyePlants)
+            {
+                return (NormalizeDyePlantFrame(frameX) / DyePlantFrameStride) switch
+                {
+                    0 => ItemID.TealMushroom,
+                    1 => ItemID.GreenMushroom,
+                    2 => ItemID.SkyBlueFlower,
+                    3 => ItemID.YellowMarigold,
+                    4 => ItemID.BlueBerries,
+                    5 => ItemID.LimeKelp,
+                    6 => ItemID.PinkPricklyPear,
+                    7 => ItemID.OrangeBloodroot,
+                    _ => GetDropItemForTile(type)
+                };
+            }
+            return GetDropItemForTile(type);
+        }
+
         private static readonly HashSet<int> NonSolidTiles = new HashSet<int>
         {
             TileID.Plants, TileID.Torches, TileID.Trees, TileID.OpenDoor, TileID.Bottles,
@@ -315,7 +354,7 @@ namespace TerrariaMod.World
 
             ushort type = world.GetTileType(tx, ty);
             // Protect Demon/Crimson Altars (26) and Lihzahrd Altar (237) from liquid/explosion/unqualified destruction
-            if (type == TileID.DemonAltar || type == TileID.LihzahrdAltar)
+            if (type == TileID.DemonAltar || type == TileID.LihzahrdAltar || TempleDoor.IsLocked(world, tx, ty))
                 return false;
 
             if (IsNonEmptyContainerAt(world, tx, ty))

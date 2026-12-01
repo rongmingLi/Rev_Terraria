@@ -301,13 +301,19 @@ namespace TerrariaMod.World
         /// <summary>
         /// Vanilla Liquid.QuickWater (0x1158B64): instant bottom-up settling bypassing Lava/Honey viscosity delays.
         /// </summary>
+        public static void QuickWater(WorldMap world, int verbose = 0)
+        {
+            if (world != null)
+                QuickSettleRegion(world, 2, world.Width - 3, 2, world.Height - 3, playSound: false);
+        }
+
         public static bool QuickSettleRegion(
             WorldMap world,
             int minX,
             int maxX,
             int minY,
             int maxY,
-            Action<int, int, ushort> onTileWashed = null)
+            Action<int, int, ushort> onTileWashed = null, bool playSound = true)
         {
             if (world == null) return false;
 
@@ -338,7 +344,7 @@ namespace TerrariaMod.World
                         continue;
                     }
 
-                    if (LiquidCheck(world, x, y, lType, onTileWashed))
+                    if (LiquidCheck(world, x, y, lType, onTileWashed, playSound))
                     {
                         anyChange = true;
                         if (world.Liquid[idx] == 0 || TileRules.IsSolidForLiquid(world, x, y))
@@ -361,7 +367,7 @@ namespace TerrariaMod.World
                         byte dType = world.LiquidType[dIdx];
                         if (dAmt > 0 && dType != lType)
                         {
-                            if (LiquidCheck(world, x, curY, lType, onTileWashed))
+                            if (LiquidCheck(world, x, curY, lType, onTileWashed, playSound))
                                 anyChange = true;
                             amt = world.Liquid[world.Index(x, curY)];
                             break;
@@ -389,8 +395,8 @@ namespace TerrariaMod.World
                     byte rem = world.Liquid[sIdx];
                     if (rem > 1)
                     {
-                        if (TryFlowSide(world, x, curY, x - 1, curY, sIdx, lType, onTileWashed)) anyChange = true;
-                        if (world.Liquid[sIdx] > 1 && TryFlowSide(world, x, curY, x + 1, curY, sIdx, lType, onTileWashed)) anyChange = true;
+                        if (TryFlowSide(world, x, curY, x - 1, curY, sIdx, lType, onTileWashed, playSound)) anyChange = true;
+                        if (world.Liquid[sIdx] > 1 && TryFlowSide(world, x, curY, x + 1, curY, sIdx, lType, onTileWashed, playSound)) anyChange = true;
                     }
                     else if (rem == 1)
                     {
@@ -452,7 +458,7 @@ namespace TerrariaMod.World
             int x,
             int y,
             byte thisLiquidType,
-            Action<int, int, ushort> onTileWashed = null)
+            Action<int, int, ushort> onTileWashed = null, bool playSound = true)
         {
             if (world == null || !world.InBounds(x, y)) return false;
 
@@ -491,7 +497,7 @@ namespace TerrariaMod.World
                         }
                         world.Liquid[idx] = 0;
                         world.LiquidType[idx] = 0;
-                        PlaceMergeTile(world, x, y, mergeTile);
+                        PlaceMergeTile(world, x, y, mergeTile, playSound);
                         return true;
                     }
                 }
@@ -553,7 +559,7 @@ namespace TerrariaMod.World
                     onTileWashed?.Invoke(x, targetY, oldType);
                 }
 
-                PlaceMergeTile(world, x, targetY, mergeTile);
+                PlaceMergeTile(world, x, targetY, mergeTile, playSound);
                 world.MarkTileAndNeighborsDirty(x, y + 1);
                 return true;
             }
@@ -608,12 +614,12 @@ namespace TerrariaMod.World
             }
         }
 
-        private static void PlaceMergeTile(WorldMap world, int x, int y, ushort mergeTileType)
+        private static void PlaceMergeTile(WorldMap world, int x, int y, ushort mergeTileType, bool playSound)
         {
             world.SetTile(x, y, mergeTileType, active: true);
             TileFraming.FrameNeighborhood(world, x, y);
             world.MarkTileAndNeighborsDirty(x, y);
-            SoundManager.PlaySplash(false);
+            if (playSound) SoundManager.PlaySplash(false);
         }
 
         private static bool TryFlowSide(
@@ -624,7 +630,7 @@ namespace TerrariaMod.World
             int ny,
             int sIdx,
             byte lType,
-            Action<int, int, ushort> onTileWashed)
+            Action<int, int, ushort> onTileWashed, bool playSound = true)
         {
             if (!world.InBounds(nx, ny) || TileRules.IsSolidForLiquid(world, nx, ny))
                 return false;
@@ -635,7 +641,7 @@ namespace TerrariaMod.World
             byte nType = world.LiquidType[nIdx];
 
             if (nAmt > 0 && nType != lType)
-                return LiquidCheck(world, sx, sy, lType, onTileWashed);
+                return LiquidCheck(world, sx, sy, lType, onTileWashed, playSound);
 
             // Vanilla horizontal equalization: if source liquid < 3, subtract 1 extra unit so thin films evaporate
             int effSource = sAmt < 3 ? Math.Max(0, sAmt - 1) : sAmt;
