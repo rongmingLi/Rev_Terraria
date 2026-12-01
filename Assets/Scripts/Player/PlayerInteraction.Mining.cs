@@ -17,6 +17,11 @@ namespace TerrariaMod.Player
         {
             if (!TileRules.CanKillTile(_world, tx, ty)) return;
             ushort type = _world.GetTileType(tx, ty);
+            if (type == TileID.PlanteraBulb)
+            {
+                if (tool.pick > 0) TryActivateJungleBulb(tx, ty);
+                return;
+            }
 
             // Data-driven tool requirement (Tiles.json axe / hammer / pick)
             bool isTree = TileRules.IsAxeTile(type);
@@ -103,10 +108,10 @@ namespace TerrariaMod.Player
                 return;
             }
 
+            int dropId = TileRules.GetDropItemForTile(type, _world.FrameX[_world.Index(tx, ty)]);
             _world.ClearTile(tx, ty);
             TileFraming.FrameNeighborhood(_world, tx, ty);
 
-            int dropId = TileRules.GetDropItemForTile(type);
             if (dropId > 0)
                 _worldCtrl.SpawnDrop(dropId, 1, new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty)));
 
@@ -121,9 +126,9 @@ namespace TerrariaMod.Player
                 ushort above = _world.GetTileType(tx, ty - 1);
                 if (TileRules.IsGroundAnchoredProp(above) && !TileRules.IsSolid(_world, tx, ty))
                 {
+                    int dropId = TileRules.GetDropItemForTile(above, _world.FrameX[_world.Index(tx, ty - 1)]);
                     _world.ClearTile(tx, ty - 1);
                     TileFraming.FrameNeighborhood(_world, tx, ty - 1);
-                    int dropId = TileRules.GetDropItemForTile(above);
                     if (dropId > 0)
                         _worldCtrl.SpawnDrop(dropId, 1, new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty - 1)));
                 }

@@ -25,6 +25,7 @@ namespace TerrariaMod.Player
             _inventory != null && _inventory.SelectedSlot.itemId == ItemID.Umbrella;
 
         private bool HasFallDamageImmunity() =>
+            IsInvincible ||
             _hasNoFallDamage ||
             _equippedWing != null ||
             _hasUmbrellaHat ||
@@ -127,6 +128,7 @@ namespace TerrariaMod.Player
                 ResetFallStart(pos.y);
             if (honey)
                 AddBuff(BuffID.Honey, 30f);
+            if (IsInvincible) return;
             if (shimmer && submerged && _shimmerExitCooldown <= 0f && !HasBuff(BuffID.Shimmer))
             {
                 AddBuff(BuffID.Shimmer, 5.5f);

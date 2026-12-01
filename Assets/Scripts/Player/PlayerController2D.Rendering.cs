@@ -113,13 +113,13 @@ namespace TerrariaMod.Player
                 _backHandGrid = _frontArmSkinGrid;
             }
 
-            Color skinCol = new Color(1f, 0.82f, 0.69f, 1f);
-            Color shirtCol = new Color(0.76f, 0.45f, 0.33f, 1f);
-            Color underCol = new Color(0.61f, 0.33f, 0.25f, 1f);
-            Color pantsCol = new Color(0.25f, 0.37f, 0.65f, 1f);
-            Color shoeCol = new Color(0.30f, 0.22f, 0.18f, 1f);
-            Color hairCol = new Color(0.71f, 0.37f, 0.18f, 1f);
-            Color eyeCol = new Color(0.20f, 0.30f, 0.52f, 1f);
+            Color skinCol = AppearanceColor(2);
+            Color shirtCol = AppearanceColor(3);
+            Color underCol = AppearanceColor(4);
+            Color pantsCol = AppearanceColor(5);
+            Color shoeCol = AppearanceColor(6);
+            Color hairCol = AppearanceColor(0);
+            Color eyeCol = AppearanceColor(1);
 
             _backHandSr.color = skinCol;
             _backSleeveSr.color = underCol;
@@ -128,6 +128,7 @@ namespace TerrariaMod.Player
             _shoesSr.color = shoeCol;
             _underTorsoSr.color = underCol;
             _torsoSr.color = skinCol;
+            _bodyShirtSr.color = shirtCol;
             _headSr.color = skinCol;
             _eyeWhiteSr.color = Color.white;
             _eyeIrisSr.color = eyeCol;
@@ -326,8 +327,8 @@ namespace TerrariaMod.Player
 
         private void UpdateArmorDyeAndMinecartVisuals(int bodyRow, int legRow, float dt, bool isStoned)
         {
-            Color skinCol = new Color(1f, 0.82f, 0.69f, 1f);
-            Color eyeCol = new Color(0.20f, 0.30f, 0.52f, 1f);
+            Color skinCol = AppearanceColor(2);
+            Color eyeCol = AppearanceColor(1);
             Color eyeWhiteCol = Color.white;
             Color heldCol = Color.white;
 
@@ -361,7 +362,7 @@ namespace TerrariaMod.Player
                     }
                 }
                 if (_hairSr != null && _hairSr.enabled)
-                    _hairSr.color = new Color(0.71f, 0.37f, 0.18f, 1f) * headDye;
+                    _hairSr.color = AppearanceColor(0) * headDye;
 
                 var legFrames = (legsDef != null && legsDef.legSlot > 0) ? GetOrLoadArmorLegsFrames(legsDef.legSlot) : null;
                 if (_armorLegsSr != null)
@@ -377,8 +378,8 @@ namespace TerrariaMod.Player
                         _armorLegsSr.enabled = false;
                     }
                 }
-                if (_legsSr != null) _legsSr.color = new Color(0.25f, 0.37f, 0.65f, 1f) * legsDye;
-                if (_shoesSr != null) _shoesSr.color = new Color(0.30f, 0.22f, 0.18f, 1f) * legsDye;
+                if (_legsSr != null) _legsSr.color = AppearanceColor(5) * legsDye;
+                if (_shoesSr != null) _shoesSr.color = AppearanceColor(6) * legsDye;
 
                 // Back Wings layer (Vanity accessories 3..7 take visual precedence over Equip accessories 3..7)
                 if (_wingsSr != null)

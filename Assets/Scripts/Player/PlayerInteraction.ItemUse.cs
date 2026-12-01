@@ -137,7 +137,7 @@ namespace TerrariaMod.Player
                 }
                 else if (bossId == NPCID.EyeofCthulhu && _world != null && _world.DayTime)
                 {
-                    ActionToast?.Invoke("克苏鲁之眼只能在夜晚召唤（按 F6 键切夜）");
+                    ActionToast?.Invoke("克苏鲁之眼只能在夜晚召唤");
                 }
                 else if (EnemyEntity.ActiveBoss != null && EnemyEntity.ActiveBoss.IsAlive)
                 {
@@ -154,7 +154,7 @@ namespace TerrariaMod.Player
                 }
                 else if (_world != null && _world.DayTime)
                 {
-                    ActionToast?.Invoke("血泪只能在夜晚使用（按 F6 键切夜）");
+                    ActionToast?.Invoke("血泪只能在夜晚使用");
                 }
                 return;
             }

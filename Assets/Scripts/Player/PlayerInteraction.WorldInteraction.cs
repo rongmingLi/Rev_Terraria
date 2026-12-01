@@ -236,6 +236,16 @@ namespace TerrariaMod.Player
                         return false;
                 }
 
+                if (TempleDoor.IsLocked(_world, tx, ty))
+                {
+                    if (!TempleDoor.TryUnlock(_world, tx, topY, _inventory))
+                    {
+                        ActionToast?.Invoke("需要神庙钥匙");
+                        return true;
+                    }
+                    style = TempleDoor.UnlockedStyle;
+                }
+
                 int leftX = dir > 0 ? tx : swingX;
                 short baseFx = (short)(dir > 0 ? 0 : 36);
                 for (int r = 0; r < 3; r++)

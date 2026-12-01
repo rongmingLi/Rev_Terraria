@@ -354,7 +354,37 @@ namespace TerrariaMod.Player
             ResetFallStart(sy);
         }
 
-        public void BindSaveData(PlayerSaveData save) => _saveData = save;
+        public void TeleportToTile(int tileX, int groundTileY)
+        {
+            ExitFurnitureAndRopePose();
+            ClearDeathVisuals();
+            _eyeState.Reset();
+            if (_world == null) return;
+            int tx = Mathf.Clamp(tileX, 4, _world.Width - 5);
+            int gy = Mathf.Clamp(groundTileY, 6, _world.Height - 5);
+            float sx = WorldMap.TileToWorldX(tx);
+            float sy = -gy + 0.1f;
+            for (int step = 0; step < 12; step++)
+            {
+                if (!OverlapsSolid(new Vector2(sx, sy + step)))
+                {
+                    sy += step;
+                    break;
+                }
+            }
+            transform.position = new Vector3(sx, sy, -0.1f);
+            _velocity = Vector2.zero;
+            _animationState.Reset();
+            _jumpHoldTicks = 0;
+            GravDir = 1;
+            ResetFallStart(sy);
+        }
+
+        public void BindSaveData(PlayerSaveData save)
+        {
+            _saveData = save;
+            ApplySavedAppearance();
+        }
 
         private void Update()
         {
@@ -393,7 +423,7 @@ namespace TerrariaMod.Player
             if (HasBuff(BuffID.OnFire3) && !ActiveArmorSet.FireImmune) dotDps += 15f;
             if (HasBuff(BuffID.Poisoned)) dotDps += 2f;
             if (HasBuff(BuffID.CursedInferno)) dotDps += 24f;
-            if (dotDps > 0f && _saveData != null)
+            if (!IsInvincible && dotDps > 0f && _saveData != null)
             {
                 _debuffDotAccum += dt * dotDps;
                 if (_debuffDotAccum >= 1f)

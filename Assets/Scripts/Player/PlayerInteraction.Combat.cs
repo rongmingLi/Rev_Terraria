@@ -190,12 +190,13 @@ namespace TerrariaMod.Player
                 SoundManager.Play(snd, 0.55f, 0.06f);
 
                 float baseShootSpd = PrefixUtility.GetEffectiveShootSpeed(def, prefix);
-                float velScale = def.ranged ? TerrariaPhysics.VelocityScale : 2.8f;
+                float velScale = (def.ranged || def.useStyle == 13) ? TerrariaPhysics.VelocityScale : 2.8f;
                 float speed = (baseShootSpd > 0f ? baseShootSpd : 9f) * velScale;
                 float dmgMult = def.ranged ? _player.GetRangedDamageMultiplier(false) : _player.GetDamageMultiplier(isMagic: def.magic);
                 int totalDmg = Mathf.Max(1, Mathf.RoundToInt(PrefixUtility.GetEffectiveDamage(def, prefix) * dmgMult));
 
-                var proj = SpawnConfiguredProjectile(def.shoot, _player.Center + aimDir * 0.8f, aimDir * speed, totalDmg, totalKb, critChance, 0, def.id, armorPen - _player.GetArmorPenetration(0));
+                Vector2 spawnPos = def.useStyle == 13 ? _player.Center : (_player.Center + aimDir * 0.8f);
+                var proj = SpawnConfiguredProjectile(def.shoot, spawnPos, aimDir * speed, totalDmg, totalKb, critChance, 0, def.id, armorPen - _player.GetArmorPenetration(0));
                 if (proj != null) proj.TargetWorldPos = wp;
 
                 if (isBurstRanged && def.ranged && !def.consumable)

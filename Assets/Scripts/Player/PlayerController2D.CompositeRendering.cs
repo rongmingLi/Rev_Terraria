@@ -52,8 +52,8 @@ namespace TerrariaMod.Player
                 dye = GetDyeTint(_inventory.GetDyeSlot(1).itemId);
             }
             var armor = GetBodyArmorGrid(body != null ? body.bodySlot : -1);
-            Color shirt = stoned ? new Color(0.54f, 0.56f, 0.59f) : new Color(0.76f, 0.45f, 0.33f) * dye;
-            Color under = stoned ? new Color(0.42f, 0.44f, 0.47f) : new Color(0.61f, 0.33f, 0.25f) * dye;
+            Color shirt = stoned ? new Color(0.54f, 0.56f, 0.59f) : AppearanceColor(3) * dye;
+            Color under = stoned ? new Color(0.42f, 0.44f, 0.47f) : AppearanceColor(4) * dye;
             Color armorColor = stoned ? shirt : dye;
             int torsoCol = bodyRow == 5 ? 1 : 0;
             int shoulderRow = PlayerAnimationState.GetCompositeShoulderRow(armor != null);

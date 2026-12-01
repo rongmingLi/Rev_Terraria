@@ -123,7 +123,8 @@ namespace TerrariaMod.Player
 
                 if (!_inventory.ConsumeSelected(1)) return;
 
-                short initFx = tileId == TileID.Platforms ? (short)0 : (short)(item.placeStyle * 18);
+                int styleStride = tileId == TileID.DyePlants ? TileRules.DyePlantFrameStride : 18;
+                short initFx = tileId == TileID.Platforms ? (short)0 : (short)(item.placeStyle * styleStride);
                 short initFy = tileId == TileID.Platforms ? (short)(item.placeStyle * 18) : (short)0;
                 _world.SetTile(tx, ty, tileId, active: true, frameX: initFx, frameY: initFy);
                 TileFraming.FrameNeighborhood(_world, tx, ty);

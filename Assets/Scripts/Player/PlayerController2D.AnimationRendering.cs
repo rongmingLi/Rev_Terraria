@@ -193,7 +193,23 @@ namespace TerrariaMod.Player
                     toolAngle = localAim - 45f;
                 }
             }
-            else if (_swingUseStyle == 3 || _swingUseStyle == 13)
+            else if (_swingUseStyle == 13)
+            {
+                // Rapier (ItemCheck_ApplyUseStyle @ 0x13e5640..0x13e5720): forward stretch 0..0.33 None, 0.33..0.66 ThreeQuarters, >0.66 Full
+                float a = Mathf.Clamp(localAim, -75f, 75f);
+                var stretch = t > 0.66f
+                    ? PlayerAnimationState.CompositeArmStretch.Full
+                    : (t > 0.33f
+                        ? PlayerAnimationState.CompositeArmStretch.ThreeQuarters
+                        : PlayerAnimationState.CompositeArmStretch.None);
+                SetCompositeArmFront(true, stretch, a + 90f);
+
+                float rad = a * Mathf.Deg2Rad;
+                Vector2 shoulder = new Vector2(-0.34f, 1.625f);
+                handPos = shoulder + new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * (0.58f + 0.25f * t);
+                toolAngle = a - 45f;
+            }
+            else if (_swingUseStyle == 3)
             {
                 // Thrust (shortswords / spears) with vanilla composite stretch progression
                 float a = Mathf.Clamp(localAim, -75f, 75f);

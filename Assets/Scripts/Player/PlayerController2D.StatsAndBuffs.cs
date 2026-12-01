@@ -176,6 +176,7 @@ namespace TerrariaMod.Player
         public bool TryAddBuff(int buffType, float seconds)
         {
             if (buffType <= 0 || seconds <= 0f || IsAnkhDebuffBlocked(buffType)) return false;
+            if (IsInvincible && IsBlockedByInvincibility(buffType)) return false;
             if (ActiveArmorSet.Effects?.coldImmune == true && (buffType == BuffID.Frozen || buffType == BuffID.Chilled)) return false;
             int foodTier = FoodTier(buffType);
             if (foodTier > 0)
@@ -222,6 +223,40 @@ namespace TerrariaMod.Player
                    buffType == BuffID.OnFire ||
                    buffType == BuffID.Poisoned ||
                    buffType == BuffID.OnFire3;
+        }
+
+        private static bool IsBlockedByInvincibility(int buffType)
+        {
+            // The catalog also marks some beneficial, non-cancellable effects as debuffs.
+            return buffType switch
+            {
+                BuffID.Campfire or BuffID.HeartLamp or BuffID.PeaceCandle or BuffID.StarInBottle or
+                BuffID.Sunflower or BuffID.MonsterBanner or BuffID.CatBast or BuffID.PaladinsShield or
+                BuffID.Werewolf or BuffID.Merfolk or BuffID.BrainOfConfusionBuff => false,
+                BuffID.Shimmer or BuffID.Stoned => true,
+                _ => IsDebuff(buffType)
+            };
+        }
+
+        public bool IsInvincible { get; private set; }
+
+        public void SetInvincible(bool enabled)
+        {
+            IsInvincible = enabled;
+            if (!enabled) return;
+
+            if (IsDead) CompleteRespawn();
+            if (_saveData != null)
+                _saveData.StatLife = Mathf.Max(1, _saveData.StatLifeMax);
+            for (int i = MaxBuffs - 1; i >= 0; i--)
+                if (IsBlockedByInvincibility(BuffType[i]))
+                    RemoveBuffAt(i);
+            Breath = BreathMax;
+            PotionDelay = 0f;
+            _breathAccum = 0f;
+            _drownTickTimer = 0f;
+            _debuffDotAccum = 0f;
+            _immuneTimer = 0f;
         }
 
         public static bool IsBuffNoTimeDisplay(int buffType)
@@ -321,7 +356,7 @@ namespace TerrariaMod.Player
 
         public bool HurtPlayer(int rawDamage, float knockbackX, float knockbackY, PlayerDeathReason? deathReason = null)
         {
-            if (IsDead || _immuneTimer > 0f || rawDamage <= 0) return false;
+            if (IsInvincible || IsDead || _immuneTimer > 0f || rawDamage <= 0) return false;
 
             if (_hasNinjaDodge && UnityEngine.Random.value < 0.10f)
             {
@@ -358,7 +393,7 @@ namespace TerrariaMod.Player
 
         private void HandleDeath(PlayerDeathReason reason)
         {
-            if (_saveData == null || IsDead) return;
+            if (_saveData == null || IsDead || IsInvincible) return;
             IsDead = true;
             bool bossAlive = EnemyEntity.ActiveBoss != null && EnemyEntity.ActiveBoss.IsAlive;
             RespawnTimer = bossAlive ? 10f : 5f;
@@ -407,7 +442,7 @@ namespace TerrariaMod.Player
             int healed = _saveData.StatLife - before;
             if (healed > 0)
                 PopupTextManager.SpawnCombatHeal(healed, Center);
-            if (applyPotionDelay)
+            if (applyPotionDelay && !IsInvincible)
             {
                 int ticks = delayMin > 0 ? delayMin : 3600;
                 if (delayMax > ticks) ticks = UnityEngine.Random.Range(ticks, delayMax + 1);
