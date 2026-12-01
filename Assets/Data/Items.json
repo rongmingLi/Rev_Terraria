@@ -48368,7 +48368,8 @@
       "melee": true,
       "noMelee": true,
       "noUseGraphic": true,
-      "shootSpeed": 2.1
+      "shootSpeed": 2.1,
+      "useStyle": 13
     },
     {
       "id": 3484,
@@ -48471,7 +48472,8 @@
       "melee": true,
       "noMelee": true,
       "noUseGraphic": true,
-      "shootSpeed": 2.1
+      "shootSpeed": 2.1,
+      "useStyle": 13
     },
     {
       "id": 3490,
@@ -48574,7 +48576,8 @@
       "melee": true,
       "noMelee": true,
       "noUseGraphic": true,
-      "shootSpeed": 2.1
+      "shootSpeed": 2.1,
+      "useStyle": 13
     },
     {
       "id": 3496,
@@ -48677,7 +48680,8 @@
       "melee": true,
       "noMelee": true,
       "noUseGraphic": true,
-      "shootSpeed": 2.1
+      "shootSpeed": 2.1,
+      "useStyle": 13
     },
     {
       "id": 3502,
@@ -48772,7 +48776,7 @@
       "nameZh": "铜短剑",
       "nameEn": "Copper Shortsword",
       "tooltipZh": "",
-      "useStyle": 3,
+      "useStyle": 13,
       "useAnimation": 13,
       "useTime": 13,
       "damage": 5,
@@ -48891,7 +48895,8 @@
       "melee": true,
       "noMelee": true,
       "noUseGraphic": true,
-      "shootSpeed": 2.1
+      "shootSpeed": 2.1,
+      "useStyle": 13
     },
     {
       "id": 3514,
@@ -48994,7 +48999,8 @@
       "melee": true,
       "noMelee": true,
       "noUseGraphic": true,
-      "shootSpeed": 2.1
+      "shootSpeed": 2.1,
+      "useStyle": 13
     },
     {
       "id": 3520,

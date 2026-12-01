@@ -8583,6 +8583,16 @@
           "condition": "LegacyHack_IsABoss"
         },
         {
+          "rule": "Common",
+          "itemId": 1141,
+          "chanceDenominator": 1,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "RegisterBoss_Plantera",
+          "itemNameZh": "神庙钥匙",
+          "itemNameEn": "Temple Key"
+        },
+        {
           "rule": "BossBag",
           "itemId": 3328,
           "chanceDenominator": 1,

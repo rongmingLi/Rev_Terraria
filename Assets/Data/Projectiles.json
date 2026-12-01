@@ -10344,7 +10344,15 @@
       "id": 802,
       "internalName": "GladiusStab",
       "nameZh": "罗马短剑",
-      "nameEn": "Gladius"
+      "nameEn": "Gladius",
+      "width": 18,
+      "height": 18,
+      "aiStyle": 161,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "extraUpdates": 1,
+      "melee": true
     },
     {
       "id": 803,
@@ -10770,7 +10778,15 @@
       "id": 842,
       "internalName": "RulerStab",
       "nameZh": "标尺",
-      "nameEn": "Ruler"
+      "nameEn": "Ruler",
+      "width": 18,
+      "height": 18,
+      "aiStyle": 161,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "extraUpdates": 1,
+      "melee": true
     },
     {
       "id": 843,
@@ -11926,56 +11942,120 @@
       "internalName": "CopperShortswordStab",
       "nameZh": "铜短剑",
       "nameEn": "Copper Shortsword",
-      "timeLeft": 360
+      "timeLeft": 360,
+      "width": 18,
+      "height": 18,
+      "aiStyle": 161,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "extraUpdates": 1,
+      "melee": true
     },
     {
       "id": 939,
       "internalName": "TinShortswordStab",
       "nameZh": "锡短剑",
       "nameEn": "Tin Shortsword",
-      "timeLeft": 360
+      "timeLeft": 360,
+      "width": 18,
+      "height": 18,
+      "aiStyle": 161,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "extraUpdates": 1,
+      "melee": true
     },
     {
       "id": 940,
       "internalName": "IronShortswordStab",
       "nameZh": "铁短剑",
       "nameEn": "Iron Shortsword",
-      "timeLeft": 360
+      "timeLeft": 360,
+      "width": 18,
+      "height": 18,
+      "aiStyle": 161,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "extraUpdates": 1,
+      "melee": true
     },
     {
       "id": 941,
       "internalName": "LeadShortswordStab",
       "nameZh": "铅短剑",
       "nameEn": "Lead Shortsword",
-      "timeLeft": 360
+      "timeLeft": 360,
+      "width": 18,
+      "height": 18,
+      "aiStyle": 161,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "extraUpdates": 1,
+      "melee": true
     },
     {
       "id": 942,
       "internalName": "SilverShortswordStab",
       "nameZh": "银短剑",
       "nameEn": "Silver Shortsword",
-      "timeLeft": 360
+      "timeLeft": 360,
+      "width": 18,
+      "height": 18,
+      "aiStyle": 161,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "extraUpdates": 1,
+      "melee": true
     },
     {
       "id": 943,
       "internalName": "TungstenShortswordStab",
       "nameZh": "钨短剑",
       "nameEn": "Tungsten Shortsword",
-      "timeLeft": 360
+      "timeLeft": 360,
+      "width": 18,
+      "height": 18,
+      "aiStyle": 161,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "extraUpdates": 1,
+      "melee": true
     },
     {
       "id": 944,
       "internalName": "GoldShortswordStab",
       "nameZh": "金短剑",
       "nameEn": "Gold Shortsword",
-      "timeLeft": 360
+      "timeLeft": 360,
+      "width": 18,
+      "height": 18,
+      "aiStyle": 161,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "extraUpdates": 1,
+      "melee": true
     },
     {
       "id": 945,
       "internalName": "PlatinumShortswordStab",
       "nameZh": "铂金短剑",
       "nameEn": "Platinum Shortsword",
-      "timeLeft": 360
+      "timeLeft": 360,
+      "width": 18,
+      "height": 18,
+      "aiStyle": 161,
+      "friendly": true,
+      "penetrate": -1,
+      "tileCollide": false,
+      "extraUpdates": 1,
+      "melee": true
     },
     {
       "id": 946,
