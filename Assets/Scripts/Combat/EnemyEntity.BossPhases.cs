@@ -74,6 +74,7 @@ namespace TerrariaMod.Combat
                 case 11: case 32: UpdateSkeletronAI(dt); return true;
                 case 27: case 28: UpdateWallOfFleshAI(dt); return true;
                 case 43: UpdateQueenBeeAI(dt); return true;
+                case 51: UpdateFlyerAI(dt); return true;
                 case 54: UpdateBrainOfCthulhuAI(dt); return true;
                 default:
                     if (_isBoss) { UpdateQueenBeeAI(dt); return true; }

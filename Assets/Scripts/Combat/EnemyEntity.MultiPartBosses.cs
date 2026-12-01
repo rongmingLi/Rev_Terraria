@@ -701,7 +701,7 @@ namespace TerrariaMod.Combat
                     // Pull player with TheTongue if behind wall or above underworld
                     bool behindWall = (_player.Center.x - Center.x) * _facing < -3.5f;
                     bool leftUnderworld = WorldMap.WorldToTileY(_player.Center.y) < (_world.Height - 230);
-                    if (behindWall || leftUnderworld)
+                    if (!_player.IsInvincible && (behindWall || leftUnderworld))
                     {
                         _player.AddBuff(BuffID.TheTongue, 1.5f);
                         Vector2 pullTarget = Center + new Vector2(_facing * 6f, 0f);

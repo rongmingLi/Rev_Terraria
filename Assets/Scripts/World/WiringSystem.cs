@@ -682,10 +682,12 @@ namespace TerrariaMod.World
 
         private static void ToggleDoorByWire(WorldMap world, int tx, int ty, Action<int, int> onTileChanged)
         {
+            if (TempleDoor.IsLocked(world, tx, ty)) return;
             ushort type = world.GetTileType(tx, ty);
             int topY = ty;
             while (topY > 0 && world.IsActive(tx, topY - 1) && world.GetTileType(tx, topY - 1) == type)
                 topY--;
+            int styleFrame = world.FrameY[world.Index(tx, topY)] / TempleDoor.StyleHeight * TempleDoor.StyleHeight;
             SkipBox(tx, topY, 1, 3);
 
             if (type == TileID.ClosedDoor)
@@ -694,8 +696,8 @@ namespace TerrariaMod.World
                 for (int dy = 0; dy < 3; dy++)
                 {
                     if (world.IsActive(tx + 1, topY + dy)) return;
-                    world.SetTile(tx, topY + dy, TileID.OpenDoor, active: true, frameX: 0, frameY: (short)(dy * 18));
-                    world.SetTile(tx + 1, topY + dy, TileID.OpenDoor, active: true, frameX: 18, frameY: (short)(dy * 18));
+                    world.SetTile(tx, topY + dy, TileID.OpenDoor, active: true, frameX: 0, frameY: (short)(styleFrame + dy * 18));
+                    world.SetTile(tx + 1, topY + dy, TileID.OpenDoor, active: true, frameX: 18, frameY: (short)(styleFrame + dy * 18));
                 }
                 SoundManager.PlayDoor(true);
             }
@@ -708,7 +710,7 @@ namespace TerrariaMod.World
                 for (int dy = 0; dy < 3; dy++)
                 {
                     world.ClearTile(anchorX + 1, topY + dy);
-                    world.SetTile(anchorX, topY + dy, TileID.ClosedDoor, active: true, frameX: 0, frameY: (short)(dy * 18));
+                    world.SetTile(anchorX, topY + dy, TileID.ClosedDoor, active: true, frameX: 0, frameY: (short)(styleFrame + dy * 18));
                 }
                 SoundManager.PlayDoor(false);
             }

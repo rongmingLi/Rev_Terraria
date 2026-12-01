@@ -1119,7 +1119,7 @@ namespace TerrariaMod.Combat
             ushort t = _world.GetTileType(x, y);
             if (TileRules.GetRequiredPickPower(t) >= 65) return;
             if (!TileRules.CanKillTile(_world, x, y)) return;
-            int dropId = TileRules.GetDropItemForTile(t);
+            int dropId = TileRules.GetDropItemForTile(t, _world.FrameX[_world.Index(x, y)]);
             _world.ClearTile(x, y);
             TileFraming.FrameNeighborhood(_world, x, y);
             if (dropId > 0 && _worldCtrl != null)

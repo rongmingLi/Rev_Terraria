@@ -162,6 +162,7 @@ namespace TerrariaMod.Combat
             }
 
             if (_aiStyle == 19) { _life = 0.35f; _penetrate = -1; _tileCollide = false; }
+            else if (_aiStyle == 161) { _life = 1f; _penetrate = -1; _tileCollide = false; _usesGravity = false; _extraUpdates = Mathf.Max(_extraUpdates, 1); _hitCooldownSec = 0.25f; }
             else if (_aiStyle == 165) { _life = 0.28f; _penetrate = -1; _tileCollide = false; _hitRadius = Mathf.Max(_hitRadius, 1.3f); }
             else if (_aiStyle == 99) { _life = 7f; _penetrate = -1; }
             else if (_aiStyle == 26 || _aiStyle == 62 || _aiStyle == 66) { _life = 60f; _penetrate = -1; _tileCollide = false; }
@@ -216,6 +217,8 @@ namespace TerrariaMod.Combat
             _maxPenetrate = _penetrate;
             InitializeSummonDefaults(def);
             InitializeExpandedWeaponDefaults(def);
+            if (_aiStyle == 161 && _sr != null)
+                _sr.color = new Color(1f, 1f, 1f, 0f);
             UpdateRotation();
         }
 
@@ -314,6 +317,10 @@ namespace TerrariaMod.Combat
                     _vel.y = Mathf.Max(-24f, _vel.y - 26f * dt);
                 }
                 transform.Rotate(0f, 0f, 540f * dt);
+            }
+            else if (_aiStyle == 161) // Rapier stab (AI_161_RapierStabs)
+            {
+                return StepRapierStabAI(dt);
             }
             else if (_aiStyle == 165) // Whip arc swing (AI_165_Whip)
             {
@@ -542,6 +549,13 @@ namespace TerrariaMod.Combat
         {
             Vector2 dir = _vel.sqrMagnitude > 0.01f ? _vel : _initialDir;
             float baseAngle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            if (_aiStyle == 161)
+            {
+                // Shortsword stab sprites point +45 deg (up-right); rotate -45 deg so tip aligns with stab direction.
+                if (_sr != null) _sr.flipY = false;
+                transform.rotation = Quaternion.Euler(0f, 0f, baseAngle - 45f);
+                return;
+            }
             if (_framePointsRight)
             {
                 if (_sr != null) _sr.flipY = dir.x < 0f;
@@ -551,6 +565,40 @@ namespace TerrariaMod.Combat
             {
                 transform.rotation = Quaternion.Euler(0f, 0f, baseAngle - 90f);
             }
+        }
+
+        // =====================================================================
+        // AI_161_RapierStabs (@ 0x1550b44)
+        // =====================================================================
+
+        private bool StepRapierStabAI(float subDt)
+        {
+            if (_player == null)
+            {
+                Destroy(gameObject);
+                return false;
+            }
+
+            // StepSimulation runs (1 + _extraUpdates) times per frame with subDt = frameDt / (1 + _extraUpdates).
+            // Multiplying subDt by (1 + _extraUpdates) restores frameDt so each substep advances 1 vanilla AI tick at 60Hz (120 AI ticks/s total when _extraUpdates == 1).
+            Ai0 += subDt * 60f * (1 + _extraUpdates);
+            if (Ai0 >= 16f)
+            {
+                Destroy(gameObject);
+                return false;
+            }
+
+            float opacity = Mathf.Clamp01(Ai0 / 7f) * Mathf.Clamp01((16f - Ai0) / 4f);
+            if (_sr != null)
+                _sr.color = new Color(1f, 1f, 1f, opacity);
+
+            Vector2 dir = _vel.sqrMagnitude > 0.001f ? _vel.normalized : _initialDir;
+            float tilesPerTick = (_vel.magnitude / TerrariaPhysics.VelocityScale) / 16f;
+            Vector2 center = _player.Center + dir * (tilesPerTick * Mathf.Max(0f, Ai0 - 1f));
+            transform.position = new Vector3(center.x, center.y, -0.15f);
+            UpdateRotation();
+            CheckHitsAt(transform.position);
+            return true;
         }
 
         // =====================================================================

@@ -20,6 +20,7 @@ namespace TerrariaMod.Combat
         public int maxActiveEnemies = 5;
         public float spawnIntervalSeconds = 4.5f;
         public bool AutoSpawnEnabled { get; set; } = true;
+        public bool DebugShortcutsEnabled { get; set; }
 
         private WorldMap _world;
         private TerrariaWorldController _worldCtrl;
@@ -435,9 +436,9 @@ namespace TerrariaMod.Combat
         {
             if (_world == null || _player == null) return;
 
-            if (TerrariaInput.GetKeyDown(Key.F7))
+            if (DebugShortcutsEnabled && TerrariaInput.GetKeyDown(Key.F7))
                 SpawnEnemyNearPlayer(forceNear: true);
-            if (TerrariaInput.GetKeyDown(Key.F8))
+            if (DebugShortcutsEnabled && TerrariaInput.GetKeyDown(Key.F8))
             {
                 if (_world.DayTime) { _world.DayTime = false; _world.Time = 0; }
                 TrySummonEyeOfCthulhu();
