@@ -1,5 +1,5 @@
 {
-  "npcCount": 332,
+  "npcCount": 338,
   "globalRuleCount": 1,
   "globalDrops": [
     {
@@ -8739,6 +8739,66 @@
           "source": "RegisterHardmodeFeathers",
           "itemNameZh": "骨之羽",
           "itemNameEn": "Bone Feather"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 671,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "钥匙剑",
+          "itemNameEn": "Keybrand"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1183,
+          "chanceDenominatorNormal": 400,
+          "chanceDenominatorExpert": 160000,
+          "chanceNumeratorExpert": 799,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "妖灵瓶",
+          "itemNameEn": "Wisp in a Bottle"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1266,
+          "chanceDenominatorNormal": 300,
+          "chanceDenominatorExpert": 90000,
+          "chanceNumeratorExpert": 599,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "磁球",
+          "itemNameEn": "Magnet Sphere"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 4679,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "晨星",
+          "itemNameEn": "Morning Star"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 885,
+          "chanceDenominatorNormal": 100,
+          "chanceDenominatorExpert": 10000,
+          "chanceNumeratorExpert": 199,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "粘性绷带",
+          "itemNameEn": "Adhesive Bandage"
         }
       ]
     },
@@ -8757,6 +8817,66 @@
           "source": "RegisterHardmodeFeathers",
           "itemNameZh": "骨之羽",
           "itemNameEn": "Bone Feather"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 671,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "钥匙剑",
+          "itemNameEn": "Keybrand"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1183,
+          "chanceDenominatorNormal": 400,
+          "chanceDenominatorExpert": 160000,
+          "chanceNumeratorExpert": 799,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "妖灵瓶",
+          "itemNameEn": "Wisp in a Bottle"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1266,
+          "chanceDenominatorNormal": 300,
+          "chanceDenominatorExpert": 90000,
+          "chanceNumeratorExpert": 599,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "磁球",
+          "itemNameEn": "Magnet Sphere"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 4679,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "晨星",
+          "itemNameEn": "Morning Star"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 885,
+          "chanceDenominatorNormal": 100,
+          "chanceDenominatorExpert": 10000,
+          "chanceNumeratorExpert": 199,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "粘性绷带",
+          "itemNameEn": "Adhesive Bandage"
         }
       ]
     },
@@ -8775,6 +8895,66 @@
           "source": "RegisterHardmodeFeathers",
           "itemNameZh": "骨之羽",
           "itemNameEn": "Bone Feather"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 671,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "钥匙剑",
+          "itemNameEn": "Keybrand"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1183,
+          "chanceDenominatorNormal": 400,
+          "chanceDenominatorExpert": 160000,
+          "chanceNumeratorExpert": 799,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "妖灵瓶",
+          "itemNameEn": "Wisp in a Bottle"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1266,
+          "chanceDenominatorNormal": 300,
+          "chanceDenominatorExpert": 90000,
+          "chanceNumeratorExpert": 599,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "磁球",
+          "itemNameEn": "Magnet Sphere"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 4679,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "晨星",
+          "itemNameEn": "Morning Star"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 885,
+          "chanceDenominatorNormal": 100,
+          "chanceDenominatorExpert": 10000,
+          "chanceNumeratorExpert": 199,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "粘性绷带",
+          "itemNameEn": "Adhesive Bandage"
         }
       ]
     },
@@ -8793,6 +8973,66 @@
           "source": "RegisterHardmodeFeathers",
           "itemNameZh": "骨之羽",
           "itemNameEn": "Bone Feather"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 671,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "钥匙剑",
+          "itemNameEn": "Keybrand"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1183,
+          "chanceDenominatorNormal": 400,
+          "chanceDenominatorExpert": 160000,
+          "chanceNumeratorExpert": 799,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "妖灵瓶",
+          "itemNameEn": "Wisp in a Bottle"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1266,
+          "chanceDenominatorNormal": 300,
+          "chanceDenominatorExpert": 90000,
+          "chanceNumeratorExpert": 599,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "磁球",
+          "itemNameEn": "Magnet Sphere"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 4679,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "晨星",
+          "itemNameEn": "Morning Star"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 885,
+          "chanceDenominatorNormal": 100,
+          "chanceDenominatorExpert": 10000,
+          "chanceNumeratorExpert": 199,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "粘性绷带",
+          "itemNameEn": "Adhesive Bandage"
         }
       ]
     },
@@ -8811,6 +9051,66 @@
           "source": "RegisterHardmodeFeathers",
           "itemNameZh": "骨之羽",
           "itemNameEn": "Bone Feather"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 671,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "钥匙剑",
+          "itemNameEn": "Keybrand"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1183,
+          "chanceDenominatorNormal": 400,
+          "chanceDenominatorExpert": 160000,
+          "chanceNumeratorExpert": 799,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "妖灵瓶",
+          "itemNameEn": "Wisp in a Bottle"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1266,
+          "chanceDenominatorNormal": 300,
+          "chanceDenominatorExpert": 90000,
+          "chanceNumeratorExpert": 599,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "磁球",
+          "itemNameEn": "Magnet Sphere"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 4679,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "晨星",
+          "itemNameEn": "Morning Star"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 886,
+          "chanceDenominatorNormal": 100,
+          "chanceDenominatorExpert": 10000,
+          "chanceNumeratorExpert": 199,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "盔甲抛光剂",
+          "itemNameEn": "Armor Polish"
         }
       ]
     },
@@ -8829,6 +9129,66 @@
           "source": "RegisterHardmodeFeathers",
           "itemNameZh": "骨之羽",
           "itemNameEn": "Bone Feather"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 671,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "钥匙剑",
+          "itemNameEn": "Keybrand"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1183,
+          "chanceDenominatorNormal": 400,
+          "chanceDenominatorExpert": 160000,
+          "chanceNumeratorExpert": 799,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "妖灵瓶",
+          "itemNameEn": "Wisp in a Bottle"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1266,
+          "chanceDenominatorNormal": 300,
+          "chanceDenominatorExpert": 90000,
+          "chanceNumeratorExpert": 599,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "磁球",
+          "itemNameEn": "Magnet Sphere"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 4679,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "晨星",
+          "itemNameEn": "Morning Star"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 886,
+          "chanceDenominatorNormal": 100,
+          "chanceDenominatorExpert": 10000,
+          "chanceNumeratorExpert": 199,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "盔甲抛光剂",
+          "itemNameEn": "Armor Polish"
         }
       ]
     },
@@ -8847,6 +9207,66 @@
           "source": "RegisterHardmodeFeathers",
           "itemNameZh": "骨之羽",
           "itemNameEn": "Bone Feather"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 671,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "钥匙剑",
+          "itemNameEn": "Keybrand"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1183,
+          "chanceDenominatorNormal": 400,
+          "chanceDenominatorExpert": 160000,
+          "chanceNumeratorExpert": 799,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "妖灵瓶",
+          "itemNameEn": "Wisp in a Bottle"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1266,
+          "chanceDenominatorNormal": 300,
+          "chanceDenominatorExpert": 90000,
+          "chanceNumeratorExpert": 599,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "磁球",
+          "itemNameEn": "Magnet Sphere"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 4679,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "晨星",
+          "itemNameEn": "Morning Star"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 886,
+          "chanceDenominatorNormal": 100,
+          "chanceDenominatorExpert": 10000,
+          "chanceNumeratorExpert": 199,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "盔甲抛光剂",
+          "itemNameEn": "Armor Polish"
         }
       ]
     },
@@ -8865,6 +9285,66 @@
           "source": "RegisterHardmodeFeathers",
           "itemNameZh": "骨之羽",
           "itemNameEn": "Bone Feather"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 671,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "钥匙剑",
+          "itemNameEn": "Keybrand"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1183,
+          "chanceDenominatorNormal": 400,
+          "chanceDenominatorExpert": 160000,
+          "chanceNumeratorExpert": 799,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "妖灵瓶",
+          "itemNameEn": "Wisp in a Bottle"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1266,
+          "chanceDenominatorNormal": 300,
+          "chanceDenominatorExpert": 90000,
+          "chanceNumeratorExpert": 599,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "磁球",
+          "itemNameEn": "Magnet Sphere"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 4679,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "晨星",
+          "itemNameEn": "Morning Star"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 886,
+          "chanceDenominatorNormal": 100,
+          "chanceDenominatorExpert": 10000,
+          "chanceNumeratorExpert": 199,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "盔甲抛光剂",
+          "itemNameEn": "Armor Polish"
         }
       ]
     },
@@ -8883,6 +9363,54 @@
           "source": "RegisterHardmodeFeathers",
           "itemNameZh": "骨之羽",
           "itemNameEn": "Bone Feather"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 671,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "钥匙剑",
+          "itemNameEn": "Keybrand"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1183,
+          "chanceDenominatorNormal": 400,
+          "chanceDenominatorExpert": 160000,
+          "chanceNumeratorExpert": 799,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "妖灵瓶",
+          "itemNameEn": "Wisp in a Bottle"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1266,
+          "chanceDenominatorNormal": 300,
+          "chanceDenominatorExpert": 90000,
+          "chanceNumeratorExpert": 599,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "磁球",
+          "itemNameEn": "Magnet Sphere"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 4679,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "晨星",
+          "itemNameEn": "Morning Star"
         }
       ]
     },
@@ -8901,6 +9429,54 @@
           "source": "RegisterHardmodeFeathers",
           "itemNameZh": "骨之羽",
           "itemNameEn": "Bone Feather"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 671,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "钥匙剑",
+          "itemNameEn": "Keybrand"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1183,
+          "chanceDenominatorNormal": 400,
+          "chanceDenominatorExpert": 160000,
+          "chanceNumeratorExpert": 799,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "妖灵瓶",
+          "itemNameEn": "Wisp in a Bottle"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1266,
+          "chanceDenominatorNormal": 300,
+          "chanceDenominatorExpert": 90000,
+          "chanceNumeratorExpert": 599,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "磁球",
+          "itemNameEn": "Magnet Sphere"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 4679,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "晨星",
+          "itemNameEn": "Morning Star"
         }
       ]
     },
@@ -8919,6 +9495,54 @@
           "source": "RegisterHardmodeFeathers",
           "itemNameZh": "骨之羽",
           "itemNameEn": "Bone Feather"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 671,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "钥匙剑",
+          "itemNameEn": "Keybrand"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1183,
+          "chanceDenominatorNormal": 400,
+          "chanceDenominatorExpert": 160000,
+          "chanceNumeratorExpert": 799,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "妖灵瓶",
+          "itemNameEn": "Wisp in a Bottle"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1266,
+          "chanceDenominatorNormal": 300,
+          "chanceDenominatorExpert": 90000,
+          "chanceNumeratorExpert": 599,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "磁球",
+          "itemNameEn": "Magnet Sphere"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 4679,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "晨星",
+          "itemNameEn": "Morning Star"
         }
       ]
     },
@@ -8937,6 +9561,174 @@
           "source": "RegisterHardmodeFeathers",
           "itemNameZh": "骨之羽",
           "itemNameEn": "Bone Feather"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 671,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "钥匙剑",
+          "itemNameEn": "Keybrand"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1183,
+          "chanceDenominatorNormal": 400,
+          "chanceDenominatorExpert": 160000,
+          "chanceNumeratorExpert": 799,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "妖灵瓶",
+          "itemNameEn": "Wisp in a Bottle"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1266,
+          "chanceDenominatorNormal": 300,
+          "chanceDenominatorExpert": 90000,
+          "chanceNumeratorExpert": 599,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "磁球",
+          "itemNameEn": "Magnet Sphere"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 4679,
+          "chanceDenominatorNormal": 200,
+          "chanceDenominatorExpert": 40000,
+          "chanceNumeratorExpert": 399,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "晨星",
+          "itemNameEn": "Morning Star"
+        }
+      ]
+    },
+    {
+      "npcId": 281,
+      "internalName": "RaggedCaster",
+      "nameZh": "褴褛邪教徒法师",
+      "nameEn": "Ragged Caster",
+      "drops": [
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1446,
+          "chanceDenominatorNormal": 20,
+          "chanceDenominatorExpert": 400,
+          "chanceNumeratorExpert": 39,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "幽灵法杖",
+          "itemNameEn": "Spectre Staff"
+        }
+      ]
+    },
+    {
+      "npcId": 282,
+      "internalName": "RaggedCasterOpenCoat",
+      "nameZh": "褴褛邪教徒法师",
+      "nameEn": "Ragged Caster",
+      "drops": [
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1446,
+          "chanceDenominatorNormal": 20,
+          "chanceDenominatorExpert": 400,
+          "chanceNumeratorExpert": 39,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "幽灵法杖",
+          "itemNameEn": "Spectre Staff"
+        }
+      ]
+    },
+    {
+      "npcId": 283,
+      "internalName": "Necromancer",
+      "nameZh": "死灵法师",
+      "nameEn": "Necromancer",
+      "drops": [
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1444,
+          "chanceDenominatorNormal": 20,
+          "chanceDenominatorExpert": 400,
+          "chanceNumeratorExpert": 39,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "暗影束法杖",
+          "itemNameEn": "Shadowbeam Staff"
+        }
+      ]
+    },
+    {
+      "npcId": 284,
+      "internalName": "NecromancerArmored",
+      "nameZh": "死灵法师",
+      "nameEn": "Necromancer",
+      "drops": [
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1444,
+          "chanceDenominatorNormal": 20,
+          "chanceDenominatorExpert": 400,
+          "chanceNumeratorExpert": 39,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "暗影束法杖",
+          "itemNameEn": "Shadowbeam Staff"
+        }
+      ]
+    },
+    {
+      "npcId": 285,
+      "internalName": "DiabolistRed",
+      "nameZh": "魔教徒",
+      "nameEn": "Diabolist",
+      "drops": [
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1445,
+          "chanceDenominatorNormal": 20,
+          "chanceDenominatorExpert": 400,
+          "chanceNumeratorExpert": 39,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "狱火叉",
+          "itemNameEn": "Inferno Fork"
+        }
+      ]
+    },
+    {
+      "npcId": 286,
+      "internalName": "DiabolistWhite",
+      "nameZh": "魔教徒",
+      "nameEn": "Diabolist",
+      "drops": [
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1445,
+          "chanceDenominatorNormal": 20,
+          "chanceDenominatorExpert": 400,
+          "chanceNumeratorExpert": 39,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "狱火叉",
+          "itemNameEn": "Inferno Fork"
         }
       ]
     },
@@ -8955,6 +9747,30 @@
           "source": "RegisterFoodDrops",
           "itemNameZh": "咖啡",
           "itemNameEn": "Coffee"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 977,
+          "chanceDenominatorNormal": 12,
+          "chanceDenominatorExpert": 144,
+          "chanceNumeratorExpert": 23,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "分趾厚底袜",
+          "itemNameEn": "Tabi"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 963,
+          "chanceDenominatorNormal": 12,
+          "chanceDenominatorExpert": 144,
+          "chanceNumeratorExpert": 23,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "黑腰带",
+          "itemNameEn": "Black Belt"
         }
       ]
     },
@@ -8973,6 +9789,30 @@
           "source": "RegisterFoodDrops",
           "itemNameZh": "奶油苏打水",
           "itemNameEn": "Cream Soda"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 4789,
+          "chanceDenominatorNormal": 25,
+          "chanceDenominatorExpert": 625,
+          "chanceNumeratorExpert": 49,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "暗影骑枪",
+          "itemNameEn": "Shadow Jousting Lance"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 891,
+          "chanceDenominatorNormal": 100,
+          "chanceDenominatorExpert": 10000,
+          "chanceNumeratorExpert": 199,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "邪眼",
+          "itemNameEn": "Nazar"
         }
       ]
     },
@@ -8991,6 +9831,30 @@
           "source": "RegisterFoodDrops",
           "itemNameZh": "烧烤肋排",
           "itemNameEn": "BBQ Ribs"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1513,
+          "chanceDenominatorNormal": 15,
+          "chanceDenominatorExpert": 225,
+          "chanceNumeratorExpert": 29,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "圣骑士锤",
+          "itemNameEn": "Paladin's Hammer"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 938,
+          "chanceDenominatorNormal": 10,
+          "chanceDenominatorExpert": 100,
+          "chanceNumeratorExpert": 19,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "圣骑士护盾",
+          "itemNameEn": "Paladin's Shield"
         }
       ]
     },
@@ -9009,6 +9873,30 @@
           "source": "RegisterFoodDrops",
           "itemNameZh": "烧烤肋排",
           "itemNameEn": "BBQ Ribs"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1254,
+          "chanceDenominatorNormal": 12,
+          "chanceDenominatorExpert": 144,
+          "chanceNumeratorExpert": 23,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "狙击步枪",
+          "itemNameEn": "Sniper Rifle"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1300,
+          "chanceDenominatorNormal": 12,
+          "chanceDenominatorExpert": 144,
+          "chanceNumeratorExpert": 23,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "步枪瞄准镜",
+          "itemNameEn": "Rifle Scope"
         }
       ]
     },
@@ -9027,6 +9915,30 @@
           "source": "RegisterFoodDrops",
           "itemNameZh": "烧烤肋排",
           "itemNameEn": "BBQ Ribs"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 679,
+          "chanceDenominatorNormal": 12,
+          "chanceDenominatorExpert": 144,
+          "chanceNumeratorExpert": 23,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "战术霰弹枪",
+          "itemNameEn": "Tactical Shotgun"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 1514,
+          "chanceDenominatorNormal": 12,
+          "chanceDenominatorExpert": 144,
+          "chanceNumeratorExpert": 23,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "特战头盔",
+          "itemNameEn": "SWAT Helmet"
         }
       ]
     },
@@ -9045,6 +9957,18 @@
           "source": "RegisterFoodDrops",
           "itemNameZh": "烧烤肋排",
           "itemNameEn": "BBQ Ribs"
+        },
+        {
+          "rule": "NormalvsExpert",
+          "itemId": 759,
+          "chanceDenominatorNormal": 18,
+          "chanceDenominatorExpert": 324,
+          "chanceNumeratorExpert": 35,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "HardmodeDungeon",
+          "itemNameZh": "火箭发射器",
+          "itemNameEn": "Rocket Launcher"
         }
       ]
     },
@@ -11004,6 +11928,16 @@
       "nameZh": "拜月教邪教徒",
       "nameEn": "Lunatic Cultist",
       "drops": [
+        {
+          "rule": "Common",
+          "itemId": 3549,
+          "chanceDenominator": 1,
+          "minStack": 1,
+          "maxStack": 1,
+          "source": "RegisterBoss_AncientCultist",
+          "itemNameZh": "远古操纵机",
+          "itemNameEn": "Ancient Manipulator"
+        },
         {
           "rule": "ByCondition",
           "itemId": 3357,

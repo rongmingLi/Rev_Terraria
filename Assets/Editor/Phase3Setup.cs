@@ -76,7 +76,11 @@ namespace TerrariaMod.Editor
                     existing.GetPlayerTexture("Armor_Head_1") == null ||
                     existing.GetPlayerTexture("Armor_Legs_1") == null ||
                     existing.GetPlayerTexture("Buff_353") == null ||
-                    existing.GetPlayerTexture("NPC_50") == null)
+                    existing.GetPlayerTexture("NPC_50") == null ||
+                    existing.GetPlayerTexture("NPC_22") == null ||
+                    existing.GetPlayerTexture("NPC_Head_2") == null ||
+                    existing.GetPlayerTexture("Arm_Bone") == null ||
+                    existing.GetPlayerTexture("Waterfall_10") == null)
                     needCatalog = true;
             }
             bool needScene = !File.Exists(ScenePath);
@@ -203,6 +207,7 @@ namespace TerrariaMod.Editor
             AddDirectoryPattern("Assets/Sprites/Player", "Armor_Head_*.png", @"^Armor_Head_\d+$");
             AddDirectoryPattern("Assets/Sprites/Player", "Armor_Legs_*.png", @"^Armor_Legs_\d+$");
             AddDirectoryPattern("Assets/Sprites/Trees", "Tree_*.png");
+            AddNamedTexture("Tiles_5_6", "Assets/Sprites/Tiles/Tiles_5_6.png");
 
             AddDirectoryPattern("Assets/Sprites/Background", "Background_*.png", @"^Background_\d+$");
             AddDirectoryPattern("Assets/Sprites/Clouds", "Cloud_*.png", @"^Cloud_\d+$");
@@ -213,14 +218,68 @@ namespace TerrariaMod.Editor
             for (int i = 0; i < liquidKeys.Length; i++)
                 AddNamedTexture(liquidKeys[i], $"Assets/Sprites/Standalone/{liquidKeys[i]}.png");
 
+            AddDirectoryPattern("Assets/Sprites/Waterfall", "Waterfall_*.png", @"^Waterfall_\d+$");
+
             string[] wiringKeys = { "Wires", "Wires2", "Wires3", "Wires4", "WiresNew", "Actuator" };
             for (int i = 0; i < wiringKeys.Length; i++)
                 AddNamedTexture(wiringKeys[i], $"Assets/Sprites/Standalone/{wiringKeys[i]}.png");
 
             AddNamedTexture("Chain", "Assets/Sprites/Projectile/Chain.png");
-            AddDirectoryPattern("Assets/Sprites/NPC", "NPC_*.png", @"^NPC_\d+$");
+            AddDirectoryPattern("Assets/Sprites/NPC", "*.png");
+            AddDirectoryPattern("Assets/Sprites/MiniMap", "NPC_Head_*.png");
             AddDirectoryPattern("Assets/Sprites/Projectile", "Projectile_*.png", @"^Projectile_\d+$");
             AddDirectoryPattern("Assets/Sprites/Buff", "Buff_*.png", @"^Buff_\d+$");
+
+            // Map canonical NPC_<id> keys for all 40 Town NPCs, Town Pets, and Town Slimes
+            // whose extracted sheets use hashed filenames (NPC_0x*.png).
+            string[] townNpcAliases =
+            {
+                "NPC_17|Assets/Sprites/NPC/NPC_0x4a256a7c.png",  // Merchant
+                "NPC_18|Assets/Sprites/NPC/NPC_0x4798d1b0.png",  // Nurse
+                "NPC_19|Assets/Sprites/NPC/NPC_0xda10673d.png",  // Arms Dealer
+                "NPC_20|Assets/Sprites/NPC/NPC_0x0cf37126.png",  // Dryad
+                "NPC_22|Assets/Sprites/NPC/NPC_0xbfc7fa70.png",  // Guide
+                "NPC_37|Assets/Sprites/NPC/NPC_0x4fe4e910.png",  // Old Man
+                "NPC_38|Assets/Sprites/NPC/NPC_0xeb1acbb1.png",  // Demolitionist
+                "NPC_54|Assets/Sprites/NPC/NPC_0xf2915874.png",  // Clothier
+                "NPC_107|Assets/Sprites/NPC/NPC_0x1e6d5af7.png", // Goblin Tinkerer
+                "NPC_108|Assets/Sprites/NPC/NPC_0xb27997b1.png", // Wizard
+                "NPC_124|Assets/Sprites/NPC/NPC_0xae84e95e.png", // Mechanic
+                "NPC_142|Assets/Sprites/NPC/NPC_0xd4826f3b.png", // Santa Claus
+                "NPC_160|Assets/Sprites/NPC/NPC_0x66628b65.png", // Truffle
+                "NPC_178|Assets/Sprites/NPC/NPC_0x756e65a9.png", // Steampunker
+                "NPC_207|Assets/Sprites/NPC/NPC_0xc112014b.png", // Dye Trader
+                "NPC_208|Assets/Sprites/NPC/NPC_0xebe5e9fe.png", // Party Girl
+                "NPC_209|Assets/Sprites/NPC/NPC_0x3eccd5a4.png", // Cyborg
+                "NPC_227|Assets/Sprites/NPC/NPC_0x31b31882.png", // Painter
+                "NPC_228|Assets/Sprites/NPC/NPC_0xc5943cd5.png", // Witch Doctor
+                "NPC_229|Assets/Sprites/NPC/NPC_0x051090a9.png", // Pirate
+                "NPC_353|Assets/Sprites/NPC/NPC_0xa247fae3.png", // Stylist
+                "NPC_368|Assets/Sprites/NPC/NPC_0x2cdce6ae.png", // Traveling Merchant
+                "NPC_369|Assets/Sprites/NPC/NPC_0xb6caea07.png", // Angler
+                "NPC_441|Assets/Sprites/NPC/NPC_0x1bb2d877.png", // Tax Collector
+                "NPC_453|Assets/Sprites/NPC/NPC_0x24c042da.png", // Skeleton Merchant
+                "NPC_550|Assets/Sprites/NPC/NPC_0x2376a678.png", // Tavernkeep
+                "NPC_588|Assets/Sprites/NPC/NPC_0x02c4cb6a.png", // Golfer
+                "NPC_633|Assets/Sprites/NPC/NPC_0xbeed2648.png", // Zoologist
+                "NPC_637|Assets/Sprites/NPC/NPC_0xbfa75f29.png", // Cat
+                "NPC_638|Assets/Sprites/NPC/NPC_0x511a0706.png", // Dog
+                "NPC_656|Assets/Sprites/NPC/NPC_0x58f1e331.png", // Bunny
+                "NPC_663|Assets/Sprites/NPC/NPC_0x4d0845a0.png", // Princess
+                "NPC_670|Assets/Sprites/NPC/NPC_0x6070bbfa.png", // Nerdy Slime
+                "NPC_678|Assets/Sprites/NPC/NPC_0xa0009861.png", // Cool Slime
+                "NPC_679|Assets/Sprites/NPC/NPC_0xfbc84298.png", // Elder Slime
+                "NPC_680|Assets/Sprites/NPC/NPC_0x34f7af6e.png", // Clumsy Slime
+                "NPC_681|Assets/Sprites/NPC/NPC_0xedf2509b.png", // Diva Slime
+                "NPC_682|Assets/Sprites/NPC/NPC_0x184855bf.png", // Surly Slime
+                "NPC_683|Assets/Sprites/NPC/NPC_0xb4ade62a.png", // Mystic Slime
+                "NPC_684|Assets/Sprites/NPC/NPC_0x352d1291.png"  // Squire Slime
+            };
+            for (int i = 0; i < townNpcAliases.Length; i++)
+            {
+                var parts = townNpcAliases[i].Split('|');
+                AddNamedTexture(parts[0], parts[1]);
+            }
 
             string[] uiAndExtraPaths =
             {
@@ -359,6 +418,7 @@ namespace TerrariaMod.Editor
             AddTreeStyle(TerrariaMod.ID.TileID.HallowedGrass,"Assets/Sprites/Tiles/Tiles_5_2.png", "Assets/Sprites/Trees/Tree_Tops_3.png", "Assets/Sprites/Trees/Tree_Branches_3.png",  80, 140);
             AddTreeStyle(TerrariaMod.ID.TileID.SnowBlock,    "Assets/Sprites/Tiles/Tiles_5_3.png", "Assets/Sprites/Trees/Tree_Tops_4.png", "Assets/Sprites/Trees/Tree_Branches_4.png",  80,  80);
             AddTreeStyle(TerrariaMod.ID.TileID.CrimsonGrass, "Assets/Sprites/Tiles/Tiles_5_4.png", "Assets/Sprites/Trees/Tree_Tops_5.png", "Assets/Sprites/Trees/Tree_Branches_5.png",  80,  80);
+            AddTreeStyle(TerrariaMod.ID.TileID.MushroomGrass,"Assets/Sprites/Tiles/Tiles_5_6.png", "Assets/Sprites/Trees/Tree_Tops_14.png","Assets/Sprites/Trees/Tree_Branches_14.png", 80,  80);
             AddTreeStyle(TerrariaMod.ID.TileID.AshGrass,     "Assets/Sprites/Tiles/Tiles_634.png", "Assets/Sprites/Trees/Tree_Tops_31.png","Assets/Sprites/Trees/Tree_Branches_31.png",116,  96);
 
             EditorUtility.SetDirty(catalog);

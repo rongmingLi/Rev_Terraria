@@ -180,6 +180,8 @@ namespace TerrariaMod.Data
     public class TileDefinition : IIdentifiableDefinition
     {
         public int id;
+        // 0 leaves the drop to the tile's handler. -1 marks an explicit no-drop result.
+        public int blastDropItem;
         public string internalName;
         public string nameZh;
         public string nameEn;
@@ -217,6 +219,7 @@ namespace TerrariaMod.Data
     public class WallDefinition : IIdentifiableDefinition
     {
         public int id;
+        public int blastDropItem;
         public string internalName;
         public bool house;
         public bool light;
@@ -319,6 +322,7 @@ namespace TerrariaMod.Data
         public int chanceDenominator = 1;
         public int chanceDenominatorNormal = 1;
         public int chanceDenominatorExpert = 1;
+        public int chanceNumeratorExpert = 1;
         public int minStack = 1;
         public int maxStack = 1;
         public string source;

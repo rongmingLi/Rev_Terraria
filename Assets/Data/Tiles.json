@@ -3,6 +3,7 @@
   "tiles": [
     {
       "id": 0,
+      "blastDropItem": 2,
       "internalName": "Dirt",
       "nameZh": "",
       "nameEn": "",
@@ -11,6 +12,7 @@
     },
     {
       "id": 1,
+      "blastDropItem": 3,
       "internalName": "Stone",
       "nameZh": "",
       "nameEn": "",
@@ -20,6 +22,7 @@
     },
     {
       "id": 2,
+      "blastDropItem": 2,
       "internalName": "Grass",
       "nameZh": "",
       "nameEn": "",
@@ -59,6 +62,7 @@
     },
     {
       "id": 6,
+      "blastDropItem": 11,
       "internalName": "Iron",
       "nameZh": "铁",
       "nameEn": "Iron",
@@ -69,6 +73,7 @@
     },
     {
       "id": 7,
+      "blastDropItem": 12,
       "internalName": "Copper",
       "nameZh": "铜",
       "nameEn": "Copper",
@@ -79,6 +84,7 @@
     },
     {
       "id": 8,
+      "blastDropItem": 13,
       "internalName": "Gold",
       "nameZh": "金",
       "nameEn": "Gold",
@@ -89,6 +95,7 @@
     },
     {
       "id": 9,
+      "blastDropItem": 14,
       "internalName": "Silver",
       "nameZh": "银",
       "nameEn": "Silver",
@@ -219,6 +226,7 @@
     },
     {
       "id": 22,
+      "blastDropItem": 56,
       "internalName": "Demonite",
       "nameZh": "魔矿",
       "nameEn": "Demonite",
@@ -229,6 +237,7 @@
     },
     {
       "id": 23,
+      "blastDropItem": 2,
       "internalName": "CorruptGrass",
       "nameZh": "",
       "nameEn": "",
@@ -247,6 +256,7 @@
     },
     {
       "id": 25,
+      "blastDropItem": 61,
       "internalName": "Ebonstone",
       "nameZh": "",
       "nameEn": "",
@@ -293,6 +303,7 @@
     },
     {
       "id": 30,
+      "blastDropItem": 9,
       "internalName": "WoodBlock",
       "nameZh": "",
       "nameEn": "",
@@ -311,6 +322,7 @@
     },
     {
       "id": 32,
+      "blastDropItem": -1,
       "internalName": "CorruptThorns",
       "nameZh": "",
       "nameEn": "",
@@ -348,6 +360,7 @@
     },
     {
       "id": 36,
+      "blastDropItem": 1869,
       "internalName": "Presents",
       "nameZh": "",
       "nameEn": "",
@@ -356,6 +369,7 @@
     },
     {
       "id": 37,
+      "blastDropItem": 116,
       "internalName": "Meteorite",
       "nameZh": "",
       "nameEn": "",
@@ -367,6 +381,7 @@
     },
     {
       "id": 38,
+      "blastDropItem": 129,
       "internalName": "GrayBrick",
       "nameZh": "",
       "nameEn": "",
@@ -376,6 +391,7 @@
     },
     {
       "id": 39,
+      "blastDropItem": 131,
       "internalName": "RedBrick",
       "nameZh": "",
       "nameEn": "",
@@ -385,6 +401,7 @@
     },
     {
       "id": 40,
+      "blastDropItem": 133,
       "internalName": "ClayBlock",
       "nameZh": "",
       "nameEn": "",
@@ -394,6 +411,7 @@
     },
     {
       "id": 41,
+      "blastDropItem": 134,
       "internalName": "BlueDungeonBrick",
       "nameZh": "",
       "nameEn": "",
@@ -412,6 +430,7 @@
     },
     {
       "id": 43,
+      "blastDropItem": 137,
       "internalName": "GreenDungeonBrick",
       "nameZh": "",
       "nameEn": "",
@@ -421,6 +440,7 @@
     },
     {
       "id": 44,
+      "blastDropItem": 139,
       "internalName": "PinkDungeonBrick",
       "nameZh": "",
       "nameEn": "",
@@ -430,6 +450,7 @@
     },
     {
       "id": 45,
+      "blastDropItem": 141,
       "internalName": "GoldBrick",
       "nameZh": "",
       "nameEn": "",
@@ -439,6 +460,7 @@
     },
     {
       "id": 46,
+      "blastDropItem": 143,
       "internalName": "SilverBrick",
       "nameZh": "",
       "nameEn": "",
@@ -448,6 +470,7 @@
     },
     {
       "id": 47,
+      "blastDropItem": 145,
       "internalName": "CopperBrick",
       "nameZh": "",
       "nameEn": "",
@@ -458,6 +481,7 @@
     },
     {
       "id": 48,
+      "blastDropItem": 147,
       "internalName": "Spikes",
       "nameZh": "",
       "nameEn": "",
@@ -465,6 +489,7 @@
     },
     {
       "id": 49,
+      "blastDropItem": 148,
       "internalName": "WaterCandle",
       "nameZh": "",
       "nameEn": "",
@@ -484,6 +509,7 @@
     },
     {
       "id": 51,
+      "blastDropItem": 150,
       "internalName": "Cobweb",
       "nameZh": "",
       "nameEn": "",
@@ -505,6 +531,7 @@
     },
     {
       "id": 53,
+      "blastDropItem": 169,
       "internalName": "Sand",
       "nameZh": "",
       "nameEn": "",
@@ -514,6 +541,7 @@
     },
     {
       "id": 54,
+      "blastDropItem": 170,
       "internalName": "Glass",
       "nameZh": "",
       "nameEn": "",
@@ -529,6 +557,7 @@
     },
     {
       "id": 56,
+      "blastDropItem": 173,
       "internalName": "Obsidian",
       "nameZh": "",
       "nameEn": "",
@@ -538,6 +567,7 @@
     },
     {
       "id": 57,
+      "blastDropItem": 172,
       "internalName": "Ash",
       "nameZh": "",
       "nameEn": "",
@@ -546,6 +576,7 @@
     },
     {
       "id": 58,
+      "blastDropItem": 174,
       "internalName": "Hellstone",
       "nameZh": "",
       "nameEn": "",
@@ -555,6 +586,7 @@
     },
     {
       "id": 59,
+      "blastDropItem": 176,
       "internalName": "Mud",
       "nameZh": "",
       "nameEn": "",
@@ -563,6 +595,7 @@
     },
     {
       "id": 60,
+      "blastDropItem": 176,
       "internalName": "JungleGrass",
       "nameZh": "",
       "nameEn": "",
@@ -647,6 +680,7 @@
     },
     {
       "id": 69,
+      "blastDropItem": -1,
       "internalName": "JungleThorns",
       "nameZh": "",
       "nameEn": "",
@@ -656,6 +690,7 @@
     },
     {
       "id": 70,
+      "blastDropItem": 176,
       "internalName": "MushroomGrass",
       "nameZh": "",
       "nameEn": "",
@@ -705,6 +740,7 @@
     },
     {
       "id": 75,
+      "blastDropItem": 192,
       "internalName": "ObsidianBrick",
       "nameZh": "",
       "nameEn": "",
@@ -713,6 +749,7 @@
     },
     {
       "id": 76,
+      "blastDropItem": 214,
       "internalName": "HellstoneBrick",
       "nameZh": "",
       "nameEn": "",
@@ -730,6 +767,7 @@
     },
     {
       "id": 78,
+      "blastDropItem": 222,
       "internalName": "ClayPot",
       "nameZh": "",
       "nameEn": "",
@@ -745,6 +783,7 @@
     },
     {
       "id": 80,
+      "blastDropItem": 276,
       "internalName": "Cactus",
       "nameZh": "",
       "nameEn": "",
@@ -753,6 +792,7 @@
     },
     {
       "id": 81,
+      "blastDropItem": 275,
       "internalName": "Coral",
       "nameZh": "",
       "nameEn": "",
@@ -973,6 +1013,7 @@
     },
     {
       "id": 107,
+      "blastDropItem": 364,
       "internalName": "Cobalt",
       "nameZh": "钴",
       "nameEn": "Cobalt",
@@ -983,6 +1024,7 @@
     },
     {
       "id": 108,
+      "blastDropItem": 365,
       "internalName": "Mythril",
       "nameZh": "秘银",
       "nameEn": "Mythril",
@@ -993,6 +1035,7 @@
     },
     {
       "id": 109,
+      "blastDropItem": 2,
       "internalName": "HallowedGrass",
       "nameZh": "",
       "nameEn": "",
@@ -1013,6 +1056,7 @@
     },
     {
       "id": 111,
+      "blastDropItem": 366,
       "internalName": "Adamantite",
       "nameZh": "精金",
       "nameEn": "Adamantite",
@@ -1024,6 +1068,7 @@
     },
     {
       "id": 112,
+      "blastDropItem": 370,
       "internalName": "Ebonsand",
       "nameZh": "",
       "nameEn": "",
@@ -1063,6 +1108,7 @@
     },
     {
       "id": 116,
+      "blastDropItem": 408,
       "internalName": "Pearlsand",
       "nameZh": "",
       "nameEn": "",
@@ -1071,6 +1117,7 @@
     },
     {
       "id": 117,
+      "blastDropItem": 409,
       "internalName": "Pearlstone",
       "nameZh": "",
       "nameEn": "",
@@ -1079,6 +1126,7 @@
     },
     {
       "id": 118,
+      "blastDropItem": 412,
       "internalName": "PearlstoneBrick",
       "nameZh": "",
       "nameEn": "",
@@ -1088,6 +1136,7 @@
     },
     {
       "id": 119,
+      "blastDropItem": 413,
       "internalName": "IridescentBrick",
       "nameZh": "",
       "nameEn": "",
@@ -1096,6 +1145,7 @@
     },
     {
       "id": 120,
+      "blastDropItem": 414,
       "internalName": "Mudstone",
       "nameZh": "",
       "nameEn": "",
@@ -1104,6 +1154,7 @@
     },
     {
       "id": 121,
+      "blastDropItem": 415,
       "internalName": "CobaltBrick",
       "nameZh": "",
       "nameEn": "",
@@ -1112,6 +1163,7 @@
     },
     {
       "id": 122,
+      "blastDropItem": 416,
       "internalName": "MythrilBrick",
       "nameZh": "",
       "nameEn": "",
@@ -1120,6 +1172,7 @@
     },
     {
       "id": 123,
+      "blastDropItem": 424,
       "internalName": "Silt",
       "nameZh": "",
       "nameEn": "",
@@ -1128,6 +1181,7 @@
     },
     {
       "id": 124,
+      "blastDropItem": 480,
       "internalName": "WoodenBeam",
       "nameZh": "",
       "nameEn": ""
@@ -1178,6 +1232,7 @@
     },
     {
       "id": 130,
+      "blastDropItem": 511,
       "internalName": "ActiveStoneBlock",
       "nameZh": "",
       "nameEn": "",
@@ -1186,6 +1241,7 @@
     },
     {
       "id": 131,
+      "blastDropItem": 512,
       "internalName": "InactiveStoneBlock",
       "nameZh": "",
       "nameEn": "",
@@ -1224,6 +1280,7 @@
     },
     {
       "id": 136,
+      "blastDropItem": 538,
       "internalName": "Switches",
       "nameZh": "",
       "nameEn": "",
@@ -1255,6 +1312,7 @@
     },
     {
       "id": 140,
+      "blastDropItem": 577,
       "internalName": "DemoniteBrick",
       "nameZh": "",
       "nameEn": "",
@@ -1265,6 +1323,7 @@
     },
     {
       "id": 141,
+      "blastDropItem": 580,
       "internalName": "Explosives",
       "nameZh": "",
       "nameEn": "",
@@ -1293,6 +1352,7 @@
     },
     {
       "id": 145,
+      "blastDropItem": 586,
       "internalName": "CandyCaneBlock",
       "nameZh": "",
       "nameEn": "",
@@ -1302,6 +1362,7 @@
     },
     {
       "id": 146,
+      "blastDropItem": 591,
       "internalName": "GreenCandyCaneBlock",
       "nameZh": "",
       "nameEn": "",
@@ -1311,6 +1372,7 @@
     },
     {
       "id": 147,
+      "blastDropItem": 593,
       "internalName": "SnowBlock",
       "nameZh": "",
       "nameEn": "",
@@ -1319,6 +1381,7 @@
     },
     {
       "id": 148,
+      "blastDropItem": 594,
       "internalName": "SnowBrick",
       "nameZh": "",
       "nameEn": "",
@@ -1337,6 +1400,7 @@
     },
     {
       "id": 150,
+      "blastDropItem": 604,
       "internalName": "AdamantiteBeam",
       "nameZh": "",
       "nameEn": "",
@@ -1346,6 +1410,7 @@
     },
     {
       "id": 151,
+      "blastDropItem": 607,
       "internalName": "SandstoneBrick",
       "nameZh": "",
       "nameEn": "",
@@ -1355,6 +1420,7 @@
     },
     {
       "id": 152,
+      "blastDropItem": 609,
       "internalName": "EbonstoneBrick",
       "nameZh": "",
       "nameEn": "",
@@ -1364,6 +1430,7 @@
     },
     {
       "id": 153,
+      "blastDropItem": 611,
       "internalName": "RedStucco",
       "nameZh": "",
       "nameEn": "",
@@ -1373,6 +1440,7 @@
     },
     {
       "id": 154,
+      "blastDropItem": 612,
       "internalName": "YellowStucco",
       "nameZh": "",
       "nameEn": "",
@@ -1382,6 +1450,7 @@
     },
     {
       "id": 155,
+      "blastDropItem": 613,
       "internalName": "GreenStucco",
       "nameZh": "",
       "nameEn": "",
@@ -1391,6 +1460,7 @@
     },
     {
       "id": 156,
+      "blastDropItem": 614,
       "internalName": "GrayStucco",
       "nameZh": "",
       "nameEn": "",
@@ -1400,6 +1470,7 @@
     },
     {
       "id": 157,
+      "blastDropItem": 619,
       "internalName": "Ebonwood",
       "nameZh": "",
       "nameEn": "",
@@ -1409,6 +1480,7 @@
     },
     {
       "id": 158,
+      "blastDropItem": 620,
       "internalName": "RichMahogany",
       "nameZh": "",
       "nameEn": "",
@@ -1418,6 +1490,7 @@
     },
     {
       "id": 159,
+      "blastDropItem": 621,
       "internalName": "Pearlwood",
       "nameZh": "",
       "nameEn": "",
@@ -1427,6 +1500,7 @@
     },
     {
       "id": 160,
+      "blastDropItem": 662,
       "internalName": "RainbowBrick",
       "nameZh": "",
       "nameEn": "",
@@ -1437,6 +1511,7 @@
     },
     {
       "id": 161,
+      "blastDropItem": 664,
       "internalName": "IceBlock",
       "nameZh": "",
       "nameEn": "",
@@ -1445,6 +1520,7 @@
     },
     {
       "id": 162,
+      "blastDropItem": -1,
       "internalName": "BreakableIce",
       "nameZh": "",
       "nameEn": "",
@@ -1453,6 +1529,7 @@
     },
     {
       "id": 163,
+      "blastDropItem": 833,
       "internalName": "CorruptIce",
       "nameZh": "",
       "nameEn": "",
@@ -1461,6 +1538,7 @@
     },
     {
       "id": 164,
+      "blastDropItem": 834,
       "internalName": "HallowedIce",
       "nameZh": "",
       "nameEn": "",
@@ -1478,6 +1556,7 @@
     },
     {
       "id": 166,
+      "blastDropItem": 699,
       "internalName": "Tin",
       "nameZh": "锡",
       "nameEn": "Tin",
@@ -1488,6 +1567,7 @@
     },
     {
       "id": 167,
+      "blastDropItem": 700,
       "internalName": "Lead",
       "nameZh": "铅",
       "nameEn": "Lead",
@@ -1498,6 +1578,7 @@
     },
     {
       "id": 168,
+      "blastDropItem": 701,
       "internalName": "Tungsten",
       "nameZh": "钨",
       "nameEn": "Tungsten",
@@ -1508,6 +1589,7 @@
     },
     {
       "id": 169,
+      "blastDropItem": 702,
       "internalName": "Platinum",
       "nameZh": "铂金",
       "nameEn": "Platinum",
@@ -1518,6 +1600,7 @@
     },
     {
       "id": 170,
+      "blastDropItem": 1872,
       "internalName": "PineTree",
       "nameZh": "松树",
       "nameEn": "Pine Tree",
@@ -1551,6 +1634,7 @@
     },
     {
       "id": 174,
+      "blastDropItem": 713,
       "internalName": "PlatinumCandle",
       "nameZh": "",
       "nameEn": "",
@@ -1560,6 +1644,7 @@
     },
     {
       "id": 175,
+      "blastDropItem": 717,
       "internalName": "TinBrick",
       "nameZh": "",
       "nameEn": "",
@@ -1569,6 +1654,7 @@
     },
     {
       "id": 176,
+      "blastDropItem": 718,
       "internalName": "TungstenBrick",
       "nameZh": "",
       "nameEn": "",
@@ -1578,6 +1664,7 @@
     },
     {
       "id": 177,
+      "blastDropItem": 719,
       "internalName": "PlatinumBrick",
       "nameZh": "",
       "nameEn": "",
@@ -1596,6 +1683,7 @@
     },
     {
       "id": 179,
+      "blastDropItem": 3,
       "internalName": "GreenMoss",
       "nameZh": "",
       "nameEn": "",
@@ -1604,6 +1692,7 @@
     },
     {
       "id": 180,
+      "blastDropItem": 3,
       "internalName": "BrownMoss",
       "nameZh": "",
       "nameEn": "",
@@ -1612,6 +1701,7 @@
     },
     {
       "id": 181,
+      "blastDropItem": 3,
       "internalName": "RedMoss",
       "nameZh": "",
       "nameEn": "",
@@ -1620,6 +1710,7 @@
     },
     {
       "id": 182,
+      "blastDropItem": 3,
       "internalName": "BlueMoss",
       "nameZh": "",
       "nameEn": "",
@@ -1628,6 +1719,7 @@
     },
     {
       "id": 183,
+      "blastDropItem": 3,
       "internalName": "PurpleMoss",
       "nameZh": "",
       "nameEn": "",
@@ -1671,6 +1763,7 @@
     },
     {
       "id": 188,
+      "blastDropItem": 276,
       "internalName": "CactusBlock",
       "nameZh": "",
       "nameEn": "",
@@ -1680,6 +1773,7 @@
     },
     {
       "id": 189,
+      "blastDropItem": 751,
       "internalName": "Cloud",
       "nameZh": "",
       "nameEn": "",
@@ -1687,6 +1781,7 @@
     },
     {
       "id": 190,
+      "blastDropItem": 183,
       "internalName": "MushroomBlock",
       "nameZh": "",
       "nameEn": "",
@@ -1697,6 +1792,7 @@
     },
     {
       "id": 191,
+      "blastDropItem": 9,
       "internalName": "LivingWood",
       "nameZh": "生命木",
       "nameEn": "Living Wood",
@@ -1705,6 +1801,7 @@
     },
     {
       "id": 192,
+      "blastDropItem": -1,
       "internalName": "LeafBlock",
       "nameZh": "",
       "nameEn": "",
@@ -1714,6 +1811,7 @@
     },
     {
       "id": 193,
+      "blastDropItem": 762,
       "internalName": "SlimeBlock",
       "nameZh": "",
       "nameEn": "",
@@ -1723,6 +1821,7 @@
     },
     {
       "id": 194,
+      "blastDropItem": 154,
       "internalName": "BoneBlock",
       "nameZh": "",
       "nameEn": "",
@@ -1731,6 +1830,7 @@
     },
     {
       "id": 195,
+      "blastDropItem": 763,
       "internalName": "FleshBlock",
       "nameZh": "",
       "nameEn": "",
@@ -1740,6 +1840,7 @@
     },
     {
       "id": 196,
+      "blastDropItem": 765,
       "internalName": "RainCloud",
       "nameZh": "",
       "nameEn": "",
@@ -1747,6 +1848,7 @@
     },
     {
       "id": 197,
+      "blastDropItem": 767,
       "internalName": "FrozenSlimeBlock",
       "nameZh": "",
       "nameEn": "",
@@ -1756,6 +1858,7 @@
     },
     {
       "id": 198,
+      "blastDropItem": 775,
       "internalName": "Asphalt",
       "nameZh": "",
       "nameEn": "",
@@ -1765,6 +1868,7 @@
     },
     {
       "id": 199,
+      "blastDropItem": 2,
       "internalName": "CrimsonGrass",
       "nameZh": "",
       "nameEn": "",
@@ -1773,6 +1877,7 @@
     },
     {
       "id": 200,
+      "blastDropItem": 835,
       "internalName": "FleshIce",
       "nameZh": "",
       "nameEn": "",
@@ -1791,6 +1896,7 @@
     },
     {
       "id": 202,
+      "blastDropItem": 824,
       "internalName": "Sunplate",
       "nameZh": "",
       "nameEn": "",
@@ -1800,6 +1906,7 @@
     },
     {
       "id": 203,
+      "blastDropItem": 836,
       "internalName": "Crimstone",
       "nameZh": "",
       "nameEn": "",
@@ -1809,6 +1916,7 @@
     },
     {
       "id": 204,
+      "blastDropItem": 880,
       "internalName": "Crimtane",
       "nameZh": "猩红矿",
       "nameEn": "Crimtane",
@@ -1830,6 +1938,7 @@
     },
     {
       "id": 206,
+      "blastDropItem": 883,
       "internalName": "IceBrick",
       "nameZh": "",
       "nameEn": "",
@@ -1846,6 +1955,7 @@
     },
     {
       "id": 208,
+      "blastDropItem": 911,
       "internalName": "Shadewood",
       "nameZh": "",
       "nameEn": "",
@@ -1864,6 +1974,7 @@
     },
     {
       "id": 210,
+      "blastDropItem": 937,
       "internalName": "LandMine",
       "nameZh": "",
       "nameEn": "",
@@ -1872,6 +1983,7 @@
     },
     {
       "id": 211,
+      "blastDropItem": 947,
       "internalName": "Chlorophyte",
       "nameZh": "叶绿",
       "nameEn": "Chlorophyte",
@@ -1889,12 +2001,14 @@
     },
     {
       "id": 213,
+      "blastDropItem": 965,
       "internalName": "Rope",
       "nameZh": "",
       "nameEn": ""
     },
     {
       "id": 214,
+      "blastDropItem": 85,
       "internalName": "Chain",
       "nameZh": "",
       "nameEn": ""
@@ -1946,6 +2060,7 @@
     },
     {
       "id": 221,
+      "blastDropItem": 1104,
       "internalName": "Palladium",
       "nameZh": "钯金",
       "nameEn": "Palladium",
@@ -1956,6 +2071,7 @@
     },
     {
       "id": 222,
+      "blastDropItem": 1105,
       "internalName": "Orichalcum",
       "nameZh": "山铜",
       "nameEn": "Orichalcum",
@@ -1966,6 +2082,7 @@
     },
     {
       "id": 223,
+      "blastDropItem": 1106,
       "internalName": "Titanium",
       "nameZh": "钛金",
       "nameEn": "Titanium",
@@ -1977,6 +2094,7 @@
     },
     {
       "id": 224,
+      "blastDropItem": 1103,
       "internalName": "Slush",
       "nameZh": "",
       "nameEn": "",
@@ -1993,6 +2111,7 @@
     },
     {
       "id": 226,
+      "blastDropItem": 1101,
       "internalName": "LihzahrdBrick",
       "nameZh": "",
       "nameEn": "",
@@ -2019,6 +2138,7 @@
     },
     {
       "id": 229,
+      "blastDropItem": 1125,
       "internalName": "HoneyBlock",
       "nameZh": "",
       "nameEn": "",
@@ -2028,6 +2148,7 @@
     },
     {
       "id": 230,
+      "blastDropItem": 1127,
       "internalName": "CrispyHoneyBlock",
       "nameZh": "",
       "nameEn": "",
@@ -2045,6 +2166,7 @@
     },
     {
       "id": 232,
+      "blastDropItem": 1150,
       "internalName": "WoodenSpikes",
       "nameZh": "",
       "nameEn": "",
@@ -2061,6 +2183,7 @@
     },
     {
       "id": 234,
+      "blastDropItem": 1246,
       "internalName": "Crimsand",
       "nameZh": "",
       "nameEn": "",
@@ -2168,6 +2291,7 @@
     },
     {
       "id": 248,
+      "blastDropItem": 1589,
       "internalName": "PalladiumColumn",
       "nameZh": "",
       "nameEn": "",
@@ -2176,6 +2300,7 @@
     },
     {
       "id": 249,
+      "blastDropItem": 1591,
       "internalName": "BubblegumBlock",
       "nameZh": "",
       "nameEn": "",
@@ -2185,6 +2310,7 @@
     },
     {
       "id": 250,
+      "blastDropItem": 1593,
       "internalName": "Titanstone",
       "nameZh": "",
       "nameEn": "",
@@ -2194,6 +2320,7 @@
     },
     {
       "id": 251,
+      "blastDropItem": 1725,
       "internalName": "PumpkinBlock",
       "nameZh": "",
       "nameEn": "",
@@ -2203,6 +2330,7 @@
     },
     {
       "id": 252,
+      "blastDropItem": 1727,
       "internalName": "HayBlock",
       "nameZh": "",
       "nameEn": "",
@@ -2212,6 +2340,7 @@
     },
     {
       "id": 253,
+      "blastDropItem": 1729,
       "internalName": "SpookyWood",
       "nameZh": "",
       "nameEn": "",
@@ -2341,6 +2470,7 @@
     },
     {
       "id": 272,
+      "blastDropItem": 1344,
       "internalName": "Cog",
       "nameZh": "",
       "nameEn": "",
@@ -2349,6 +2479,7 @@
     },
     {
       "id": 273,
+      "blastDropItem": 2119,
       "internalName": "StoneSlab",
       "nameZh": "",
       "nameEn": "",
@@ -2357,6 +2488,7 @@
     },
     {
       "id": 274,
+      "blastDropItem": 2120,
       "internalName": "SandStoneSlab",
       "nameZh": "",
       "nameEn": "",
@@ -2435,6 +2567,7 @@
     },
     {
       "id": 284,
+      "blastDropItem": 2173,
       "internalName": "CopperPlating",
       "nameZh": "",
       "nameEn": "",
@@ -2645,6 +2778,7 @@
     },
     {
       "id": 311,
+      "blastDropItem": 2260,
       "internalName": "DynastyWood",
       "nameZh": "",
       "nameEn": "",
@@ -2654,6 +2788,7 @@
     },
     {
       "id": 312,
+      "blastDropItem": 2261,
       "internalName": "RedDynastyShingles",
       "nameZh": "",
       "nameEn": "",
@@ -2662,6 +2797,7 @@
     },
     {
       "id": 313,
+      "blastDropItem": 2262,
       "internalName": "BlueDynastyShingles",
       "nameZh": "",
       "nameEn": "",
@@ -2677,6 +2813,7 @@
     },
     {
       "id": 315,
+      "blastDropItem": 2435,
       "internalName": "Coralstone",
       "nameZh": "",
       "nameEn": "",
@@ -2728,6 +2865,7 @@
     },
     {
       "id": 321,
+      "blastDropItem": 2503,
       "internalName": "BorealWood",
       "nameZh": "",
       "nameEn": "",
@@ -2737,6 +2875,7 @@
     },
     {
       "id": 322,
+      "blastDropItem": 2504,
       "internalName": "PalmWood",
       "nameZh": "",
       "nameEn": "",
@@ -2764,6 +2903,7 @@
     },
     {
       "id": 325,
+      "blastDropItem": 2692,
       "internalName": "TinPlating",
       "nameZh": "",
       "nameEn": "",
@@ -2772,6 +2912,7 @@
     },
     {
       "id": 326,
+      "blastDropItem": 2693,
       "internalName": "Waterfall",
       "nameZh": "",
       "nameEn": "",
@@ -2780,6 +2921,7 @@
     },
     {
       "id": 327,
+      "blastDropItem": 2694,
       "internalName": "Lavafall",
       "nameZh": "",
       "nameEn": "",
@@ -2789,6 +2931,7 @@
     },
     {
       "id": 328,
+      "blastDropItem": 2695,
       "internalName": "Confetti",
       "nameZh": "",
       "nameEn": "",
@@ -2796,6 +2939,7 @@
     },
     {
       "id": 329,
+      "blastDropItem": 2697,
       "internalName": "ConfettiBlack",
       "nameZh": "",
       "nameEn": "",
@@ -2804,6 +2948,7 @@
     },
     {
       "id": 330,
+      "blastDropItem": 71,
       "internalName": "CopperCoinPile",
       "nameZh": "",
       "nameEn": "",
@@ -2811,6 +2956,7 @@
     },
     {
       "id": 331,
+      "blastDropItem": 72,
       "internalName": "SilverCoinPile",
       "nameZh": "",
       "nameEn": "",
@@ -2818,6 +2964,7 @@
     },
     {
       "id": 332,
+      "blastDropItem": 73,
       "internalName": "GoldCoinPile",
       "nameZh": "",
       "nameEn": "",
@@ -2825,6 +2972,7 @@
     },
     {
       "id": 333,
+      "blastDropItem": 74,
       "internalName": "PlatinumCoinPile",
       "nameZh": "",
       "nameEn": "",
@@ -2847,6 +2995,7 @@
     },
     {
       "id": 336,
+      "blastDropItem": 2701,
       "internalName": "LivingFire",
       "nameZh": "",
       "nameEn": "",
@@ -2880,6 +3029,7 @@
     },
     {
       "id": 340,
+      "blastDropItem": 2751,
       "internalName": "LivingCursedFire",
       "nameZh": "",
       "nameEn": "",
@@ -2887,6 +3037,7 @@
     },
     {
       "id": 341,
+      "blastDropItem": 2752,
       "internalName": "LivingDemonFire",
       "nameZh": "",
       "nameEn": "",
@@ -2894,6 +3045,7 @@
     },
     {
       "id": 342,
+      "blastDropItem": 2753,
       "internalName": "LivingFrostFire",
       "nameZh": "",
       "nameEn": "",
@@ -2901,6 +3053,7 @@
     },
     {
       "id": 343,
+      "blastDropItem": 2754,
       "internalName": "LivingIchor",
       "nameZh": "",
       "nameEn": "",
@@ -2908,6 +3061,7 @@
     },
     {
       "id": 344,
+      "blastDropItem": 2755,
       "internalName": "LivingUltrabrightFire",
       "nameZh": "",
       "nameEn": "",
@@ -2915,6 +3069,7 @@
     },
     {
       "id": 345,
+      "blastDropItem": 2787,
       "internalName": "Honeyfall",
       "nameZh": "",
       "nameEn": "",
@@ -2923,6 +3078,7 @@
     },
     {
       "id": 346,
+      "blastDropItem": 2792,
       "internalName": "ChlorophyteBrick",
       "nameZh": "",
       "nameEn": "",
@@ -2934,6 +3090,7 @@
     },
     {
       "id": 347,
+      "blastDropItem": 2793,
       "internalName": "CrimtaneBrick",
       "nameZh": "",
       "nameEn": "",
@@ -2944,6 +3101,7 @@
     },
     {
       "id": 348,
+      "blastDropItem": 2794,
       "internalName": "ShroomitePlating",
       "nameZh": "",
       "nameEn": "",
@@ -2963,6 +3121,7 @@
     },
     {
       "id": 350,
+      "blastDropItem": 2860,
       "internalName": "MartianConduitPlating",
       "nameZh": "",
       "nameEn": "",
@@ -2973,12 +3132,14 @@
     },
     {
       "id": 351,
+      "blastDropItem": 2868,
       "internalName": "ChimneySmoke",
       "nameZh": "",
       "nameEn": ""
     },
     {
       "id": 352,
+      "blastDropItem": -1,
       "internalName": "CrimsonThorns",
       "nameZh": "",
       "nameEn": "",
@@ -2989,6 +3150,7 @@
     },
     {
       "id": 353,
+      "blastDropItem": 2996,
       "internalName": "VineRope",
       "nameZh": "",
       "nameEn": "",
@@ -3021,6 +3183,7 @@
     },
     {
       "id": 357,
+      "blastDropItem": 3066,
       "internalName": "MarbleBlock",
       "nameZh": "",
       "nameEn": "",
@@ -3090,18 +3253,21 @@
     },
     {
       "id": 365,
+      "blastDropItem": 3077,
       "internalName": "SilkRope",
       "nameZh": "",
       "nameEn": ""
     },
     {
       "id": 366,
+      "blastDropItem": 3078,
       "internalName": "WebRope",
       "nameZh": "",
       "nameEn": ""
     },
     {
       "id": 367,
+      "blastDropItem": 3081,
       "internalName": "Marble",
       "nameZh": "",
       "nameEn": "",
@@ -3111,6 +3277,7 @@
     },
     {
       "id": 368,
+      "blastDropItem": 3086,
       "internalName": "Granite",
       "nameZh": "",
       "nameEn": "",
@@ -3120,6 +3287,7 @@
     },
     {
       "id": 369,
+      "blastDropItem": 3087,
       "internalName": "GraniteBlock",
       "nameZh": "",
       "nameEn": "",
@@ -3129,6 +3297,7 @@
     },
     {
       "id": 370,
+      "blastDropItem": 3100,
       "internalName": "MeteoriteBrick",
       "nameZh": "",
       "nameEn": "",
@@ -3140,6 +3309,7 @@
     },
     {
       "id": 371,
+      "blastDropItem": 3113,
       "internalName": "PinkSlimeBlock",
       "nameZh": "",
       "nameEn": "",
@@ -3149,6 +3319,7 @@
     },
     {
       "id": 372,
+      "blastDropItem": 3117,
       "internalName": "PeaceCandle",
       "nameZh": "",
       "nameEn": "",
@@ -3206,6 +3377,7 @@
     },
     {
       "id": 379,
+      "blastDropItem": 3214,
       "internalName": "Bubble",
       "nameZh": "",
       "nameEn": "",
@@ -3223,6 +3395,7 @@
     },
     {
       "id": 381,
+      "blastDropItem": 3,
       "internalName": "LavaMoss",
       "nameZh": "",
       "nameEn": "",
@@ -3242,6 +3415,7 @@
     },
     {
       "id": 383,
+      "blastDropItem": 620,
       "internalName": "LivingMahogany",
       "nameZh": "",
       "nameEn": "",
@@ -3250,6 +3424,7 @@
     },
     {
       "id": 384,
+      "blastDropItem": -1,
       "internalName": "LivingMahoganyLeaves",
       "nameZh": "",
       "nameEn": "",
@@ -3259,6 +3434,7 @@
     },
     {
       "id": 385,
+      "blastDropItem": 3234,
       "internalName": "CrystalBlock",
       "nameZh": "",
       "nameEn": "",
@@ -3360,6 +3536,7 @@
     },
     {
       "id": 396,
+      "blastDropItem": 3271,
       "internalName": "Sandstone",
       "nameZh": "",
       "nameEn": "",
@@ -3368,6 +3545,7 @@
     },
     {
       "id": 397,
+      "blastDropItem": 3272,
       "internalName": "HardenedSand",
       "nameZh": "",
       "nameEn": "",
@@ -3376,6 +3554,7 @@
     },
     {
       "id": 398,
+      "blastDropItem": 3274,
       "internalName": "CorruptHardenedSand",
       "nameZh": "",
       "nameEn": "",
@@ -3384,6 +3563,7 @@
     },
     {
       "id": 399,
+      "blastDropItem": 3275,
       "internalName": "CrimsonHardenedSand",
       "nameZh": "",
       "nameEn": "",
@@ -3392,6 +3572,7 @@
     },
     {
       "id": 400,
+      "blastDropItem": 3276,
       "internalName": "CorruptSandstone",
       "nameZh": "",
       "nameEn": "",
@@ -3400,6 +3581,7 @@
     },
     {
       "id": 401,
+      "blastDropItem": 3277,
       "internalName": "CrimsonSandstone",
       "nameZh": "",
       "nameEn": "",
@@ -3408,6 +3590,7 @@
     },
     {
       "id": 402,
+      "blastDropItem": 3338,
       "internalName": "HallowHardenedSand",
       "nameZh": "",
       "nameEn": "",
@@ -3416,6 +3599,7 @@
     },
     {
       "id": 403,
+      "blastDropItem": 3339,
       "internalName": "HallowSandstone",
       "nameZh": "",
       "nameEn": "",
@@ -3424,6 +3608,7 @@
     },
     {
       "id": 404,
+      "blastDropItem": 3347,
       "internalName": "DesertFossil",
       "nameZh": "化石",
       "nameEn": "Fossil",
@@ -3453,6 +3638,7 @@
     },
     {
       "id": 407,
+      "blastDropItem": 3380,
       "internalName": "FossilOre",
       "nameZh": "",
       "nameEn": "",
@@ -3463,6 +3649,7 @@
     },
     {
       "id": 408,
+      "blastDropItem": 3460,
       "internalName": "LunarOre",
       "nameZh": "",
       "nameEn": "",
@@ -3472,6 +3659,7 @@
     },
     {
       "id": 409,
+      "blastDropItem": 3461,
       "internalName": "LunarBrick",
       "nameZh": "",
       "nameEn": "",
@@ -3520,6 +3708,7 @@
     },
     {
       "id": 415,
+      "blastDropItem": 3573,
       "internalName": "LunarBlockSolar",
       "nameZh": "",
       "nameEn": "",
@@ -3529,6 +3718,7 @@
     },
     {
       "id": 416,
+      "blastDropItem": 3574,
       "internalName": "LunarBlockVortex",
       "nameZh": "",
       "nameEn": "",
@@ -3538,6 +3728,7 @@
     },
     {
       "id": 417,
+      "blastDropItem": 3575,
       "internalName": "LunarBlockNebula",
       "nameZh": "",
       "nameEn": "",
@@ -3547,6 +3738,7 @@
     },
     {
       "id": 418,
+      "blastDropItem": 3576,
       "internalName": "LunarBlockStardust",
       "nameZh": "",
       "nameEn": "",
@@ -3570,6 +3762,7 @@
     },
     {
       "id": 421,
+      "blastDropItem": 3609,
       "internalName": "ConveyorBeltLeft",
       "nameZh": "",
       "nameEn": "",
@@ -3578,6 +3771,7 @@
     },
     {
       "id": 422,
+      "blastDropItem": 3610,
       "internalName": "ConveyorBeltRight",
       "nameZh": "",
       "nameEn": "",
@@ -3593,6 +3787,7 @@
     },
     {
       "id": 424,
+      "blastDropItem": 3616,
       "internalName": "WirePipe",
       "nameZh": "",
       "nameEn": "",
@@ -3608,6 +3803,7 @@
     },
     {
       "id": 426,
+      "blastDropItem": 3621,
       "internalName": "TeamBlockRed",
       "nameZh": "",
       "nameEn": "",
@@ -3616,6 +3812,7 @@
     },
     {
       "id": 427,
+      "blastDropItem": 3622,
       "internalName": "TeamBlockRedPlatform",
       "nameZh": "",
       "nameEn": "",
@@ -3635,6 +3832,7 @@
     },
     {
       "id": 429,
+      "blastDropItem": 3629,
       "internalName": "WireBulb",
       "nameZh": "彩线灯泡",
       "nameEn": "Wire Bulb",
@@ -3643,6 +3841,7 @@
     },
     {
       "id": 430,
+      "blastDropItem": 3633,
       "internalName": "TeamBlockGreen",
       "nameZh": "",
       "nameEn": "",
@@ -3651,6 +3850,7 @@
     },
     {
       "id": 431,
+      "blastDropItem": 3634,
       "internalName": "TeamBlockBlue",
       "nameZh": "",
       "nameEn": "",
@@ -3659,6 +3859,7 @@
     },
     {
       "id": 432,
+      "blastDropItem": 3635,
       "internalName": "TeamBlockYellow",
       "nameZh": "",
       "nameEn": "",
@@ -3667,6 +3868,7 @@
     },
     {
       "id": 433,
+      "blastDropItem": 3636,
       "internalName": "TeamBlockPink",
       "nameZh": "",
       "nameEn": "",
@@ -3675,6 +3877,7 @@
     },
     {
       "id": 434,
+      "blastDropItem": 3637,
       "internalName": "TeamBlockWhite",
       "nameZh": "",
       "nameEn": "",
@@ -3683,30 +3886,35 @@
     },
     {
       "id": 435,
+      "blastDropItem": 3638,
       "internalName": "TeamBlockGreenPlatform",
       "nameZh": "",
       "nameEn": ""
     },
     {
       "id": 436,
+      "blastDropItem": 3639,
       "internalName": "TeamBlockBluePlatform",
       "nameZh": "",
       "nameEn": ""
     },
     {
       "id": 437,
+      "blastDropItem": 3640,
       "internalName": "TeamBlockYellowPlatform",
       "nameZh": "",
       "nameEn": ""
     },
     {
       "id": 438,
+      "blastDropItem": 3641,
       "internalName": "TeamBlockPinkPlatform",
       "nameZh": "",
       "nameEn": ""
     },
     {
       "id": 439,
+      "blastDropItem": 3642,
       "internalName": "TeamBlockWhitePlatform",
       "nameZh": "",
       "nameEn": ""
@@ -3730,6 +3938,7 @@
     },
     {
       "id": 442,
+      "blastDropItem": 3707,
       "internalName": "ProjectilePressurePad",
       "nameZh": "",
       "nameEn": "",
@@ -3752,6 +3961,7 @@
     },
     {
       "id": 445,
+      "blastDropItem": 3725,
       "internalName": "PixelBox",
       "nameZh": "",
       "nameEn": "",
@@ -3759,6 +3969,7 @@
     },
     {
       "id": 446,
+      "blastDropItem": 3736,
       "internalName": "SillyBalloonPink",
       "nameZh": "",
       "nameEn": "",
@@ -3766,6 +3977,7 @@
     },
     {
       "id": 447,
+      "blastDropItem": 3737,
       "internalName": "SillyBalloonPurple",
       "nameZh": "",
       "nameEn": "",
@@ -3773,6 +3985,7 @@
     },
     {
       "id": 448,
+      "blastDropItem": 3738,
       "internalName": "SillyBalloonGreen",
       "nameZh": "",
       "nameEn": "",
@@ -3780,18 +3993,21 @@
     },
     {
       "id": 449,
+      "blastDropItem": 3739,
       "internalName": "SillyStreamerBlue",
       "nameZh": "",
       "nameEn": ""
     },
     {
       "id": 450,
+      "blastDropItem": 3740,
       "internalName": "SillyStreamerGreen",
       "nameZh": "",
       "nameEn": ""
     },
     {
       "id": 451,
+      "blastDropItem": 3741,
       "internalName": "SillyStreamerPink",
       "nameZh": "",
       "nameEn": ""
@@ -3846,6 +4062,7 @@
     },
     {
       "id": 458,
+      "blastDropItem": 3754,
       "internalName": "SandFallBlock",
       "nameZh": "",
       "nameEn": "",
@@ -3854,6 +4071,7 @@
     },
     {
       "id": 459,
+      "blastDropItem": 3755,
       "internalName": "SnowFallBlock",
       "nameZh": "",
       "nameEn": "",
@@ -3861,6 +4079,7 @@
     },
     {
       "id": 460,
+      "blastDropItem": 3756,
       "internalName": "SnowCloud",
       "nameZh": "",
       "nameEn": "",
@@ -3959,6 +4178,7 @@
     },
     {
       "id": 472,
+      "blastDropItem": 3951,
       "internalName": "IronBrick",
       "nameZh": "",
       "nameEn": "",
@@ -3968,6 +4188,7 @@
     },
     {
       "id": 473,
+      "blastDropItem": 3953,
       "internalName": "LeadBrick",
       "nameZh": "",
       "nameEn": "",
@@ -3977,6 +4198,7 @@
     },
     {
       "id": 474,
+      "blastDropItem": 3955,
       "internalName": "LesionBlock",
       "nameZh": "",
       "nameEn": "",
@@ -3993,6 +4215,7 @@
     },
     {
       "id": 476,
+      "blastDropItem": 4040,
       "internalName": "GolfHole",
       "nameZh": "",
       "nameEn": "",
@@ -4001,6 +4224,7 @@
     },
     {
       "id": 477,
+      "blastDropItem": 2,
       "internalName": "GolfGrass",
       "nameZh": "",
       "nameEn": "",
@@ -4009,6 +4233,7 @@
     },
     {
       "id": 478,
+      "blastDropItem": 4050,
       "internalName": "CrimstoneBrick",
       "nameZh": "",
       "nameEn": "",
@@ -4018,6 +4243,7 @@
     },
     {
       "id": 479,
+      "blastDropItem": 4051,
       "internalName": "SmoothSandstone",
       "nameZh": "",
       "nameEn": "",
@@ -4034,6 +4260,7 @@
     },
     {
       "id": 481,
+      "blastDropItem": -1,
       "internalName": "CrackedBlueDungeonBrick",
       "nameZh": "",
       "nameEn": "",
@@ -4044,6 +4271,7 @@
     },
     {
       "id": 482,
+      "blastDropItem": -1,
       "internalName": "CrackedGreenDungeonBrick",
       "nameZh": "",
       "nameEn": "",
@@ -4054,6 +4282,7 @@
     },
     {
       "id": 483,
+      "blastDropItem": -1,
       "internalName": "CrackedPinkDungeonBrick",
       "nameZh": "",
       "nameEn": "",
@@ -4139,6 +4368,7 @@
     },
     {
       "id": 492,
+      "blastDropItem": 2,
       "internalName": "GolfGrassHallowed",
       "nameZh": "",
       "nameEn": "",
@@ -4155,6 +4385,7 @@
     },
     {
       "id": 494,
+      "blastDropItem": 4089,
       "internalName": "GolfTee",
       "nameZh": "",
       "nameEn": "",
@@ -4163,6 +4394,7 @@
     },
     {
       "id": 495,
+      "blastDropItem": 4090,
       "internalName": "ShellPile",
       "nameZh": "",
       "nameEn": "",
@@ -4172,6 +4404,7 @@
     },
     {
       "id": 496,
+      "blastDropItem": 4091,
       "internalName": "AntiPortalBlock",
       "nameZh": "",
       "nameEn": "",
@@ -4190,6 +4423,7 @@
     },
     {
       "id": 498,
+      "blastDropItem": 4139,
       "internalName": "Spider",
       "nameZh": "",
       "nameEn": "",
@@ -4207,6 +4441,7 @@
     },
     {
       "id": 500,
+      "blastDropItem": 4229,
       "internalName": "SolarBrick",
       "nameZh": "",
       "nameEn": "",
@@ -4217,6 +4452,7 @@
     },
     {
       "id": 501,
+      "blastDropItem": 4230,
       "internalName": "VortexBrick",
       "nameZh": "",
       "nameEn": "",
@@ -4227,6 +4463,7 @@
     },
     {
       "id": 502,
+      "blastDropItem": 4231,
       "internalName": "NebulaBrick",
       "nameZh": "",
       "nameEn": "",
@@ -4237,6 +4474,7 @@
     },
     {
       "id": 503,
+      "blastDropItem": 4232,
       "internalName": "StardustBrick",
       "nameZh": "",
       "nameEn": "",
@@ -4268,6 +4506,7 @@
     },
     {
       "id": 507,
+      "blastDropItem": 4277,
       "internalName": "GoldStarryGlassBlock",
       "nameZh": "",
       "nameEn": "",
@@ -4276,6 +4515,7 @@
     },
     {
       "id": 508,
+      "blastDropItem": 4278,
       "internalName": "BlueStarryGlassBlock",
       "nameZh": "",
       "nameEn": "",
@@ -4307,6 +4547,7 @@
     },
     {
       "id": 512,
+      "blastDropItem": 129,
       "internalName": "GreenMossBrick",
       "nameZh": "",
       "nameEn": "",
@@ -4315,6 +4556,7 @@
     },
     {
       "id": 513,
+      "blastDropItem": 129,
       "internalName": "BrownMossBrick",
       "nameZh": "",
       "nameEn": "",
@@ -4323,6 +4565,7 @@
     },
     {
       "id": 514,
+      "blastDropItem": 129,
       "internalName": "RedMossBrick",
       "nameZh": "",
       "nameEn": "",
@@ -4331,6 +4574,7 @@
     },
     {
       "id": 515,
+      "blastDropItem": 129,
       "internalName": "BlueMossBrick",
       "nameZh": "",
       "nameEn": "",
@@ -4339,6 +4583,7 @@
     },
     {
       "id": 516,
+      "blastDropItem": 129,
       "internalName": "PurpleMossBrick",
       "nameZh": "",
       "nameEn": "",
@@ -4347,6 +4592,7 @@
     },
     {
       "id": 517,
+      "blastDropItem": 129,
       "internalName": "LavaMossBrick",
       "nameZh": "",
       "nameEn": "",
@@ -4375,6 +4621,7 @@
     },
     {
       "id": 520,
+      "blastDropItem": 4326,
       "internalName": "FoodPlatter",
       "nameZh": "",
       "nameEn": "",
@@ -4489,6 +4736,7 @@
     },
     {
       "id": 534,
+      "blastDropItem": 3,
       "internalName": "KryptonMoss",
       "nameZh": "",
       "nameEn": "",
@@ -4498,6 +4746,7 @@
     },
     {
       "id": 535,
+      "blastDropItem": 129,
       "internalName": "KryptonMossBrick",
       "nameZh": "",
       "nameEn": "",
@@ -4507,6 +4756,7 @@
     },
     {
       "id": 536,
+      "blastDropItem": 3,
       "internalName": "XenonMoss",
       "nameZh": "",
       "nameEn": "",
@@ -4516,6 +4766,7 @@
     },
     {
       "id": 537,
+      "blastDropItem": 129,
       "internalName": "XenonMossBrick",
       "nameZh": "",
       "nameEn": "",
@@ -4535,6 +4786,7 @@
     },
     {
       "id": 539,
+      "blastDropItem": 3,
       "internalName": "ArgonMoss",
       "nameZh": "",
       "nameEn": "",
@@ -4544,6 +4796,7 @@
     },
     {
       "id": 540,
+      "blastDropItem": 129,
       "internalName": "ArgonMossBrick",
       "nameZh": "",
       "nameEn": "",
@@ -4553,6 +4806,7 @@
     },
     {
       "id": 541,
+      "blastDropItem": 4392,
       "internalName": "EchoBlock",
       "nameZh": "",
       "nameEn": "",
@@ -4593,6 +4847,7 @@
     },
     {
       "id": 546,
+      "blastDropItem": 4422,
       "internalName": "Grate",
       "nameZh": "",
       "nameEn": "",
@@ -4696,6 +4951,7 @@
     },
     {
       "id": 557,
+      "blastDropItem": 4422,
       "internalName": "GrateClosed",
       "nameZh": "",
       "nameEn": "",
@@ -4732,12 +4988,14 @@
     },
     {
       "id": 561,
+      "blastDropItem": 4554,
       "internalName": "MarbleColumn",
       "nameZh": "",
       "nameEn": ""
     },
     {
       "id": 562,
+      "blastDropItem": 4564,
       "internalName": "BambooBlock",
       "nameZh": "",
       "nameEn": "",
@@ -4747,6 +5005,7 @@
     },
     {
       "id": 563,
+      "blastDropItem": 4547,
       "internalName": "LargeBambooBlock",
       "nameZh": "",
       "nameEn": "",
@@ -4849,30 +5108,35 @@
     },
     {
       "id": 574,
+      "blastDropItem": 4717,
       "internalName": "BorealBeam",
       "nameZh": "",
       "nameEn": ""
     },
     {
       "id": 575,
+      "blastDropItem": 4718,
       "internalName": "RichMahoganyBeam",
       "nameZh": "",
       "nameEn": ""
     },
     {
       "id": 576,
+      "blastDropItem": 4719,
       "internalName": "GraniteColumn",
       "nameZh": "",
       "nameEn": ""
     },
     {
       "id": 577,
+      "blastDropItem": 4720,
       "internalName": "SandstoneColumn",
       "nameZh": "",
       "nameEn": ""
     },
     {
       "id": 578,
+      "blastDropItem": 4721,
       "internalName": "MushroomBeam",
       "nameZh": "",
       "nameEn": "",
@@ -4880,6 +5144,7 @@
     },
     {
       "id": 579,
+      "blastDropItem": 4761,
       "internalName": "RockGolemHead",
       "nameZh": "",
       "nameEn": "",
@@ -4990,6 +5255,7 @@
     },
     {
       "id": 593,
+      "blastDropItem": 4868,
       "internalName": "VolcanoSmall",
       "nameZh": "",
       "nameEn": "",
@@ -5220,6 +5486,7 @@
     },
     {
       "id": 618,
+      "blastDropItem": 4962,
       "internalName": "AccentSlab",
       "nameZh": "",
       "nameEn": "",
@@ -5273,6 +5540,7 @@
     },
     {
       "id": 624,
+      "blastDropItem": 5114,
       "internalName": "AbigailsFlower",
       "nameZh": "",
       "nameEn": "",
@@ -5282,6 +5550,7 @@
     },
     {
       "id": 625,
+      "blastDropItem": 3,
       "internalName": "VioletMoss",
       "nameZh": "",
       "nameEn": "",
@@ -5291,6 +5560,7 @@
     },
     {
       "id": 626,
+      "blastDropItem": 129,
       "internalName": "VioletMossBrick",
       "nameZh": "",
       "nameEn": "",
@@ -5300,6 +5570,7 @@
     },
     {
       "id": 627,
+      "blastDropItem": 3,
       "internalName": "RainbowMoss",
       "nameZh": "",
       "nameEn": "",
@@ -5309,6 +5580,7 @@
     },
     {
       "id": 628,
+      "blastDropItem": 129,
       "internalName": "RainbowMossBrick",
       "nameZh": "",
       "nameEn": "",
@@ -5328,6 +5600,7 @@
     },
     {
       "id": 630,
+      "blastDropItem": 5137,
       "internalName": "StinkbugHousingBlocker",
       "nameZh": "",
       "nameEn": "",
@@ -5336,6 +5609,7 @@
     },
     {
       "id": 631,
+      "blastDropItem": 5138,
       "internalName": "StinkbugHousingBlockerEcho",
       "nameZh": "",
       "nameEn": "",
@@ -5354,6 +5628,7 @@
     },
     {
       "id": 633,
+      "blastDropItem": 172,
       "internalName": "AshGrass",
       "nameZh": "",
       "nameEn": "",
@@ -5372,6 +5647,7 @@
     },
     {
       "id": 635,
+      "blastDropItem": 5215,
       "internalName": "AshWood",
       "nameZh": "",
       "nameEn": "",
@@ -5429,6 +5705,7 @@
     },
     {
       "id": 641,
+      "blastDropItem": 5306,
       "internalName": "ReefBlock",
       "nameZh": "",
       "nameEn": "",
@@ -5476,6 +5753,7 @@
     },
     {
       "id": 646,
+      "blastDropItem": 5322,
       "internalName": "ShadowCandle",
       "nameZh": "",
       "nameEn": "",
@@ -5486,6 +5764,7 @@
     },
     {
       "id": 647,
+      "blastDropItem": -1,
       "internalName": "LargePilesEcho",
       "nameZh": "",
       "nameEn": ""
@@ -5548,6 +5827,7 @@
     },
     {
       "id": 656,
+      "blastDropItem": 5333,
       "internalName": "GlowTulip",
       "nameZh": "",
       "nameEn": "",
@@ -5573,6 +5853,7 @@
     },
     {
       "id": 659,
+      "blastDropItem": 5349,
       "internalName": "ShimmerBlock",
       "nameZh": "",
       "nameEn": "",
@@ -5591,6 +5872,7 @@
     },
     {
       "id": 661,
+      "blastDropItem": 176,
       "internalName": "CorruptJungleGrass",
       "nameZh": "",
       "nameEn": "",
@@ -5599,6 +5881,7 @@
     },
     {
       "id": 662,
+      "blastDropItem": 176,
       "internalName": "CrimsonJungleGrass",
       "nameZh": "",
       "nameEn": "",
@@ -5630,6 +5913,7 @@
     },
     {
       "id": 666,
+      "blastDropItem": 5395,
       "internalName": "PoopBlock",
       "nameZh": "",
       "nameEn": "",
@@ -5640,6 +5924,7 @@
     },
     {
       "id": 667,
+      "blastDropItem": 5398,
       "internalName": "ShimmerBrick",
       "nameZh": "",
       "nameEn": "",
@@ -5650,6 +5935,7 @@
     },
     {
       "id": 668,
+      "blastDropItem": 5400,
       "internalName": "DirtiestBlock",
       "nameZh": "",
       "nameEn": "",
@@ -5659,6 +5945,7 @@
     },
     {
       "id": 669,
+      "blastDropItem": 5401,
       "internalName": "LunarRustBrick",
       "nameZh": "",
       "nameEn": "",
@@ -5667,6 +5954,7 @@
     },
     {
       "id": 670,
+      "blastDropItem": 5402,
       "internalName": "DarkCelestialBrick",
       "nameZh": "",
       "nameEn": "",
@@ -5675,6 +5963,7 @@
     },
     {
       "id": 671,
+      "blastDropItem": 5403,
       "internalName": "AstraBrick",
       "nameZh": "",
       "nameEn": "",
@@ -5683,6 +5972,7 @@
     },
     {
       "id": 672,
+      "blastDropItem": 5404,
       "internalName": "CosmicEmberBrick",
       "nameZh": "",
       "nameEn": "",
@@ -5691,6 +5981,7 @@
     },
     {
       "id": 673,
+      "blastDropItem": 5405,
       "internalName": "CryocoreBrick",
       "nameZh": "",
       "nameEn": "",
@@ -5699,6 +5990,7 @@
     },
     {
       "id": 674,
+      "blastDropItem": 5406,
       "internalName": "MercuryBrick",
       "nameZh": "",
       "nameEn": "",
@@ -5707,6 +5999,7 @@
     },
     {
       "id": 675,
+      "blastDropItem": 5407,
       "internalName": "StarRoyaleBrick",
       "nameZh": "",
       "nameEn": "",
@@ -5715,6 +6008,7 @@
     },
     {
       "id": 676,
+      "blastDropItem": 5408,
       "internalName": "HeavenforgeBrick",
       "nameZh": "",
       "nameEn": "",
@@ -5723,6 +6017,7 @@
     },
     {
       "id": 677,
+      "blastDropItem": 5417,
       "internalName": "AncientBlueBrick",
       "nameZh": "",
       "nameEn": "",
@@ -5732,6 +6027,7 @@
     },
     {
       "id": 678,
+      "blastDropItem": 5419,
       "internalName": "AncientGreenBrick",
       "nameZh": "",
       "nameEn": "",
@@ -5741,6 +6037,7 @@
     },
     {
       "id": 679,
+      "blastDropItem": 5421,
       "internalName": "AncientPinkBrick",
       "nameZh": "",
       "nameEn": "",
@@ -5750,6 +6047,7 @@
     },
     {
       "id": 680,
+      "blastDropItem": 5423,
       "internalName": "AncientGoldBrick",
       "nameZh": "",
       "nameEn": "",
@@ -5759,6 +6057,7 @@
     },
     {
       "id": 681,
+      "blastDropItem": 5425,
       "internalName": "AncientSilverBrick",
       "nameZh": "",
       "nameEn": "",
@@ -5768,6 +6067,7 @@
     },
     {
       "id": 682,
+      "blastDropItem": 5427,
       "internalName": "AncientCopperBrick",
       "nameZh": "",
       "nameEn": "",
@@ -5778,6 +6078,7 @@
     },
     {
       "id": 683,
+      "blastDropItem": 5433,
       "internalName": "AncientObsidianBrick",
       "nameZh": "",
       "nameEn": "",
@@ -5787,6 +6088,7 @@
     },
     {
       "id": 684,
+      "blastDropItem": 5435,
       "internalName": "AncientHellstoneBrick",
       "nameZh": "",
       "nameEn": "",
@@ -5797,6 +6099,7 @@
     },
     {
       "id": 685,
+      "blastDropItem": 5429,
       "internalName": "AncientCobaltBrick",
       "nameZh": "",
       "nameEn": "",
@@ -5807,6 +6110,7 @@
     },
     {
       "id": 686,
+      "blastDropItem": 5431,
       "internalName": "AncientMythrilBrick",
       "nameZh": "",
       "nameEn": "",
@@ -5817,6 +6121,7 @@
     },
     {
       "id": 687,
+      "blastDropItem": 5439,
       "internalName": "LavaMossBlock",
       "nameZh": "",
       "nameEn": "",
@@ -5826,6 +6131,7 @@
     },
     {
       "id": 688,
+      "blastDropItem": 5440,
       "internalName": "ArgonMossBlock",
       "nameZh": "",
       "nameEn": "",
@@ -5835,6 +6141,7 @@
     },
     {
       "id": 689,
+      "blastDropItem": 5441,
       "internalName": "KryptonMossBlock",
       "nameZh": "",
       "nameEn": "",
@@ -5844,6 +6151,7 @@
     },
     {
       "id": 690,
+      "blastDropItem": 5442,
       "internalName": "XenonMossBlock",
       "nameZh": "",
       "nameEn": "",
@@ -5853,6 +6161,7 @@
     },
     {
       "id": 691,
+      "blastDropItem": 5443,
       "internalName": "VioletMossBlock",
       "nameZh": "",
       "nameEn": "",
@@ -5862,6 +6171,7 @@
     },
     {
       "id": 692,
+      "blastDropItem": 5444,
       "internalName": "RainbowMossBlock",
       "nameZh": "",
       "nameEn": "",
@@ -5901,6 +6211,7 @@
     },
     {
       "id": 697,
+      "blastDropItem": 5471,
       "internalName": "CobwebReplica",
       "nameZh": "",
       "nameEn": "",
@@ -5937,6 +6248,7 @@
     },
     {
       "id": 701,
+      "blastDropItem": 5333,
       "internalName": "GlowTulipReplica",
       "nameZh": "",
       "nameEn": "",
@@ -5999,6 +6311,7 @@
     },
     {
       "id": 708,
+      "blastDropItem": 5493,
       "internalName": "Shimmerfall",
       "nameZh": "",
       "nameEn": "",
@@ -6076,6 +6389,7 @@
     },
     {
       "id": 717,
+      "blastDropItem": 5569,
       "internalName": "LavaCloud",
       "nameZh": "",
       "nameEn": "",
@@ -6084,6 +6398,7 @@
     },
     {
       "id": 718,
+      "blastDropItem": 5570,
       "internalName": "StarCloud",
       "nameZh": "",
       "nameEn": "",
@@ -6092,6 +6407,7 @@
     },
     {
       "id": 719,
+      "blastDropItem": 5571,
       "internalName": "RainbowCloud",
       "nameZh": "",
       "nameEn": "",
@@ -6114,6 +6430,7 @@
     },
     {
       "id": 722,
+      "blastDropItem": 5622,
       "internalName": "FallenStarBlock",
       "nameZh": "",
       "nameEn": "",
@@ -6144,6 +6461,7 @@
     },
     {
       "id": 726,
+      "blastDropItem": 929,
       "internalName": "CannonBall",
       "nameZh": "",
       "nameEn": "",
@@ -6153,36 +6471,42 @@
     },
     {
       "id": 727,
+      "blastDropItem": 5674,
       "internalName": "TeamBlockRedVariant",
       "nameZh": "",
       "nameEn": ""
     },
     {
       "id": 728,
+      "blastDropItem": 5675,
       "internalName": "TeamBlockGreenVariant",
       "nameZh": "",
       "nameEn": ""
     },
     {
       "id": 729,
+      "blastDropItem": 5676,
       "internalName": "TeamBlockBlueVariant",
       "nameZh": "",
       "nameEn": ""
     },
     {
       "id": 730,
+      "blastDropItem": 5677,
       "internalName": "TeamBlockYellowVariant",
       "nameZh": "",
       "nameEn": ""
     },
     {
       "id": 731,
+      "blastDropItem": 5678,
       "internalName": "TeamBlockPinkVariant",
       "nameZh": "",
       "nameEn": ""
     },
     {
       "id": 732,
+      "blastDropItem": 5679,
       "internalName": "TeamBlockWhiteVariant",
       "nameZh": "",
       "nameEn": ""
@@ -6196,6 +6520,7 @@
     },
     {
       "id": 734,
+      "blastDropItem": 5710,
       "internalName": "Feywood",
       "nameZh": "",
       "nameEn": "",
@@ -6205,6 +6530,7 @@
     },
     {
       "id": 735,
+      "blastDropItem": 5733,
       "internalName": "HallowedBrick",
       "nameZh": "",
       "nameEn": "",
@@ -6213,6 +6539,7 @@
     },
     {
       "id": 736,
+      "blastDropItem": 5920,
       "internalName": "EasterBlock",
       "nameZh": "",
       "nameEn": "",
@@ -6221,6 +6548,7 @@
     },
     {
       "id": 737,
+      "blastDropItem": 5922,
       "internalName": "GothicBrick",
       "nameZh": "",
       "nameEn": "",
@@ -6229,6 +6557,7 @@
     },
     {
       "id": 738,
+      "blastDropItem": 5924,
       "internalName": "FlinxFurBlock",
       "nameZh": "",
       "nameEn": "",
@@ -6237,6 +6566,7 @@
     },
     {
       "id": 739,
+      "blastDropItem": 5926,
       "internalName": "JellyfishBlock",
       "nameZh": "",
       "nameEn": "",
@@ -6246,6 +6576,7 @@
     },
     {
       "id": 740,
+      "blastDropItem": 5928,
       "internalName": "ToyBreakerBlock",
       "nameZh": "",
       "nameEn": "",
@@ -6255,6 +6586,7 @@
     },
     {
       "id": 741,
+      "blastDropItem": 5930,
       "internalName": "PineWoodBlock",
       "nameZh": "",
       "nameEn": "",
@@ -6263,6 +6595,7 @@
     },
     {
       "id": 742,
+      "blastDropItem": 5953,
       "internalName": "HarpyBlock",
       "nameZh": "",
       "nameEn": "",
@@ -6271,6 +6604,7 @@
     },
     {
       "id": 743,
+      "blastDropItem": 5996,
       "internalName": "MoonplateBlock",
       "nameZh": "",
       "nameEn": "",
@@ -6279,6 +6613,7 @@
     },
     {
       "id": 744,
+      "blastDropItem": 6019,
       "internalName": "LibrarianBlock",
       "nameZh": "",
       "nameEn": "",
@@ -6288,6 +6623,7 @@
     },
     {
       "id": 745,
+      "blastDropItem": 6042,
       "internalName": "SpikeBlock",
       "nameZh": "",
       "nameEn": "",
@@ -6296,6 +6632,7 @@
     },
     {
       "id": 746,
+      "blastDropItem": 6065,
       "internalName": "OfficeBlock",
       "nameZh": "",
       "nameEn": "",
@@ -6304,6 +6641,7 @@
     },
     {
       "id": 747,
+      "blastDropItem": 6088,
       "internalName": "ForbiddenBlock",
       "nameZh": "",
       "nameEn": "",
@@ -6312,6 +6650,7 @@
     },
     {
       "id": 748,
+      "blastDropItem": 6109,
       "internalName": "WaterBlock",
       "nameZh": "",
       "nameEn": "",
@@ -6319,6 +6658,7 @@
     },
     {
       "id": 749,
+      "blastDropItem": 6132,
       "internalName": "BoulderBlock",
       "nameZh": "",
       "nameEn": "",
@@ -6327,6 +6667,7 @@
     },
     {
       "id": 750,
+      "blastDropItem": 6134,
       "internalName": "DamagingSpikeBlock",
       "nameZh": "",
       "nameEn": "",

@@ -3,1646 +3,2013 @@
   "walls": [
     {
       "id": 0,
+      "blastDropItem": -1,
       "internalName": "None",
       "light": true
     },
     {
       "id": 1,
+      "blastDropItem": 26,
       "internalName": "Stone",
       "house": true
     },
     {
       "id": 2,
+      "blastDropItem": -1,
       "internalName": "DirtUnsafe"
     },
     {
       "id": 3,
+      "blastDropItem": -1,
       "internalName": "EbonstoneUnsafe"
     },
     {
       "id": 4,
+      "blastDropItem": 93,
       "internalName": "Wood",
       "house": true
     },
     {
       "id": 5,
+      "blastDropItem": 130,
       "internalName": "GrayBrick",
       "house": true
     },
     {
       "id": 6,
+      "blastDropItem": 132,
       "internalName": "RedBrick",
       "house": true
     },
     {
       "id": 7,
+      "blastDropItem": 135,
       "internalName": "BlueDungeonUnsafe"
     },
     {
       "id": 8,
+      "blastDropItem": 138,
       "internalName": "GreenDungeonUnsafe"
     },
     {
       "id": 9,
+      "blastDropItem": 140,
       "internalName": "PinkDungeonUnsafe"
     },
     {
       "id": 10,
+      "blastDropItem": 142,
       "internalName": "GoldBrick",
       "house": true
     },
     {
       "id": 11,
+      "blastDropItem": 144,
       "internalName": "SilverBrick",
       "house": true
     },
     {
       "id": 12,
+      "blastDropItem": 146,
       "internalName": "CopperBrick",
       "house": true
     },
     {
       "id": 13,
+      "blastDropItem": -1,
       "internalName": "HellstoneBrickUnsafe"
     },
     {
       "id": 14,
+      "blastDropItem": 330,
       "internalName": "ObsidianBrickUnsafe"
     },
     {
       "id": 15,
+      "blastDropItem": -1,
       "internalName": "MudUnsafe"
     },
     {
       "id": 16,
+      "blastDropItem": 30,
       "internalName": "Dirt"
     },
     {
       "id": 17,
+      "blastDropItem": 135,
       "internalName": "BlueDungeon"
     },
     {
       "id": 18,
+      "blastDropItem": 138,
       "internalName": "GreenDungeon"
     },
     {
       "id": 19,
+      "blastDropItem": 140,
       "internalName": "PinkDungeon"
     },
     {
       "id": 20,
+      "blastDropItem": 330,
       "internalName": "ObsidianBrick"
     },
     {
       "id": 21,
+      "blastDropItem": 392,
       "internalName": "Glass",
       "light": true
     },
     {
       "id": 22,
+      "blastDropItem": 417,
       "internalName": "PearlstoneBrick"
     },
     {
       "id": 23,
+      "blastDropItem": 418,
       "internalName": "IridescentBrick"
     },
     {
       "id": 24,
+      "blastDropItem": 419,
       "internalName": "MudstoneBrick",
       "house": true
     },
     {
       "id": 25,
+      "blastDropItem": 420,
       "internalName": "CobaltBrick",
       "house": true
     },
     {
       "id": 26,
+      "blastDropItem": 421,
       "internalName": "MythrilBrick",
       "house": true
     },
     {
       "id": 27,
+      "blastDropItem": 479,
       "internalName": "Planked",
       "house": true
     },
     {
       "id": 28,
+      "blastDropItem": -1,
       "internalName": "PearlstoneBrickUnsafe"
     },
     {
       "id": 29,
+      "blastDropItem": 587,
       "internalName": "CandyCane"
     },
     {
       "id": 30,
+      "blastDropItem": 592,
       "internalName": "GreenCandyCane"
     },
     {
       "id": 31,
+      "blastDropItem": 595,
       "internalName": "SnowBrick"
     },
     {
       "id": 32,
+      "blastDropItem": 605,
       "internalName": "AdamantiteBeam"
     },
     {
       "id": 33,
+      "blastDropItem": 606,
       "internalName": "DemoniteBrick"
     },
     {
       "id": 34,
+      "blastDropItem": 608,
       "internalName": "SandstoneBrick"
     },
     {
       "id": 35,
+      "blastDropItem": 610,
       "internalName": "EbonstoneBrick"
     },
     {
       "id": 36,
+      "blastDropItem": 615,
       "internalName": "RedStucco"
     },
     {
       "id": 37,
+      "blastDropItem": 616,
       "internalName": "YellowStucco",
       "house": true
     },
     {
       "id": 38,
+      "blastDropItem": 617,
       "internalName": "GreenStucco",
       "house": true
     },
     {
       "id": 39,
+      "blastDropItem": 618,
       "internalName": "Gray",
       "house": true
     },
     {
       "id": 40,
+      "blastDropItem": -1,
       "internalName": "SnowWallUnsafe"
     },
     {
       "id": 41,
+      "blastDropItem": 622,
       "internalName": "Ebonwood",
       "house": true
     },
     {
       "id": 42,
+      "blastDropItem": 623,
       "internalName": "RichMaogany",
       "house": true
     },
     {
       "id": 43,
+      "blastDropItem": 624,
       "internalName": "Pearlwood",
       "house": true
     },
     {
       "id": 44,
+      "blastDropItem": 663,
       "internalName": "RainbowBrick",
       "house": true
     },
     {
       "id": 45,
+      "blastDropItem": 720,
       "internalName": "TinBrick",
       "house": true
     },
     {
       "id": 46,
+      "blastDropItem": 721,
       "internalName": "TungstenBrick",
       "house": true
     },
     {
       "id": 47,
+      "blastDropItem": 722,
       "internalName": "PlatinumBrick",
       "house": true
     },
     {
       "id": 48,
+      "blastDropItem": -1,
       "internalName": "AmethystUnsafe"
     },
     {
       "id": 49,
+      "blastDropItem": -1,
       "internalName": "TopazUnsafe"
     },
     {
       "id": 50,
+      "blastDropItem": -1,
       "internalName": "SapphireUnsafe"
     },
     {
       "id": 51,
+      "blastDropItem": -1,
       "internalName": "EmeraldUnsafe"
     },
     {
       "id": 52,
+      "blastDropItem": -1,
       "internalName": "RubyUnsafe"
     },
     {
       "id": 53,
+      "blastDropItem": -1,
       "internalName": "DiamondUnsafe"
     },
     {
       "id": 54,
+      "blastDropItem": -1,
       "internalName": "CaveUnsafe"
     },
     {
       "id": 55,
+      "blastDropItem": -1,
       "internalName": "Cave2Unsafe"
     },
     {
       "id": 56,
+      "blastDropItem": -1,
       "internalName": "Cave3Unsafe"
     },
     {
       "id": 57,
+      "blastDropItem": -1,
       "internalName": "Cave4Unsafe"
     },
     {
       "id": 58,
+      "blastDropItem": -1,
       "internalName": "Cave5Unsafe"
     },
     {
       "id": 59,
+      "blastDropItem": -1,
       "internalName": "Cave6Unsafe"
     },
     {
       "id": 60,
+      "blastDropItem": 3584,
       "internalName": "LivingLeaf",
       "house": true
     },
     {
       "id": 61,
+      "blastDropItem": -1,
       "internalName": "Cave7Unsafe"
     },
     {
       "id": 62,
+      "blastDropItem": -1,
       "internalName": "SpiderUnsafe"
     },
     {
       "id": 63,
+      "blastDropItem": -1,
       "internalName": "GrassUnsafe"
     },
     {
       "id": 64,
+      "blastDropItem": -1,
       "internalName": "JungleUnsafe"
     },
     {
       "id": 65,
+      "blastDropItem": -1,
       "internalName": "FlowerUnsafe"
     },
     {
       "id": 66,
+      "blastDropItem": 745,
       "internalName": "Grass",
       "house": true
     },
     {
       "id": 67,
+      "blastDropItem": 746,
       "internalName": "Jungle",
       "house": true
     },
     {
       "id": 68,
+      "blastDropItem": 747,
       "internalName": "Flower",
       "house": true
     },
     {
       "id": 69,
+      "blastDropItem": -1,
       "internalName": "CorruptGrassUnsafe"
     },
     {
       "id": 70,
+      "blastDropItem": -1,
       "internalName": "HallowedGrassUnsafe"
     },
     {
       "id": 71,
+      "blastDropItem": -1,
       "internalName": "IceUnsafe"
     },
     {
       "id": 72,
+      "blastDropItem": 750,
       "internalName": "Cactus",
       "house": true
     },
     {
       "id": 73,
+      "blastDropItem": 752,
       "internalName": "Cloud",
       "house": true
     },
     {
       "id": 74,
+      "blastDropItem": 764,
       "internalName": "Mushroom",
       "house": true
     },
     {
       "id": 75,
+      "blastDropItem": 768,
       "internalName": "Bone",
       "house": true
     },
     {
       "id": 76,
+      "blastDropItem": 769,
       "internalName": "Slime",
       "house": true
     },
     {
       "id": 77,
+      "blastDropItem": 770,
       "internalName": "Flesh",
       "house": true
     },
     {
       "id": 78,
+      "blastDropItem": 1723,
       "internalName": "LivingWood",
       "house": true
     },
     {
       "id": 79,
+      "blastDropItem": -1,
       "internalName": "ObsidianBackUnsafe"
     },
     {
       "id": 80,
+      "blastDropItem": -1,
       "internalName": "MushroomUnsafe"
     },
     {
       "id": 81,
+      "blastDropItem": -1,
       "internalName": "CrimsonGrassUnsafe"
     },
     {
       "id": 82,
+      "blastDropItem": 825,
       "internalName": "DiscWall",
       "house": true
     },
     {
       "id": 83,
+      "blastDropItem": -1,
       "internalName": "CrimstoneUnsafe"
     },
     {
       "id": 84,
+      "blastDropItem": 884,
       "internalName": "IceBrick",
       "house": true
     },
     {
       "id": 85,
+      "blastDropItem": 927,
       "internalName": "Shadewood",
       "house": true
     },
     {
       "id": 86,
+      "blastDropItem": 1126,
       "internalName": "HiveUnsafe"
     },
     {
       "id": 87,
+      "blastDropItem": 1102,
       "internalName": "LihzahrdBrickUnsafe"
     },
     {
       "id": 88,
+      "blastDropItem": 1267,
       "internalName": "PurpleStainedGlass",
       "house": true
     },
     {
       "id": 89,
+      "blastDropItem": 1268,
       "internalName": "YellowStainedGlass",
       "house": true
     },
     {
       "id": 90,
+      "blastDropItem": 1269,
       "internalName": "BlueStainedGlass",
       "house": true
     },
     {
       "id": 91,
+      "blastDropItem": 1270,
       "internalName": "GreenStainedGlass",
       "house": true
     },
     {
       "id": 92,
+      "blastDropItem": 1271,
       "internalName": "RedStainedGlass",
       "house": true
     },
     {
       "id": 93,
+      "blastDropItem": 1272,
       "internalName": "RainbowStainedGlass",
       "house": true
     },
     {
       "id": 94,
+      "blastDropItem": 1378,
       "internalName": "BlueDungeonSlabUnsafe"
     },
     {
       "id": 95,
+      "blastDropItem": 1379,
       "internalName": "BlueDungeonTileUnsafe"
     },
     {
       "id": 96,
+      "blastDropItem": 1380,
       "internalName": "PinkDungeonSlabUnsafe"
     },
     {
       "id": 97,
+      "blastDropItem": 1381,
       "internalName": "PinkDungeonTileUnsafe"
     },
     {
       "id": 98,
+      "blastDropItem": 1382,
       "internalName": "GreenDungeonSlabUnsafe"
     },
     {
       "id": 99,
+      "blastDropItem": 1383,
       "internalName": "GreenDungeonTileUnsafe"
     },
     {
       "id": 100,
+      "blastDropItem": 1378,
       "internalName": "BlueDungeonSlab",
       "house": true
     },
     {
       "id": 101,
+      "blastDropItem": 1379,
       "internalName": "BlueDungeonTile",
       "house": true
     },
     {
       "id": 102,
+      "blastDropItem": 1380,
       "internalName": "PinkDungeonSlab",
       "house": true
     },
     {
       "id": 103,
+      "blastDropItem": 1381,
       "internalName": "PinkDungeonTile",
       "house": true
     },
     {
       "id": 104,
+      "blastDropItem": 1382,
       "internalName": "GreenDungeonSlab",
       "house": true
     },
     {
       "id": 105,
+      "blastDropItem": 1383,
       "internalName": "GreenDungeonTile",
       "house": true
     },
     {
       "id": 106,
+      "blastDropItem": 1447,
       "internalName": "WoodenFence",
       "house": true,
       "light": true
     },
     {
       "id": 107,
+      "blastDropItem": 1448,
       "internalName": "MetalFence",
       "house": true,
       "light": true
     },
     {
       "id": 108,
+      "blastDropItem": 1126,
       "internalName": "Hive",
       "house": true
     },
     {
       "id": 109,
+      "blastDropItem": 1590,
       "internalName": "PalladiumColumn",
       "house": true
     },
     {
       "id": 110,
+      "blastDropItem": 1592,
       "internalName": "BubblegumBlock"
     },
     {
       "id": 111,
+      "blastDropItem": 1594,
       "internalName": "TitanstoneBlock"
     },
     {
       "id": 112,
+      "blastDropItem": 1102,
       "internalName": "LihzahrdBrick"
     },
     {
       "id": 113,
+      "blastDropItem": 1726,
       "internalName": "Pumpkin"
     },
     {
       "id": 114,
+      "blastDropItem": 1728,
       "internalName": "Hay"
     },
     {
       "id": 115,
+      "blastDropItem": 1730,
       "internalName": "SpookyWood"
     },
     {
       "id": 116,
+      "blastDropItem": 1948,
       "internalName": "ChristmasTreeWallpaper"
     },
     {
       "id": 117,
+      "blastDropItem": 1949,
       "internalName": "OrnamentWallpaper"
     },
     {
       "id": 118,
+      "blastDropItem": 1950,
       "internalName": "CandyCaneWallpaper"
     },
     {
       "id": 119,
+      "blastDropItem": 1951,
       "internalName": "FestiveWallpaper"
     },
     {
       "id": 120,
+      "blastDropItem": 1952,
       "internalName": "StarsWallpaper"
     },
     {
       "id": 121,
+      "blastDropItem": 1953,
       "internalName": "SquigglesWallpaper"
     },
     {
       "id": 122,
+      "blastDropItem": 1954,
       "internalName": "SnowflakeWallpaper"
     },
     {
       "id": 123,
+      "blastDropItem": 1955,
       "internalName": "KrampusHornWallpaper"
     },
     {
       "id": 124,
+      "blastDropItem": 1956,
       "internalName": "BluegreenWallpaper"
     },
     {
       "id": 125,
+      "blastDropItem": 1957,
       "internalName": "GrinchFingerWallpaper"
     },
     {
       "id": 126,
+      "blastDropItem": 2008,
       "internalName": "FancyGrayWallpaper",
       "house": true
     },
     {
       "id": 127,
+      "blastDropItem": 2009,
       "internalName": "IceFloeWallpaper",
       "house": true
     },
     {
       "id": 128,
+      "blastDropItem": 2010,
       "internalName": "MusicWallpaper",
       "house": true
     },
     {
       "id": 129,
+      "blastDropItem": 2011,
       "internalName": "PurpleRainWallpaper",
       "house": true
     },
     {
       "id": 130,
+      "blastDropItem": 2012,
       "internalName": "RainbowWallpaper",
       "house": true
     },
     {
       "id": 131,
+      "blastDropItem": 2013,
       "internalName": "SparkleStoneWallpaper",
       "house": true
     },
     {
       "id": 132,
+      "blastDropItem": 2014,
       "internalName": "StarlitHeavenWallpaper",
       "house": true
     },
     {
       "id": 133,
+      "blastDropItem": 2158,
       "internalName": "BubbleWallpaper",
       "house": true
     },
     {
       "id": 134,
+      "blastDropItem": 2159,
       "internalName": "CopperPipeWallpaper",
       "house": true
     },
     {
       "id": 135,
+      "blastDropItem": 2160,
       "internalName": "DuckyWallpaper",
       "house": true
     },
     {
       "id": 136,
+      "blastDropItem": 2169,
       "internalName": "Waterfall",
       "house": true
     },
     {
       "id": 137,
+      "blastDropItem": 2170,
       "internalName": "Lavafall",
       "house": true
     },
     {
       "id": 138,
+      "blastDropItem": 2210,
       "internalName": "EbonwoodFence",
       "house": true,
       "light": true
     },
     {
       "id": 139,
+      "blastDropItem": 2211,
       "internalName": "RichMahoganyFence",
       "house": true,
       "light": true
     },
     {
       "id": 140,
+      "blastDropItem": 2212,
       "internalName": "PearlwoodFence",
       "house": true,
       "light": true
     },
     {
       "id": 141,
+      "blastDropItem": 2213,
       "internalName": "ShadewoodFence",
       "house": true,
       "light": true
     },
     {
       "id": 142,
+      "blastDropItem": 2263,
       "internalName": "WhiteDynasty",
       "house": true
     },
     {
       "id": 143,
+      "blastDropItem": 2264,
       "internalName": "BlueDynasty",
       "house": true
     },
     {
       "id": 144,
+      "blastDropItem": 2271,
       "internalName": "ArcaneRunes",
       "house": true
     },
     {
       "id": 145,
+      "blastDropItem": 2333,
       "internalName": "IronFence",
       "house": true,
       "light": true
     },
     {
       "id": 146,
+      "blastDropItem": 2432,
       "internalName": "CopperPlating",
       "house": true
     },
     {
       "id": 147,
+      "blastDropItem": 2433,
       "internalName": "StoneSlab",
       "house": true
     },
     {
       "id": 148,
+      "blastDropItem": 2434,
       "internalName": "Sail",
       "house": true
     },
     {
       "id": 149,
+      "blastDropItem": 2505,
       "internalName": "BorealWood",
       "house": true
     },
     {
       "id": 150,
+      "blastDropItem": 2507,
       "internalName": "BorealWoodFence",
       "house": true,
       "light": true
     },
     {
       "id": 151,
+      "blastDropItem": 2506,
       "internalName": "PalmWood",
       "house": true
     },
     {
       "id": 152,
+      "blastDropItem": 2508,
       "internalName": "PalmWoodFence",
       "house": true,
       "light": true
     },
     {
       "id": 153,
+      "blastDropItem": 2677,
       "internalName": "AmberGemspark"
     },
     {
       "id": 154,
+      "blastDropItem": 2679,
       "internalName": "AmethystGemspark"
     },
     {
       "id": 155,
+      "blastDropItem": 2681,
       "internalName": "DiamondGemspark"
     },
     {
       "id": 156,
+      "blastDropItem": 2683,
       "internalName": "EmeraldGemspark"
     },
     {
       "id": 157,
+      "blastDropItem": 2678,
       "internalName": "AmberGemsparkOff"
     },
     {
       "id": 158,
+      "blastDropItem": 2680,
       "internalName": "AmethystGemsparkOff"
     },
     {
       "id": 159,
+      "blastDropItem": 2682,
       "internalName": "DiamondGemsparkOff"
     },
     {
       "id": 160,
+      "blastDropItem": 2684,
       "internalName": "EmeraldGemsparkOff"
     },
     {
       "id": 161,
+      "blastDropItem": 2686,
       "internalName": "RubyGemsparkOff"
     },
     {
       "id": 162,
+      "blastDropItem": 2688,
       "internalName": "SapphireGemsparkOff"
     },
     {
       "id": 163,
+      "blastDropItem": 2690,
       "internalName": "TopazGemsparkOff"
     },
     {
       "id": 164,
+      "blastDropItem": 2685,
       "internalName": "RubyGemspark"
     },
     {
       "id": 165,
+      "blastDropItem": 2687,
       "internalName": "SapphireGemspark"
     },
     {
       "id": 166,
+      "blastDropItem": 2689,
       "internalName": "TopazGemspark"
     },
     {
       "id": 167,
+      "blastDropItem": 2691,
       "internalName": "TinPlating",
       "house": true
     },
     {
       "id": 168,
+      "blastDropItem": 2696,
       "internalName": "Confetti",
       "house": true,
       "light": true
     },
     {
       "id": 169,
+      "blastDropItem": 2698,
       "internalName": "ConfettiBlack",
       "house": true
     },
     {
       "id": 170,
+      "blastDropItem": -1,
       "internalName": "CaveWall"
     },
     {
       "id": 171,
+      "blastDropItem": -1,
       "internalName": "CaveWall2"
     },
     {
       "id": 172,
+      "blastDropItem": 2788,
       "internalName": "Honeyfall",
       "house": true
     },
     {
       "id": 173,
+      "blastDropItem": 2789,
       "internalName": "ChlorophyteBrick",
       "house": true
     },
     {
       "id": 174,
+      "blastDropItem": 2790,
       "internalName": "CrimtaneBrick",
       "house": true
     },
     {
       "id": 175,
+      "blastDropItem": 2791,
       "internalName": "ShroomitePlating",
       "house": true
     },
     {
       "id": 176,
+      "blastDropItem": 2861,
       "internalName": "MartianConduit",
       "house": true
     },
     {
       "id": 177,
+      "blastDropItem": 3067,
       "internalName": "HellstoneBrick",
       "house": true
     },
     {
       "id": 178,
+      "blastDropItem": -1,
       "internalName": "MarbleUnsafe"
     },
     {
       "id": 179,
+      "blastDropItem": 3083,
       "internalName": "MarbleBlock",
       "house": true
     },
     {
       "id": 180,
+      "blastDropItem": -1,
       "internalName": "GraniteUnsafe"
     },
     {
       "id": 181,
+      "blastDropItem": 3089,
       "internalName": "GraniteBlock",
       "house": true
     },
     {
       "id": 182,
+      "blastDropItem": 3101,
       "internalName": "MeteoriteBrick",
       "house": true
     },
     {
       "id": 183,
+      "blastDropItem": 3082,
       "internalName": "Marble",
       "house": true
     },
     {
       "id": 184,
+      "blastDropItem": 3088,
       "internalName": "Granite",
       "house": true
     },
     {
       "id": 185,
+      "blastDropItem": -1,
       "internalName": "Cave8Unsafe"
     },
     {
       "id": 186,
+      "blastDropItem": 3238,
       "internalName": "Crystal",
       "house": true
     },
     {
       "id": 187,
+      "blastDropItem": -1,
       "internalName": "Sandstone"
     },
     {
       "id": 188,
+      "blastDropItem": -1,
       "internalName": "CorruptionUnsafe1"
     },
     {
       "id": 189,
+      "blastDropItem": -1,
       "internalName": "CorruptionUnsafe2"
     },
     {
       "id": 190,
+      "blastDropItem": -1,
       "internalName": "CorruptionUnsafe3"
     },
     {
       "id": 191,
+      "blastDropItem": -1,
       "internalName": "CorruptionUnsafe4"
     },
     {
       "id": 192,
+      "blastDropItem": -1,
       "internalName": "CrimsonUnsafe1"
     },
     {
       "id": 193,
+      "blastDropItem": -1,
       "internalName": "CrimsonUnsafe2"
     },
     {
       "id": 194,
+      "blastDropItem": -1,
       "internalName": "CrimsonUnsafe3"
     },
     {
       "id": 195,
+      "blastDropItem": -1,
       "internalName": "CrimsonUnsafe4"
     },
     {
       "id": 196,
+      "blastDropItem": -1,
       "internalName": "DirtUnsafe1"
     },
     {
       "id": 197,
+      "blastDropItem": -1,
       "internalName": "DirtUnsafe2"
     },
     {
       "id": 198,
+      "blastDropItem": -1,
       "internalName": "DirtUnsafe3"
     },
     {
       "id": 199,
+      "blastDropItem": -1,
       "internalName": "DirtUnsafe4"
     },
     {
       "id": 200,
+      "blastDropItem": -1,
       "internalName": "HallowUnsafe1"
     },
     {
       "id": 201,
+      "blastDropItem": -1,
       "internalName": "HallowUnsafe2"
     },
     {
       "id": 202,
+      "blastDropItem": -1,
       "internalName": "HallowUnsafe3"
     },
     {
       "id": 203,
+      "blastDropItem": -1,
       "internalName": "HallowUnsafe4"
     },
     {
       "id": 204,
+      "blastDropItem": -1,
       "internalName": "JungleUnsafe1"
     },
     {
       "id": 205,
+      "blastDropItem": -1,
       "internalName": "JungleUnsafe2"
     },
     {
       "id": 206,
+      "blastDropItem": -1,
       "internalName": "JungleUnsafe3"
     },
     {
       "id": 207,
+      "blastDropItem": -1,
       "internalName": "JungleUnsafe4"
     },
     {
       "id": 208,
+      "blastDropItem": -1,
       "internalName": "LavaUnsafe1"
     },
     {
       "id": 209,
+      "blastDropItem": -1,
       "internalName": "LavaUnsafe2"
     },
     {
       "id": 210,
+      "blastDropItem": -1,
       "internalName": "LavaUnsafe3"
     },
     {
       "id": 211,
+      "blastDropItem": -1,
       "internalName": "LavaUnsafe4"
     },
     {
       "id": 212,
+      "blastDropItem": -1,
       "internalName": "RocksUnsafe1"
     },
     {
       "id": 213,
+      "blastDropItem": -1,
       "internalName": "RocksUnsafe2"
     },
     {
       "id": 214,
+      "blastDropItem": -1,
       "internalName": "RocksUnsafe3"
     },
     {
       "id": 215,
+      "blastDropItem": -1,
       "internalName": "RocksUnsafe4"
     },
     {
       "id": 216,
+      "blastDropItem": -1,
       "internalName": "HardenedSand"
     },
     {
       "id": 217,
+      "blastDropItem": -1,
       "internalName": "CorruptHardenedSand"
     },
     {
       "id": 218,
+      "blastDropItem": -1,
       "internalName": "CrimsonHardenedSand"
     },
     {
       "id": 219,
+      "blastDropItem": -1,
       "internalName": "HallowHardenedSand"
     },
     {
       "id": 220,
+      "blastDropItem": -1,
       "internalName": "CorruptSandstone"
     },
     {
       "id": 221,
+      "blastDropItem": -1,
       "internalName": "CrimsonSandstone"
     },
     {
       "id": 222,
+      "blastDropItem": -1,
       "internalName": "HallowSandstone"
     },
     {
       "id": 223,
+      "blastDropItem": -1,
       "internalName": "DesertFossil"
     },
     {
       "id": 224,
+      "blastDropItem": 3472,
       "internalName": "LunarBrickWall",
       "house": true
     },
     {
       "id": 225,
+      "blastDropItem": 3751,
       "internalName": "CogWall",
       "house": true
     },
     {
       "id": 226,
+      "blastDropItem": 3752,
       "internalName": "SandFall",
       "house": true
     },
     {
       "id": 227,
+      "blastDropItem": 3753,
       "internalName": "SnowFall",
       "house": true
     },
     {
       "id": 228,
+      "blastDropItem": 3760,
       "internalName": "SillyBalloonPinkWall",
       "house": true
     },
     {
       "id": 229,
+      "blastDropItem": 3761,
       "internalName": "SillyBalloonPurpleWall",
       "house": true
     },
     {
       "id": 230,
+      "blastDropItem": 3762,
       "internalName": "SillyBalloonGreenWall",
       "house": true
     },
     {
       "id": 231,
+      "blastDropItem": 3952,
       "internalName": "IronBrick",
       "house": true
     },
     {
       "id": 232,
+      "blastDropItem": 3954,
       "internalName": "LeadBrick",
       "house": true
     },
     {
       "id": 233,
+      "blastDropItem": 3956,
       "internalName": "LesionBlock",
       "house": true
     },
     {
       "id": 234,
+      "blastDropItem": 4052,
       "internalName": "CrimstoneBrick",
       "house": true
     },
     {
       "id": 235,
+      "blastDropItem": 4053,
       "internalName": "SmoothSandstone",
       "house": true
     },
     {
       "id": 236,
+      "blastDropItem": 4140,
       "internalName": "Spider",
       "house": true
     },
     {
       "id": 237,
+      "blastDropItem": 4233,
       "internalName": "SolarBrick",
       "house": true
     },
     {
       "id": 238,
+      "blastDropItem": 4234,
       "internalName": "VortexBrick",
       "house": true
     },
     {
       "id": 239,
+      "blastDropItem": 4235,
       "internalName": "NebulaBrick",
       "house": true
     },
     {
       "id": 240,
+      "blastDropItem": 4236,
       "internalName": "StardustBrick",
       "house": true
     },
     {
       "id": 241,
+      "blastDropItem": 4260,
       "internalName": "OrangeStainedGlass",
       "house": true
     },
     {
       "id": 242,
+      "blastDropItem": 4279,
       "internalName": "GoldStarryGlassWall",
       "house": true
     },
     {
       "id": 243,
+      "blastDropItem": 4280,
       "internalName": "BlueStarryGlassWall",
       "house": true
     },
     {
       "id": 244,
+      "blastDropItem": -1,
       "internalName": "LivingWoodUnsafe"
     },
     {
       "id": 245,
+      "blastDropItem": 4424,
       "internalName": "WroughtIronFence",
       "house": true,
       "light": true
     },
     {
       "id": 246,
+      "blastDropItem": 4486,
       "internalName": "EbonstoneEcho",
       "house": true
     },
     {
       "id": 247,
+      "blastDropItem": 4487,
       "internalName": "MudWallEcho",
       "house": true
     },
     {
       "id": 248,
+      "blastDropItem": 4488,
       "internalName": "PearlstoneEcho",
       "house": true
     },
     {
       "id": 249,
+      "blastDropItem": 4489,
       "internalName": "SnowWallEcho",
       "house": true
     },
     {
       "id": 250,
+      "blastDropItem": 4490,
       "internalName": "AmethystEcho"
     },
     {
       "id": 251,
+      "blastDropItem": 4491,
       "internalName": "TopazEcho"
     },
     {
       "id": 252,
+      "blastDropItem": 4492,
       "internalName": "SapphireEcho"
     },
     {
       "id": 253,
+      "blastDropItem": 4493,
       "internalName": "EmeraldEcho"
     },
     {
       "id": 254,
+      "blastDropItem": 4494,
       "internalName": "RubyEcho"
     },
     {
       "id": 255,
+      "blastDropItem": 4495,
       "internalName": "DiamondEcho"
     },
     {
       "id": 256,
+      "blastDropItem": 4496,
       "internalName": "Cave1Echo"
     },
     {
       "id": 257,
+      "blastDropItem": 4497,
       "internalName": "Cave2Echo"
     },
     {
       "id": 258,
+      "blastDropItem": 4498,
       "internalName": "Cave3Echo",
       "house": true
     },
     {
       "id": 259,
+      "blastDropItem": 4499,
       "internalName": "Cave4Echo",
       "house": true
     },
     {
       "id": 260,
+      "blastDropItem": 4500,
       "internalName": "Cave5Echo",
       "house": true
     },
     {
       "id": 261,
+      "blastDropItem": 4501,
       "internalName": "Cave6Echo",
       "house": true
     },
     {
       "id": 262,
+      "blastDropItem": 4502,
       "internalName": "Cave7Echo",
       "house": true
     },
     {
       "id": 263,
+      "blastDropItem": 4503,
       "internalName": "SpiderEcho",
       "house": true
     },
     {
       "id": 264,
+      "blastDropItem": 4504,
       "internalName": "CorruptGrassEcho",
       "house": true
     },
     {
       "id": 265,
+      "blastDropItem": 4505,
       "internalName": "HallowedGrassEcho"
     },
     {
       "id": 266,
+      "blastDropItem": 4506,
       "internalName": "IceEcho"
     },
     {
       "id": 267,
+      "blastDropItem": 4507,
       "internalName": "ObsidianBackEcho"
     },
     {
       "id": 268,
+      "blastDropItem": 4508,
       "internalName": "CrimsonGrassEcho"
     },
     {
       "id": 269,
+      "blastDropItem": 4509,
       "internalName": "CrimstoneEcho"
     },
     {
       "id": 270,
+      "blastDropItem": 4510,
       "internalName": "CaveWall1Echo"
     },
     {
       "id": 271,
+      "blastDropItem": 4511,
       "internalName": "CaveWall2Echo"
     },
     {
       "id": 272,
+      "blastDropItem": -1,
       "internalName": "MarbleEchoUnused"
     },
     {
       "id": 273,
+      "blastDropItem": -1,
       "internalName": "GraniteEchoUnused"
     },
     {
       "id": 274,
+      "blastDropItem": 4512,
       "internalName": "Cave8Echo"
     },
     {
       "id": 275,
+      "blastDropItem": 3273,
       "internalName": "SandstoneEcho"
     },
     {
       "id": 276,
+      "blastDropItem": 4513,
       "internalName": "Corruption1Echo"
     },
     {
       "id": 277,
+      "blastDropItem": 4514,
       "internalName": "Corruption2Echo"
     },
     {
       "id": 278,
+      "blastDropItem": 4515,
       "internalName": "Corruption3Echo"
     },
     {
       "id": 279,
+      "blastDropItem": 4516,
       "internalName": "Corruption4Echo"
     },
     {
       "id": 280,
+      "blastDropItem": 4517,
       "internalName": "Crimson1Echo"
     },
     {
       "id": 281,
+      "blastDropItem": 4518,
       "internalName": "Crimson2Echo"
     },
     {
       "id": 282,
+      "blastDropItem": 4519,
       "internalName": "Crimson3Echo"
     },
     {
       "id": 283,
+      "blastDropItem": 4520,
       "internalName": "Crimson4Echo"
     },
     {
       "id": 284,
+      "blastDropItem": 4521,
       "internalName": "Dirt1Echo"
     },
     {
       "id": 285,
+      "blastDropItem": 4522,
       "internalName": "Dirt2Echo"
     },
     {
       "id": 286,
+      "blastDropItem": 4523,
       "internalName": "Dirt3Echo"
     },
     {
       "id": 287,
+      "blastDropItem": 4524,
       "internalName": "Dirt4Echo"
     },
     {
       "id": 288,
+      "blastDropItem": 4525,
       "internalName": "Hallow1Echo"
     },
     {
       "id": 289,
+      "blastDropItem": 4526,
       "internalName": "Hallow2Echo"
     },
     {
       "id": 290,
+      "blastDropItem": 4527,
       "internalName": "Hallow3Echo"
     },
     {
       "id": 291,
+      "blastDropItem": 4528,
       "internalName": "Hallow4Echo"
     },
     {
       "id": 292,
+      "blastDropItem": 4529,
       "internalName": "Jungle1Echo"
     },
     {
       "id": 293,
+      "blastDropItem": 4530,
       "internalName": "Jungle2Echo"
     },
     {
       "id": 294,
+      "blastDropItem": 4531,
       "internalName": "Jungle3Echo"
     },
     {
       "id": 295,
+      "blastDropItem": 4532,
       "internalName": "Jungle4Echo"
     },
     {
       "id": 296,
+      "blastDropItem": 4533,
       "internalName": "Lava1Echo"
     },
     {
       "id": 297,
+      "blastDropItem": 4534,
       "internalName": "Lava2Echo"
     },
     {
       "id": 298,
+      "blastDropItem": 4535,
       "internalName": "Lava3Echo"
     },
     {
       "id": 299,
+      "blastDropItem": 4536,
       "internalName": "Lava4Echo"
     },
     {
       "id": 300,
+      "blastDropItem": 4537,
       "internalName": "Rocks1Echo"
     },
     {
       "id": 301,
+      "blastDropItem": 4538,
       "internalName": "Rocks2Echo"
     },
     {
       "id": 302,
+      "blastDropItem": 4539,
       "internalName": "Rocks3Echo"
     },
     {
       "id": 303,
+      "blastDropItem": 4540,
       "internalName": "Rocks4Echo"
     },
     {
       "id": 304,
+      "blastDropItem": 3340,
       "internalName": "HardenedSandEcho"
     },
     {
       "id": 305,
+      "blastDropItem": 3341,
       "internalName": "CorruptHardenedSandEcho",
       "house": true
     },
     {
       "id": 306,
+      "blastDropItem": 3342,
       "internalName": "CrimsonHardenedSandEcho",
       "house": true
     },
     {
       "id": 307,
+      "blastDropItem": 3343,
       "internalName": "HallowHardenedSandEcho",
       "house": true
     },
     {
       "id": 308,
+      "blastDropItem": 3344,
       "internalName": "CorruptSandstoneEcho",
       "house": true
     },
     {
       "id": 309,
+      "blastDropItem": 3345,
       "internalName": "CrimsonSandstoneEcho",
       "house": true
     },
     {
       "id": 310,
+      "blastDropItem": 3346,
       "internalName": "HallowSandstoneEcho",
       "house": true
     },
     {
       "id": 311,
+      "blastDropItem": 3348,
       "internalName": "DesertFossilEcho",
       "house": true
     },
     {
       "id": 312,
+      "blastDropItem": 4565,
       "internalName": "BambooBlockWall",
       "house": true
     },
     {
       "id": 313,
+      "blastDropItem": 4548,
       "internalName": "LargeBambooBlockWall",
       "house": true
     },
     {
       "id": 314,
+      "blastDropItem": 4647,
       "internalName": "AmberStoneWallEcho",
       "house": true
     },
     {
       "id": 315,
+      "blastDropItem": 4667,
       "internalName": "BambooFence",
       "house": true,
       "light": true
     },
     {
       "id": 316,
+      "blastDropItem": 5216,
       "internalName": "AshWood",
       "house": true
     },
     {
       "id": 317,
+      "blastDropItem": 5217,
       "internalName": "AshWoodFence",
       "house": true,
       "light": true
     },
     {
       "id": 318,
+      "blastDropItem": 5291,
       "internalName": "EchoWall",
       "house": true,
       "light": true
     },
     {
       "id": 319,
+      "blastDropItem": 5307,
       "internalName": "ReefWall",
       "house": true
     },
     {
       "id": 320,
+      "blastDropItem": 5396,
       "internalName": "PoopWall",
       "house": true
     },
     {
       "id": 321,
+      "blastDropItem": 5397,
       "internalName": "ShimmerBlockWall",
       "house": true
     },
     {
       "id": 322,
+      "blastDropItem": 5399,
       "internalName": "ShimmerBrickWall",
       "house": true
     },
     {
       "id": 323,
+      "blastDropItem": 5409,
       "internalName": "LunarRustBrickWall",
       "house": true
     },
     {
       "id": 324,
+      "blastDropItem": 5410,
       "internalName": "DarkCelestialBrickWall",
       "house": true
     },
     {
       "id": 325,
+      "blastDropItem": 5411,
       "internalName": "AstraBrickWall",
       "house": true
     },
     {
       "id": 326,
+      "blastDropItem": 5412,
       "internalName": "CosmicEmberBrickWall",
       "house": true
     },
     {
       "id": 327,
+      "blastDropItem": 5413,
       "internalName": "CryocoreBrickWall",
       "house": true
     },
     {
       "id": 328,
+      "blastDropItem": 5414,
       "internalName": "MercuryBrickWall",
       "house": true
     },
     {
       "id": 329,
+      "blastDropItem": 5415,
       "internalName": "StarRoyaleBrickWall",
       "house": true
     },
     {
       "id": 330,
+      "blastDropItem": 5416,
       "internalName": "HeavenforgeBrickWall",
       "house": true
     },
     {
       "id": 331,
+      "blastDropItem": 5418,
       "internalName": "AncientBlueBrickWall"
     },
     {
       "id": 332,
+      "blastDropItem": 5420,
       "internalName": "AncientGreenBrickWall"
     },
     {
       "id": 333,
+      "blastDropItem": 5422,
       "internalName": "AncientPinkBrickWall"
     },
     {
       "id": 334,
+      "blastDropItem": 5424,
       "internalName": "AncientGoldBrickWall"
     },
     {
       "id": 335,
+      "blastDropItem": 5426,
       "internalName": "AncientSilverBrickWall"
     },
     {
       "id": 336,
+      "blastDropItem": 5428,
       "internalName": "AncientCopperBrickWall"
     },
     {
       "id": 337,
+      "blastDropItem": 5434,
       "internalName": "AncientObsidianBrickWall"
     },
     {
       "id": 338,
+      "blastDropItem": 5436,
       "internalName": "AncientHellstoneBrickWall"
     },
     {
       "id": 339,
+      "blastDropItem": 5430,
       "internalName": "AncientCobaltBrickWall"
     },
     {
       "id": 340,
+      "blastDropItem": 5432,
       "internalName": "AncientMythrilBrickWall"
     },
     {
       "id": 341,
+      "blastDropItem": 5445,
       "internalName": "LavaMossBlockWall"
     },
     {
       "id": 342,
+      "blastDropItem": 5446,
       "internalName": "ArgonMossBlockWall"
     },
     {
       "id": 343,
+      "blastDropItem": 5447,
       "internalName": "KryptonMossBlockWall"
     },
     {
       "id": 344,
+      "blastDropItem": 5448,
       "internalName": "XenonMossBlockWall"
     },
     {
       "id": 345,
+      "blastDropItem": 5449,
       "internalName": "VioletMossBlockWall"
     },
     {
       "id": 346,
+      "blastDropItem": 5450,
       "internalName": "RainbowMossBlockWall"
     },
     {
       "id": 347,
+      "blastDropItem": 5494,
       "internalName": "Shimmerfall",
       "house": true
     },
     {
       "id": 348,
+      "blastDropItem": 5623,
       "internalName": "FallenStarWall",
       "house": true
     },
     {
       "id": 349,
+      "blastDropItem": -1,
       "internalName": "StoneUnsafe"
     },
     {
       "id": 350,
+      "blastDropItem": -1,
       "internalName": "UnbreakableBlockWall"
     },
     {
       "id": 351,
+      "blastDropItem": 5711,
       "internalName": "FeywoodWall",
       "house": true
     },
     {
       "id": 352,
+      "blastDropItem": 5734,
       "internalName": "HallowedBrickWall",
       "house": true
     },
     {
       "id": 353,
+      "blastDropItem": 5919,
       "internalName": "PineTreeBlockWall",
       "house": true
     },
     {
       "id": 354,
+      "blastDropItem": 5921,
       "internalName": "EasterBlockWall",
       "house": true
     },
     {
       "id": 355,
+      "blastDropItem": 5923,
       "internalName": "GothicBrickWall"
     },
     {
       "id": 356,
+      "blastDropItem": 5925,
       "internalName": "FlinxFurBlockWall"
     },
     {
       "id": 357,
+      "blastDropItem": 5927,
       "internalName": "JellyfishBlockWall"
     },
     {
       "id": 358,
+      "blastDropItem": 5931,
       "internalName": "PineWoodBlockWall"
     },
     {
       "id": 359,
+      "blastDropItem": -1,
       "internalName": "HarpyBlockWall"
     },
     {
       "id": 360,
+      "blastDropItem": -1,
       "internalName": "MoonplateBlockWall"
     },
     {
       "id": 361,
+      "blastDropItem": -1,
       "internalName": "LibrarianBlockWall"
     },
     {
       "id": 362,
+      "blastDropItem": -1,
       "internalName": "SpikeBlockWall"
     },
     {
       "id": 363,
+      "blastDropItem": -1,
       "internalName": "OfficeBlockWall",
       "house": true
     },
     {
       "id": 364,
+      "blastDropItem": -1,
       "internalName": "ForbiddenBlockWall",
       "house": true
     },
     {
       "id": 365,
+      "blastDropItem": -1,
       "internalName": "WaterBlockWall",
       "house": true
     },
     {
       "id": 366,
+      "blastDropItem": -1,
       "internalName": "BoulderBlockWall",
       "house": true
     }
