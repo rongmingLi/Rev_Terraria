@@ -866,19 +866,80 @@ namespace TerrariaMod.Combat
                 return true;
             }
 
-            // Sandgun projectiles (42 Sand, 65 Ebonsand, 68 Pearlsand, 354 Crimsand) place a sand block at cur!
-            if (_projId == 42 || _projId == 65 || _projId == 68 || _projId == 354)
+            // Sandgun & Falling Gravity Sand/Silt/Slush projectiles place their block on landing (or drop item if obstructed)
+            if (_projId is ProjectileID.SandBallGun or ProjectileID.EbonsandBallGun or ProjectileID.PearlSandBallGun or ProjectileID.CrimsandBallGun or
+                ProjectileID.SandBallFalling or ProjectileID.EbonsandBallFalling or ProjectileID.PearlSandBallFalling or ProjectileID.CrimsandBallFalling or
+                ProjectileID.SiltBall or ProjectileID.SlushBall)
             {
+                ushort sandTile = _projId switch
+                {
+                    ProjectileID.EbonsandBallGun or ProjectileID.EbonsandBallFalling => TileID.Ebonsand,
+                    ProjectileID.PearlSandBallGun or ProjectileID.PearlSandBallFalling => TileID.Pearlsand,
+                    ProjectileID.CrimsandBallGun or ProjectileID.CrimsandBallFalling => TileID.Crimsand,
+                    ProjectileID.SiltBall => TileID.Silt,
+                    ProjectileID.SlushBall => TileID.Slush,
+                    _ => TileID.Sand
+                };
                 int placeTx = WorldMap.WorldToTileX(cur.x);
                 int placeTy = WorldMap.WorldToTileY(cur.y);
-                if (_world != null && _world.InBounds(placeTx, placeTy) && !_world.IsActive(placeTx, placeTy))
+                if (_world != null && _world.InBounds(placeTx, placeTy))
                 {
-                    ushort sandTile = _projId == 65 ? TileID.Ebonsand
-                                    : (_projId == 68 ? TileID.Pearlsand
-                                    : (_projId == 354 ? TileID.Crimsand : TileID.Sand));
-                    _world.SetTile(placeTx, placeTy, sandTile, active: true);
-                    TileFraming.FrameNeighborhood(_world, placeTx, placeTy);
-                    _worldCtrl?.NotifyLightingChangedAround(placeTx, placeTy);
+                    // If landing spot is solid, step up 1 tile to settle on top of the hit surface
+                    if (_world.IsActive(placeTx, placeTy) && TileRules.IsSolid(_world, placeTx, placeTy) && placeTy > 2)
+                        placeTy--;
+
+                    bool canPlace = !_world.IsActive(placeTx, placeTy) ||
+                                    TileRules.IsCuttablePlant(_world.GetTileType(placeTx, placeTy));
+                    if (canPlace)
+                    {
+                        _world.SetTile(placeTx, placeTy, sandTile, active: true);
+                        TileFraming.FrameNeighborhood(_world, placeTx, placeTy);
+                        _worldCtrl?.NotifyLightingChangedAround(placeTx, placeTy);
+                    }
+                    else
+                    {
+                        // Vanilla behavior: sand falling onto torches/tracks/chests breaks into its item drop
+                        int dropItem = TileRules.GetDropItemForTile(sandTile);
+                        if (dropItem > 0)
+                            _worldCtrl?.SpawnDrop(dropItem, 1, new Vector2(WorldMap.TileToWorldX(placeTx), WorldMap.TileToWorldY(placeTy)));
+                    }
+                }
+                Destroy(gameObject);
+                colResult = false;
+                return true;
+            }
+
+            // Rolling Cactus (727): bounces and rolls along desert floors/slopes, shattering into 8 RollingCactusSpike (763) on wall impact or after 4 bounces
+            if (_projId == ProjectileID.RollingCactus)
+            {
+                int curTx = WorldMap.WorldToTileX(cur.x);
+                int curTy = WorldMap.WorldToTileY(cur.y);
+                bool hitWall = curTx != tx && TileRules.IsSolid(_world, tx, curTy);
+                bool hitFloorOrCeil = curTy != ty && TileRules.IsSolid(_world, curTx, ty);
+
+                if (hitFloorOrCeil && !hitWall && _bouncesLeft > 0)
+                {
+                    _bouncesLeft--;
+                    _vel.y = Mathf.Max(5.5f, Mathf.Abs(_vel.y) * 0.58f);
+                    if (Mathf.Abs(_vel.x) < 4.5f)
+                        _vel.x = (_vel.x >= 0f ? 1f : -1f) * 8.5f;
+                    DustManager.SpawnTileDust(curTx, curTy, TileID.Cactus, 5);
+                    colResult = true;
+                    return true;
+                }
+
+                // Shatter into radial RollingCactusSpike burst (vanilla RollingCactus shatter)
+                DustManager.SpawnTileDust(curTx, curTy, TileID.Cactus, 14);
+                if (WiringSystem.TrapProjectileManager != null)
+                {
+                    int spikeDmg = Mathf.Max(15, _damage / 2);
+                    for (int s = 0; s < 8; s++)
+                    {
+                        float ang = (s * 45f + UnityEngine.Random.Range(-10f, 10f)) * Mathf.Deg2Rad;
+                        Vector2 sDir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+                        WiringSystem.TrapProjectileManager.SpawnHostileProjectile(
+                            ProjectileID.RollingCactusSpike, cur, sDir * UnityEngine.Random.Range(11f, 16f), spikeDmg);
+                    }
                 }
                 Destroy(gameObject);
                 colResult = false;
@@ -917,6 +978,13 @@ namespace TerrariaMod.Combat
 
             if (_aiStyle == 16)
             {
+                if (IsLiquidBomb(_projId))
+                {
+                    ExplodeExpandedWeapon();
+                    Destroy(gameObject);
+                    colResult = false;
+                    return true;
+                }
                 if (IsStickyExplosive(_projId))
                 {
                     _vel = Vector2.zero;
@@ -961,12 +1029,6 @@ namespace TerrariaMod.Combat
             }
         }
 
-        private static bool IsStickyExplosive(int projId) =>
-            projId == ProjectileID.StickyBomb || projId == ProjectileID.StickyDynamite || projId == ProjectileID.StickyGrenade;
-
-        private static bool IsBouncyExplosive(int projId) =>
-            projId == ProjectileID.BouncyBomb || projId == ProjectileID.BouncyDynamite || projId == ProjectileID.BouncyGrenade;
-
         private static bool IsGrenadeStyleProjectile(int projId) =>
             projId == ProjectileID.Grenade || projId == ProjectileID.StickyGrenade ||
             projId == ProjectileID.BouncyGrenade || projId == ProjectileID.Beenade ||
@@ -995,6 +1057,21 @@ namespace TerrariaMod.Combat
         private void ExplodeExpandedWeapon()
         {
             Vector2 center = transform.position;
+            if (IsLiquidBomb(_projId))
+            {
+                Color liquidBurst = _projId switch
+                {
+                    ProjectileID.LavaBomb => new Color(1f, 0.42f, 0.12f, 1f),
+                    ProjectileID.HoneyBomb => new Color(0.98f, 0.72f, 0.16f, 1f),
+                    ProjectileID.DryBomb => new Color(0.85f, 0.85f, 0.88f, 0.9f),
+                    _ => new Color(0.38f, 0.72f, 1f, 1f)
+                };
+                DustManager.SpawnColorBurst(center, liquidBurst, 16, 6.5f);
+                SoundManager.PlaySplash(_projId != ProjectileID.DryBomb);
+                if (_world != null)
+                    ApplyRocketLiquidEffect(WorldMap.WorldToTileX(center.x), WorldMap.WorldToTileY(center.y));
+                return;
+            }
             bool breaksTiles = ExplosiveBreaksTiles(_projId, out int blastRadius);
             bool isMiniNuke = _projId >= 793 && _projId <= 798 || _projId == 808 || _projId == 809;
             if (isMiniNuke) blastRadius = 7;
@@ -1003,7 +1080,9 @@ namespace TerrariaMod.Combat
             Color burstCol = (_projId >= 715 && _projId <= 718)
                 ? new Color(1f, 0.45f, 0.9f, 1f)
                 : new Color(1f, 0.55f, 0.15f, 1f);
-            DustManager.SpawnColorBurst(center, burstCol, 18, 8.5f);
+            if (_projId == ProjectileID.PartyGirlGrenade) SpawnConfettiBurst(center);
+            else if (IsHandGrenade(_projId)) DustManager.SpawnExplosion(center, 8f, burstCol, new Color(0.44f, 0.44f, 0.44f, 0.85f));
+            else DustManager.SpawnColorBurst(center, burstCol, 18, 8.5f);
             SoundManager.Play("Item_14", 0.6f, 0.07f);
 
             // Beenade releases homing friendly Bees
@@ -1039,14 +1118,15 @@ namespace TerrariaMod.Combat
 
             // AOE enemy damage
             int armorPen = GetEffectiveArmorPenetration();
-            int aoeBase = (_projId == 286 || _projId == 41 || _projId == 514 || RangedCombatRules.IsRocketStyleExplosive(_projId))
+            int aoeBase = (IsHandGrenade(_projId) || _projId == 286 || _projId == 41 || _projId == 514 || RangedCombatRules.IsRocketStyleExplosive(_projId))
                 ? _damage
                 : Mathf.Max(60, _damage);
             for (int i = EnemyEntity.ActiveEnemies.Count - 1; i >= 0; i--)
             {
                 var e = EnemyEntity.ActiveEnemies[i];
                 if (e == null || !e.IsAlive) continue;
-                if (Vector2.Distance(center, e.Center) <= dmgRadius)
+                if (IsHandGrenade(_projId) ? IsInBombBlast(center, e.Center, e.HalfWidth, e.Height) :
+                    Vector2.Distance(center, e.Center) <= dmgRadius)
                 {
                     float kbDir = e.Center.x >= center.x ? 1f : -1f;
                     e.TakeDamage(aoeBase, kbDir, Mathf.Max(4f, _knockBack), false, armorPen);
@@ -1057,32 +1137,9 @@ namespace TerrariaMod.Combat
             int cx = WorldMap.WorldToTileX(center.x);
             int cy = WorldMap.WorldToTileY(center.y);
 
-            // Liquid Rockets: Wet (water), Lava, Honey, Dry (evaporate)!
-            if (RangedCombatRules.TryGetRocketLiquidEffect(_projId, out byte liqType, out bool evaporate))
-            {
-                int lRad = 3;
-                for (int y = cy - lRad; y <= cy + lRad; y++)
-                {
-                    for (int x = cx - lRad; x <= cx + lRad; x++)
-                    {
-                        if (!_world.InBounds(x, y)) continue;
-                        if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > lRad * lRad) continue;
-                        int idx = _world.Index(x, y);
-                        if (evaporate)
-                        {
-                            _world.Liquid[idx] = 0;
-                        }
-                        else if (!_world.IsActive(x, y) || !TileRules.IsSolid(_world, x, y))
-                        {
-                            _world.LiquidType[idx] = liqType;
-                            _world.Liquid[idx] = 255;
-                        }
-                    }
-                }
-                _worldCtrl?.NotifyLightingChangedAround(cx, cy);
-            }
+            ApplyRocketLiquidEffect(cx, cy);
 
-            if (!breaksTiles) return;
+            if (!breaksTiles) { DungeonHabitat.BreakCrackedBricksInGrenadeBlast(_world, _projId, cx, cy); return; }
 
             if (_projId == ProjectileID.ScarabBomb)
             {
@@ -1117,13 +1174,10 @@ namespace TerrariaMod.Combat
         {
             if (_world == null || !_world.InBounds(x, y) || !_world.IsActive(x, y)) return;
             ushort t = _world.GetTileType(x, y);
-            if (TileRules.GetRequiredPickPower(t) >= 65) return;
+            if (DungeonHabitat.TryBreakCrackedBrick(_world, x, y) || TileRules.GetRequiredPickPower(t) >= 65) return;
             if (!TileRules.CanKillTile(_world, x, y)) return;
-            int dropId = TileRules.GetDropItemForTile(t, _world.FrameX[_world.Index(x, y)]);
-            _world.ClearTile(x, y);
-            TileFraming.FrameNeighborhood(_world, x, y);
-            if (dropId > 0 && _worldCtrl != null)
-                _worldCtrl.SpawnDrop(dropId, 1, new Vector2(WorldMap.TileToWorldX(x), -y));
+            var interaction = _player != null ? _player.GetComponent<PlayerInteraction>() : null;
+            BlastTerrainCell(_world, x, y, false, false, interaction, _worldCtrl);
         }
     }
 }

@@ -23,6 +23,7 @@ namespace TerrariaMod.World
         public static bool Running { get; private set; }
         public static bool IsPlanteraDefeated;
         public static bool BlockPlayerTeleportationForOneIteration;
+        internal static EnemyManager TrapProjectileManager { get; set; }
 
         // Direction encoding (vanilla HitWire w25 = 0..3): 0=Down (0,+1), 1=Up (0,-1), 2=Right (+1,0), 3=Left (-1,0)
         private static readonly int[] DirDx = { 0, 0, 1, -1 };
@@ -44,6 +45,7 @@ namespace TerrariaMod.World
 
         public static void ClearTimers()
         {
+            TrapProjectileManager = null;
             ActiveMechs.Clear();
             _mechTickAccum = 0f;
             WireSkip.Clear();
@@ -427,6 +429,19 @@ namespace TerrariaMod.World
                 world.MarkTileAndNeighborsDirty(x, y);
                 onTileChanged?.Invoke(x, y);
             }
+            else if (t == TileID.HangingLanterns)
+            {
+                int top = y - (world.FrameY[idx] / 18) % 2;
+                SkipBox(x, top, 1, 2);
+                for (int dy = 0; dy < 2; dy++)
+                {
+                    if (!world.IsActive(x, top + dy) || world.GetTileType(x, top + dy) != TileID.HangingLanterns) continue;
+                    int part = world.Index(x, top + dy);
+                    world.FrameX[part] = (short)(world.FrameX[part] == 0 ? 18 : 0);
+                    world.MarkTileAndNeighborsDirty(x, top + dy);
+                }
+                onTileChanged?.Invoke(x, top);
+            }
             else if (t == TileID.InletPump)
             {
                 int ox = x - ((world.FrameX[idx] / 18) % 2);
@@ -508,6 +523,7 @@ namespace TerrariaMod.World
 
             world.SetInActive(i, j, true);
             TileFraming.FrameNeighborhood(world, i, j);
+            TryReleaseBoulderAbove(world, i, j, onTileChanged);
             onTileChanged?.Invoke(i, j);
         }
 
@@ -555,12 +571,8 @@ namespace TerrariaMod.World
                     if (transfer <= 0) continue;
 
                     inLiquid = (byte)(inLiquid - transfer);
-                    world.Liquid[inIdx] = inLiquid;
-                    if (inLiquid == 0)
-                        world.LiquidType[inIdx] = 0;
-
-                    world.Liquid[outIdx] = (byte)(outLiquid + transfer);
-                    world.LiquidType[outIdx] = inType;
+                    world.SetLiquid(ix, iy, inLiquid, inType, markTileDirty: false);
+                    world.SetLiquid(ox, oy, (byte)(outLiquid + transfer), inType, markTileDirty: false);
 
                     TileFraming.FrameNeighborhood(world, ox, oy);
                     world.MarkTileAndNeighborsDirty(ox, oy);

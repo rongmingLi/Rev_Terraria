@@ -12,7 +12,7 @@ namespace TerrariaMod.World
     /// Vanilla-aligned weather & invasion state machine (Rain, Wind, Blood Moon, Slime Rain, Goblin Army).
     /// Hooks into Main.UpdateTime transitions, EnemyManager spawn pools, SoundManager BGM, and GameHUD progress bars.
     /// </summary>
-    public class WorldEventManager : MonoBehaviour
+    public partial class WorldEventManager : MonoBehaviour
     {
         public static WorldEventManager Instance { get; private set; }
 
@@ -48,6 +48,11 @@ namespace TerrariaMod.World
             BannerToast?.Invoke(message);
         }
 
+        internal void AnnounceDungeonAwakened()
+        {
+            EmitStatus("地牢中回荡着尖叫声……", VanillaChatColors.BossOrInvasion);
+        }
+
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -70,6 +75,7 @@ namespace TerrariaMod.World
             InvasionKills = 0;
             _goblinArriveDelay = 0f;
             _npcKillCounts.Clear();
+            ResetLunarEvent();
             _initializedDayState = world != null;
             if (world != null) _lastDayTime = world.DayTime;
         }
@@ -170,7 +176,7 @@ namespace TerrariaMod.World
         public bool StartBloodMoon(WorldMap world)
         {
             if (world == null || world.DayTime) return false;
-            if (IsBloodMoon) return false;
+            if (IsBloodMoon || IsLunarEventActive) return false;
             IsBloodMoon = true;
             WorldLighting.IsBloodMoonActive = true;
             EmitStatus(VanillaLocalization.GetBloodMoonRising(), VanillaChatColors.WorldEvent);
@@ -179,7 +185,7 @@ namespace TerrariaMod.World
 
         public bool StartSlimeRain()
         {
-            if (IsSlimeRain) return false;
+            if (IsSlimeRain || IsLunarEventActive) return false;
             IsSlimeRain = true;
             SlimeRainKills = 0;
             _slimeRainTimer = 540f;
@@ -189,7 +195,7 @@ namespace TerrariaMod.World
 
         public bool StartGoblinArmy(int size = 120)
         {
-            if (IsGoblinArmy) return false;
+            if (IsGoblinArmy || IsLunarEventActive) return false;
             IsGoblinArmy = true;
             InvasionSize = Mathf.Max(20, size);
             InvasionKills = 0;

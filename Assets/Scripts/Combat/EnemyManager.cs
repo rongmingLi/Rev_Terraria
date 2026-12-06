@@ -15,7 +15,7 @@ namespace TerrariaMod.Combat
     /// - Assembles Brain of Cthulhu + 20 Creepers, Skeletron + 2 Hands, Skeletron Prime + 4 Arms, Wall of Flesh + 2 Eyes + Tethered Hungry
     /// - Daytime/Nighttime/Biome data-driven regular enemy spawning.
     /// </summary>
-    public class EnemyManager : MonoBehaviour
+    public partial class EnemyManager : MonoBehaviour
     {
         public int maxActiveEnemies = 5;
         public float spawnIntervalSeconds = 4.5f;
@@ -63,8 +63,11 @@ namespace TerrariaMod.Combat
             PlayerController2D player,
             GameContentCatalog catalog)
         {
+            ResetDungeonRitual();
+            _ritualRetryTime = 0f;
             _world = world;
             _worldCtrl = worldCtrl;
+            if (_worldCtrl != null) _worldCtrl.Enemies = this;
             _player = player;
             _catalog = catalog;
 
@@ -160,21 +163,7 @@ namespace TerrariaMod.Combat
             }
             else if (bossNpcId == NPCID.SkeletronHead)
             {
-                var head = SpawnNpcById(NPCID.SkeletronHead, spawnPos);
-                if (head != null)
-                {
-                    float[] sides = { -1f, 1f };
-                    for (int i = 0; i < sides.Length; i++)
-                    {
-                        var hand = SpawnNpcById(NPCID.SkeletronHand, spawnPos + new Vector2(sides[i] * -6f, -3f));
-                        if (hand != null)
-                        {
-                            hand.ParentPart = head;
-                            hand.ArmSide = sides[i];
-                            head.CompanionParts.Add(hand);
-                        }
-                    }
-                }
+                return TrySummonSkeletron(spawnPos);
             }
             else if (bossNpcId == NPCID.SkeletronPrime)
             {
@@ -197,7 +186,7 @@ namespace TerrariaMod.Combat
             }
             else if (bossNpcId == NPCID.WallofFlesh)
             {
-                SpawnWallOfFleshBoss();
+                SpawnWallOfFleshBoss(_player.Center);
             }
             else if (bossNpcId == NPCID.Retinazer || bossNpcId == NPCID.Spazmatism)
             {
@@ -255,15 +244,46 @@ namespace TerrariaMod.Combat
             return head;
         }
 
-        private void SpawnWallOfFleshBoss()
+        internal void SacrificeGuide(Vector2 dollCenter, int dollCount)
         {
-            float sideDir = _player.Center.x > (_world.Width * 0.5f) ? 1f : -1f;
+            var town = TownNpcEntity.ActiveTownNpcs;
+            TownNpcEntity guide = null;
+            for (int i = 0; i < town.Count; i++)
+                if (town[i] != null && town[i].NpcId == NPCID.Guide && town[i].BelongsToWorld(_world))
+                {
+                    guide = town[i];
+                    break;
+                }
+            if (guide == null) return;
+
+            guide.KillTownNpc();
+            if (WorldMap.WorldToTileY(dollCenter.y) >= _world.Height - 200 &&
+                (EnemyEntity.WofMouthInstance == null || !EnemyEntity.WofMouthInstance.IsAlive) &&
+                SpawnWallOfFleshBoss(dollCenter))
+                SoundManager.PlayBossRoar();
+
+            if (dollCount <= 1) return;
+            var additionalVictims = new List<TownNpcEntity>();
+            for (int i = 0; i < town.Count; i++)
+                if (town[i] != null && town[i].CanBeGuideDollCollateral(_world))
+                    additionalVictims.Add(town[i]);
+            for (int i = 1; i < dollCount && additionalVictims.Count > 0; i++)
+            {
+                int victim = Random.Range(0, additionalVictims.Count);
+                additionalVictims[victim].KillTownNpc();
+                additionalVictims.RemoveAt(victim);
+            }
+        }
+
+        private bool SpawnWallOfFleshBoss(Vector2 anchor)
+        {
+            float sideDir = anchor.x > (_world.Width * 0.5f) ? 1f : -1f;
             Vector2 mouthPos = new Vector2(
-                Mathf.Clamp(_player.Center.x - sideDir * 22f, 44f, _world.Width - 44f),
-                _player.Center.y);
+                Mathf.Clamp(anchor.x - sideDir * 22f, 44f, _world.Width - 44f),
+                anchor.y);
 
             var mouth = SpawnNpcById(NPCID.WallofFlesh, mouthPos);
-            if (mouth == null) return;
+            if (mouth == null) return false;
 
             // Upper & lower eyes sharing RealLifeHost = mouth with independent eye defense (0 Classic / 6 Expert)
             float[] eyeSides = { 1f, -1f };
@@ -291,11 +311,12 @@ namespace TerrariaMod.Combat
                     mouth.CompanionParts.Add(hungry);
                 }
             }
+            return true;
         }
 
         public void SpawnHostileProjectile(int projId, Vector2 pos, Vector2 velocity, int damage)
         {
-            if (_world == null || _player == null) return;
+            if (_world == null || _player == null || _player.IsDead) return;
             var go = new GameObject($"HostileProj_{projId}");
             var proj = go.AddComponent<ProjectileEntity>();
             proj.InitializeFromDef(projId, _world, _worldCtrl, _player, GetProjectileSprite(projId), pos, velocity, damage, 2f, 0, 0, forceFriendly: false, forceHostile: true);
@@ -343,9 +364,11 @@ namespace TerrariaMod.Combat
             var def = GameDataRegistry.IsInitialized ? GameDataRegistry.Projectiles.GetById(projId) : null;
             int frameCount = (def != null && def.frameCount > 1) ? def.frameCount : 1;
             if (projId == 85) frameCount = 7; // Flamethrower (98x686 -> 7 frames of 98x98)
+            Vector2 pivot = ProjectileEntity.GetThrownExplosiveSpritePivot(projId, def?.height ?? 0,
+                tex.height / frameCount);
             if (frameCount <= 1 || tex.height < frameCount * 4)
             {
-                var single = new[] { _runtimeSprites.GetOrCreate(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 16f) };
+                var single = new[] { _runtimeSprites.GetOrCreate(tex, new Rect(0, 0, tex.width, tex.height), pivot, 16f) };
                 _projFramesCache[projId] = single;
                 return single;
             }
@@ -355,7 +378,7 @@ namespace TerrariaMod.Combat
             for (int i = 0; i < frameCount; i++)
             {
                 int yFromBot = tex.height - (i + 1) * fh;
-                arr[i] = _runtimeSprites.GetOrCreate(tex, new Rect(0, yFromBot, tex.width, fh), new Vector2(0.5f, 0.5f), 16f);
+                arr[i] = _runtimeSprites.GetOrCreate(tex, new Rect(0, yFromBot, tex.width, fh), pivot, 16f);
             }
             _projFramesCache[projId] = arr;
             return arr;
@@ -384,7 +407,15 @@ namespace TerrariaMod.Combat
             if (framesCount <= 1 && KnownNpcFrameCounts.TryGetValue(spriteNpcId, out int knownFc))
                 framesCount = knownFc;
 
-            Sprite[] frames = LoadVerticalFrames(key, path, Mathf.Max(1, framesCount));
+            bool isCenteredPivot =
+                npcId is NPCID.SpikeBall or NPCID.BlazingWheel or
+                    NPCID.EaterofWorldsHead or NPCID.EaterofWorldsBody or NPCID.EaterofWorldsTail or
+                    NPCID.TheDestroyer or NPCID.TheDestroyerBody or NPCID.TheDestroyerTail or
+                    NPCID.DevourerHead or NPCID.DevourerBody or NPCID.DevourerTail or
+                    NPCID.BloodEelHead or NPCID.BloodEelBody or NPCID.BloodEelTail ||
+                (def != null && (def.aiStyle == 6 || def.aiStyle == 37));
+            var pivot = isCenteredPivot ? new Vector2(0.5f, 0.5f) : new Vector2(0.5f, 0f);
+            Sprite[] frames = LoadVerticalFrames(key, path, Mathf.Max(1, framesCount), pivot);
             _npcFrameCache[npcId] = frames;
             return frames;
         }
@@ -429,6 +460,7 @@ namespace TerrariaMod.Combat
             }
             EnemyEntity.ActiveEnemies.Clear();
             EnemyEntity.ActiveBosses.Clear();
+            WorldEventManager.Instance?.ResetLunarEvent();
             return count;
         }
 
@@ -447,11 +479,14 @@ namespace TerrariaMod.Combat
             if (!AutoSpawnEnabled)
                 return;
 
+            UpdateDungeonRitual();
+            if (UpdateDungeonGuardian()) return;
+
             float activeSlots = 0f;
             for (int i = 0; i < EnemyEntity.ActiveEnemies.Count; i++)
             {
                 var e = EnemyEntity.ActiveEnemies[i];
-                if (e != null && e.IsAlive)
+                if (e != null && e.IsAlive && !e.IsLunarEventPillar)
                     activeSlots += e.NpcSlots;
             }
             var ev = WorldEventManager.Instance;
@@ -469,18 +504,23 @@ namespace TerrariaMod.Combat
                     if (ev.IsGoblinArmy) mult = 0.38f;
                     else if (ev.IsSlimeRain) mult = 0.45f;
                     else if (isBloodMoon) mult = 0.40f;
+                    else if (ev.GetLunarSectorAt(_player.Center) >= 0) mult = 0.45f;
                 }
-                _spawnTimer = spawnIntervalSeconds * mult;
+                _spawnTimer = spawnIntervalSeconds * mult * GetDungeonSpawnIntervalMultiplier();
                 SpawnEnemyNearPlayer(forceNear: false);
             }
         }
 
         public void SpawnEnemyNearPlayer(bool forceNear)
         {
-            if (_world == null || _player == null) return;
+            if (_world == null || _player == null || _player.IsDead) return;
 
             int ptx = WorldMap.WorldToTileX(_player.Center.x);
             int pty = WorldMap.WorldToTileY(_player.Center.y);
+            if (TryHandleDungeonSpawn(ptx, pty, forceNear)) return;
+            if (DungeonHabitat.IsUnsafeWall(_world.GetWallType(ptx, pty))) return;
+            if (TryHandleTempleSpawn(ptx, pty, forceNear)) return;
+            if (_world.GetWallType(ptx, pty) == WallID.LihzahrdBrickUnsafe) return;
             int dir = Random.value < 0.5f ? -1 : 1;
             int dist = forceNear ? Random.Range(10, 16) : Random.Range(22, 36);
             int sx = Mathf.Clamp(ptx + dir * dist, 5, _world.Width - 6);
@@ -491,13 +531,30 @@ namespace TerrariaMod.Combat
                 if (!TileRules.IsSolid(_world, sx, y - 1) &&
                     !TileRules.IsSolid(_world, sx, y - 2) &&
                     !TileRules.IsSolid(_world, sx, y - 3) &&
-                    TileRules.IsSolid(_world, sx, y))
+                    TileRules.IsSolid(_world, sx, y) &&
+                    _world.Liquid[_world.Index(sx, y - 1)] <= 32 &&
+                    _world.Liquid[_world.Index(sx, y - 2)] <= 32)
                 {
                     groundY = y;
                     break;
                 }
             }
             if (groundY < 0) return;
+
+            // Never spawn outdoor/cave enemies onto Dungeon/Temple structures or in front of player-safe house walls
+            ushort floorTile = _world.GetTileType(sx, groundY);
+            ushort airWall1 = _world.GetWallType(sx, groundY - 1);
+            ushort airWall2 = _world.GetWallType(sx, groundY - 2);
+            ushort floorWall = _world.GetWallType(sx, groundY);
+            if (DungeonHabitat.IsDungeonBrick(floorTile) ||
+                DungeonHabitat.IsUnsafeWall(airWall1) ||
+                DungeonHabitat.IsUnsafeWall(floorWall) ||
+                floorTile == TileID.LihzahrdBrick ||
+                airWall1 == WallID.LihzahrdBrickUnsafe ||
+                floorWall == WallID.LihzahrdBrickUnsafe ||
+                TileRules.IsValidHouseWall(airWall1) ||
+                TileRules.IsValidHouseWall(airWall2))
+                return;
 
             string env = EvaluateEnvironment(_world, sx, groundY);
             bool underworld = groundY >= _world.Height - 40;
@@ -507,7 +564,14 @@ namespace TerrariaMod.Combat
             Color? tintOverride = null;
             bool isFlyingSpawn = false;
             var ev = WorldEventManager.Instance;
+            int lunarSector = ev?.GetLunarSectorAt(new Vector2(sx + 0.5f, -groundY)) ?? -1;
 
+            if (lunarSector >= 0 && ev.GetLunarSectorAt(_player.Center) == lunarSector)
+            {
+                var enemy = SpawnNpcById(ev.PickLunarEnemy(lunarSector), new Vector2(sx + 0.5f, -groundY));
+                if (enemy != null) enemy.LunarSectorIndex = lunarSector;
+                return;
+            }
             if (ev != null && ev.IsGoblinArmy && !underground && !underworld)
             {
                 int[] gobs = { NPCID.GoblinPeon, NPCID.GoblinThief, NPCID.GoblinWarrior, NPCID.GoblinSorcerer };
@@ -613,7 +677,7 @@ namespace TerrariaMod.Combat
             return tex;
         }
 
-        private Sprite[] LoadVerticalFrames(string key, string editorAssetPath, int frameCount)
+        private Sprite[] LoadVerticalFrames(string key, string editorAssetPath, int frameCount, Vector2? pivot = null)
         {
             Texture2D tex = ResolveTexture(key, editorAssetPath);
             if (tex == null) return null;
@@ -622,7 +686,7 @@ namespace TerrariaMod.Combat
             for (int i = 0; i < frameCount; i++)
             {
                 int yFromBot = tex.height - (i + 1) * fh;
-                arr[i] = _runtimeSprites.GetOrCreate(tex, new Rect(0, yFromBot, tex.width, fh), new Vector2(0.5f, 0f), 16f);
+                arr[i] = _runtimeSprites.GetOrCreate(tex, new Rect(0, yFromBot, tex.width, fh), pivot ?? new Vector2(0.5f, 0f), 16f);
             }
             return arr;
         }

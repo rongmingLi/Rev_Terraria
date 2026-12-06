@@ -503,6 +503,14 @@ namespace TerrariaMod.Combat
                     }
                 }
             }
+            float r = Mathf.Max(0.05f, _hitRadius);
+            if (_player != null && _player.TryHitClothier(new Rect(pos.x - r, pos.y - r, r * 2f, r * 2f), _damage) &&
+                _penetrate > 0 && --_penetrate == 0)
+            {
+                OnRangedProjectileTerminatedAt(pos);
+                Destroy(gameObject);
+                return false;
+            }
             return true;
         }
 

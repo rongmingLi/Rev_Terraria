@@ -140,7 +140,16 @@ namespace TerrariaMod.Combat
         public bool IsMasterMode => _difficulty >= GameDifficultyLevel.Master;
         public int EnrageLevel => _enrageLevel;
         public float CoinValue => _coinValue;
-        public Vector2 Center => new Vector2(transform.position.x, transform.position.y + _height * 0.5f);
+        private bool IsCenteredRotationNpc =>
+            _aiStyle == 6 || _aiStyle == 37 ||
+            _npcId is NPCID.SpikeBall or NPCID.BlazingWheel or
+                NPCID.EaterofWorldsHead or NPCID.EaterofWorldsBody or NPCID.EaterofWorldsTail or
+                NPCID.TheDestroyer or NPCID.TheDestroyerBody or NPCID.TheDestroyerTail or
+                NPCID.DevourerHead or NPCID.DevourerBody or NPCID.DevourerTail or
+                NPCID.BloodEelHead or NPCID.BloodEelBody or NPCID.BloodEelTail;
+        public Vector2 Center => IsCenteredRotationNpc
+            ? (Vector2)transform.position
+            : new Vector2(transform.position.x, transform.position.y + _height * 0.5f);
         public Vector2 Velocity => _vel;
         public float HalfWidth => _halfW;
         public float Height => _height;
@@ -298,8 +307,18 @@ namespace TerrariaMod.Combat
 
         private void SetupVisuals()
         {
-            _sr = GetComponent<SpriteRenderer>();
-            if (_sr == null) _sr = gameObject.AddComponent<SpriteRenderer>();
+            if (IsDungeonHazard)
+            {
+                var visual = new GameObject("Dungeon hazard sprite");
+                visual.transform.SetParent(transform, false);
+                visual.transform.localPosition = Vector3.up * (_baseHeight * 0.5f);
+                _sr = visual.AddComponent<SpriteRenderer>();
+            }
+            else
+            {
+                _sr = GetComponent<SpriteRenderer>();
+                if (_sr == null) _sr = gameObject.AddComponent<SpriteRenderer>();
+            }
             _sr.sortingOrder = _isBoss ? 15 : 12;
             _sr.color = _baseTint;
             transform.localScale = Vector3.one * _scale;
@@ -315,6 +334,7 @@ namespace TerrariaMod.Combat
 
         private bool CheckActiveAndDawn(float dt)
         {
+            if (IsDungeonRitualParticipant || IsLunarEventPillar) return true;
             float distToPlayer = Vector2.Distance(Center, _player.Center);
             bool onScreen = Mathf.Abs(Center.x - _player.Center.x) <= 64f &&
                             Mathf.Abs(Center.y - _player.Center.y) <= 38f;
@@ -323,6 +343,11 @@ namespace TerrariaMod.Combat
 
             if (!_isBoss && RealLifeHost == null && ParentPart == null)
             {
+                if (_npcId == NPCID.DungeonGuardian && (_player.IsDead || _world.DownedSkeletron))
+                {
+                    Destroy(gameObject);
+                    return false;
+                }
                 if (distToPlayer > 85f) { Destroy(gameObject); return false; }
                 return true;
             }
@@ -367,7 +392,7 @@ namespace TerrariaMod.Combat
                 DespawnBossPart(cascade: true);
                 return false;
             }
-            return true;
+            return !_player.IsDead || _npcId != NPCID.SkeletronHead;
         }
 
         private void DespawnBossPart(bool cascade)
@@ -396,9 +421,11 @@ namespace TerrariaMod.Combat
             }
 
             if (!CheckActiveAndDawn(dt)) return;
+            if (!UpdateNpcLiquid()) return;
             UpdateEnemyDebuffs(dt);
-            if (!IsAlive) return;
+            if (!IsAlive || IsLunarEventPillar) return;
             if (DispatchBossOrPartAI(dt)) { CheckPlayerContact(); return; }
+            if (TryUpdateDungeonEnemyAI(dt)) return;
 
             switch (_aiStyle)
             {
@@ -431,15 +458,18 @@ namespace TerrariaMod.Combat
                 _bossState = (_bossState + 1) % 4;
                 if (_bossState == 3)
                 {
-                    float nx = _player.Center.x + (UnityEngine.Random.value < 0.5f ? -12f : 12f);
-                    transform.position = new Vector3(nx, _player.Center.y + 4f, -0.08f);
+                    if (!TryTeleportDungeonCaster())
+                    {
+                        float nx = _player.Center.x + (UnityEngine.Random.value < 0.5f ? -12f : 12f);
+                        transform.position = new Vector3(nx, _player.Center.y + 4f, -0.08f);
+                    }
                     DustManager.SpawnColorBurst(Center, new Color(0.75f, 0.35f, 1f, 0.9f), 12, 5f);
                     _aiTimer = 1.4f;
                 }
                 else
                 {
                     Vector2 dir = (_player.Center - Center).normalized;
-                    _manager?.SpawnHostileProjectile(ProjectileID.EyeLaser, Center, dir * 13f, Mathf.Max(10, _damage));
+                    FireCasterAttack(dir);
                     _aiTimer = 1.0f;
                 }
             }
@@ -448,9 +478,7 @@ namespace TerrariaMod.Combat
 
         private void UpdateSwimmingAI(float dt)
         {
-            int tx = WorldMap.WorldToTileX(Center.x), ty = WorldMap.WorldToTileY(Center.y);
-            bool inWater = _world.InBounds(tx, ty) && _world.Liquid[_world.Index(tx, ty)] > 32;
-            if (inWater)
+            if ((_npcLiquidContacts & (1 << LiquidSim.LiquidWater)) != 0)
             {
                 _vel = Vector2.MoveTowards(_vel, (_player.Center - Center).normalized * 9f, 20f * dt);
                 MoveWithTiles(dt, autoStep: false);
@@ -502,6 +530,7 @@ namespace TerrariaMod.Combat
         private void UpdateSlimeAI(float dt)
         {
             ApplyNpcGravity(dt);
+            ApplySlimeBuoyancy(dt);
             if (_grounded)
             {
                 _vel.x = Mathf.MoveTowards(_vel.x, 0f, 35f * dt);
@@ -523,6 +552,7 @@ namespace TerrariaMod.Combat
 
         private void UpdateFighterAI(float dt)
         {
+            UpdateDungeonRangedAttack(dt);
             ApplyNpcGravity(dt);
             if (_unstickTimer > 0f) _unstickTimer = Mathf.Max(0f, _unstickTimer - dt);
 
@@ -627,6 +657,7 @@ namespace TerrariaMod.Combat
 
         private bool MoveWithTiles(float dt, bool autoStep)
         {
+            dt *= NpcLiquidTravelScale();
             Vector3 pos = transform.position;
             bool hitWall = false;
             float targetX = pos.x + _vel.x * dt;
@@ -698,6 +729,7 @@ namespace TerrariaMod.Combat
 
         private void CheckPlayerContact()
         {
+            if (IsDungeonRitualParticipant && _manager?.DungeonRitualAngered != true) return;
             if (_damage <= 0 || DontTakeDamage) return;
             Vector2 pc = _player.Center, ec = Center;
             if (Mathf.Abs(pc.x - ec.x) < (_halfW + PlayerController2D.HalfWidth - 0.1f) &&
@@ -708,146 +740,7 @@ namespace TerrariaMod.Combat
             }
         }
 
-        public void ApplyDebuff(int buffId, float durationSec)
-        {
-            if (!IsAlive || durationSec <= 0f) return;
-            EnemyEntity host = (RealLifeHost != null && RealLifeHost != this) ? RealLifeHost : this;
-            switch (buffId)
-            {
-                case BuffID.OnFire: host._onFireTimer = Mathf.Max(host._onFireTimer, durationSec); break;
-                case BuffID.Frostburn: host._frostburnTimer = Mathf.Max(host._frostburnTimer, durationSec); break;
-                case BuffID.Poisoned: host._poisonedTimer = Mathf.Max(host._poisonedTimer, durationSec); break;
-                case BuffID.CursedInferno: host._cursedInfernoTimer = Mathf.Max(host._cursedInfernoTimer, durationSec); break;
-                case BuffID.Ichor: host._ichorTimer = Mathf.Max(host._ichorTimer, durationSec); break;
-                case BuffID.Venom: host._venomTimer = Mathf.Max(host._venomTimer, durationSec); break;
-                case BuffID.ShadowFlame: host._shadowFlameTimer = Mathf.Max(host._shadowFlameTimer, durationSec); break;
-                case BuffID.BetsysCurse: host._betsysCurseTimer = Mathf.Max(host._betsysCurseTimer, durationSec); break;
-                case BuffID.Confused: if (!host._isBoss) host._confusedTimer = Mathf.Max(host._confusedTimer, durationSec); break;
-                case BuffID.Midas: host._midasTimer = Mathf.Max(host._midasTimer, durationSec); break;
-            }
-        }
 
-        private void UpdateEnemyDebuffs(float dt)
-        {
-            if (_onFireTimer > 0f) _onFireTimer = Mathf.Max(0f, _onFireTimer - dt);
-            if (_frostburnTimer > 0f) _frostburnTimer = Mathf.Max(0f, _frostburnTimer - dt);
-            if (_poisonedTimer > 0f) _poisonedTimer = Mathf.Max(0f, _poisonedTimer - dt);
-            if (_cursedInfernoTimer > 0f) _cursedInfernoTimer = Mathf.Max(0f, _cursedInfernoTimer - dt);
-            if (_ichorTimer > 0f) _ichorTimer = Mathf.Max(0f, _ichorTimer - dt);
-            if (_venomTimer > 0f) _venomTimer = Mathf.Max(0f, _venomTimer - dt);
-            if (_shadowFlameTimer > 0f) _shadowFlameTimer = Mathf.Max(0f, _shadowFlameTimer - dt);
-            if (_betsysCurseTimer > 0f) _betsysCurseTimer = Mathf.Max(0f, _betsysCurseTimer - dt);
-            if (_confusedTimer > 0f) _confusedTimer = Mathf.Max(0f, _confusedTimer - dt);
-            if (_midasTimer > 0f) _midasTimer = Mathf.Max(0f, _midasTimer - dt);
-
-            if (_sr != null && _hitFlashTimer <= 0f)
-            {
-                if (_ichorTimer > 0f) _sr.color = new Color(1f, 0.92f, 0.35f, _baseTint.a);
-                else if (_venomTimer > 0f) _sr.color = new Color(0.78f, 0.42f, 1f, _baseTint.a);
-                else if (_cursedInfernoTimer > 0f) _sr.color = new Color(0.62f, 1f, 0.38f, _baseTint.a);
-                else if (_frostburnTimer > 0f) _sr.color = new Color(0.55f, 0.92f, 1f, _baseTint.a);
-                else _sr.color = _baseTint;
-            }
-
-            if (RealLifeHost != null && RealLifeHost != this) return;
-
-            int dps = 0;
-            if (_onFireTimer > 0f) dps += 4;
-            if (_frostburnTimer > 0f) dps += 8;
-            if (_poisonedTimer > 0f) dps += 6;
-            if (_cursedInfernoTimer > 0f) dps += 24;
-            if (_venomTimer > 0f) dps += 30;
-            if (_shadowFlameTimer > 0f) dps += 15;
-            if (dps <= 0) return;
-
-            _debuffTickAccum += dt;
-            if (_debuffTickAccum >= 0.5f)
-            {
-                int tickDmg = Mathf.Max(1, Mathf.RoundToInt(dps * 0.5f));
-                _debuffTickAccum -= 0.5f;
-                _hp -= tickDmg;
-                for (int i = 0; i < CompanionParts.Count; i++)
-                {
-                    var part = CompanionParts[i];
-                    if (part != null && part.RealLifeHost == this) part._hp = _hp;
-                }
-                SpawnDamagePopup(tickDmg, false);
-                Color dc = _cursedInfernoTimer > 0f ? new Color(0.45f, 1f, 0.25f, 0.9f)
-                         : (_frostburnTimer > 0f ? new Color(0.35f, 0.9f, 1f, 0.9f)
-                         : (_venomTimer > 0f || _shadowFlameTimer > 0f ? new Color(0.72f, 0.3f, 1f, 0.9f)
-                         : new Color(1f, 0.55f, 0.15f, 0.9f)));
-                DustManager.SpawnColorBurst(Center, dc, 3, 2.5f);
-                if (_hp <= 0)
-                {
-                    SoundManager.PlayNpcKilled();
-                    HandleEntityDeath();
-                }
-            }
-        }
-
-        public bool TakeDamage(int rawDamage, float kbDirX, float knockBack, bool isCrit, int armorPenetration = 0)
-        {
-            if (!IsAlive || _immuneTimer > 0f || DontTakeDamage) return false;
-
-            EnemyEntity pool = (RealLifeHost != null && RealLifeHost != this) ? RealLifeHost : this;
-            int debuffDefReduction = (pool._ichorTimer > 0f ? 15 : 0) + (pool._betsysCurseTimer > 0f ? 40 : 0);
-            int effDef = Mathf.Max(0, _defense - debuffDefReduction - Mathf.Max(0, armorPenetration));
-            int dmg = Mathf.Max(1, rawDamage - Mathf.CeilToInt(effDef * 0.5f));
-            pool._hp -= dmg;
-            _hp = pool._hp;
-            _maxHp = pool._maxHp;
-
-            for (int i = 0; i < pool.CompanionParts.Count; i++)
-            {
-                var part = pool.CompanionParts[i];
-                if (part != null && part.RealLifeHost == pool) { part._hp = pool._hp; part._maxHp = pool._maxHp; }
-            }
-
-            _immuneTimer = 0.18f;
-            _hitFlashTimer = 0.16f;
-            if ((!IsBoss || _npcId == NPCID.BrainofCthulhu) && _knockBackResist > 0.01f)
-            {
-                float kbScale = Mathf.Clamp(_knockBackResist, 0.1f, 1.5f);
-                _knockbackTimer = 0.25f;
-                _vel.x = kbDirX * Mathf.Clamp(knockBack * 1.8f * kbScale, 2f, 12f);
-                _vel.y = Mathf.Clamp(knockBack * 1.4f * kbScale, 3f, 10f);
-                _grounded = false;
-            }
-
-            if (_npcId == NPCID.TheDestroyerBody && pool._hp > 0 && PartFlag == 0 && UnityEngine.Random.Range(0, 25) == 0)
-            {
-                PartFlag = 1;
-                _baseTint = new Color(0.68f, 0.68f, 0.72f, 1f);
-                _manager?.SpawnNpcById(NPCID.Probe, Center);
-            }
-
-            SpawnDamagePopup(dmg, isCrit);
-            Color bloodCol = (_kind == EnemyKind.GreenSlime || _kind == EnemyKind.BlueSlime || _npcId == NPCID.KingSlime)
-                ? _baseTint : new Color(0.82f, 0.14f, 0.14f, 1f);
-            DustManager.SpawnColorBurst(Center, bloodCol, pool._hp > 0 ? 7 : 18, pool._hp > 0 ? 5f : 7.5f);
-            if (pool._hp > 0) SoundManager.PlayNpcHit();
-            else { SoundManager.PlayNpcKilled(); pool.HandleEntityDeath(); }
-            return true;
-        }
-
-        private void DropLoot(bool broadcastBossDefeat = true)
-        {
-            if (_isBoss && broadcastBossDefeat)
-            {
-                LastEndedBossName = DisplayName;
-                LastEndedBossDefeated = true;
-            }
-            WorldEventManager.Instance?.OnEnemyKilled(_npcId, DisplayName, _manager);
-            TownNpcManager.NotifyNpcDefeated(_world, _npcId, _isBoss && broadcastBossDefeat);
-            if (_worldCtrl != null)
-            {
-                float coinVal = _midasTimer > 0f ? _coinValue * 1.3f : _coinValue;
-                NpcDropResolver.ResolveAndSpawnDrops(_npcId, _aiStyle, _isBoss && broadcastBossDefeat, coinVal, Center, _worldCtrl, IsExpertMode, IsMasterMode);
-            }
-        }
-
-        private void SpawnDamagePopup(int dmg, bool isCrit) =>
-            PopupTextManager.SpawnCombatDamage(dmg, isCrit, new Vector2(Center.x, Center.y + _height * 0.5f));
     }
 
     public class FloatingDamagePopup : MonoBehaviour

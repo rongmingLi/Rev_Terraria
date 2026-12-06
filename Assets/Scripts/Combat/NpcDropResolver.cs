@@ -123,7 +123,8 @@ namespace TerrariaMod.Combat
                 case "NormalvsExpertNotScalingWithLuck":
                 {
                     int denom = Mathf.Max(1, isExpert ? rule.chanceDenominatorExpert : rule.chanceDenominatorNormal);
-                    if (rule.itemId > 0 && Random.Range(0, denom) == 0)
+                    int numerator = isExpert ? Mathf.Max(1, rule.chanceNumeratorExpert) : 1;
+                    if (rule.itemId > 0 && Random.Range(0, denom) < numerator)
                     {
                         int stack = RollStack(rule.minStack, rule.maxStack);
                         SpawnWithScatter(worldCtrl, rule.itemId, stack, pos);

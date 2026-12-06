@@ -602,6 +602,9 @@ namespace TerrariaMod.Combat
 
         private void DoBobberSplash(Vector2 pos, int count = 16)
         {
+            byte liqType = _bobberLavaWet ? LiquidSim.LiquidLava :
+                _bobberHoneyWet ? LiquidSim.LiquidHoney :
+                _bobberShimmerWet ? LiquidSim.LiquidShimmer : LiquidSim.LiquidWater;
             Color col = _bobberLavaWet
                 ? new Color(1.0f, 0.45f, 0.12f, 0.9f)
                 : (_bobberHoneyWet
@@ -610,7 +613,9 @@ namespace TerrariaMod.Combat
                         ? new Color(0.86f, 0.62f, 1.0f, 0.9f)
                         : new Color(0.35f, 0.68f, 0.98f, 0.85f)));
             DustManager.SpawnColorBurst(pos, col, count, 6.5f);
-            SoundManager.PlaySplash(false);
+            WaterWaveField.QueueRipple(pos, radius: 1.05f, strength: 0.32f);
+            TerrariaChunkRenderer.EmitWaterRippleImpulse(pos.x, pos.y, amplitude: 0.07f, maxRadius: 2.4f, duration: 0.50f);
+            SoundManager.PlayLiquidSplash(liqType, big: false);
         }
 
         private void ShowSonarPopup(string label, Color color, Vector2 bobberPos)

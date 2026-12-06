@@ -136,12 +136,13 @@ namespace TerrariaMod.Combat
             _dropItemId = dropItemId;
 
             var def = GameDataRegistry.IsInitialized ? GameDataRegistry.Projectiles.GetById(_projId) : null;
+            InitializeProjectileLiquid(def);
             if (def != null)
             {
-                _aiStyle = def.aiStyle;
+                _aiStyle = _projId == ProjectileID.LibrarianSkeletonBook ? 0 : def.aiStyle;
                 _penetrate = def.penetrate != 0 ? def.penetrate : 1;
-                _tileCollide = def.tileCollide;
-                _friendly = forceFriendly || def.friendly;
+                _tileCollide = def.tileCollide && _projId != ProjectileID.LibrarianSkeletonBook;
+                _friendly = !forceHostile && (forceFriendly || def.friendly);
                 _hostile = forceHostile || (!forceFriendly && def.hostile);
                 _extraUpdates = Mathf.Clamp(def.extraUpdates, 0, 8);
                 _life = def.timeLeft > 0 ? Mathf.Clamp(def.timeLeft / 60f, 0.25f, 30f) : 6f;
@@ -172,6 +173,43 @@ namespace TerrariaMod.Combat
             if (_aiStyle == 8) _bouncesLeft = 5;
             _usesGravity = !RangedCombatRules.IsZeroGravityRangedProjectile(_projId, _aiStyle, _extraUpdates) &&
                            (_aiStyle == 1 || _aiStyle == 2 || _aiStyle == 10 || _aiStyle == 14 || _aiStyle == 15 || _aiStyle == 16 || _aiStyle == 33 || _aiStyle == 68 || _aiStyle == 93);
+            if (_projId == ProjectileID.PoisonDart)
+            {
+                _usesGravity = false;
+                _tileCollide = true;
+                _extraUpdates = Mathf.Max(_extraUpdates, 1);
+                _life = _maxLife = 60f;
+            }
+            else if (_projId == ProjectileID.RollingCactus)
+            {
+                _usesGravity = true;
+                _tileCollide = true;
+                _bouncesLeft = 4;
+                _penetrate = -1;
+                _friendly = true;
+                _hostile = true;
+                _hitRadius = 1.0f;
+                _life = _maxLife = 12f;
+            }
+            else if (_projId == ProjectileID.RollingCactusSpike)
+            {
+                _usesGravity = true;
+                _tileCollide = true;
+                _friendly = true;
+                _hostile = true;
+                _life = _maxLife = 4f;
+            }
+            else if (_projId is ProjectileID.SandBallFalling or ProjectileID.EbonsandBallFalling or
+                ProjectileID.PearlSandBallFalling or ProjectileID.CrimsandBallFalling or
+                ProjectileID.SiltBall or ProjectileID.SlushBall)
+            {
+                _usesGravity = true;
+                _tileCollide = true;
+                _friendly = true;
+                _hostile = true;
+                _penetrate = -1;
+                _life = _maxLife = 15f;
+            }
 
             transform.position = new Vector3(startPos.x, startPos.y, -0.15f);
             if (def != null && def.scale > 0f && !Mathf.Approximately(def.scale, 1f))
@@ -217,9 +255,10 @@ namespace TerrariaMod.Combat
             _maxPenetrate = _penetrate;
             InitializeSummonDefaults(def);
             InitializeExpandedWeaponDefaults(def);
+            if (IsThrownExplosive(_projId)) InitializeThrownExplosive(startPos);
             if (_aiStyle == 161 && _sr != null)
                 _sr.color = new Color(1f, 1f, 1f, 0f);
-            UpdateRotation();
+            if (!IsThrownExplosive(_projId)) UpdateRotation();
         }
 
         private void Update()
@@ -261,242 +300,6 @@ namespace TerrariaMod.Combat
             }
         }
 
-        private bool StepSimulation(float dt)
-        {
-            if (_isBobber || IsFishingBobber(_projId, _aiStyle))
-                return StepFishingBobberSimulation(dt);
-
-            Vector3 cur = transform.position;
-
-            if (TryStepExpandedWeaponAI(dt, cur, out bool expandedResult))
-                return expandedResult;
-
-            if (_aiStyle == 3) // Boomerang
-            {
-                if (!_returning && _elapsed >= 0.45f) _returning = true;
-                if (_returning && _player != null)
-                {
-                    Vector2 toP = _player.Center - (Vector2)cur;
-                    if (toP.magnitude < 1.1f) { Destroy(gameObject); return false; }
-                    float spd = Mathf.Max(18f, _vel.magnitude);
-                    _vel = Vector2.MoveTowards(_vel, toP.normalized * spd, 65f * dt);
-                }
-                transform.Rotate(0f, 0f, 720f * dt);
-            }
-            else if (_aiStyle == 8) // Bouncing magic bolt
-            {
-                if (_projId == ProjectileID.BallofFire || _projId == ProjectileID.CursedFlameFriendly)
-                    _vel.y = Mathf.Max(-22f, _vel.y - 14f * dt);
-                transform.Rotate(0f, 0f, 480f * dt);
-            }
-            else if (_aiStyle == 9) // Mouse-guided Magic Missile
-            {
-                if (_camera == null) _camera = Camera.main;
-                if (TerrariaInput.GetMouseButton(0) && _camera != null)
-                {
-                    Vector2 mousePos = TerrariaInput.MousePosition;
-                    Vector3 mp = _camera.ScreenToWorldPoint(new Vector3(mousePos.x, mousePos.y, -_camera.transform.position.z));
-                    Vector2 toM = (Vector2)mp - (Vector2)cur;
-                    if (toM.sqrMagnitude > 0.25f)
-                        _vel = Vector2.MoveTowards(_vel, toM.normalized * 18f, 55f * dt);
-                }
-                UpdateRotation();
-            }
-            else if (_aiStyle == 15) // Flail
-            {
-                if (!_returning && (_elapsed > 0.45f || (_player != null && Vector2.Distance(cur, _player.Center) > 12f)))
-                    _returning = true;
-                if (_returning && _player != null)
-                {
-                    Vector2 toP = _player.Center - (Vector2)cur;
-                    if (toP.magnitude < 1.2f) { Destroy(gameObject); return false; }
-                    _vel = toP.normalized * 24f;
-                }
-                else
-                {
-                    _vel.y = Mathf.Max(-24f, _vel.y - 26f * dt);
-                }
-                transform.Rotate(0f, 0f, 540f * dt);
-            }
-            else if (_aiStyle == 161) // Rapier stab (AI_161_RapierStabs)
-            {
-                return StepRapierStabAI(dt);
-            }
-            else if (_aiStyle == 165) // Whip arc swing (AI_165_Whip)
-            {
-                return StepWhipAI(dt);
-            }
-            else if (_aiStyle == 99) // Yoyo
-            {
-                if (_player == null) { Destroy(gameObject); return false; }
-                if (!TerrariaInput.GetMouseButton(0) || _elapsed > 6f) _returning = true;
-                if (_returning)
-                {
-                    Vector2 toP = _player.Center - (Vector2)cur;
-                    if (toP.magnitude < 1.1f) { Destroy(gameObject); return false; }
-                    _vel = toP.normalized * 26f;
-                }
-                else
-                {
-                    if (_camera == null) _camera = Camera.main;
-                    if (_camera != null)
-                    {
-                        Vector2 mousePos = TerrariaInput.MousePosition;
-                        Vector3 mp = _camera.ScreenToWorldPoint(new Vector3(mousePos.x, mousePos.y, -_camera.transform.position.z));
-                        Vector2 target = mp;
-                        Vector2 offset = target - _player.Center;
-                        if (offset.magnitude > 14f) target = _player.Center + offset.normalized * 14f;
-                        Vector2 delta = target - (Vector2)cur;
-                        _vel = Vector2.ClampMagnitude(delta * 10f, 22f);
-                    }
-                }
-                transform.Rotate(0f, 0f, 900f * dt);
-            }
-            else if (IsMinion || IsSentry || _aiStyle == 26 || _aiStyle == 62 || _aiStyle == 66 || _aiStyle == 67 || _aiStyle == 121 || _aiStyle == 130 || _aiStyle == 134 || _aiStyle == 137 || _aiStyle == 138 || _aiStyle == 53 || _aiStyle == 123)
-            {
-                return StepSummonOrSentryAI(dt);
-            }
-            else
-            {
-                if (_usesGravity)
-                {
-                    float projGrav = 0f;
-                    if (_aiStyle == 1)
-                    {
-                        // Vanilla arrows fly straight for 15 ticks (0.25s) before 0.1 px/tick^2 gravity kicks in
-                        if (_elapsed >= TerrariaPhysics.ArrowGravityDelaySec)
-                            projGrav = TerrariaPhysics.ArrowGravity;
-                    }
-                    else if (_aiStyle == 2)
-                    {
-                        if (_elapsed >= TerrariaPhysics.ArrowGravityDelaySec)
-                            projGrav = TerrariaPhysics.ThrownGravity;
-                    }
-                    else if (_aiStyle == 16)
-                    {
-                        projGrav = TerrariaPhysics.ExplosiveGravity;
-                    }
-                    else if (_aiStyle == 15)
-                    {
-                        projGrav = TerrariaPhysics.FlailGravity;
-                    }
-                    else
-                    {
-                        projGrav = TerrariaPhysics.ArrowGravity;
-                    }
-
-                    if (projGrav > 0f)
-                    {
-                        // Vanilla Shimmer Arrow (1006): inverted gravity floats upward toward the sky!
-                        if (_projId == 1006)
-                            _vel.y = Mathf.Min(TerrariaPhysics.ProjectileMaxFallSpeed, _vel.y + projGrav * dt);
-                        else
-                            _vel.y = Mathf.Max(-TerrariaPhysics.ProjectileMaxFallSpeed, _vel.y - projGrav * dt);
-                    }
-                }
-                UpdateRotation();
-            }
-
-            Vector3 next = transform.position + new Vector3(_vel.x * dt, _vel.y * dt, 0f);
-            if (!CheckHitsAt(next))
-                return false;
-
-            // Solid tile collision
-            if (_tileCollide)
-            {
-                int tx = WorldMap.WorldToTileX(next.x);
-                int ty = WorldMap.WorldToTileY(next.y);
-                if (!_world.InBounds(tx, ty))
-                {
-                    Destroy(gameObject);
-                    return false;
-                }
-                if (TileRules.IsSolid(_world, tx, ty))
-                {
-                    if (_aiStyle == 3 || _aiStyle == 15)
-                    {
-                        _returning = true;
-                        _vel = -_vel * 0.6f;
-                        return true;
-                    }
-                    if (_aiStyle == 99)
-                    {
-                        _vel = -_vel * 0.4f;
-                        return true;
-                    }
-                    if (HandleExpandedWeaponTileCollision(cur, next, tx, ty, out bool expandedCol))
-                        return expandedCol;
-                    if (_bouncesLeft > 0)
-                    {
-                        _bouncesLeft--;
-                        int curTx = WorldMap.WorldToTileX(cur.x);
-                        int curTy = WorldMap.WorldToTileY(cur.y);
-                        if (curTx != tx && TileRules.IsSolid(_world, tx, curTy)) _vel.x = -_vel.x;
-                        if (curTy != ty && TileRules.IsSolid(_world, curTx, ty)) _vel.y = -_vel.y;
-                        // Chlorophyte Arrow (225) & Crystal Dart (477) smart-bounce toward nearest enemy!
-                        if (_projId == 225 || _projId == 477)
-                        {
-                            var near = FindNearestEnemy(cur, 26f);
-                            if (near != null && CanHitLine(cur, near.Center))
-                                _vel = (near.Center - (Vector2)cur).normalized * Mathf.Max(14f, _vel.magnitude);
-                        }
-                        DustManager.SpawnColorBurst(cur, new Color(0.55f, 0.85f, 1f, 0.9f), 5, 3.5f);
-                        return true;
-                    }
-
-                    // Terraria 1.4+: arrows/bullets/rockets shatter on solid impact without dropping ammo items back into the world
-                    OnRangedProjectileTerminatedAt(cur);
-                    Destroy(gameObject);
-                    return false;
-                }
-            }
-
-            transform.position = next;
-            return true;
-        }
-
-        private bool CheckHitsAt(Vector3 pos)
-        {
-            if (_friendly)
-            {
-                if (!CheckFriendlyHitsWithThreeTierImmunity(pos))
-                    return false;
-            }
-
-            if (_hostile && _player != null)
-            {
-                Vector2 pc = _player.Center;
-                if (Mathf.Abs(pos.x - pc.x) <= PlayerController2D.HalfWidth + _hitRadius &&
-                    Mathf.Abs(pos.y - pc.y) <= PlayerController2D.Height * 0.5f + _hitRadius)
-                {
-                    float kbDir = _vel.x >= 0f ? 1f : -1f;
-                    string projName = null;
-                    if (GameDataRegistry.IsInitialized)
-                    {
-                        var pdef = GameDataRegistry.Projectiles.GetById(_projId);
-                        if (pdef != null)
-                            projName = !string.IsNullOrEmpty(pdef.nameZh) ? pdef.nameZh : pdef.internalName;
-                    }
-                    _player.HurtPlayer(_damage, kbDir * 6f, 5f, PlayerDeathReason.ByProjectile(projName));
-                    if (_penetrate > 0)
-                    {
-                        _penetrate--;
-                        if (_penetrate <= 0)
-                        {
-                            Destroy(gameObject);
-                            return false;
-                        }
-                    }
-                }
-            }
-            return true;
-        }
-
-        private void Explode()
-        {
-            ExplodeExpandedWeapon();
-        }
-
         private static EnemyEntity FindNearestEnemy(Vector2 origin, float maxDist)
         {
             EnemyEntity best = null;
@@ -509,20 +312,6 @@ namespace TerrariaMod.Combat
                 if (d2 < bestD) { bestD = d2; best = e; }
             }
             return best;
-        }
-
-        private void TickHitCooldowns(float dt)
-        {
-            if (_hitTimers.Count == 0) return;
-            TempKeys.Clear();
-            foreach (var k in _hitTimers.Keys) TempKeys.Add(k);
-            for (int i = 0; i < TempKeys.Count; i++)
-            {
-                int k = TempKeys[i];
-                float rem = _hitTimers[k] - dt;
-                if (rem <= 0f) _hitTimers.Remove(k);
-                else _hitTimers[k] = rem;
-            }
         }
 
         private void UpdateAnimatedProjectileSprite()
@@ -758,6 +547,58 @@ namespace TerrariaMod.Combat
             return best;
         }
 
+        private int _dragonChainSolvedFrame = -1;
+
+        private static ProjectileEntity FindChildDragonSegment(PlayerController2D owner, int parentUuid)
+        {
+            for (int i = 0; i < ActiveProjectiles.Count; i++)
+            {
+                var p = ActiveProjectiles[i];
+                if (p == null || p.Owner != owner) continue;
+                if (p.ProjId < ProjectileID.StardustDragon2 || p.ProjId > ProjectileID.StardustDragon4) continue;
+                if (Mathf.RoundToInt(p.Ai0) == parentUuid)
+                    return p;
+            }
+            return null;
+        }
+
+        private void SolveStardustDragonChainFromHead(Vector2 headNextPos)
+        {
+            int frame = Time.frameCount;
+            _dragonChainSolvedFrame = frame;
+            Vector2 leaderPos = headNextPos;
+            int leaderUuid = ProjUuid;
+            float scale = ScaleMultiplier;
+            float spacing = 1.0f * scale;
+            int guard = 0;
+            while (guard++ < 64)
+            {
+                ProjectileEntity seg = FindChildDragonSegment(_player, leaderUuid);
+                if (seg == null) break;
+                seg.ScaleMultiplier = scale;
+                seg.transform.localScale = Vector3.one * Mathf.Clamp(scale, 0.8f, 1.8f);
+                Vector2 segPos = seg.transform.position;
+                Vector2 delta = leaderPos - segPos;
+                float dist = delta.magnitude;
+                if (dist > 0.0001f)
+                {
+                    Vector2 dir = delta / dist;
+                    Vector2 newPos = leaderPos - dir * spacing;
+                    seg.transform.position = new Vector3(newPos.x, newPos.y, -0.15f);
+                    float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
+                    seg.transform.rotation = Quaternion.Euler(0f, 0f, angle);
+                    leaderPos = newPos;
+                }
+                else
+                {
+                    leaderPos = segPos;
+                }
+                seg._vel = Vector2.zero;
+                seg._dragonChainSolvedFrame = frame;
+                leaderUuid = seg.ProjUuid;
+            }
+        }
+
         // 17.4.4 Paradigm 3: Stardust Dragon Multi-Segment Linked Chain (AI_121_StardustDragon @ 0x1536180)
         private bool StepAI_121_StardustDragon(float dt)
         {
@@ -801,6 +642,7 @@ namespace TerrariaMod.Combat
                 float targetSpeed = target != null ? 38f : 22f;
                 _vel = Vector2.Lerp(_vel, toGoal.sqrMagnitude > 0.1f ? toGoal.normalized * targetSpeed : _vel, Mathf.Clamp01(dt * 7.5f));
                 UpdateRotation();
+                SolveStardustDragonChainFromHead(cur + _vel * dt);
                 return true;
             }
 
@@ -814,19 +656,22 @@ namespace TerrariaMod.Combat
                 return false;
             }
 
-            ScaleMultiplier = parent.ScaleMultiplier;
-            transform.localScale = Vector3.one * Mathf.Clamp(ScaleMultiplier, 0.8f, 1.8f);
-            float segmentSpacing = 1.0f * ScaleMultiplier; // 16.0f * scale px = 1.0 * scale tiles
-            Vector2 parentPos = parent.transform.position;
-            Vector2 delta = parentPos - cur;
-            float dist = delta.magnitude;
-            if (dist > 0.001f)
+            if (_dragonChainSolvedFrame != Time.frameCount)
             {
-                Vector2 dir = delta / dist;
-                Vector2 newPos = parentPos - dir * segmentSpacing;
-                transform.position = new Vector3(newPos.x, newPos.y, -0.15f);
-                float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
-                transform.rotation = Quaternion.Euler(0f, 0f, angle);
+                ScaleMultiplier = parent.ScaleMultiplier;
+                transform.localScale = Vector3.one * Mathf.Clamp(ScaleMultiplier, 0.8f, 1.8f);
+                float segmentSpacing = 1.0f * ScaleMultiplier; // 16.0f * scale px = 1.0 * scale tiles
+                Vector2 parentPos = parent.transform.position;
+                Vector2 delta = parentPos - cur;
+                float dist = delta.magnitude;
+                if (dist > 0.001f)
+                {
+                    Vector2 dir = delta / dist;
+                    Vector2 newPos = parentPos - dir * segmentSpacing;
+                    transform.position = new Vector3(newPos.x, newPos.y, -0.15f);
+                    float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
+                    transform.rotation = Quaternion.Euler(0f, 0f, angle);
+                }
             }
             _vel = Vector2.zero;
             return true;

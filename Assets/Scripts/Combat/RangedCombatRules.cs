@@ -429,10 +429,18 @@ namespace TerrariaMod.Combat
             liquidType = 0;
             switch (projId)
             {
-                case 784: case 785: case 786: case 805: liquidType = 0; return true; // Water
-                case 787: case 788: case 789: case 806: liquidType = 1; return true; // Lava
-                case 790: case 791: case 792: case 807: liquidType = 2; return true; // Honey
-                case 799: case 800: case 801: case 810: evaporate = true; return true; // Dry Rocket
+                case 784: case 785: case 786: case 805:
+                case ProjectileID.WetBomb:
+                    liquidType = 0; return true; // Water
+                case 787: case 788: case 789: case 806:
+                case ProjectileID.LavaBomb:
+                    liquidType = 1; return true; // Lava
+                case 790: case 791: case 792: case 807:
+                case ProjectileID.HoneyBomb:
+                    liquidType = 2; return true; // Honey
+                case 799: case 800: case 801: case 810:
+                case ProjectileID.DryBomb:
+                    evaporate = true; return true; // Dry Rocket / Dry Bomb
                 default: return false;
             }
         }

@@ -15,7 +15,7 @@ namespace TerrariaMod.Combat
     /// Vanilla-aligned Town NPC arrival, housing assignment, world progression tracking,
     /// and Angler daily fishing quest coordinator.
     /// </summary>
-    public class TownNpcManager : MonoBehaviour
+    public partial class TownNpcManager : MonoBehaviour
     {
         public static bool DownedKingSlime { get; set; }
         public static bool DownedEyeOfCthulhu { get; set; }
@@ -72,7 +72,8 @@ namespace TerrariaMod.Combat
             NPCID.DyeTrader,
             NPCID.Painter,
             NPCID.GoblinTinkerer,
-            NPCID.Mechanic
+            NPCID.Mechanic,
+            NPCID.Clothier
         };
 
         private WorldMap _world;
@@ -110,7 +111,15 @@ namespace TerrariaMod.Combat
                 case NPCID.EaterofWorldsHead:
                 case NPCID.BrainofCthulhu: DownedEvilBoss = true; break;
                 case NPCID.QueenBee: DownedQueenBee = true; break;
-                case NPCID.SkeletronHead: DownedSkeletron = true; break;
+                case NPCID.SkeletronHead:
+                    world.DownedSkeletron = DownedSkeletron = true;
+                    break;
+                case NPCID.Plantera:
+                    world.DownedPlantera = WiringSystem.IsPlanteraDefeated = true;
+                    break;
+                case NPCID.Golem:
+                    world.DownedGolem = true;
+                    break;
                 case NPCID.SkeletronPrime:
                     world.MechanicalBosses.SkeletronPrime = world.MechanicalBosses.Any = true;
                     break;
@@ -138,15 +147,20 @@ namespace TerrariaMod.Combat
             GameContentCatalog catalog,
             PlayerController2D player,
             InventoryModel inventory,
-            GameHUD hud)
+            GameHUD hud,
+            EnemyManager enemies = null)
         {
             _world = world;
             _catalog = catalog;
             _player = player;
             _inventory = inventory;
             _hud = hud;
+            _dungeonEnemyManager = enemies;
             _checkTimer = 1.0f;
             _wasDayTime = world != null && world.DayTime;
+            DownedSkeletron = world?.DownedSkeletron == true;
+            WiringSystem.IsPlanteraDefeated = world?.DownedPlantera == true;
+            InitializeDungeonNpcs();
             if (FishingSystem.CurrentAnglerQuestFish <= 0)
                 RollDailyAnglerQuest(world);
         }
@@ -157,6 +171,7 @@ namespace TerrariaMod.Combat
             {
                 var npc = TownNpcEntity.ActiveTownNpcs[i];
                 if (npc == null || ReferenceEquals(npc, keepGuide)) continue;
+                npc.gameObject.SetActive(false);
                 Destroy(npc.gameObject);
             }
         }
@@ -173,6 +188,7 @@ namespace TerrariaMod.Combat
             _checkTimer -= Time.deltaTime;
             if (_checkTimer > 0f) return;
             _checkTimer = 2.0f;
+            UpdateDungeonNpcs(isDay);
 
             if (!isDay) return;
             if (EnemyEntity.ActiveBoss != null && EnemyEntity.ActiveBoss.IsAlive) return;
@@ -220,18 +236,29 @@ namespace TerrariaMod.Combat
                 case NPCID.GoblinTinkerer:
                     return DownedGoblinArmy;
                 case NPCID.Mechanic:
-                    return DownedSkeletron;
+                    return _world?.SavedMechanic == true;
+                case NPCID.Clothier:
+                    return _world?.DownedSkeletron == true;
                 case NPCID.Angler:
-                    return VisitedOcean || TownNpcEntity.ActiveTownNpcs.Count >= 3;
+                    return VisitedOcean || CountTownResidents() >= 3;
                 case NPCID.BestiaryGirl:
                     return EnemiesDefeatedCount >= 15;
                 case NPCID.DyeTrader:
-                    return AnyBossDefeated || TownNpcEntity.ActiveTownNpcs.Count >= 4;
+                    return AnyBossDefeated || CountTownResidents() >= 4;
                 case NPCID.Painter:
-                    return TownNpcEntity.ActiveTownNpcs.Count >= 5;
+                    return CountTownResidents() >= 5;
                 default:
                     return false;
             }
+        }
+
+        private static int CountTownResidents()
+        {
+            int count = 0;
+            foreach (var npc in TownNpcEntity.ActiveTownNpcs)
+                if (npc != null && !npc.IsDungeonEncounterNpc)
+                    count++;
+            return count;
         }
 
         private bool HasGunOrBullets()
@@ -260,7 +287,7 @@ namespace TerrariaMod.Combat
             for (int i = 0; i < TownNpcEntity.ActiveTownNpcs.Count && roomCursor < vacantHomes.Count; i++)
             {
                 var npc = TownNpcEntity.ActiveTownNpcs[i];
-                if (npc == null || npc.HasHome) continue;
+                if (npc == null || npc.HasHome || npc.IsDungeonEncounterNpc) continue;
                 var home = vacantHomes[roomCursor++];
                 npc.AssignHome(home.x, home.y);
             }
@@ -333,6 +360,7 @@ namespace TerrariaMod.Combat
             var go = new GameObject($"TownNPC_{npcId}");
             var npc = go.AddComponent<TownNpcEntity>();
             npc.InitializeByNpcId(_world, _catalog, npcId, spawnOffsetX);
+            if (npcId == NPCID.Clothier) npc.ClothierKilled += OnClothierKilled;
             if (homeSpot.HasValue)
             {
                 npc.AssignHome(homeSpot.Value.x, homeSpot.Value.y);

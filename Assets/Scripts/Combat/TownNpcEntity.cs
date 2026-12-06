@@ -26,7 +26,7 @@ namespace TerrariaMod.Combat
     /// - Nighttime homing into assigned valid house (via WorldRoomChecker)
     /// - Interactive dialogue tips, housing assignment, and shop inventory.
     /// </summary>
-    public class TownNpcEntity : MonoBehaviour
+    public partial class TownNpcEntity : MonoBehaviour
     {
         public static readonly List<TownNpcEntity> ActiveTownNpcs = new List<TownNpcEntity>();
 
@@ -91,6 +91,8 @@ namespace TerrariaMod.Combat
 
         private Transform _visualRoot;
         private Transform _bobRoot;
+        private SpriteRenderer _vanillaSheetSr;
+        private readonly List<Sprite> _vanillaFrames = new List<Sprite>();
         private SpriteRenderer _headSr, _eyeWhiteSr, _eyeIrisSr, _hairSr;
         private SpriteRenderer _torsoSr, _underTorsoSr, _legsSr, _shoesSr;
         private SpriteRenderer _frontArmSr, _frontSleeveSr, _frontHandSr, _backSleeveSr, _backHandSr;
@@ -125,6 +127,8 @@ namespace TerrariaMod.Combat
         public bool CanHeal => NpcId == NPCID.Nurse;
         public bool CanQueryRecipes => NpcId == NPCID.Guide;
         public bool CanAnglerQuest => NpcId == NPCID.Angler;
+        public bool IsDungeonEncounterNpc => NpcId is NPCID.OldMan or NPCID.BoundMechanic;
+        public bool CanBreakDungeonCurse => NpcId == NPCID.OldMan && _world?.DayTime == false;
         public string NpcName { get; private set; }
         public bool HasHome { get; private set; }
         public int HomeX { get; private set; }
@@ -182,11 +186,23 @@ namespace TerrariaMod.Combat
             NpcId = npcId > 0 ? npcId : NPCID.Guide;
             Kind = NpcId == NPCID.Merchant ? TownNpcKind.Merchant : TownNpcKind.Guide;
             var pool = PickNamePool(NpcId);
-            NpcName = pool[Random.Range(0, pool.Length)];
+            NpcName = IsDungeonEncounterNpc ? RoleTitle : pool[Random.Range(0, pool.Length)];
             _aiTimer = Random.Range(1f, 3f);
             _moveDir = Random.value < 0.5f ? -1 : 1;
 
+            _townLife = GameDataRegistry.IsInitialized ? GameDataRegistry.NPCs.GetById(NpcId)?.lifeMax ?? 250 : 250;
+            _townLavaHitAfter = _townFireUntil = _townFireTickAfter = 0f;
+            if (IsShimmered)
+            {
+                foreach (var renderer in _visualRoot.GetComponentsInChildren<SpriteRenderer>(true))
+                {
+                    Color color = renderer.color;
+                    renderer.color = new Color(color.r / TownShimmerTint.r, color.g / TownShimmerTint.g, color.b / TownShimmerTint.b, color.a);
+                }
+                IsShimmered = false;
+            }
             BuildVisuals();
+            if (_world.ShimmeredTownNpcIds.Contains(NpcId)) ApplyTownShimmerAppearance();
             PlaceNearSpawn(spawnOffsetX);
         }
 
@@ -292,6 +308,10 @@ namespace TerrariaMod.Combat
 
         public string NextDialogueTip()
         {
+            if (NpcId == NPCID.OldMan)
+                return _world.DayTime ? "天黑之后再来找我。" : "诅咒困住了我。你准备好迎战了吗？";
+            if (NpcId == NPCID.BoundMechanic)
+                return "你能帮我解开绳子吗？";
             if (NpcId == NPCID.GoblinTinkerer)
                 return "你好！我是哥布林工匠。点击下方「重铸工坊」可以把武器或饰品放入重铸槽刷新词缀，商店里还有工匠作坊和火箭靴！";
             if (NpcId == NPCID.Nurse)
@@ -367,6 +387,7 @@ namespace TerrariaMod.Combat
             if (_world == null) return;
             float dt = Mathf.Min(Time.deltaTime, 0.04f);
 
+            if (!UpdateTownLiquid()) return;
             UpdateTownAi(dt);
             UpdatePhysics(dt);
             UpdateVisuals(dt);
@@ -374,6 +395,7 @@ namespace TerrariaMod.Combat
 
         private void UpdateTownAi(float dt)
         {
+            if (IsDungeonEncounterNpc) return;
             _aiTimer -= dt;
 
             int anchorTx = HasHome ? HomeX : _world.SpawnX;
@@ -399,69 +421,6 @@ namespace TerrariaMod.Combat
 
             float speed = 3.2f;
             _velocity.x = Mathf.MoveTowards(_velocity.x, _moveDir * speed, 24f * dt);
-        }
-
-        private void UpdatePhysics(float dt)
-        {
-            float npcGrav = TerrariaPhysics.NpcDefaultGravity;
-            float npcMaxFall = TerrariaPhysics.NpcMaxFallSpeed;
-            if (_world != null)
-            {
-                float liqGravMult = TerrariaPhysics.SampleLiquidGravityMultiplier(
-                    _world,
-                    WorldMap.WorldToTileX(transform.position.x),
-                    WorldMap.WorldToTileY(transform.position.y + 0.5f),
-                    out float liqCapScale);
-                npcGrav *= liqGravMult;
-                npcMaxFall *= liqCapScale;
-            }
-            _velocity.y = Mathf.Max(-npcMaxFall, _velocity.y - npcGrav * dt);
-            Vector2 pos = transform.position;
-
-            float targetX = pos.x + _velocity.x * dt;
-            if (!OverlapsSolid(new Vector2(targetX, pos.y)))
-            {
-                pos.x = targetX;
-            }
-            else if (_isGrounded && !OverlapsSolid(new Vector2(targetX, pos.y + 1.05f)))
-            {
-                pos.x = targetX;
-                pos.y = Mathf.Ceil(pos.y + 0.01f);
-            }
-            else
-            {
-                _velocity.x = 0f;
-                if (_moveDir != 0)
-                    _moveDir = -_moveDir;
-            }
-
-            float targetY = pos.y + _velocity.y * dt;
-            if (_velocity.y <= 0f)
-            {
-                if (CheckGroundSupport(pos.x, pos.y, targetY, out float snapY))
-                {
-                    pos.y = snapY;
-                    _velocity.y = 0f;
-                    _isGrounded = true;
-                }
-                else
-                {
-                    pos.y = targetY;
-                    _isGrounded = false;
-                }
-            }
-            else
-            {
-                if (!OverlapsSolid(new Vector2(pos.x, targetY)))
-                    pos.y = targetY;
-                else
-                    _velocity.y = 0f;
-                _isGrounded = false;
-            }
-
-            pos.x = Mathf.Clamp(pos.x, 2f, _world.Width - 2f);
-            pos.y = Mathf.Clamp(pos.y, -(_world.Height - 3f), -2f);
-            transform.position = new Vector3(pos.x, pos.y, -0.08f);
         }
 
         private bool OverlapsSolid(Vector2 feetPos)
@@ -511,6 +470,21 @@ namespace TerrariaMod.Combat
             {
                 _visualRoot = new GameObject("Visuals").transform;
                 _visualRoot.SetParent(transform, false);
+
+                Texture2D vanillaTex = _catalog?.GetPlayerTexture($"NPC_{NpcId}");
+                if (vanillaTex != null && vanillaTex.width > 0 && vanillaTex.height > 0)
+                {
+                    int frameCount = ResolveVanillaFrameCount(NpcId, vanillaTex);
+                    SliceVanillaFrames(vanillaTex, frameCount, _vanillaFrames);
+                    if (_vanillaFrames.Count > 0)
+                    {
+                        _vanillaSheetSr = CreateLayer($"TownNpc_{NpcId}", _visualRoot, 8);
+                        _vanillaSheetSr.sprite = _vanillaFrames[0];
+                        transform.localScale = Vector3.one;
+                        return;
+                    }
+                }
+
                 _bobRoot = new GameObject("BobRoot").transform;
                 _bobRoot.SetParent(_visualRoot, false);
 
@@ -577,6 +551,7 @@ namespace TerrariaMod.Combat
                 case NPCID.GoblinTinkerer: return string.Empty;
                 case NPCID.Nurse: return "Player_Hair_12";
                 case NPCID.Dryad: return "Player_Hair_16";
+                case NPCID.BoundMechanic:
                 case NPCID.Mechanic: return "Player_Hair_14";
                 case NPCID.Demolitionist: return "Player_Hair_2";
                 case NPCID.Angler: return "Player_Hair_6";
@@ -597,6 +572,16 @@ namespace TerrariaMod.Combat
 
             switch (npcId)
             {
+                case NPCID.OldMan:
+                    hair = new Color(0.82f, 0.82f, 0.84f, 1f);
+                    shirt = new Color(0.32f, 0.24f, 0.29f, 1f);
+                    under = new Color(0.21f, 0.17f, 0.22f, 1f);
+                    break;
+                case NPCID.Clothier:
+                    hair = new Color(0.79f, 0.78f, 0.74f, 1f);
+                    shirt = new Color(0.57f, 0.22f, 0.23f, 1f);
+                    under = new Color(0.27f, 0.22f, 0.24f, 1f);
+                    break;
                 case NPCID.Merchant:
                     hair = new Color(0.86f, 0.86f, 0.90f, 1f);
                     shirt = new Color(0.32f, 0.45f, 0.62f, 1f);
@@ -636,6 +621,7 @@ namespace TerrariaMod.Combat
                     under = new Color(0.42f, 0.32f, 0.24f, 1f);
                     pants = new Color(0.34f, 0.28f, 0.24f, 1f);
                     break;
+                case NPCID.BoundMechanic:
                 case NPCID.Mechanic:
                     hair = new Color(0.88f, 0.42f, 0.18f, 1f);
                     shirt = new Color(0.72f, 0.26f, 0.26f, 1f);
@@ -674,7 +660,48 @@ namespace TerrariaMod.Combat
         private void UpdateVisuals(float dt)
         {
             if (_visualRoot == null) return;
+
+            if (_vanillaSheetSr != null && _vanillaFrames.Count > 0)
+            {
+                // Vanilla Terraria NPC sheets face left by default
+                _visualRoot.localScale = new Vector3(-_facing, 1f, 1f);
+                int frame = 0;
+                if (_vanillaFrames.Count > 1)
+                {
+                    if (!_isGrounded)
+                    {
+                        frame = 1;
+                    }
+                    else if (Mathf.Abs(_velocity.x) > 0.25f)
+                    {
+                        if (_vanillaFrames.Count >= 16)
+                        {
+                            _walkAnimTime += dt * Mathf.Abs(_velocity.x) * 1.45f;
+                            frame = 2 + ((int)_walkAnimTime % 14);
+                        }
+                        else if (_vanillaFrames.Count >= 10)
+                        {
+                            _walkAnimTime += dt * Mathf.Abs(_velocity.x) * 1.25f;
+                            frame = 2 + ((int)_walkAnimTime % 8);
+                        }
+                        else
+                        {
+                            _walkAnimTime += dt * Mathf.Abs(_velocity.x) * 1.25f;
+                            frame = 1 + ((int)_walkAnimTime % (_vanillaFrames.Count - 1));
+                        }
+                    }
+                    else
+                    {
+                        _walkAnimTime = 0f;
+                        frame = 0;
+                    }
+                }
+                SetFrame(_vanillaSheetSr, _vanillaFrames, frame);
+                return;
+            }
+
             _visualRoot.localScale = new Vector3(_facing, 1f, 1f);
+            if (_bobRoot == null) return;
 
             int bodyRow = 0;
             int frontCol = 2, backCol = 2;
@@ -713,6 +740,41 @@ namespace TerrariaMod.Combat
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sortingOrder = order;
             return sr;
+        }
+
+        private static int ResolveVanillaFrameCount(int npcId, Texture2D tex)
+        {
+            if (npcId == NPCID.BoundMechanic) return 1;
+            if (GameDataRegistry.IsInitialized)
+            {
+                var def = GameDataRegistry.NPCs.GetById(npcId);
+                if (def != null && def.frameCount > 0 && tex.height % def.frameCount == 0)
+                    return def.frameCount;
+            }
+            if (tex.height <= 64) return 1;
+            if (tex.height % 56 == 0) return tex.height / 56;
+            if (tex.height % 58 == 0) return tex.height / 58;
+            if (tex.height % 64 == 0) return tex.height / 64;
+            if (tex.height % 60 == 0) return tex.height / 60;
+            if (tex.height % 54 == 0) return tex.height / 54;
+            if (tex.height % 40 == 0) return tex.height / 40;
+            return Mathf.Max(1, Mathf.RoundToInt(tex.height / 56f));
+        }
+
+        private void SliceVanillaFrames(Texture2D tex, int frameCount, List<Sprite> dst)
+        {
+            dst.Clear();
+            if (tex == null || frameCount <= 0) return;
+            int frameH = tex.height / frameCount;
+            if (frameH <= 0) return;
+            float footPad = frameH >= 64 ? 4f : (frameH > 20 ? 2f : 0f);
+            float pivotY = Mathf.Clamp01(footPad / frameH);
+            for (int r = 0; r < frameCount; r++)
+            {
+                int yFromBot = tex.height - (r + 1) * frameH;
+                if (yFromBot < 0) break;
+                dst.Add(_runtimeSprites.GetOrCreate(tex, new Rect(0, yFromBot, tex.width, frameH), new Vector2(0.5f, pivotY), 16f));
+            }
         }
 
         private void SliceVertical(Texture2D tex, List<Sprite> dst)

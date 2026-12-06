@@ -56,6 +56,9 @@ namespace TerrariaMod.Combat
 
         private bool DispatchBossOrPartAI(float dt)
         {
+            if (IsDungeonRitualParticipant) { UpdateDungeonRitualParticipant(dt); return true; }
+            if (_npcId == NPCID.CultistBoss) { UpdateDungeonRitualBoss(dt); return true; }
+            if (_npcId == NPCID.Golem) { UpdateTempleGuardian(dt); return true; }
             if (_npcId == NPCID.VileSpit || _npcId == NPCID.VileSpitEaterOfWorlds) { UpdateVileSpitNpcAI(dt); return true; }
             if (_npcId == NPCID.Creeper) { UpdateCreeperAI(dt); return true; }
             if (_npcId == NPCID.SkeletronHand || _npcId == NPCID.PrimeCannon ||

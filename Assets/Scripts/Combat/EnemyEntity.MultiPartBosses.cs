@@ -149,6 +149,45 @@ namespace TerrariaMod.Combat
             }
         }
 
+        private int _lastWormChainSolvedFrame = -1;
+
+        private void SolveWormChainFromHead(bool isDestroyer)
+        {
+            int frame = Time.frameCount;
+            _lastWormChainSolvedFrame = frame;
+            EnemyEntity prev = this;
+            EnemyEntity seg = ChildPart;
+            int guard = 0;
+            while (seg != null && guard++ < 200)
+            {
+                if (!seg.IsAlive) break;
+                PullSegmentTowardLeader(seg, prev, isDestroyer);
+                seg._lastWormChainSolvedFrame = frame;
+                prev = seg;
+                seg = seg.ChildPart;
+            }
+        }
+
+        private static void PullSegmentTowardLeader(EnemyEntity seg, EnemyEntity leader, bool isDestroyer)
+        {
+            Vector2 leaderCenter = leader.Center;
+            Vector2 myCenter = seg.Center;
+            Vector2 delta = leaderCenter - myCenter;
+            float dist = delta.magnitude;
+            float widthTiles = Mathf.Max(0.85f, seg._halfW * 2f);
+            float segDist = isDestroyer ? (widthTiles * 0.8f) : (widthTiles * 0.90f);
+
+            if (dist > 0.0001f)
+            {
+                Vector2 dir = delta / dist;
+                Vector2 targetCenter = leaderCenter - dir * segDist;
+                Vector2 offset = targetCenter - myCenter;
+                seg.transform.position += new Vector3(offset.x, offset.y, 0f);
+                float rotDeg = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
+                seg.transform.rotation = Quaternion.Euler(0f, 0f, rotDeg);
+            }
+        }
+
         /// <summary>
         /// Section 19.4: Multi-segment Worm Boss AI (AI_006_Worms @ 0x128F764 & AI_037_Destroyer @ 0x1299A88).
         /// </summary>
@@ -193,7 +232,36 @@ namespace TerrariaMod.Combat
 
                 Vector2 toPlayer = _player.Center - Center;
                 float maxSpd = isDestroyer ? 20f : (_isBoss ? 16.5f : 12f);
-                if (inGround || toPlayer.magnitude > 22f)
+
+                // Non-boss outdoor worms (e.g., Devourer) should not burrow through Dungeon or Lihzahrd Temple bricks/walls
+                bool retreatFromRestricted = false;
+                if (!_isBoss)
+                {
+                    int ptx = WorldMap.WorldToTileX(_player.Center.x);
+                    int pty = WorldMap.WorldToTileY(_player.Center.y);
+                    ushort playerWall = _world.InBounds(ptx, pty) ? _world.GetWallType(ptx, pty) : (ushort)0;
+                    bool playerInRestricted = DungeonHabitat.IsUnsafeWall(playerWall) || playerWall == WallID.LihzahrdBrickUnsafe;
+
+                    Vector2 probePos = Center + (_vel.sqrMagnitude > 0.25f ? _vel.normalized * 1.5f : toPlayer.normalized * 1.5f);
+                    int ntx = WorldMap.WorldToTileX(probePos.x);
+                    int nty = WorldMap.WorldToTileY(probePos.y);
+                    ushort probeTile = _world.InBounds(ntx, nty) ? _world.GetTileType(ntx, nty) : (ushort)0;
+                    ushort probeWall = _world.InBounds(ntx, nty) ? _world.GetWallType(ntx, nty) : (ushort)0;
+                    bool headingIntoRestricted =
+                        DungeonHabitat.IsDungeonBrick(probeTile) ||
+                        DungeonHabitat.IsUnsafeWall(probeWall) ||
+                        probeTile == TileID.LihzahrdBrick ||
+                        probeWall == WallID.LihzahrdBrickUnsafe;
+                    retreatFromRestricted = playerInRestricted || headingIntoRestricted;
+                }
+
+                if (retreatFromRestricted)
+                {
+                    float awayX = toPlayer.x >= 0f ? -1f : 1f;
+                    Vector2 retreatDir = new Vector2(awayX * 0.85f, -0.55f).normalized;
+                    _vel = Vector2.MoveTowards(_vel, retreatDir * maxSpd, 22f * dt);
+                }
+                else if (inGround || toPlayer.magnitude > 22f)
                 {
                     Vector2 desired = toPlayer.normalized * maxSpd;
                     _vel = Vector2.MoveTowards(_vel, desired, (_isBoss ? 25f : 18f) * dt);
@@ -211,6 +279,9 @@ namespace TerrariaMod.Combat
                     transform.rotation = Quaternion.Euler(0f, 0f, ang);
                 }
 
+                // Solve entire worm chain strictly Head -> Body[0] -> ... -> Tail in the same frame (zero 1-frame lag)
+                SolveWormChainFromHead(isDestroyer);
+
                 // Expert EoW Head Vile Spit (0x12904A0..0x1290658)
                 if (IsExpertMode && _npcId == NPCID.EaterofWorldsHead && !inGround && _manager != null)
                 {
@@ -225,22 +296,9 @@ namespace TerrariaMod.Combat
                 return;
             }
 
-            // Non-head segment joint pulling math (0x1293680..0x1293F70 & 0x129AD80..0x129AF58)
-            Vector2 leaderCenter = ParentPart.Center;
-            Vector2 myCenter = Center;
-            Vector2 delta = leaderCenter - myCenter;
-            float dist = delta.magnitude;
-            float widthTiles = Mathf.Max(0.85f, _halfW * 2f);
-            float segDist = isDestroyer ? (widthTiles * 0.8f) : (widthTiles * 0.92f);
-
-            if (dist > 0.001f)
-            {
-                float factor = (dist - segDist) / dist;
-                transform.position += new Vector3(delta.x * factor, delta.y * factor, 0f);
-                Vector2 newDelta = leaderCenter - Center;
-                float rotDeg = (Mathf.Atan2(newDelta.y, newDelta.x) + 1.5707963f) * Mathf.Rad2Deg - 180f;
-                transform.rotation = Quaternion.Euler(0f, 0f, rotDeg);
-            }
+            // Fallback joint pull only if our head hasn't solved this chain yet this frame
+            if (_lastWormChainSolvedFrame != Time.frameCount && ParentPart != null && ParentPart.IsAlive)
+                PullSegmentTowardLeader(this, ParentPart, isDestroyer);
 
             // Expert EoW Body Vile Spit (NPCID.VileSpitEaterOfWorlds = 666)
             if (IsExpertMode && _npcId == NPCID.EaterofWorldsBody && _manager != null)
@@ -505,13 +563,13 @@ namespace TerrariaMod.Combat
             }
 
             // State 2: Dawn Dungeon Guardian Enrage (damage = 9999, defense = 9999 @ 0x1223030 & 0x123812C)
-            if (_isDungeonGuardianEnraged || _ai[1] == 2f)
+            if (_npcId == NPCID.DungeonGuardian || _isDungeonGuardianEnraged || _ai[1] == 2f)
             {
                 _ai[1] = 2f;
                 _damage = 9999;
                 _defense = 9999;
                 Vector2 dir = (_player.Center - Center).normalized;
-                _vel = dir * 20.0f;
+                _vel = dir * 30.0f;
                 transform.position += (Vector3)(_vel * dt);
                 transform.Rotate(0f, 0f, 720f * dt);
                 return;
