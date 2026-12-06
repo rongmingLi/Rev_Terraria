@@ -158,6 +158,186 @@ namespace TerrariaMod.World
             }
         }
 
+        private static void FrameCobweb(WorldMap world, int x, int y)
+        {
+            int idx = world.Index(x, y);
+            int mask = 0;
+            if (ConnectsCobweb(world, x, y - 1)) mask |= 1; // Up
+            if (ConnectsCobweb(world, x, y + 1)) mask |= 2; // Down
+            if (ConnectsCobweb(world, x - 1, y)) mask |= 4; // Left
+            if (ConnectsCobweb(world, x + 1, y)) mask |= 8; // Right
+
+            var cell = CardinalFrameTable[mask];
+            int variant = (((x * 73856093) ^ (y * 19349663)) & 0x7fffffff) % 3;
+            short col = cell.col;
+            short row = cell.row;
+            if (mask == 15 || mask == 14 || mask == 13) col = (short)(1 + variant);
+            else if (mask == 11 || mask == 7) row = (short)variant;
+            else if (mask == 0) col = (short)(9 + variant);
+            else if (mask == 1 || mask == 2 || mask == 12) col = (short)(6 + variant);
+            else if (mask == 4 || mask == 8) row = (short)variant;
+            else if (mask == 3) row = (short)variant;
+
+            world.FrameX[idx] = (short)(col * 18);
+            world.FrameY[idx] = (short)(row * 18);
+        }
+
+        private static bool ConnectsCobweb(WorldMap world, int nx, int ny)
+        {
+            if (!world.InBounds(nx, ny)) return true;
+            if (!world.IsActive(nx, ny)) return false;
+            ushort t = world.GetTileType(nx, ny);
+            return t == TileID.Cobweb || TileRules.IsSolidForFraming(t);
+        }
+
+        public static bool IsVineTile(ushort type)
+        {
+            return type is TileID.Vines or TileID.VineFlowers or TileID.JungleVines or
+                TileID.CrimsonVines or TileID.HallowedVines or TileID.MushroomVines or
+                TileID.CorruptVines or TileID.AshVines;
+        }
+
+        private static void FrameVine(WorldMap world, int x, int y, ushort type)
+        {
+            int idx = world.Index(x, y);
+            bool vineAbove = world.InBounds(x, y - 1) && world.IsActive(x, y - 1) && world.GetTileType(x, y - 1) == type;
+            bool vineBelow = world.InBounds(x, y + 1) && world.IsActive(x, y + 1) && world.GetTileType(x, y + 1) == type;
+            int h = (((x * 73856093) ^ (y * 19349663)) & 0x7fffffff);
+
+            int col, row;
+            if (!vineAbove && !vineBelow)
+            {
+                // Single-tile short hanging bud directly under ceiling (Tiles_52/528 row 3 cols 9..11)
+                col = 9 + (h % 3);
+                row = 3;
+            }
+            else if (!vineAbove)
+            {
+                // Top segment attached to ceiling with vine continuing below (row 0 cols 0..8)
+                col = h % 9;
+                row = 0;
+            }
+            else if (!vineBelow)
+            {
+                // Bottom hanging tip (row 2 cols 1..3 / row 3 cols 6..8)
+                col = 6 + (h % 3);
+                row = 3;
+            }
+            else
+            {
+                // Middle hanging stalk (row 1 cols 0..8)
+                col = h % 9;
+                row = 1;
+            }
+
+            world.FrameX[idx] = (short)(col * 18);
+            world.FrameY[idx] = (short)(row * 18);
+        }
+
+        private static bool IsMergePartner(ushort selfType, ushort neighborType)
+        {
+            if (selfType == neighborType) return false;
+            if (selfType == TileID.Dirt)
+                return TileRules.IsMergeDirtTile(neighborType) || neighborType == TileID.Mud || TileRules.IsMudGrassTile(neighborType);
+            if (selfType == TileID.Mud)
+                return (TileRules.IsMergeDirtTile(neighborType) && neighborType != TileID.Mud) || TileRules.IsDirtFamily(neighborType);
+            if (TileRules.IsMergeDirtTile(selfType))
+                return TileRules.IsDirtFamily(neighborType) || neighborType == TileID.Mud || TileRules.IsMudGrassTile(neighborType);
+            return false;
+        }
+
+        private static bool HasStandard15RowMergeSheet(ushort type)
+        {
+            if (IsGrassSheetTile(type)) return false;
+            return type == TileID.Dirt || type == TileID.Mud || TileRules.IsMergeDirtTile(type);
+        }
+
+        private static bool TryResolveTerrainMergeFrame(int airMask, int mergeMask, int variant, out short col, out short row)
+        {
+            // Pixel-verified 16x15 vanilla Terraria terrain merge lookup (Tiles_0 / Tiles_1 / Tiles_59).
+            // Bit layout: 1 = Up, 2 = Down, 4 = Left, 8 = Right.
+            col = 0;
+            row = 0;
+            if (mergeMask == 0) return false;
+
+            switch (airMask)
+            {
+                case 0: // All 4 sides solid (mix of Same + Merge)
+                    switch (mergeMask)
+                    {
+                        case 1: col = (short)(8 + variant); row = 6; return true;         // M=U
+                        case 2: col = (short)(8 + variant); row = 5; return true;         // M=D
+                        case 4: col = 9; row = (short)(7 + variant); return true;         // M=L
+                        case 8: col = 8; row = (short)(7 + variant); return true;         // M=R
+                        case 3: col = (short)(8 + variant); row = 10; return true;        // M=U|D
+                        case 12: col = 10; row = (short)(7 + variant); return true;       // M=L|R
+                        case 5: col = 2; row = (short)(5 + variant * 2); return true;     // M=U|L
+                        case 9: col = 3; row = (short)(5 + variant * 2); return true;     // M=U|R
+                        case 6: col = 2; row = (short)(6 + variant * 2); return true;     // M=D|L
+                        case 10: col = 3; row = (short)(6 + variant * 2); return true;    // M=D|R
+                        case 13: col = 11; row = (short)(5 + variant); return true;       // M=U|L|R
+                        case 14: col = 11; row = (short)(8 + variant); return true;       // M=D|L|R
+                        case 7: col = 12; row = (short)(5 + variant); return true;        // M=U|D|L
+                        case 11: col = 12; row = (short)(8 + variant); return true;       // M=U|D|R
+                        case 15: col = (short)(6 + variant); row = 11; return true;       // M=U|D|L|R
+                    }
+                    return false;
+
+                case 1: // Air Up
+                    if (mergeMask == 2) { col = (short)(13 + variant); row = 0; return true; } // M=D
+                    if (mergeMask == 4) { col = (short)variant; row = 11; return true; }       // M=L
+                    if (mergeMask == 8) { col = (short)(3 + variant); row = 11; return true; } // M=R
+                    return false;
+
+                case 2: // Air Down
+                    if (mergeMask == 1) { col = (short)(13 + variant); row = 1; return true; } // M=U
+                    if (mergeMask == 4) { col = (short)variant; row = 12; return true; }       // M=L
+                    if (mergeMask == 8) { col = (short)(3 + variant); row = 12; return true; } // M=R
+                    return false;
+
+                case 4: // Air Left
+                    if (mergeMask == 8) { col = (short)(13 + variant); row = 2; return true; } // M=R
+                    if (mergeMask == 2) { col = 4; row = (short)(5 + variant); return true; }  // M=D
+                    if (mergeMask == 1) { col = 4; row = (short)(8 + variant); return true; }  // M=U
+                    return false;
+
+                case 8: // Air Right
+                    if (mergeMask == 4) { col = (short)(13 + variant); row = 3; return true; } // M=L
+                    if (mergeMask == 2) { col = 5; row = (short)(5 + variant); return true; }  // M=D
+                    if (mergeMask == 1) { col = 5; row = (short)(8 + variant); return true; }  // M=U
+                    return false;
+
+                case 12: // Air Left + Right (vertical pillar)
+                    if (mergeMask == 2) { col = 7; row = (short)(5 + variant); return true; }  // M=D
+                    if (mergeMask == 1) { col = 7; row = (short)(8 + variant); return true; }  // M=U
+                    if (mergeMask == 3) { col = 6; row = (short)(12 + variant); return true; } // M=U|D
+                    return false;
+
+                case 3: // Air Up + Down (horizontal bar)
+                    if (mergeMask == 4) { col = (short)variant; row = 14; return true; }       // M=L
+                    if (mergeMask == 8) { col = (short)(3 + variant); row = 14; return true; } // M=R
+                    if (mergeMask == 12) { col = (short)(9 + variant); row = 11; return true; }// M=L|R
+                    return false;
+
+                case 13: // Air U|L|R (top nub on Merge below)
+                    if (mergeMask == 2) { col = 6; row = (short)(5 + variant); return true; }
+                    return false;
+
+                case 14: // Air D|L|R (bottom nub on Merge above)
+                    if (mergeMask == 1) { col = 6; row = (short)(8 + variant); return true; }
+                    return false;
+
+                case 11: // Air U|D|R (right nub on Merge left)
+                    if (mergeMask == 4) { col = (short)variant; row = 13; return true; }
+                    return false;
+
+                case 7: // Air U|D|L (left nub on Merge right)
+                    if (mergeMask == 8) { col = (short)(3 + variant); row = 13; return true; }
+                    return false;
+            }
+            return false;
+        }
+
         private static void FrameMushroomTree(WorldMap world, int x, int y)
         {
             int idx = world.Index(x, y);
@@ -192,6 +372,16 @@ namespace TerrariaMod.World
             if (type == TileID.MushroomTrees)
             {
                 FrameMushroomTree(world, x, y);
+                return;
+            }
+            if (IsVineTile(type))
+            {
+                FrameVine(world, x, y, type);
+                return;
+            }
+            if (type == TileID.Cobweb)
+            {
+                FrameCobweb(world, x, y);
                 return;
             }
             if (type == TileID.Platforms)
@@ -365,35 +555,21 @@ namespace TerrariaMod.World
                 }
             }
 
-            // Vanilla Main.tileMergeDirt: organic dirt-merge borders for stone/ores/clay surrounded by dirt
-            if (mask == 15 && TileRules.IsMergeDirtTile(type))
+            // Vanilla terrain merge borders (Dirt <-> Stone/Mud/Ores, Mud <-> Stone/Dirt/Ores) across BOTH interior (mask==15)
+            // and exposed cave edges/ledges/pillars/nubs (rows 0..3 cols 13..15 & rows 5..14 cols 0..12).
+            if (!selfHalf && selfSlope == 0 && HasStandard15RowMergeSheet(type))
             {
-                int dirtMask = 0;
-                if (IsDirtAt(world, x, y - 1)) dirtMask |= 1; // Up
-                if (IsDirtAt(world, x, y + 1)) dirtMask |= 2; // Down
-                if (IsDirtAt(world, x - 1, y)) dirtMask |= 4; // Left
-                if (IsDirtAt(world, x + 1, y)) dirtMask |= 8; // Right
+                int airMask = (~mask) & 15;
+                int mergeMask = 0;
+                if ((mask & 1) != 0 && world.InBounds(x, y - 1) && world.IsActive(x, y - 1) && IsMergePartner(type, world.GetTileType(x, y - 1))) mergeMask |= 1;
+                if ((mask & 2) != 0 && world.InBounds(x, y + 1) && world.IsActive(x, y + 1) && IsMergePartner(type, world.GetTileType(x, y + 1))) mergeMask |= 2;
+                if ((mask & 4) != 0 && world.InBounds(x - 1, y) && world.IsActive(x - 1, y) && IsMergePartner(type, world.GetTileType(x - 1, y))) mergeMask |= 4;
+                if ((mask & 8) != 0 && world.InBounds(x + 1, y) && world.IsActive(x + 1, y) && IsMergePartner(type, world.GetTileType(x + 1, y))) mergeMask |= 8;
 
-                if (dirtMask != 0)
+                if (mergeMask != 0 && TryResolveTerrainMergeFrame(airMask, mergeMask, variant, out short mCol, out short mRow))
                 {
-                    switch (dirtMask)
-                    {
-                        case 1: col = (short)(8 + variant); row = 6; break;          // Dirt Up
-                        case 2: col = (short)(8 + variant); row = 5; break;          // Dirt Down
-                        case 4: col = 9; row = (short)(7 + variant); break;          // Dirt Left
-                        case 8: col = 8; row = (short)(7 + variant); break;          // Dirt Right
-                        case 5: col = 2; row = (short)(5 + variant * 2); break;      // Dirt Up+Left
-                        case 9: col = 3; row = (short)(5 + variant * 2); break;      // Dirt Up+Right
-                        case 6: col = 2; row = (short)(6 + variant * 2); break;      // Dirt Down+Left
-                        case 10: col = 3; row = (short)(6 + variant * 2); break;     // Dirt Down+Right
-                        case 3: col = (short)(8 + variant); row = 10; break;         // Dirt Up+Down
-                        case 12: col = 10; row = (short)(7 + variant); break;        // Dirt Left+Right
-                        case 7: col = 12; row = (short)(5 + variant); break;         // Dirt Up+Down+Left
-                        case 11: col = 12; row = (short)(8 + variant); break;        // Dirt Up+Down+Right
-                        case 13: col = 11; row = (short)(5 + variant); break;        // Dirt Up+Left+Right
-                        case 14: col = 11; row = (short)(8 + variant); break;        // Dirt Down+Left+Right
-                        case 15: col = (short)(6 + variant); row = 11; break;        // Isolated in Dirt
-                    }
+                    col = mCol;
+                    row = mRow;
                 }
             }
 

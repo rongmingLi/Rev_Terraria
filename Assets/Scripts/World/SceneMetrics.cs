@@ -49,9 +49,9 @@ namespace TerrariaMod.World
         public bool ZoneHallow => HolyTiles >= (_isCompactWorld ? 80 : 125);
         public bool ZoneJungle => JungleTiles >= (_isCompactWorld ? 90 : 140);
         public bool ZoneSnow => SnowTiles >= (_isCompactWorld ? 240 : 600);
-        public bool ZoneDesert => SandTiles >= (_isCompactWorld ? 240 : 600);
+        public bool ZoneDesert => !ZoneBeach && SandTiles >= (_isCompactWorld ? 240 : 600);
         public bool ZoneGlowshroom => MushroomTiles >= (_isCompactWorld ? 60 : 100);
-        public bool ZoneDungeon => DungeonTiles >= (_isCompactWorld ? 100 : 200);
+        public bool ZoneDungeon { get; private set; }
         public bool ZoneGraveyard => GraveyardTiles >= 5;
         public bool ZoneShimmer => ShimmerTiles >= 16;
         public bool ZoneBeach { get; private set; }
@@ -61,6 +61,30 @@ namespace TerrariaMod.World
 
         internal WorldBiome SurfaceBackdrop => ChooseBackdrop(surface: true);
         internal WorldBiome CaveBackdrop => ChooseBackdrop(surface: false);
+
+        /// <summary>
+        /// Resolves vanilla Terraria biome water texture (Liquid_*) and matching waterfall atlas (Waterfall_*).
+        /// </summary>
+        public void ResolveWaterStyle(bool isBloodMoon, out int liquidTextureId, out int waterfallTextureId)
+        {
+            if (isBloodMoon) { liquidTextureId = 9; waterfallTextureId = 10; return; }
+            if (ZoneCorrupt) { liquidTextureId = 2; waterfallTextureId = 3; return; }
+            if (ZoneCrimson) { liquidTextureId = 10; waterfallTextureId = 13; return; }
+            if (ZoneHallow) { liquidTextureId = 4; waterfallTextureId = 5; return; }
+            if (ZoneJungle) { liquidTextureId = 3; waterfallTextureId = 4; return; }
+            if (ZoneSnow) { liquidTextureId = 5; waterfallTextureId = 6; return; }
+            if (ZoneBeach) { liquidTextureId = 13; waterfallTextureId = 24; return; }
+            if (ZoneDesert)
+            {
+                if (!ZoneOverworldHeight) { liquidTextureId = 12; waterfallTextureId = 23; return; }
+                liquidTextureId = 6; waterfallTextureId = 7; return;
+            }
+            if (ZoneGlowshroom) { liquidTextureId = 13; waterfallTextureId = 24; return; }
+            if (ZoneRockLayerHeight) { liquidTextureId = 8; waterfallTextureId = 9; return; }
+            if (ZoneDirtLayerHeight) { liquidTextureId = 7; waterfallTextureId = 8; return; }
+            liquidTextureId = 0;
+            waterfallTextureId = 0;
+        }
 
         private WorldBiome ChooseBackdrop(bool surface)
         {
@@ -105,6 +129,7 @@ namespace TerrariaMod.World
             _desertBackdropWalls = 0;
             MushroomTiles = 0;
             DungeonTiles = 0;
+            ZoneDungeon = false;
             GraveyardTiles = 0;
             ShimmerTiles = 0;
             HasCampfire = false;
@@ -136,7 +161,8 @@ namespace TerrariaMod.World
             ZoneDirtLayerHeight = !ZoneUnderworldHeight && centerY > surface + 16 && centerY < rock;
             ZoneRockLayerHeight = !ZoneUnderworldHeight && centerY >= rock;
 
-            int beachMargin = world.Width >= 3000 ? 340 : Math.Max(80, world.Width / 12);
+            // Vanilla WorldGen.beachDistance = 380 tiles from world edge.
+            int beachMargin = world.Width >= 3000 ? 380 : Math.Max(80, world.Width / 12);
             ZoneBeach = (centerX < beachMargin || centerX >= world.Width - beachMargin) && centerY <= surface + 45;
 
             int x0 = Math.Max(0, centerX - 60);
@@ -155,8 +181,6 @@ namespace TerrariaMod.World
                         ShimmerTiles++;
 
                     ushort wall = world.WallType[idx];
-                    if (IsDungeonWall(wall))
-                        DungeonTiles++;
                     if ((wall is WallID.Sandstone or WallID.HardenedSand) &&
                         x >= centerX - 8 && x <= centerX + 8 && y >= centerY - 6 && y <= centerY + 6)
                         _desertBackdropWalls++;
@@ -202,6 +226,9 @@ namespace TerrariaMod.World
                             SandTiles++;
                             break;
                         case TileID.MushroomGrass:
+                        case TileID.MushroomTrees:
+                        case TileID.MushroomPlants:
+                        case TileID.MushroomVines:
                             MushroomTiles++;
                             break;
                         case TileID.BlueDungeonBrick:
@@ -220,6 +247,7 @@ namespace TerrariaMod.World
                             HasCampfire = true;
                             break;
                         case TileID.HangingLanterns:
+                            if (world.FrameX[idx] != 0) break;
                             if (world.FrameY[idx] >= 324 && world.FrameY[idx] < 360) HasHeartLantern = true;
                             else if (world.FrameY[idx] >= 252 && world.FrameY[idx] < 288) HasStarInABottle = true;
                             break;
@@ -233,11 +261,13 @@ namespace TerrariaMod.World
                 }
             }
 
+            ZoneDungeon = DungeonTiles >= (_isCompactWorld ? 100 : 250) && DungeonHabitat.IsUnderground(world, centerX, centerY);
+
             var npcs = TownNpcEntity.ActiveTownNpcs;
             for (int i = 0; i < npcs.Count; i++)
             {
                 var npc = npcs[i];
-                if (npc == null) continue;
+                if (npc == null || npc.IsDungeonEncounterNpc) continue;
                 int ntx = WorldMap.WorldToTileX(npc.transform.position.x);
                 int nty = WorldMap.WorldToTileY(npc.transform.position.y);
                 if (Math.Abs(ntx - centerX) <= 65 && Math.Abs(nty - centerY) <= 45)
@@ -255,8 +285,8 @@ namespace TerrariaMod.World
             if (ZoneGlowshroom) return "发光蘑菇地";
             if (ZoneJungle) return "丛林";
             if (ZoneSnow) return "雪原";
-            if (ZoneDesert) return "沙漠";
             if (ZoneBeach) return "海洋";
+            if (ZoneDesert) return "沙漠";
             if (ZoneGraveyard) return "墓地";
             return "森林";
         }
@@ -281,13 +311,6 @@ namespace TerrariaMod.World
                 _cachedLocation = $"{b} · {l}";
             }
             return _cachedLocation;
-        }
-
-        private static bool IsDungeonWall(ushort wall)
-        {
-            return wall == WallID.BlueDungeon || wall == WallID.GreenDungeon || wall == WallID.PinkDungeon ||
-                   wall == WallID.BlueDungeonSlab || wall == WallID.GreenDungeonSlab || wall == WallID.PinkDungeonSlab ||
-                   wall == WallID.BlueDungeonTile || wall == WallID.GreenDungeonTile || wall == WallID.PinkDungeonTile;
         }
     }
 }

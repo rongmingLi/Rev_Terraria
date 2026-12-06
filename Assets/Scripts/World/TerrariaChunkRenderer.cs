@@ -20,6 +20,7 @@ namespace TerrariaMod.World
         private ChunkLayer _wallLayer;
         private ChunkLayer _tileLayer;
         private ChunkLayer _liquidLayer;
+        private ChunkLayer _liquidFrontLayer;
         private ChunkLayer _canopyLayer;
         private ChunkLayer _wireLayer;
         private bool _initialized;
@@ -34,6 +35,7 @@ namespace TerrariaMod.World
             _wallLayer?.Dispose();
             _tileLayer?.Dispose();
             _liquidLayer?.Dispose();
+            _liquidFrontLayer?.Dispose();
             _canopyLayer?.Dispose();
             _wireLayer?.Dispose();
         }
@@ -48,6 +50,7 @@ namespace TerrariaMod.World
                 _tileLayer = new ChunkLayer("Tiles", sortingOrder: 0, renderQueue: 3000);
                 _canopyLayer = new ChunkLayer("Canopy", sortingOrder: 2, renderQueue: 3010);
                 _wireLayer = new ChunkLayer("Wires", sortingOrder: 3, renderQueue: 3015);
+                _liquidFrontLayer = new ChunkLayer("LiquidsFront", sortingOrder: 0, renderQueue: 3025, sortingLayerName: "LiquidFront");
                 _initialized = true;
             }
 
@@ -55,6 +58,7 @@ namespace TerrariaMod.World
             _wallLayer.EnsureInitialized(transform);
             _tileLayer.EnsureInitialized(transform);
             _liquidLayer.EnsureInitialized(transform);
+            _liquidFrontLayer.EnsureInitialized(transform);
             _canopyLayer.EnsureInitialized(transform);
             _wireLayer.EnsureInitialized(transform);
         }
@@ -78,6 +82,7 @@ namespace TerrariaMod.World
                 _wallLayer.Recycle();
                 _tileLayer.Recycle();
                 _liquidLayer.Recycle();
+                _liquidFrontLayer.Recycle();
                 _canopyLayer.Recycle();
                 _wireLayer.Recycle();
             }
@@ -93,7 +98,8 @@ namespace TerrariaMod.World
             WorldLighting lighting = null,
             bool showWires = false,
             GameContentCatalog catalog = null,
-            Func<int, TreeTextures> getTreeArt = null)
+            Func<int, TreeTextures> getTreeArt = null,
+            bool highlightDanger = false)
         {
             Initialize();
             IsDirty = false;
@@ -102,6 +108,7 @@ namespace TerrariaMod.World
             _wallLayer.ClearBuffers();
             _tileLayer.ClearBuffers();
             _liquidLayer.ClearBuffers();
+            _liquidFrontLayer.ClearBuffers();
             _canopyLayer.ClearBuffers();
             _wireLayer.ClearBuffers();
 
@@ -109,6 +116,7 @@ namespace TerrariaMod.World
             int endX = Mathf.Min(world.Width, startX + WorldMap.ChunkSize);
             int startY = ChunkY * WorldMap.ChunkSize;
             int endY = Mathf.Min(world.Height, startY + WorldMap.ChunkSize);
+            bool hasLiquid = ContourCache.Prepare(world, startX, startY, endX, endY);
 
             // Pass 1: Underground darkness mask over parallax + Background walls
             double surfaceY = world.SurfaceLayer > 10 ? world.SurfaceLayer : world.Height * 0.28;
@@ -119,15 +127,40 @@ namespace TerrariaMod.World
                     ushort wType = world.GetWallType(x, y);
                     if (wType == 0)
                     {
-                        if (y > surfaceY && lighting != null)
+                        if (lighting != null)
                         {
-                            GetCornerLights(lighting, x, y, 1f, out Color32 bBL, out Color32 bTL, out Color32 bTR, out Color32 bBR);
-                            Color32 mBL = DarknessMask(bBL);
-                            Color32 mTL = DarknessMask(bTL);
-                            Color32 mTR = DarknessMask(bTR);
-                            Color32 mBR = DarknessMask(bBR);
-                            if (mBL.a > 2 || mTL.a > 2 || mTR.a > 2 || mBR.a > 2)
-                                _backdropLayer.AddQuad(Texture2D.whiteTexture, x, -y - 1f, 1f, 1f, 1.5f, 0f, 0f, 1f, 1f, mBL, mTL, mTR, mBR);
+                            bool belowSurface = y > surfaceY;
+                            RectInt terrainBounds = default;
+                            byte terrainType = 0;
+                            byte terrainSlope = 0;
+                            bool terrainHalf = false;
+                            bool wetTerrain = !belowSurface && hasLiquid && TryGetTerrainLiquid(world, x, y,
+                                out terrainType, out terrainBounds, out _, out terrainSlope, out terrainHalf);
+                            RectInt flatBounds = default;
+                            bool wetFlat = !belowSurface && hasLiquid && !wetTerrain &&
+                                TryGetFlatTerrainLiquid(world, x, y, out _, out flatBounds, out _);
+                            bool wetOrShaded = belowSurface || wetTerrain || wetFlat || world.Liquid[world.Index(x, y)] > 0;
+                            if (wetOrShaded)
+                            {
+                                GetCornerLights(lighting, x, y, 1f, out Color32 bBL, out Color32 bTL, out Color32 bTR, out Color32 bBR);
+                                float skyLum = lighting.AmbientBrightness;
+                                Color32 mBL = belowSurface ? DarknessMask(bBL) : UnderwaterBackdropMask(bBL, skyLum);
+                                Color32 mTL = belowSurface ? DarknessMask(bTL) : UnderwaterBackdropMask(bTL, skyLum);
+                                Color32 mTR = belowSurface ? DarknessMask(bTR) : UnderwaterBackdropMask(bTR, skyLum);
+                                Color32 mBR = belowSurface ? DarknessMask(bBR) : UnderwaterBackdropMask(bBR, skyLum);
+                                if (mBL.a > 2 || mTL.a > 2 || mTR.a > 2 || mBR.a > 2)
+                                {
+                                    if (wetTerrain)
+                                        EmitTerrainBackdrop(world, x, y, terrainType, terrainBounds, terrainSlope, terrainHalf,
+                                            mBL, mTL, mTR, mBR);
+                                    else if (wetFlat)
+                                        _backdropLayer.AddLiquidSlice(Texture2D.whiteTexture, x, y, new RectInt(0, 0, 16, 16),
+                                            flatBounds, 0, 0, mBL, mTL, mTR, mBR, 1f);
+                                    else
+                                        _backdropLayer.AddQuad(Texture2D.whiteTexture, x, -y - 1f, 1f, 1f, 1.5f, 0f, 0f,
+                                            1f, 1f, mBL, mTL, mTR, mBR);
+                                }
+                            }
                         }
                         continue;
                     }
@@ -159,10 +192,9 @@ namespace TerrariaMod.World
                     if ((world.Flags[idx] & 1) != 0)
                     {
                         ushort tType = world.TileType[idx];
-                        // Vanilla invisible liquid drip emitters (Water/Lava/Honey) are never drawn as solid sprites
-                        if (tType == 373 || tType == 374 || tType == 375)
-                            continue;
-                        Texture2D tex = getTileTex(tType);
+                        // Drip emitters have no foreground sprite. Liquid and wire layers still need this cell.
+                        Texture2D tex = tType is TileID.WaterDrip or TileID.LavaDrip or TileID.HoneyDrip
+                            ? null : getTileTex(tType);
                         if (tex != null)
                         {
                             if (!world.IsImportantTile(tType) || tType == TileID.Platforms || tType == TileID.Torches || tType == TileID.MinecartTrack || TileFraming.IsGrassSheetTile(tType))
@@ -181,6 +213,10 @@ namespace TerrariaMod.World
                             {
                                 cBL = cTL = cTR = cBR = new Color32(255, 240, 200, 255);
                             }
+                            else if (highlightDanger && DungeonHabitat.IsCrackedBrick(tType) && world.GetSlope(x, y) == 0)
+                            {
+                                cBL = cTL = cTR = cBR = new Color32(255, 128, 128, 255);
+                            }
                             else if (lighting != null)
                             {
                                 GetCornerLights(lighting, x, y, 1f, out cBL, out cTL, out cTR, out cBR);
@@ -188,6 +224,16 @@ namespace TerrariaMod.World
                             else
                             {
                                 cBL = cTL = cTR = cBR = ComputeTileLight(world, x, y, isWall: false);
+                            }
+
+                            // Keep solid MushroomGrass lit smoothly via GetCornerLights so buried spore pockets blend seamlessly into dark Mud
+                            // without hard 16x16 bright square seams; only non-solid MushroomPlants get a soft emissive floor.
+                            if (tType == TileID.MushroomPlants)
+                            {
+                                cBL = new Color32((byte)Mathf.Max(cBL.r, 56), (byte)Mathf.Max(cBL.g, 102), (byte)Mathf.Max(cBL.b, 215), 255);
+                                cTL = new Color32((byte)Mathf.Max(cTL.r, 56), (byte)Mathf.Max(cTL.g, 102), (byte)Mathf.Max(cTL.b, 215), 255);
+                                cTR = new Color32((byte)Mathf.Max(cTR.r, 56), (byte)Mathf.Max(cTR.g, 102), (byte)Mathf.Max(cTR.b, 215), 255);
+                                cBR = new Color32((byte)Mathf.Max(cBR.r, 56), (byte)Mathf.Max(cBR.g, 102), (byte)Mathf.Max(cBR.b, 215), 255);
                             }
 
                             if (WorldEvolution.IsStandard22Tree(tType) || tType == TileID.PalmTree || tType == TileID.MushroomTrees)
@@ -212,9 +258,37 @@ namespace TerrariaMod.World
                                      tType == TileID.AshPlants || tType == TileID.ImmatureHerbs ||
                                      tType == TileID.MatureHerbs || tType == TileID.BloomingHerbs)
                             {
-                                float ch = Mathf.Min(tType is TileID.JunglePlants2 or TileID.HallowedPlants2 ? 32f : 20f, tex.height - fy);
-                                _tileLayer.AddQuad(tex, x, -y - 1f, 1f, ch / 16f, 0f, fx, fy, 16f, ch, cBL, cTL, cTR, cBR);
-                                _tileLayer.RegisterLastQuadWind(x, y, 0.13f, world.GetWallType(x, y) > 0);
+                                // TileDrawing.GetTileDrawData keeps the 32 px tall frames rooted in the same ground tile.
+                                var (frameHeight, topOffset) = tType switch
+                                {
+                                    TileID.Plants2 or TileID.JunglePlants2 or TileID.HallowedPlants2 => (32, -12),
+                                    TileID.ImmatureHerbs or TileID.MatureHerbs or TileID.BloomingHerbs => (20, -2),
+                                    _ => (20, 0)
+                                };
+                                float ch = Mathf.Min(frameHeight, tex.height - fy);
+                                float bottom = -y - (topOffset + ch) / 16f;
+                                _tileLayer.AddQuad(tex, x, bottom, 1f, ch / 16f, 0f, fx, fy, 16f, ch, cBL, cTL, cTR, cBR);
+                                bool blockedWind = world.GetWallType(x, y) > 0 || y >= (world.SurfaceLayer > 10 ? world.SurfaceLayer : world.Height * 0.28);
+                                _tileLayer.RegisterLastQuadWind(x, y, 0.13f, blockedWind);
+                            }
+                            else if (TileFraming.IsVineTile(tType))
+                            {
+                                if (tType == TileID.MushroomVines)
+                                {
+                                    cBL = new Color32((byte)Mathf.Max(cBL.r, 60), (byte)Mathf.Max(cBL.g, 95), (byte)Mathf.Max(cBL.b, 195), 255);
+                                    cTL = new Color32((byte)Mathf.Max(cTL.r, 60), (byte)Mathf.Max(cTL.g, 95), (byte)Mathf.Max(cTL.b, 195), 255);
+                                    cTR = new Color32((byte)Mathf.Max(cTR.r, 60), (byte)Mathf.Max(cTR.g, 95), (byte)Mathf.Max(cTR.b, 195), 255);
+                                    cBR = new Color32((byte)Mathf.Max(cBR.r, 60), (byte)Mathf.Max(cBR.g, 95), (byte)Mathf.Max(cBR.b, 195), 255);
+                                }
+                                int rootY = y;
+                                while (rootY > 0 && world.IsActive(x, rootY - 1) && TileFraming.IsVineTile(world.GetTileType(x, rootY - 1)))
+                                    rootY--;
+                                int segIdx = y - rootY;
+                                double surfY = world.SurfaceLayer > 10 ? world.SurfaceLayer : world.Height * 0.28;
+                                // Vanilla TileDrawing.InAPlaceWithWind: underground caves (y >= WorldSurface) have no ambient wind
+                                bool blockedWind = world.GetWallType(x, y) > 0 || rootY >= surfY;
+                                _tileLayer.AddQuad(tex, x, -y - 1f, 1f, 1f, 0f, fx, fy, 16f, 16f, cBL, cTL, cTR, cBR);
+                                _tileLayer.RegisterLastQuadVineWind(x, y, rootY, segIdx, 0.14f, blockedWind);
                             }
                             else
                             {
@@ -253,7 +327,7 @@ namespace TerrariaMod.World
                                     if (isHalf)
                                         _tileLayer.AddQuad(tex, x, -y - 1f, 1f, 0.5f, 0f, fx, fy, 16f, 8f, cBL, cTL, cTR, cBR);
                                     else if (slope >= 1 && slope <= 4)
-                                        _tileLayer.AddSlopeTriangle(tex, x, -y - 1f, 0f, fx, fy, slope, cBL, cTL, cTR, cBR);
+                                        _tileLayer.AddTileSlope(tex, x, -y - 1f, 0f, fx, fy, slope, cBL, cTL, cTR, cBR);
                                     else
                                         _tileLayer.AddQuad(tex, x, -y - 1f, 1f, 1f, 0f, fx, fy, 16f, 16f, cBL, cTL, cTR, cBR);
                                 }
@@ -287,43 +361,7 @@ namespace TerrariaMod.World
                         }
                     }
 
-                    if (TryGetRenderedLiquid(world, x, y, out byte liq, out byte lType, out bool hasAbove))
-                    {
-                        float fill = hasAbove ? 1f : Mathf.Clamp01(liq / 255f);
-
-                        // Extend 2px (2/16) ONLY into adjacent solid tiles that do NOT render liquid themselves
-                        const float pad = 2f / 16f;
-                        bool hasLiqL = TryGetRenderedLiquid(world, x - 1, y, out _, out _, out _);
-                        bool hasLiqR = TryGetRenderedLiquid(world, x + 1, y, out _, out _, out _);
-                        bool hasLiqD = TryGetRenderedLiquid(world, x, y + 1, out _, out _, out _);
-                        bool hasLiqU = TryGetRenderedLiquid(world, x, y - 1, out _, out _, out _);
-
-                        float padL = (!hasLiqL && TileRules.IsSolid(world, x - 1, y)) ? pad : 0f;
-                        float padR = (!hasLiqR && TileRules.IsSolid(world, x + 1, y)) ? pad : 0f;
-                        float padD = (!hasLiqD && TileRules.IsSolid(world, x, y + 1)) ? pad : 0f;
-                        float padU = (!hasAbove && !hasLiqU && fill >= 0.98f && TileRules.IsSolid(world, x, y - 1)) ? pad : 0f;
-
-                        float wx = x - padL;
-                        float wy = -y - 1f - padD;
-                        float ww = 1f + padL + padR;
-                        float wh = fill + padD + padU;
-
-                        Texture2D liqTex = GetLiquidTexture(lType, getSpecialTex);
-                        Color32 lBL, lTL, lTR, lBR;
-                        GetLiquidCornerColors(lType, lighting, x, y, out lBL, out lTL, out lTR, out lBR);
-                        if (liqTex != null)
-                        {
-                            // Both Water (Liquid_0, 306x16) and Shimmer (Liquid_14, 306x72) use 18px-step 16px-wide cells
-                            float uW = (lType == 0 || lType == 3) ? 16f : liqTex.width;
-                            float py = hasAbove ? 10f : (1f - fill) * 6f;
-                            float ph = hasAbove ? 4f : (16f - py);
-                            _liquidLayer.AddQuad(liqTex, wx, wy, ww, wh, 0.1f, 0f, py, uW, ph, lBL, lTL, lTR, lBR);
-                        }
-                        else
-                        {
-                            _liquidLayer.AddSolidQuad(Texture2D.whiteTexture, wx, wy, ww, wh, 0.1f, lBL);
-                        }
-                    }
+                    if (hasLiquid) EmitLiquidTile(world, lighting, x, y, getSpecialTex);
                 }
             }
 
@@ -332,6 +370,7 @@ namespace TerrariaMod.World
             any |= _wallLayer.Commit(getMaterial);
             any |= _tileLayer.Commit(getMaterial);
             any |= _liquidLayer.Commit(getMaterial);
+            any |= _liquidFrontLayer.Commit(getMaterial);
             any |= _canopyLayer.Commit(getMaterial);
             any |= _wireLayer.Commit(getMaterial);
 
@@ -390,16 +429,15 @@ namespace TerrariaMod.World
                         int col = (((x * 73856093) ^ (y * 19349663)) & 0x7fffffff) % 3;
                         if (col * 62 + 60 <= cap.width)
                         {
-                            // Subtle glowing mushroom cap floor-light boost
-                            Color32 glowBL = new Color32((byte)Mathf.Max(bl.r, 85), (byte)Mathf.Max(bl.g, 115), (byte)Mathf.Max(bl.b, 210), 255);
-                            Color32 glowTL = new Color32((byte)Mathf.Max(tl.r, 85), (byte)Mathf.Max(tl.g, 115), (byte)Mathf.Max(tl.b, 210), 255);
-                            Color32 glowTR = new Color32((byte)Mathf.Max(tr.r, 85), (byte)Mathf.Max(tr.g, 115), (byte)Mathf.Max(tr.b, 210), 255);
-                            Color32 glowBR = new Color32((byte)Mathf.Max(br.r, 85), (byte)Mathf.Max(br.g, 115), (byte)Mathf.Max(br.b, 210), 255);
-                            float cw = 60f / 16f;
-                            float ch = 42f / 16f;
+                            Color32 glowBL = new Color32((byte)Mathf.Max(bl.r, 95), (byte)Mathf.Max(bl.g, 130), (byte)Mathf.Max(bl.b, 230), 255);
+                            Color32 glowTL = new Color32((byte)Mathf.Max(tl.r, 95), (byte)Mathf.Max(tl.g, 130), (byte)Mathf.Max(tl.b, 230), 255);
+                            Color32 glowTR = new Color32((byte)Mathf.Max(tr.r, 95), (byte)Mathf.Max(tr.g, 130), (byte)Mathf.Max(tr.b, 230), 255);
+                            Color32 glowBR = new Color32((byte)Mathf.Max(br.r, 95), (byte)Mathf.Max(br.g, 130), (byte)Mathf.Max(br.b, 230), 255);
+                            const float cw = 60f / 16f;
+                            const float ch = 42f / 16f;
                             _canopyLayer.AddQuad(cap, x + 0.5f - cw * 0.5f, -y - 0.35f, cw, ch, -0.02f,
                                 col * 62, 0, 60, 42, glowBL, glowTL, glowTR, glowBR);
-                            _canopyLayer.RegisterLastQuadWind(x, y, 0.08f, world.GetWallType(x, y) > 0);
+                            _canopyLayer.RegisterLastQuadWind(x, y, 0.08f, world.GetWallType(x, y) > 0 || y >= (world.SurfaceLayer > 10 ? world.SurfaceLayer : world.Height * 0.28));
                         }
                     }
                 }
@@ -410,6 +448,7 @@ namespace TerrariaMod.World
             {
                 bool isStandardOak = type == TileID.Trees;
                 ushort soil = type == TileID.TreeAsh ? TileID.AshGrass : (isStandardOak ? WorldEvolution.GetTreeSoil(world, x, y) : TileID.Grass);
+                bool isMushroomTree = isStandardOak && soil == TileID.MushroomGrass;
                 TreeTextures style = (isStandardOak || type == TileID.TreeAsh) ? (catalog?.GetTreeTextures(soil) ?? getTreeArt?.Invoke(soil)) : null;
                 int localFrameX = frameX % 176;
                 bool hasSameBelow = world.InBounds(x, y + 1) && world.IsActive(x, y + 1) && world.GetTileType(x, y + 1) == type;
@@ -423,7 +462,13 @@ namespace TerrariaMod.World
                     Vector2Int size = crown ? new Vector2Int(80, 80) : new Vector2Int(40, 40);
                     bool configured = false;
 
-                    if (TryResolveDedicatedTreeArt(type, crown, getSpecialTex, out var dedTex, out var dedSize))
+                    if (isMushroomTree && getSpecialTex != null)
+                    {
+                        texture = getSpecialTex(crown ? "Tree_Tops_14" : "Tree_Branches_14");
+                        size = crown ? new Vector2Int(80, 80) : new Vector2Int(40, 40);
+                        configured = texture != null && texture.width >= (crown ? size.x : size.x * 2 + 2) && texture.height >= size.y;
+                    }
+                    else if (TryResolveDedicatedTreeArt(type, crown, getSpecialTex, out var dedTex, out var dedSize))
                     {
                         texture = dedTex;
                         size = dedSize;
@@ -455,15 +500,37 @@ namespace TerrariaMod.World
                         float left = crown ? x + 0.5f - width * 0.5f : rightBranch ? x : x + 1f - width;
                         float bottom = crown ? -y - 1f : -y - 0.5f - height * 0.5f;
                         Color tint = configured ? Color.white : TreeSoilTint(soil);
+                        Color32 cBL2 = (Color)bl * tint;
+                        Color32 cTL2 = (Color)tl * tint;
+                        Color32 cTR2 = (Color)tr * tint;
+                        Color32 cBR2 = (Color)br * tint;
+                        if (isMushroomTree)
+                        {
+                            cBL2 = new Color32((byte)Mathf.Max(cBL2.r, 95), (byte)Mathf.Max(cBL2.g, 130), (byte)Mathf.Max(cBL2.b, 235), 255);
+                            cTL2 = new Color32((byte)Mathf.Max(cTL2.r, 95), (byte)Mathf.Max(cTL2.g, 130), (byte)Mathf.Max(cTL2.b, 235), 255);
+                            cTR2 = new Color32((byte)Mathf.Max(cTR2.r, 95), (byte)Mathf.Max(cTR2.g, 130), (byte)Mathf.Max(cTR2.b, 235), 255);
+                            cBR2 = new Color32((byte)Mathf.Max(cBR2.r, 95), (byte)Mathf.Max(cBR2.g, 130), (byte)Mathf.Max(cBR2.b, 235), 255);
+                        }
                         _canopyLayer.AddQuad(texture, left, bottom, width, height, crown ? -0.02f : -0.01f,
                             column * (size.x + 2), row * (size.y + 2), size.x, size.y,
-                            (Color)bl * tint, (Color)tl * tint, (Color)tr * tint, (Color)br * tint);
-                        _canopyLayer.RegisterLastQuadWind(x, y, crown ? 0.18f : 0.14f, world.GetWallType(x, y) > 0);
+                            cBL2, cTL2, cTR2, cBR2);
+                        _canopyLayer.RegisterLastQuadWind(x, y, crown ? 0.18f : 0.14f, world.GetWallType(x, y) > 0 || y >= (world.SurfaceLayer > 10 ? world.SurfaceLayer : world.Height * 0.28));
                         if (!legacySingleTop) return;
                     }
                 }
 
-                if (style?.trunk != null && style.trunk.width >= localFrameX + 20 && style.trunk.height >= frameY + 20)
+                Texture2D mushroomTrunk = isMushroomTree ? (getSpecialTex?.Invoke("Tiles_5_6") ?? style?.trunk) : null;
+                if (mushroomTrunk != null && mushroomTrunk.width >= localFrameX + 20 && mushroomTrunk.height >= frameY + 20)
+                {
+                    trunk = mushroomTrunk;
+                    frameX = (short)localFrameX;
+                    // Keep Tiles_5_6 beige stalk + glowing blue mini-caps readable without turning the beige stalk navy-blue
+                    bl = new Color32((byte)Mathf.Max(bl.r, 64), (byte)Mathf.Max(bl.g, 74), (byte)Mathf.Max(bl.b, 108), 255);
+                    tl = new Color32((byte)Mathf.Max(tl.r, 64), (byte)Mathf.Max(tl.g, 74), (byte)Mathf.Max(tl.b, 108), 255);
+                    tr = new Color32((byte)Mathf.Max(tr.r, 64), (byte)Mathf.Max(tr.g, 74), (byte)Mathf.Max(tr.b, 108), 255);
+                    br = new Color32((byte)Mathf.Max(br.r, 64), (byte)Mathf.Max(br.g, 74), (byte)Mathf.Max(br.b, 108), 255);
+                }
+                else if (style?.trunk != null && style.trunk.width >= localFrameX + 20 && style.trunk.height >= frameY + 20)
                 {
                     trunk = style.trunk;
                     frameX = (short)localFrameX;
@@ -509,7 +576,9 @@ namespace TerrariaMod.World
 
             float widthPx = Mathf.Min(20, trunk.width - frameX);
             float heightPx = Mathf.Min(20, trunk.height - frameY);
-            _tileLayer.AddQuad(trunk, x - 2f / 16f, -y - 1f - 2f / 16f, widthPx / 16f, heightPx / 16f, 0f,
+            // Vanilla Terraria draws 20x20 tree tiles top-aligned at (x*16 - 2, y*16) so 16px-tall bud segments
+            // (dy=0..15) fill the tile with zero gap and 20px-tall root/base tiles (dy=0..19) seat cleanly into grass.
+            _tileLayer.AddQuad(trunk, x - 2f / 16f, -y - heightPx / 16f, widthPx / 16f, heightPx / 16f, 0f,
                 frameX, frameY, widthPx, heightPx, bl, tl, tr, br);
         }
 
@@ -532,149 +601,8 @@ namespace TerrariaMod.World
             if (!_initialized || !gameObject.activeSelf) return;
             _tileLayer.ApplyWind(windGrid, time);
             _canopyLayer.ApplyWind(windGrid, time);
-        }
-
-        public static bool TryGetRenderedLiquid(WorldMap world, int x, int y, out byte liq, out byte lType, out bool hasAbove)
-        {
-            liq = 0;
-            lType = 0;
-            hasAbove = false;
-            if (world == null || !world.InBounds(x, y))
-                return false;
-
-            int idx = world.Index(x, y);
-            if (world.Liquid[idx] > 0)
-            {
-                liq = world.Liquid[idx];
-                lType = world.LiquidType[idx];
-                hasAbove = world.InBounds(x, y - 1) && world.Liquid[world.Index(x, y - 1)] > 0;
-                return true;
-            }
-
-            if (world.IsActive(x, y))
-            {
-                bool isHalf = world.IsHalfBrick(x, y);
-                byte sl = world.GetSlope(x, y);
-                if (isHalf || sl >= 1)
-                {
-                    bool openU = isHalf || sl == 1 || sl == 2;
-                    bool openL = isHalf || sl == 2 || sl == 4;
-                    bool openR = isHalf || sl == 1 || sl == 3;
-
-                    if (openU && world.InBounds(x, y - 1))
-                    {
-                        int uIdx = world.Index(x, y - 1);
-                        if (world.Liquid[uIdx] > 0)
-                        {
-                            liq = 255;
-                            lType = world.LiquidType[uIdx];
-                            hasAbove = true;
-                            return true;
-                        }
-                    }
-
-                    byte bestLiq = 0;
-                    byte bestType = 0;
-                    bool bestHasAbove = false;
-                    if (openL && world.InBounds(x - 1, y))
-                    {
-                        int lIdx = world.Index(x - 1, y);
-                        if (world.Liquid[lIdx] > bestLiq)
-                        {
-                            bestLiq = world.Liquid[lIdx];
-                            bestType = world.LiquidType[lIdx];
-                            bestHasAbove = world.InBounds(x - 1, y - 1) && world.Liquid[world.Index(x - 1, y - 1)] > 0;
-                        }
-                    }
-                    if (openR && world.InBounds(x + 1, y))
-                    {
-                        int rIdx = world.Index(x + 1, y);
-                        if (world.Liquid[rIdx] > bestLiq)
-                        {
-                            bestLiq = world.Liquid[rIdx];
-                            bestType = world.LiquidType[rIdx];
-                            bestHasAbove = world.InBounds(x + 1, y - 1) && world.Liquid[world.Index(x + 1, y - 1)] > 0;
-                        }
-                    }
-
-                    if (bestLiq > 0)
-                    {
-                        liq = bestLiq;
-                        lType = bestType;
-                        hasAbove = bestHasAbove;
-                        return true;
-                    }
-                }
-            }
-
-            return false;
-        }
-
-        private static Texture2D GetLiquidTexture(byte liquidType, Func<string, Texture2D> getSpecialTex)
-        {
-            if (getSpecialTex == null) return null;
-            switch (liquidType)
-            {
-                case 1: return getSpecialTex("Liquid_1");
-                case 2: return getSpecialTex("Liquid_11");
-                case 3: return getSpecialTex("Liquid_14");
-                default: return getSpecialTex("Liquid_0");
-            }
-        }
-
-        private static void GetLiquidCornerColors(
-            byte liquidType, WorldLighting lighting, int x, int y,
-            out Color32 cBL, out Color32 cTL, out Color32 cTR, out Color32 cBR)
-        {
-            if (liquidType == 1)
-            {
-                cBL = cTL = cTR = cBR = new Color32(255, 210, 175, 235);
-                return;
-            }
-            if (liquidType == 3)
-            {
-                cBL = cTL = cTR = cBR = new Color32(230, 185, 255, 210);
-                return;
-            }
-
-            if (lighting == null)
-            {
-                byte a = liquidType == 2 ? (byte)220 : (byte)175;
-                cBL = cTL = cTR = cBR = new Color32(255, 255, 255, a);
-                return;
-            }
-
-            GetCornerLights(lighting, x, y, 1f, out cBL, out cTL, out cTR, out cBR);
-            if (liquidType == 2)
-            {
-                cBL = TintLiquid(cBL, 0.98f, 0.90f, 0.72f, 220);
-                cTL = TintLiquid(cTL, 0.98f, 0.90f, 0.72f, 220);
-                cTR = TintLiquid(cTR, 0.98f, 0.90f, 0.72f, 220);
-                cBR = TintLiquid(cBR, 0.98f, 0.90f, 0.72f, 220);
-            }
-            else if (WorldLighting.IsBloodMoonActive)
-            {
-                cBL = TintLiquid(cBL, 0.95f, 0.22f, 0.26f, 195);
-                cTL = TintLiquid(cTL, 0.95f, 0.22f, 0.26f, 195);
-                cTR = TintLiquid(cTR, 0.95f, 0.22f, 0.26f, 195);
-                cBR = TintLiquid(cBR, 0.95f, 0.22f, 0.26f, 195);
-            }
-            else
-            {
-                cBL = TintLiquidWithFloor(cBL, 0.85f, 0.92f, 1.0f, 175, 10, 26, 56);
-                cTL = TintLiquidWithFloor(cTL, 0.85f, 0.92f, 1.0f, 175, 10, 26, 56);
-                cTR = TintLiquidWithFloor(cTR, 0.85f, 0.92f, 1.0f, 175, 10, 26, 56);
-                cBR = TintLiquidWithFloor(cBR, 0.85f, 0.92f, 1.0f, 175, 10, 26, 56);
-            }
-        }
-
-        private static Color32 TintLiquidWithFloor(Color32 c, float r, float g, float b, byte a, byte minR, byte minG, byte minB)
-        {
-            return new Color32(
-                (byte)Mathf.Max(minR, c.r * r),
-                (byte)Mathf.Max(minG, c.g * g),
-                (byte)Mathf.Max(minB, c.b * b),
-                a);
+            _liquidLayer.AnimateWaterSurface(time);
+            _liquidFrontLayer.AnimateWaterSurface(time);
         }
 
         private static Color32 DarknessMask(Color32 light)
@@ -683,25 +611,13 @@ namespace TerrariaMod.World
             return new Color32(0, 0, 0, (byte)(255 - lum));
         }
 
-        private static Color32 TintLiquid(Color32 c, float r, float g, float b, byte a)
+        private static Color32 UnderwaterBackdropMask(Color32 light, float skyBrightness)
         {
-            return new Color32((byte)(c.r * r), (byte)(c.g * g), (byte)(c.b * b), a);
-        }
-
-        private static Color32 GetLiquidRimColor(byte liquidType, Color32 bodyCol)
-        {
-            switch (liquidType)
-            {
-                case 1: return new Color32(255, 235, 130, 240);
-                case 2: return new Color32(255, 230, 110, 235);
-                case 3: return new Color32(245, 210, 255, 230);
-                default:
-                    return new Color32(
-                        (byte)Mathf.Min(255, bodyCol.r + 70),
-                        (byte)Mathf.Min(255, bodyCol.g + 90),
-                        (byte)Mathf.Min(255, bodyCol.b + 110),
-                        205);
-            }
+            float tileLum = Math.Max(light.r, Math.Max(light.g, light.b)) / 255f;
+            float rel = Mathf.Clamp01(tileLum / Mathf.Max(0.18f, skyBrightness));
+            // Smoothly darken sky/parallax behind deeper underwater tiles so open water blends naturally into cave walls.
+            byte alpha = (byte)Mathf.Clamp(Mathf.RoundToInt((1f - rel) * 238f), 0, 238);
+            return new Color32(0, 0, 0, alpha);
         }
 
         private static void GetCornerLights(

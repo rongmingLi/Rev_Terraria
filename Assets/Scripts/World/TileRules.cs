@@ -8,7 +8,7 @@ namespace TerrariaMod.World
     /// Collision, mining hardness, and item-drop rules for Terraria tiles & walls.
     /// Automatically builds reverse createTile/createWall drop mappings from ItemDatabase.
     /// </summary>
-    public static class TileRules
+    public static partial class TileRules
     {
         internal const int DyePlantFrameStride = 34;
 
@@ -20,35 +20,6 @@ namespace TerrariaMod.World
                 ? frameX / 18 * DyePlantFrameStride
                 : frameX;
 
-        public static int GetDropItemForTile(ushort type, short frameX)
-        {
-            if (frameX < 0) return GetDropItemForTile(type);
-            if (IsHerbTile(type))
-            {
-                int style = frameX / 18;
-                if (style >= 7 || frameX % 18 != 0) return 0;
-                return type == TileID.ImmatureHerbs
-                    ? (style == 6 ? ItemID.ShiverthornSeeds : ItemID.DaybloomSeeds + style)
-                    : (style == 6 ? ItemID.Shiverthorn : ItemID.Daybloom + style);
-            }
-            if (type == TileID.DyePlants)
-            {
-                return (NormalizeDyePlantFrame(frameX) / DyePlantFrameStride) switch
-                {
-                    0 => ItemID.TealMushroom,
-                    1 => ItemID.GreenMushroom,
-                    2 => ItemID.SkyBlueFlower,
-                    3 => ItemID.YellowMarigold,
-                    4 => ItemID.BlueBerries,
-                    5 => ItemID.LimeKelp,
-                    6 => ItemID.PinkPricklyPear,
-                    7 => ItemID.OrangeBloodroot,
-                    _ => GetDropItemForTile(type)
-                };
-            }
-            return GetDropItemForTile(type);
-        }
-
         private static readonly HashSet<int> NonSolidTiles = new HashSet<int>
         {
             TileID.Plants, TileID.Torches, TileID.Trees, TileID.OpenDoor, TileID.Bottles,
@@ -56,6 +27,8 @@ namespace TerrariaMod.World
             TileID.Platforms, TileID.Saplings, TileID.Containers, TileID.CorruptPlants,
             TileID.Sunflower, TileID.Statues, TileID.Signs, TileID.Banners, TileID.Rope,
             TileID.Chain, TileID.VineFlowers, TileID.Vines, TileID.CrimsonVines, TileID.JungleVines,
+            TileID.HallowedVines, TileID.MushroomVines, TileID.CorruptVines, TileID.AshVines,
+            TileID.MushroomStatue, TileID.RollingCactus, TileID.AntlionLarva, TileID.CatBast,
             TileID.JunglePlants, TileID.MushroomPlants, TileID.Plants2, TileID.JunglePlants2,
             TileID.HallowedPlants, TileID.HallowedPlants2, TileID.CrimsonPlants, TileID.OasisPlants,
             TileID.AshPlants, TileID.Cactus, TileID.Cobweb,
@@ -63,6 +36,7 @@ namespace TerrariaMod.World
             TileID.GrandfatherClocks, TileID.Painting3X3, TileID.Painting4X3, TileID.Painting6X4,
             TileID.Painting2X3, TileID.Painting3X2, TileID.WeaponsRack, TileID.WeaponsRack2, TileID.Mannequin,
             TileID.Womannequin, TileID.Candles, TileID.Chandeliers, TileID.Lamps, TileID.HangingLanterns,
+            TileID.Candelabras, TileID.Sinks, TileID.Toilets, TileID.Benches, TileID.Bathtubs, TileID.Books, TileID.Bowls,
             TileID.WaterCandle, TileID.PlatinumCandle, TileID.PeaceCandle, TileID.Heart,
             TileID.LifeFruit, TileID.Pots, TileID.ShadowOrbs, TileID.DemonAltar, TileID.Tombstones,
             TileID.Coral, TileID.DyePlants, TileID.Stalactite, TileID.BeachPiles, TileID.LargePiles,
@@ -129,12 +103,14 @@ namespace TerrariaMod.World
         };
 
         private static readonly Dictionary<int, int> TileToItemCache = new Dictionary<int, int>();
+        private static readonly Dictionary<(int Tile, int Style), int> TileStyleToItemCache = new Dictionary<(int Tile, int Style), int>();
         private static readonly Dictionary<int, int> WallToItemCache = new Dictionary<int, int>();
         private static bool _catalogIndexed;
 
         public static void BuildDropMappings(ItemDatabase db)
         {
             TileToItemCache.Clear();
+            TileStyleToItemCache.Clear();
             WallToItemCache.Clear();
 
             // Explicit vanilla overrides where block type differs from item's createTile
@@ -166,12 +142,18 @@ namespace TerrariaMod.World
 
             if (db != null)
             {
-                // Populate reverse lookup across all 6147 Items.json entries
+                // Populate reverse lookup across all 6147 Items.json entries (both tile default and exact (createTile, placeStyle))
                 for (int id = 1; id < 6300; id++)
                 {
                     if (!db.TryGet(id, out var def)) continue;
-                    if (def.createTile >= 0 && !TileToItemCache.ContainsKey(def.createTile))
-                        TileToItemCache[def.createTile] = def.id;
+                    if (def.createTile >= 0)
+                    {
+                        if (!TileToItemCache.ContainsKey(def.createTile))
+                            TileToItemCache[def.createTile] = def.id;
+                        var styleKey = (def.createTile, def.placeStyle);
+                        if (!TileStyleToItemCache.ContainsKey(styleKey))
+                            TileStyleToItemCache[styleKey] = def.id;
+                    }
                     if (def.createWall > 0 && !WallToItemCache.ContainsKey(def.createWall))
                         WallToItemCache[def.createWall] = def.id;
                 }
@@ -463,8 +445,30 @@ namespace TerrariaMod.World
         {
             return IsCuttablePlant(type) ||
                    type == TileID.Saplings ||
-                   type == TileID.Sunflower || type == TileID.Bottles;
+                   type == TileID.Sunflower || IsShelfProp(type);
         }
+
+        internal static bool IsShelfProp(ushort type) => type is TileID.Bottles or TileID.Books or TileID.WaterCandle;
+
+        internal static bool SupportsShelfProp(WorldMap world, int x, int y) =>
+            world.InBounds(x, y) && !world.IsInActive(x, y) && !world.IsHalfBrick(x, y) && world.GetSlope(x, y) == 0 &&
+            (IsSolid(world, x, y) || IsSolidTop(world, x, y));
+
+        public static bool IsFallingTile(ushort type)
+        {
+            return type is TileID.Sand or TileID.Ebonsand or TileID.Crimsand or
+                TileID.Pearlsand or TileID.Silt or TileID.Slush;
+        }
+
+        public static int GetFallingProjectileId(ushort type) => type switch
+        {
+            TileID.Ebonsand => ProjectileID.EbonsandBallFalling,
+            TileID.Crimsand => ProjectileID.CrimsandBallFalling,
+            TileID.Pearlsand => ProjectileID.PearlSandBallFalling,
+            TileID.Silt => ProjectileID.SiltBall,
+            TileID.Slush => ProjectileID.SlushBall,
+            _ => ProjectileID.SandBallFalling
+        };
 
         public static int GetRequiredPickPower(ushort tileType)
         {
@@ -480,6 +484,7 @@ namespace TerrariaMod.World
                 case TileID.Pearlstone:
                 case TileID.Obsidian:
                 case TileID.Hellstone:
+                case TileID.DesertFossil:
                 case TileID.BlueDungeonBrick:
                 case TileID.GreenDungeonBrick:
                 case TileID.PinkDungeonBrick:
@@ -738,6 +743,10 @@ namespace TerrariaMod.World
                    tileType == TileID.Vines ||
                    tileType == TileID.CrimsonVines ||
                    tileType == TileID.JungleVines ||
+                   tileType == TileID.HallowedVines ||
+                   tileType == TileID.MushroomVines ||
+                   tileType == TileID.CorruptVines ||
+                   tileType == TileID.AshVines ||
                    tileType == TileID.VineFlowers ||
                    tileType == TileID.Cobweb ||
                    tileType == TileID.Banners ||
@@ -773,14 +782,14 @@ namespace TerrariaMod.World
 
         public static int GetDropItemForTile(ushort tileType)
         {
+            if (tileType == TileID.MushroomPlants || tileType == TileID.MushroomVines)
+                return ItemID.GlowingMushroom;
+            if (tileType == TileID.Cobweb)
+                return ItemID.Cobweb;
+
             if (!_catalogIndexed) BuildDropMappings(null);
             return TileToItemCache.TryGetValue(tileType, out int itemId) ? itemId : 0;
         }
 
-        public static int GetDropItemForWall(ushort wallType)
-        {
-            if (!_catalogIndexed) BuildDropMappings(null);
-            return WallToItemCache.TryGetValue(wallType, out int itemId) ? itemId : 0;
-        }
     }
 }

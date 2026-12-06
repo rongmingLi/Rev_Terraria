@@ -8,7 +8,7 @@ namespace TerrariaMod.World
     /// Vanilla-aligned 2D RGB grid lighting + day/night cycle:
     /// - DayTime (0..54000 ticks @ 60Hz) and NightTime (0..32400 ticks @ 60Hz)
     /// - Sky sunlight propagation above SurfaceLayer through open air (no solid tile & no wall)
-    /// - Point emitters (Torches, Furnaces, Hellforge, DemonAltar, Lava, held Torch)
+    /// - Point emitters (Torches, Furnaces, Hellforge, DemonAltar, Lava, Shimmer, held Torch)
     /// - 4-pass directional sweep (2 iterations) for smooth diagonal falloff.
     /// </summary>
     public class WorldLighting
@@ -21,7 +21,39 @@ namespace TerrariaMod.World
         private float[] _r = Array.Empty<float>();
         private float[] _g = Array.Empty<float>();
         private float[] _b = Array.Empty<float>();
+        private LightMedium[] _medium = Array.Empty<LightMedium>();
         private float _lastAmbientQuantized = -1f;
+
+        private const float AirDecay = 0.91f;
+        private const float SolidDecay = 0.62f;
+        private static readonly Vector3 WaterDecay = new Vector3(0.88f, 0.96f, 1.015f) * AirDecay;
+        private static readonly Vector3 HoneyDecay = new Vector3(0.75f, 0.70f, 0.60f) * AirDecay;
+
+        // Use a steady sample of the liquid glow for the cached lighting grid.
+        private const float LiquidGlowOffset = (270f - 215f) / 900f;
+        private static readonly Vector3 LavaLight = (0.55f + LiquidGlowOffset) * new Vector3(1f, 0.60f, 0.20f);
+        private static readonly Vector3 ShimmerLight = new Vector3(
+            (0.70f + LiquidGlowOffset) * 0.60f, (0.70f + (270f - 215f) / 125f) * 0.25f,
+            (0.70f + LiquidGlowOffset) * 0.90f);
+
+        private enum LightMedium : byte { Air, Solid, Water, Honey }
+        private enum LiquidOptics : byte { Air, Water, Lava, Honey, Shimmer, DeepShimmer }
+
+        internal static bool LiquidLightingChanges(byte oldAmount, byte oldType, byte amount, byte type) =>
+            GetLiquidOptics(oldAmount, oldType) != GetLiquidOptics(amount, type);
+
+        private static LiquidOptics GetLiquidOptics(byte amount, byte type)
+        {
+            if (amount == 0) return LiquidOptics.Air;
+            switch (type)
+            {
+                case LiquidSim.LiquidLava: return LiquidOptics.Lava;
+                case LiquidSim.LiquidShimmer: return amount > 128 ? LiquidOptics.DeepShimmer : LiquidOptics.Shimmer;
+                case LiquidSim.LiquidWater: return amount > 128 ? LiquidOptics.Water : LiquidOptics.Air;
+                case LiquidSim.LiquidHoney: return amount > 128 ? LiquidOptics.Honey : LiquidOptics.Air;
+                default: return LiquidOptics.Air;
+            }
+        }
 
         public float AmbientBrightness { get; private set; } = 1f;
         public Color AmbientSkyColor { get; private set; } = Color.white;
@@ -164,6 +196,7 @@ namespace TerrariaMod.World
                 _r = new float[len];
                 _g = new float[len];
                 _b = new float[len];
+                _medium = new LightMedium[len];
             }
 
             Color sky = EvaluateSkyColor(world, out _);
@@ -185,8 +218,11 @@ namespace TerrariaMod.World
                     ushort tType = world.TileType[wi];
                     ushort wType = world.WallType[wi];
                     bool solid = active && TileRules.IsSolidForFraming(tType);
+                    LiquidOptics optics = GetLiquidOptics(world.Liquid[wi], world.LiquidType[wi]);
+                    bool waterMask = optics == LiquidOptics.Water || optics == LiquidOptics.DeepShimmer;
+                    bool honeyMask = optics == LiquidOptics.Honey;
 
-                    if (aboveSurface && !solid && wType == 0)
+                    if (aboveSurface && !solid && wType == 0 && !waterMask && !honeyMask)
                     {
                         r = sky.r;
                         g = sky.g;
@@ -213,7 +249,50 @@ namespace TerrariaMod.World
                             g = Math.Max(g, 0.35f);
                             b = Math.Max(b, 0.85f);
                         }
-                        else if (TileRules.IsLightedTile(tType))
+                        else if (tType == TileID.MushroomTrees)
+                        {
+                            bool isCap = world.FrameX[wi] >= 18;
+                            r = Math.Max(r, isCap ? 0.16f : 0.06f);
+                            g = Math.Max(g, isCap ? 0.44f : 0.20f);
+                            b = Math.Max(b, isCap ? 0.92f : 0.52f);
+                        }
+                        else if (tType == TileID.Trees && WorldEvolution.GetTreeSoil(world, x, y) == TileID.MushroomGrass)
+                        {
+                            bool isCanopyOrBranch = world.FrameY[wi] >= 198;
+                            r = Math.Max(r, isCanopyOrBranch ? 0.16f : 0.06f);
+                            g = Math.Max(g, isCanopyOrBranch ? 0.44f : 0.20f);
+                            b = Math.Max(b, isCanopyOrBranch ? 0.92f : 0.52f);
+                        }
+                        else if (tType == TileID.MushroomGrass)
+                        {
+                            bool exposed =
+                                (x > 0 && !world.IsActive(x - 1, y)) ||
+                                (x + 1 < world.Width && !world.IsActive(x + 1, y)) ||
+                                (y > 0 && !world.IsActive(x, y - 1)) ||
+                                (y + 1 < world.Height && !world.IsActive(x, y + 1));
+                            r = Math.Max(r, exposed ? 0.11f : 0.05f);
+                            g = Math.Max(g, exposed ? 0.36f : 0.20f);
+                            b = Math.Max(b, exposed ? 0.88f : 0.56f);
+                        }
+                        else if (tType == TileID.MushroomPlants)
+                        {
+                            r = Math.Max(r, 0.09f);
+                            g = Math.Max(g, 0.30f);
+                            b = Math.Max(b, 0.78f);
+                        }
+                        else if (tType == TileID.MushroomVines)
+                        {
+                            r = Math.Max(r, 0.07f);
+                            g = Math.Max(g, 0.25f);
+                            b = Math.Max(b, 0.66f);
+                        }
+                        else if (tType == TileID.LargePiles && world.FrameX[wi] >= 32 * 54)
+                        {
+                            r = Math.Max(r, 0.10f);
+                            g = Math.Max(g, 0.30f);
+                            b = Math.Max(b, 0.75f);
+                        }
+                        else if (tType == TileID.HangingLanterns ? world.FrameX[wi] == 0 : TileRules.IsLightedTile(tType))
                         {
                             r = Math.Max(r, 0.85f);
                             g = Math.Max(g, 0.78f);
@@ -228,12 +307,20 @@ namespace TerrariaMod.World
                         b = Math.Max(b, 0.65f);
                     }
 
-                    if (world.Liquid[wi] > 0 && world.LiquidType[wi] == 1) // Lava glow
+                    if (optics == LiquidOptics.Lava || optics == LiquidOptics.Shimmer || optics == LiquidOptics.DeepShimmer)
                     {
-                        r = Math.Max(r, 0.95f);
-                        g = Math.Max(g, 0.42f);
-                        b = Math.Max(b, 0.14f);
+                        Vector3 glow = optics == LiquidOptics.Lava ? LavaLight : ShimmerLight;
+                        r = Math.Max(r, glow.x);
+                        g = Math.Max(g, glow.y);
+                        b = Math.Max(b, glow.z);
                     }
+
+                    if (active && TileRules.BlocksLight(tType))
+                        _medium[li] = LightMedium.Solid;
+                    else if (waterMask)
+                        _medium[li] = LightMedium.Water;
+                    else
+                        _medium[li] = honeyMask ? LightMedium.Honey : LightMedium.Air;
 
                     _r[li] = r;
                     _g[li] = g;
@@ -263,45 +350,54 @@ namespace TerrariaMod.World
                 // Horizontal passes
                 for (int ly = 0; ly < _h; ly++)
                 {
-                    int wy = _minY + ly;
                     float cr = 0f, cg = 0f, cb = 0f;
                     for (int lx = 0; lx < _w; lx++)
-                        PropagateCell(world, _minX + lx, wy, ly * _w + lx, ref cr, ref cg, ref cb);
+                        PropagateCell(ly * _w + lx, ref cr, ref cg, ref cb);
 
                     cr = cg = cb = 0f;
                     for (int lx = _w - 1; lx >= 0; lx--)
-                        PropagateCell(world, _minX + lx, wy, ly * _w + lx, ref cr, ref cg, ref cb);
+                        PropagateCell(ly * _w + lx, ref cr, ref cg, ref cb);
                 }
 
                 // Vertical passes
                 for (int lx = 0; lx < _w; lx++)
                 {
-                    int wx = _minX + lx;
                     float cr = 0f, cg = 0f, cb = 0f;
                     for (int ly = 0; ly < _h; ly++)
-                        PropagateCell(world, wx, _minY + ly, ly * _w + lx, ref cr, ref cg, ref cb);
+                        PropagateCell(ly * _w + lx, ref cr, ref cg, ref cb);
 
                     cr = cg = cb = 0f;
                     for (int ly = _h - 1; ly >= 0; ly--)
-                        PropagateCell(world, wx, _minY + ly, ly * _w + lx, ref cr, ref cg, ref cb);
+                        PropagateCell(ly * _w + lx, ref cr, ref cg, ref cb);
                 }
             }
         }
 
-        private void PropagateCell(WorldMap world, int wx, int wy, int li, ref float cr, ref float cg, ref float cb)
+        private void PropagateCell(int li, ref float cr, ref float cg, ref float cb)
         {
             if (cr > _r[li]) _r[li] = cr; else cr = _r[li];
             if (cg > _g[li]) _g[li] = cg; else cg = _g[li];
             if (cb > _b[li]) _b[li] = cb; else cb = _b[li];
 
-            int wi = world.Index(wx, wy);
-            bool active = (world.Flags[wi] & 1) != 0;
-            bool blocksLight = active && TileRules.BlocksLight(world.TileType[wi]);
-            float decay = blocksLight ? 0.62f : 0.91f;
-
-            cr *= decay;
-            cg *= decay;
-            cb *= decay;
+            switch (_medium[li])
+            {
+                case LightMedium.Water:
+                    cr *= WaterDecay.x;
+                    cg *= WaterDecay.y;
+                    cb *= WaterDecay.z;
+                    break;
+                case LightMedium.Honey:
+                    cr *= HoneyDecay.x;
+                    cg *= HoneyDecay.y;
+                    cb *= HoneyDecay.z;
+                    break;
+                default:
+                    float decay = _medium[li] == LightMedium.Solid ? SolidDecay : AirDecay;
+                    cr *= decay;
+                    cg *= decay;
+                    cb *= decay;
+                    break;
+            }
         }
 
         public bool CoversTileRect(int minX, int maxX, int minY, int maxY)

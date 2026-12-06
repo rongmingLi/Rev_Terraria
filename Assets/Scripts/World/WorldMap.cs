@@ -30,6 +30,10 @@ namespace TerrariaMod.World
         public int GameMode;
         public bool IsCrimson;
         public MechanicalBossProgress MechanicalBosses;
+        public bool DownedSkeletron;
+        public bool DownedPlantera;
+        public bool DownedGolem;
+        public bool SavedMechanic;
         public bool HardMode;
         public bool DrunkWorld;
         public bool ForTheWorthyWorld;
@@ -77,6 +81,9 @@ namespace TerrariaMod.World
         public int ChunksY => (Height + ChunkSize - 1) / ChunkSize;
 
         public event Action<int, int> ChunkDirty;
+        internal event Action<int, int> TileChanged;
+        internal event Action<int, int> LiquidLightingChanged;
+        internal readonly HashSet<int> ShimmeredTownNpcIds = new HashSet<int>();
 
         public WorldMap(int width, int height, bool[] importance = null)
         {
@@ -307,13 +314,30 @@ namespace TerrariaMod.World
             return false;
         }
 
+        internal void SetLiquid(int x, int y, byte amount, byte type, bool markTileDirty = true)
+        {
+            int index = Index(x, y);
+            if (amount == 0) type = 0;
+            byte oldAmount = Liquid[index], oldType = LiquidType[index];
+            if (oldAmount == amount && oldType == type) return;
+            Liquid[index] = amount;
+            LiquidType[index] = type;
+            if (LiquidLightingChanged != null && WorldLighting.LiquidLightingChanges(oldAmount, oldType, amount, type))
+                LiquidLightingChanged.Invoke(x, y);
+            if (markTileDirty)
+                MarkTileAndNeighborsDirty(x, y);
+        }
+
         public void MarkTileAndNeighborsDirty(int x, int y)
         {
+            TileChanged?.Invoke(x, y);
             if (ChunkDirty == null) return;
-            int minCx = Math.Max(0, (x - 1) / ChunkSize);
-            int maxCx = Math.Min(ChunksX - 1, (x + 1) / ChunkSize);
-            int minCy = Math.Max(0, (y - 1) / ChunkSize);
-            int maxCy = Math.Min(ChunksY - 1, (y + 1) / ChunkSize);
+            // A liquid spill can change another chunk's outline even while its own tiles stay dry.
+            const int pad = TerrariaChunkRenderer.LiquidContourPadding;
+            int minCx = Math.Max(0, (x - pad) / ChunkSize);
+            int maxCx = Math.Min(ChunksX - 1, (x + pad) / ChunkSize);
+            int minCy = Math.Max(0, (y - pad) / ChunkSize);
+            int maxCy = Math.Min(ChunksY - 1, (y + TerrariaChunkRenderer.LiquidContourFallReach) / ChunkSize);
             for (int cx = minCx; cx <= maxCx; cx++)
                 for (int cy = minCy; cy <= maxCy; cy++)
                     ChunkDirty.Invoke(cx, cy);
@@ -384,6 +408,9 @@ namespace TerrariaMod.World
             for (int i = 0; i < important.Length; i++)
                 if (important[i] < arr.Length)
                     arr[important[i]] = true;
+            arr[ID.TileID.Chandeliers] = true;
+            arr[ID.TileID.HangingLanterns] = true;
+            arr[ID.TileID.Pianos] = true;
             return arr;
         }
     }

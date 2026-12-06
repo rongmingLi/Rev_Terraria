@@ -360,6 +360,21 @@ namespace TerrariaMod.World
             }
             if (world.IsHalfBrick(sx, sy + 1) || world.GetSlope(sx, sy + 1) != 0) return false;
 
+            bool isMushroomTree = treeType == TileID.Trees && soil == TileID.MushroomGrass;
+            if (isMushroomTree)
+            {
+                // Enforce horizontal trunk separation (vanilla GrowTree spacing) so mushroom trunks never fuse
+                for (int nx = sx - 2; nx <= sx + 2; nx++)
+                {
+                    if (nx == sx) continue;
+                    for (int ny = sy - 2; ny <= sy + 1; ny++)
+                    {
+                        if (world.InBounds(nx, ny) && world.IsActive(nx, ny) && world.GetTileType(nx, ny) == TileID.Trees)
+                            return false;
+                    }
+                }
+            }
+
             int height;
             if (treeType >= TileID.TreeTopaz && treeType <= TileID.TreeAmber)
                 height = rng.Next(7, 14);
@@ -370,39 +385,104 @@ namespace TerrariaMod.World
                 {
                     TileID.SnowBlock => rng.Next(9, 15),
                     TileID.JungleGrass => rng.Next(11, 17),
-                    TileID.MushroomGrass => rng.Next(6, 10),
+                    TileID.MushroomGrass => rng.Next(5, 13),
                     _ => rng.Next(7, 13)
                 };
 
-            for (int h = 1; h <= height + 2; h++)
+            if (isMushroomTree)
             {
-                int cy = sy - h;
-                if (!world.InBounds(sx, cy) || TileRules.IsSolid(world, sx, cy))
-                    return false;
+                // Adaptive clearance for underground mushroom caves (vanilla allows shorter 4..5-tile giants under low ceilings)
+                int maxClear = 0;
+                for (int h = 1; h <= height + 2; h++)
+                {
+                    int cy = sy - h;
+                    if (!world.InBounds(sx, cy) || TileRules.IsSolid(world, sx, cy) || world.Liquid[world.Index(sx, cy)] > 0)
+                        break;
+                    maxClear = h;
+                }
+                if (maxClear < 5) return false;
+                height = Math.Min(height, maxClear - 1);
+                if (height < 4) return false;
+            }
+            else
+            {
+                for (int h = 1; h <= height + 2; h++)
+                {
+                    int cy = sy - h;
+                    if (!world.InBounds(sx, cy) || TileRules.IsSolid(world, sx, cy))
+                        return false;
+                }
             }
 
+            bool caplessMushroom = isMushroomTree && height <= 6 && rng.Next(7) == 0;
+
             // Clear sapling and build trunk from sy upward
+            int lastLeftBranchH = -3;
+            int lastRightBranchH = -3;
             for (int h = 0; h < height; h++)
             {
                 int ty = sy - h;
                 short fy = (short)(rng.Next(0, 3) * 22);
-                world.SetTile(sx, ty, treeType, active: true, frameX: 0, frameY: fy);
-
-                // Occasional side branch
-                if (h >= 2 && h < height - 2 && rng.Next(4) == 0)
+                short trunkFx = 0;
+                if (caplessMushroom && h == height - 1)
                 {
-                    int side = rng.Next(2) == 0 ? -1 : 1;
-                    int bx = sx + side;
-                    if (world.InBounds(bx, ty) && !world.IsActive(bx, ty))
+                    // Tiles_5_6 col 0 rows 9..11 (fy=198..242): rounded blue-spotted stalk tip for capless mushroom stalks
+                    fy = (short)(198 + rng.Next(0, 3) * 22);
+                }
+                else if (isMushroomTree && h >= 1 && rng.Next(4) == 0)
+                {
+                    // Verified Tiles_5_6 col 1 (fx=22) / col 2 (fx=44) rows 3..5 (fy=66..110):
+                    // full 16px beige stalk with glowing blue mushroom knobs bulging right (c1) or left (c2)
+                    trunkFx = (short)(rng.Next(2) == 0 ? 22 : 44);
+                    fy = (short)(66 + rng.Next(0, 3) * 22);
+                }
+                world.SetTile(sx, ty, treeType, active: true, frameX: trunkFx, frameY: fy);
+
+                // Real side branch tiles in WorldMap (vanilla Tree_Branches_14 + Tiles_5_6 bare mini-mushroom stubs)
+                bool canBranch = isMushroomTree
+                    ? (h >= 1 && (caplessMushroom || h < height - 1))
+                    : (h >= 2 && h < height - 2);
+                if (canBranch)
+                {
+                    int branchRollMax = isMushroomTree ? (caplessMushroom ? 2 : 3) : 4;
+                    if (rng.Next(branchRollMax) == 0)
                     {
-                        short bfx = side < 0 ? (short)44 : (short)66;
-                        short bfy = (short)(198 + rng.Next(0, 3) * 22);
-                        world.SetTile(bx, ty, treeType, active: true, frameX: bfx, frameY: bfy);
+                        int side = rng.Next(2) == 0 ? -1 : 1;
+                        if (isMushroomTree)
+                        {
+                            if (side < 0 && h - lastLeftBranchH < 2) side = 1;
+                            else if (side > 0 && h - lastRightBranchH < 2) side = -1;
+                        }
+                        bool spacingOk = !isMushroomTree || (side < 0 ? (h - lastLeftBranchH >= 2) : (h - lastRightBranchH >= 2));
+                        int bx = sx + side;
+                        if (spacingOk && world.InBounds(bx, ty) && !world.IsActive(bx, ty) && world.Liquid[world.Index(bx, ty)] == 0)
+                        {
+                            bool useBareStub = isMushroomTree && rng.Next(3) == 0;
+                            short bfx, bfy;
+                            if (useBareStub)
+                            {
+                                // Verified Tiles_5_6 bare glowing mini-mushroom branches:
+                                // Left: col 3 (fx=66) rows 0..1 (fy=0, 22); Right: col 4 (fx=88) rows 3..4 (fy=66, 88)
+                                bfx = side < 0 ? (short)66 : (short)88;
+                                bfy = side < 0 ? (short)(rng.Next(0, 2) * 22) : (short)(66 + rng.Next(0, 2) * 22);
+                            }
+                            else
+                            {
+                                // Real leafy/capped side branch rendered via Tree_Branches_14
+                                bfx = side < 0 ? (short)44 : (short)66;
+                                bfy = (short)(198 + rng.Next(0, 3) * 22);
+                            }
+                            world.SetTile(bx, ty, treeType, active: true, frameX: bfx, frameY: bfy);
+                            if (side < 0) lastLeftBranchH = h;
+                            else lastRightBranchH = h;
+                        }
                     }
                 }
             }
 
-            // Grow left/right root flares on flat solid ground and align center base frame
+            // Grow left/right root flares on flat solid ground and align center base frame.
+            // On Glowing Mushroom trees (Tiles_5_6), these are slim concave mushroom base flares (r7=154)
+            // and occasional mini-mushroom root buds (r6=132 / r8=176), matching vanilla WorldGen.GrowTree 1:1.
             bool canL = CanPlaceTreeRootAt(world, sx - 1, sy, -1, treeType);
             bool canR = CanPlaceTreeRootAt(world, sx + 1, sy, +1, treeType);
             bool placeL = canL && rng.Next(3) != 0;
@@ -421,15 +501,28 @@ namespace TerrariaMod.World
                 }
             }
             if (placeL)
-                world.SetTile(sx - 1, sy, treeType, active: true, frameX: 44, frameY: (short)(132 + rng.Next(0, 3) * 22));
+            {
+                short rootFy = isMushroomTree
+                    ? (rng.Next(3) != 0 ? (short)154 : (short)(rng.Next(2) == 0 ? 132 : 176))
+                    : (short)(132 + rng.Next(0, 3) * 22);
+                world.SetTile(sx - 1, sy, treeType, active: true, frameX: 44, frameY: rootFy);
+            }
             if (placeR)
-                world.SetTile(sx + 1, sy, treeType, active: true, frameX: 22, frameY: (short)(132 + rng.Next(0, 3) * 22));
+            {
+                short rootFy = isMushroomTree
+                    ? (rng.Next(3) != 0 ? (short)154 : (short)(rng.Next(2) == 0 ? 132 : 176))
+                    : (short)(132 + rng.Next(0, 3) * 22);
+                world.SetTile(sx + 1, sy, treeType, active: true, frameX: 22, frameY: rootFy);
+            }
             UpdateTreeBaseFrame(world, sx, sy);
 
-            // Canopy sentinel at top
+            // Canopy sentinel at top (capless multi-branch mushroom stalks terminate with a bare stalk top)
             int topY = sy - height;
-            short topFy = (short)(198 + rng.Next(0, 3) * 22);
-            world.SetTile(sx, topY, treeType, active: true, frameX: 22, frameY: topFy);
+            if (!caplessMushroom)
+            {
+                short topFy = (short)(198 + rng.Next(0, 3) * 22);
+                world.SetTile(sx, topY, treeType, active: true, frameX: 22, frameY: topFy);
+            }
             world.MarkTileAndNeighborsDirty(sx, topY);
             world.MarkTileAndNeighborsDirty(sx, sy);
             return true;
@@ -448,6 +541,8 @@ namespace TerrariaMod.World
                     bool belowTree = world.IsActive(x, y + 1) && world.GetTileType(x, y + 1) == TileID.Trees;
                     bool aboveTree = world.IsActive(x, y - 1) && world.GetTileType(x, y - 1) == TileID.Trees;
                     if (belowTree || !aboveTree || !TileRules.IsSolid(world, x, y + 1))
+                        continue;
+                    if (world.GetTileType(x, y + 1) == TileID.MushroomGrass)
                         continue;
 
                     int idx = world.Index(x, y);

@@ -25,6 +25,8 @@ namespace TerrariaMod.Core
 
         private AudioSource _bgmActive;
         private AudioSource _bgmFading;
+        private AudioSource _waterfallAmbience;
+        private AudioSource _lavaAmbience;
         private int _currentMusicId = MusicID.None;
         private int _pendingMusicId = MusicID.None;
         private ResourceRequest _musicLoadReq;
@@ -52,11 +54,11 @@ namespace TerrariaMod.Core
                 _sources[i] = src;
             }
 
-            _bgmActive = CreateMusicSource("Music_A");
-            _bgmFading = CreateMusicSource("Music_B");
+            _bgmActive = CreateLoopSource("Music_A");
+            _bgmFading = CreateLoopSource("Music_B");
         }
 
-        private AudioSource CreateMusicSource(string label)
+        private AudioSource CreateLoopSource(string label)
         {
             var go = new GameObject(label);
             go.transform.SetParent(transform, false);
@@ -218,6 +220,97 @@ namespace TerrariaMod.Core
         public static void PlayGrab() => Play("Grab", 0.45f, 0.12f);
         public static void PlayCoin() => Play($"Coin_{Random.Range(0, 5)}", 0.5f, 0.08f);
         public static void PlaySplash(bool big = false) => Play(big ? "Splash_0" : $"Splash_{Random.Range(1, 6)}", 0.55f, 0.08f);
+
+        public static void PlayLiquidSplash(byte liquidType, bool big = false)
+        {
+            switch (liquidType)
+            {
+                case LiquidSim.LiquidLava:
+                case LiquidSim.LiquidHoney: Play("Splash_1", 0.55f, 0.08f); break;
+                case LiquidSim.LiquidShimmer: Play(big ? "Splash_2" : "Splash_3", 0.55f, 0.08f); break;
+                default: PlaySplash(big); break;
+            }
+        }
+
+        internal void UpdateLiquidAmbience((float strength, float pan) waterfall, (float strength, float pan) lava)
+        {
+            UpdateAmbientLoop(ref _waterfallAmbience, "Liquid_0", waterfall.strength * 0.20f, waterfall.pan);
+            UpdateAmbientLoop(ref _lavaAmbience, "Liquid_1", lava.strength * 0.65f, lava.pan);
+        }
+
+        internal void StopLiquidAmbience()
+        {
+            if (_waterfallAmbience != null)
+            {
+                _waterfallAmbience.Stop();
+                _waterfallAmbience.volume = 0f;
+            }
+            if (_lavaAmbience != null)
+            {
+                _lavaAmbience.Stop();
+                _lavaAmbience.volume = 0f;
+            }
+        }
+
+        private void UpdateAmbientLoop(ref AudioSource source, string clipName, float gain, float pan)
+        {
+            float target = gain * sfxVolume;
+            if (source == null)
+            {
+                if (target <= 0f) return;
+                var clip = GetEffectClip(clipName);
+                if (clip == null) return;
+                source = CreateLoopSource(clipName);
+                source.clip = clip;
+            }
+
+            source.panStereo = pan;
+            source.volume = Mathf.MoveTowards(source.volume, target, Time.unscaledDeltaTime * 1.5f);
+            if (source.volume > 0f)
+            {
+                if (!source.isPlaying) source.Play();
+            }
+            else if (source.isPlaying)
+            {
+                source.Stop();
+            }
+        }
+
+        public static void PlayLiquidMerge(ushort mergeTileType)
+        {
+            switch (mergeTileType)
+            {
+                case TileID.Obsidian:
+                    Play($"custom/liquids_water_lava_{Random.Range(0, 3)}", 0.6f, 0.06f);
+                    break;
+                case TileID.HoneyBlock:
+                    Play($"custom/liquids_honey_water_{Random.Range(0, 3)}", 0.6f, 0.06f);
+                    break;
+                case TileID.CrispyHoneyBlock:
+                    Play($"custom/liquids_honey_lava_{Random.Range(0, 2)}", 0.6f, 0.06f);
+                    break;
+                case TileID.ShimmerBlock:
+                    Play("Item_176", 0.55f, 0.08f);
+                    break;
+                default:
+                    PlaySplash(false);
+                    break;
+            }
+        }
+
+        public static void PlayLiquidBucket(byte liquidType, bool pouring)
+        {
+            if (liquidType == 1) Play("Liquid_1", 0.52f, 0.08f);
+            else if (liquidType == 2) Play("Liquid_0", 0.52f, 0.08f);
+            else if (liquidType == 3) Play("Item_176", 0.45f, 0.08f);
+            else PlaySplash(pouring);
+        }
+
+        public static void PlayDrip(byte liquidType)
+        {
+            int idx = liquidType == 1 ? 1 : (liquidType == 2 ? 2 : 0);
+            Play($"Drip_{idx}", 0.22f, 0.1f);
+        }
         public static void PlayJump(bool doubleJump = false) => Play(doubleJump ? "Double_Jump" : "Jump", 0.45f, 0.05f);
         public static void PlayDoor(bool open) => Play(open ? "Door_Opened" : "Door_Closed", 0.6f, 0.05f);
         public static void PlayMenu(bool open) => Play(open ? "Menu_Open" : "Menu_Close", 0.5f, 0.02f);
@@ -232,6 +325,35 @@ namespace TerrariaMod.Core
         public static void PlayPlayerHit() => Play("Player_Hit_0", 0.7f, 0.06f);
         public static void PlayPlayerKilled() => Play("Player_Killed", 0.75f, 0.02f);
 
+        internal static void StartBombFuse(GameObject bomb)
+        {
+            var manager = Instance;
+            if (manager == null) return;
+            var clip = manager.GetEffectClip("custom/fuse");
+            if (clip == null) return;
+
+            var source = bomb.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.loop = true;
+            source.clip = clip;
+            source.volume = 0.32f * manager.sfxVolume;
+            source.spatialBlend = 0.75f;
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.minDistance = 2f;
+            source.maxDistance = 27f;
+            source.Play();
+        }
+
+        private AudioClip GetEffectClip(string clipName)
+        {
+            if (!_clips.TryGetValue(clipName, out var clip))
+            {
+                clip = Resources.Load<AudioClip>($"content/sounds/{clipName}");
+                _clips[clipName] = clip;
+            }
+            return clip;
+        }
+
         private void PlayInternal(string clipName, float volume, float pitchJitter)
         {
             float now = Time.unscaledTime;
@@ -239,11 +361,7 @@ namespace TerrariaMod.Core
                 return;
             _lastPlayTime[clipName] = now;
 
-            if (!_clips.TryGetValue(clipName, out var clip))
-            {
-                clip = Resources.Load<AudioClip>($"content/sounds/{clipName}");
-                _clips[clipName] = clip;
-            }
+            var clip = GetEffectClip(clipName);
             if (clip == null) return;
 
             var src = _sources[_nextSource];

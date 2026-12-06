@@ -79,6 +79,36 @@ namespace TerrariaMod.World
             return imp.Force * envelope;
         }
 
+        /// <summary>
+        /// Aggregates damped pendulum push along a hanging vine column (tx, rootY..rootY+span)
+        /// so brushing any tile of a hanging vine smoothly swings the entire strand as one continuous curve.
+        /// </summary>
+        public float GetVineChainPush(int tx, int rootY, int segIdx)
+        {
+            if (_impulses.Count == 0) return 0f;
+            float best = 0f;
+            int maxCheck = Mathf.Max(segIdx + 2, 10);
+            for (int dy = 0; dy <= maxCheck; dy++)
+            {
+                if (!_impulses.TryGetValue(Key(tx, rootY + dy), out var imp))
+                    continue;
+                float t = Mathf.Clamp01(imp.Elapsed / Mathf.Max(0.05f, imp.Duration));
+                // Underdamped pendulum swing: smooth initial deflection followed by gentle damped oscillation
+                float env = Mathf.Exp(-3.0f * t) * Mathf.Cos(t * Mathf.PI * 2.2f);
+                float val = imp.Force * env;
+                if (Mathf.Abs(val) > Mathf.Abs(best))
+                    best = val;
+            }
+            return best;
+        }
+
+        public static float GetVineAmbientAngle(int tx, int rootY, float time)
+        {
+            // Single coherent breeze per vine anchor (tx, rootY) so segments never fight each other
+            float gust = 0.72f + 0.28f * Mathf.Sin(time * 0.38f + tx * 0.05f);
+            return Mathf.Sin(time * 1.65f + tx * 0.31f + rootY * 0.07f) * gust;
+        }
+
         public static float GetAmbientWind(int tx, int ty, float time)
         {
             float gust = 0.75f + 0.35f * Mathf.Sin(time * 0.42f);
