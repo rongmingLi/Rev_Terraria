@@ -11,6 +11,9 @@
 /Reference~/
 /*.app/
 
+# Locally embedded by Packages/Patches/apply-pipeline-shutdown-fix.sh
+/Packages/com.unity.pipeline/
+
 # IDE & OS files
 /.vs/
 /.vscode/

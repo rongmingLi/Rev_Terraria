@@ -1,0 +1,59 @@
+--- a/Runtime/Common/BasePipelineServer.cs
++++ b/Runtime/Common/BasePipelineServer.cs
+@@ -48,7 +48,7 @@
+         /// </summary>
+         private const long MaxCancelBodyBytes = 4 * 1024;
+ 
+-        private bool m_IsRunning;
++        private volatile bool m_IsRunning;
+         private int m_Port;
+ 
+         private HttpListener m_HttpListener;
+@@ -2694,6 +2694,10 @@
+                 await SendExecResponse(response, 400,
+                     EchoIfRaw(CommandExecutionResponse.CmdFailure(ex.CommandName ?? cmd, "Command Not Found", ex.Message)), requestBody, verbose, omitNulls, commandRequest);
+             }
++            catch (OperationCanceledException) when (!m_IsRunning)
++            {
++                // Dispatcher shutdown can cancel a queued exec after its connection has closed.
++            }
+             catch (Exception ex)
+             {
+                 Debug.LogError($"Failed to handle /api/exec request: {ex.Message}");
+@@ -2773,17 +2777,30 @@
+                                             BaseResponse body, string requestJson, bool verbose = false, bool omitNulls = false,
+                                             CommandExecutionRequest request = null)
+         {
+-            response.StatusCode = statusCode;
+-            response.ContentType = "application/json";
++            if (!m_IsRunning)
++                return;
++
+             // Lean, compact serialization by default; the request's `verbose` flag opts into the
+             // full envelope and `omitNulls` drops payload nulls. Single contract shared with the
+             // byte-size regression test. (AUTHAPI-21)
+             var json = ExecResponseSerializer.Serialize(body, verbose, omitNulls);
+             var buffer = Encoding.UTF8.GetBytes(json);
+-            response.ContentLength64 = buffer.Length;
+-
+-            await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
+-            response.OutputStream.Close();
++
++            try
++            {
++                response.StatusCode = statusCode;
++                response.ContentType = "application/json";
++                response.ContentLength64 = buffer.Length;
++                await response.OutputStream.WriteAsync(buffer, 0, buffer.Length);
++                response.OutputStream.Close();
++            }
++            catch (Exception ex) when (!m_IsRunning && (ex is InvalidOperationException || ex is IOException ||
++                                                           ex is HttpListenerException))
++            {
++                // Mono may report committed headers or a disposed response while Close() races this write.
++                // During shutdown there is no response left to retry.
++                return;
++            }
+ 
+             OnCommandDone(CommandExecutionInfo.ForTransaction(request, requestJson, json));
+         }
