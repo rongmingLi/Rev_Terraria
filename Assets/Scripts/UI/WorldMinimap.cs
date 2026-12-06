@@ -1,13 +1,10 @@
 using System;
-using TerrariaMod.Combat;
 using TerrariaMod.Core;
 using TerrariaMod.Data;
 using TerrariaMod.ID;
 using TerrariaMod.Player;
 using TerrariaMod.World;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace TerrariaMod.UI
@@ -15,10 +12,10 @@ namespace TerrariaMod.UI
     /// <summary>
     /// Terraria-aligned Minimap &amp; Full-screen Exploration Map with Fog of War:
     /// - Incrementally reveals explored tiles around the player into a point-filtered Texture2D
-    /// - Top-right minimap centered on player + Full-screen map toggle (N key or button)
+    /// - Top-right minimap centered on player + Full-screen map toggle (M key or button)
     /// - Renders live markers for Player, Town NPCs, Active Boss, and Spawn Point.
     /// </summary>
-    public class WorldMinimap : MonoBehaviour
+    public partial class WorldMinimap : MonoBehaviour
     {
         private WorldMap _world;
         private PlayerController2D _player;
@@ -34,18 +31,11 @@ namespace TerrariaMod.UI
         private Sprite _guideHeadSp;
         private Sprite _bossHeadSp;
         private Sprite _frameSp;
-        private Sprite _slicedChatSp;
 
         private GameObject _miniPanel;
         private RawImage _miniImage;
-        private GameObject _fullPanel;
-        private RawImage _fullImage;
-        private Text _fullStatsText;
 
         private RectTransform _miniPlayerDot;
-        private RectTransform _fullPlayerDot;
-        private RectTransform _fullBossDot;
-        private RectTransform _fullSpawnDot;
 
         private sealed class MapLandmark
         {
@@ -60,20 +50,13 @@ namespace TerrariaMod.UI
         }
 
         private readonly System.Collections.Generic.List<MapLandmark> _landmarks = new System.Collections.Generic.List<MapLandmark>();
-        private Transform _fullDockContainer;
-        private Transform _fullMapOverlayParent;
 
         private RectTransform _miniPanelRt;
         private float _revealTimer;
         private bool _dirtyTex;
-        private bool _fullOpen;
-        private bool _fullPreviewAll;
         private bool _miniVisible = true;
         private float _miniZoomTiles = 88f;
-        private float _fullMapZoom = 1f;
-        private Vector2 _fullMapCenterUV = new Vector2(0.5f, 0.5f);
 
-        public bool IsFullMapOpen => _fullOpen;
         public bool IsMinimapVisible => _miniVisible;
         public float MinimapBottomY => _miniPanelRt != null && _miniVisible
             ? _miniPanelRt.anchoredPosition.y - _miniPanelRt.sizeDelta.y
@@ -94,6 +77,7 @@ namespace TerrariaMod.UI
 
         public void Initialize(WorldMap world, PlayerController2D player, GameContentCatalog catalog, Transform canvasRoot, Color panelBg, Color accentColor)
         {
+            CloseFullMap();
             _world = world;
             _player = player;
             _catalog = catalog != null ? catalog : Resources.Load<GameContentCatalog>("GameContentCatalog");
@@ -134,6 +118,8 @@ namespace TerrariaMod.UI
             ScanWorldLandmarks();
             RevealAroundPlayer();
         }
+
+        private void OnDisable() => CloseFullMap();
 
         private void OnDestroy()
         {
@@ -419,94 +405,6 @@ namespace TerrariaMod.UI
             return false;
         }
 
-        public void OpenFullMapWithPreview()
-        {
-            _fullPreviewAll = true;
-            RefreshFullMapPixels();
-            _fullOpen = true;
-            if (_fullPanel != null)
-                _fullPanel.SetActive(true);
-            RefreshFullMarkers();
-        }
-
-        public void CloseFullMap()
-        {
-            if (!_fullOpen) return;
-            _fullOpen = false;
-            if (_fullPanel != null)
-                _fullPanel.SetActive(false);
-        }
-
-        public void ToggleFullMap()
-        {
-            _fullOpen = !_fullOpen;
-            if (_fullPanel != null)
-                _fullPanel.SetActive(_fullOpen);
-            if (_fullOpen)
-            {
-                _fullMapZoom = 1f;
-                _fullMapCenterUV = new Vector2(0.5f, 0.5f);
-                ApplyFullMapViewport();
-                RefreshFullMarkers();
-            }
-        }
-
-        public void PanFullMap(Vector2 deltaUV)
-        {
-            if (!_fullOpen || _fullMapZoom <= 1.01f) return;
-            float half = 0.5f / _fullMapZoom;
-            _fullMapCenterUV.x = Mathf.Clamp(_fullMapCenterUV.x + deltaUV.x, half, 1f - half);
-            _fullMapCenterUV.y = Mathf.Clamp(_fullMapCenterUV.y + deltaUV.y, half, 1f - half);
-            ApplyFullMapViewport();
-        }
-
-        public void ZoomFullMap(float deltaZoom)
-        {
-            if (!_fullOpen) return;
-            _fullMapZoom = Mathf.Clamp(_fullMapZoom + deltaZoom, 1f, 6f);
-            float half = 0.5f / _fullMapZoom;
-            _fullMapCenterUV.x = Mathf.Clamp(_fullMapCenterUV.x, half, 1f - half);
-            _fullMapCenterUV.y = Mathf.Clamp(_fullMapCenterUV.y, half, 1f - half);
-            ApplyFullMapViewport();
-        }
-
-        private void ApplyFullMapViewport()
-        {
-            if (_fullImage == null) return;
-            float size = 1f / Mathf.Max(1f, _fullMapZoom);
-            float x = Mathf.Clamp(_fullMapCenterUV.x - size * 0.5f, 0f, 1f - size);
-            float y = Mathf.Clamp(_fullMapCenterUV.y - size * 0.5f, 0f, 1f - size);
-            _fullImage.uvRect = new Rect(x, y, size, size);
-        }
-
-        public void ToggleFullWorldPreview()
-        {
-            _fullPreviewAll = !_fullPreviewAll;
-            RefreshFullMapPixels();
-            RefreshFullMarkers();
-        }
-
-        private void RefreshFullMapPixels()
-        {
-            if (_world == null || _mapTex == null || _pixels == null) return;
-            Color32 fog = new Color32(10, 13, 20, 225);
-            for (int ty = 0; ty < _world.Height; ty++)
-            {
-                int texY = _world.Height - 1 - ty;
-                int rowOffset = texY * _world.Width;
-                for (int tx = 0; tx < _world.Width; tx++)
-                {
-                    int wIdx = _world.Index(tx, ty);
-                    int pIdx = rowOffset + tx;
-                    _pixels[pIdx] = (_fullPreviewAll || _explored[wIdx])
-                        ? SampleTileMapColor(tx, ty, wIdx)
-                        : fog;
-                }
-            }
-            _mapTex.SetPixels32(_pixels);
-            _mapTex.Apply(false);
-        }
-
         private void Update()
         {
             if (_world == null || _player == null || _mapTex == null) return;
@@ -528,58 +426,6 @@ namespace TerrariaMod.UI
             {
                 HandleFullMapNavigation(Time.deltaTime);
                 RefreshFullMarkers();
-            }
-        }
-
-        private void HandleFullMapNavigation(float dt)
-        {
-            // Zoom via +/- keys, mouse wheel, or Gamepad LT/RT
-            float zoomDelta = 0f;
-            if (TerrariaInput.GetAction(InputActionId.ViewZoomIn)) zoomDelta += 2.2f * dt;
-            if (TerrariaInput.GetAction(InputActionId.ViewZoomOut)) zoomDelta -= 2.2f * dt;
-            float wheel = TerrariaInput.MouseScrollDeltaY;
-            if (Mathf.Abs(wheel) > 0.05f) zoomDelta += wheel * 0.45f;
-            var gp = Gamepad.current;
-            if (gp != null)
-            {
-                float rt = gp.rightTrigger.ReadValue();
-                float lt = gp.leftTrigger.ReadValue();
-                if (rt > 0.2f) zoomDelta += rt * 2.5f * dt;
-                if (lt > 0.2f) zoomDelta -= lt * 2.5f * dt;
-            }
-            if (Mathf.Abs(zoomDelta) > 0.0005f)
-                ZoomFullMap(zoomDelta);
-
-            // Pan when zoomed in via MoveAxis (Left Stick / WASD) or single-finger touch drag
-            if (_fullMapZoom > 1.01f)
-            {
-                float mx = TerrariaInput.MoveAxisX;
-                float my = TerrariaInput.MoveAxisY;
-                if (Mathf.Abs(mx) > 0.15f || Mathf.Abs(my) > 0.15f)
-                {
-                    float speed = (0.45f / _fullMapZoom) * dt;
-                    PanFullMap(new Vector2(mx * speed, my * speed));
-                }
-
-                var ts = Touchscreen.current;
-                if (ts != null)
-                {
-                    int activeTouches = 0;
-                    Vector2 deltaPx = Vector2.zero;
-                    var touches = ts.touches;
-                    for (int i = 0; i < touches.Count; i++)
-                    {
-                        if (!touches[i].press.isPressed) continue;
-                        activeTouches++;
-                        if (activeTouches == 1)
-                            deltaPx = touches[i].delta.ReadValue();
-                    }
-                    if (activeTouches == 1 && deltaPx.sqrMagnitude > 0.25f)
-                    {
-                        float denom = Mathf.Max(240f, Mathf.Min(Screen.width, Screen.height));
-                        PanFullMap(new Vector2(-deltaPx.x / (denom * _fullMapZoom), -deltaPx.y / (denom * _fullMapZoom)));
-                    }
-                }
             }
         }
 
@@ -768,70 +614,6 @@ namespace TerrariaMod.UI
             }
         }
 
-        private void RefreshFullMarkers()
-        {
-            if (_world == null) return;
-            if (_fullStatsText != null)
-            {
-                float pct = _fullPreviewAll ? 100f : (_exploredCount * 100f) / Mathf.Max(1, _world.Width * _world.Height);
-                string modeStr = _fullPreviewAll ? "[全图预览中]" : "[探索迷雾]";
-                _fullStatsText.text = $"{_world.WorldName} ({_world.Width}×{_world.Height})  {modeStr} {pct:F1}%  (点击任意位置传送 / 滚轮缩放 / M或Esc关闭)";
-            }
-
-            PlaceNormalizedDot(_fullPlayerDot, _player.Center.x, -_player.Center.y, visible: true);
-            PlaceNormalizedDot(_fullSpawnDot, _world.SpawnX + 0.5f, _world.SpawnY, visible: true);
-            for (int i = 0; i < _landmarks.Count; i++)
-            {
-                var lm = _landmarks[i];
-                if (!lm.Available || lm.BadgeRt == null || lm.Key == "Spawn") continue;
-                int idx = _world.Index(lm.SafeGroundTile.x, lm.SafeGroundTile.y);
-                bool show = _fullPreviewAll || (_explored != null && idx >= 0 && idx < _explored.Length && _explored[idx]);
-                PlaceNormalizedBadge(lm.BadgeRt, lm.SafeGroundTile.x + 0.5f, lm.SafeGroundTile.y, new Vector2(0f, 14f), show);
-            }
-
-            var boss = EnemyEntity.ActiveBoss;
-            if (boss != null && boss.IsAlive)
-                PlaceNormalizedDot(_fullBossDot, boss.Center.x, -boss.Center.y, visible: true);
-            else if (_fullBossDot != null)
-                _fullBossDot.gameObject.SetActive(false);
-        }
-
-        private void PlaceNormalizedBadge(RectTransform badge, float tileX, float tileY, Vector2 pixelOffset, bool visible)
-        {
-            if (badge == null || _world == null) return;
-            if (!visible) { badge.gameObject.SetActive(false); return; }
-            Vector2 uv = MapTileToFullViewport(tileX, tileY);
-            bool inView = uv.x >= 0f && uv.x <= 1f && uv.y >= 0f && uv.y <= 1f;
-            badge.gameObject.SetActive(inView);
-            if (!inView) return;
-            badge.anchorMin = uv;
-            badge.anchorMax = uv;
-            badge.anchoredPosition = pixelOffset;
-        }
-
-        private void PlaceNormalizedDot(RectTransform dot, float tileX, float tileY, bool visible)
-        {
-            if (dot == null || _world == null) return;
-            if (!visible) { dot.gameObject.SetActive(false); return; }
-            Vector2 uv = MapTileToFullViewport(tileX, tileY);
-            bool inView = uv.x >= 0f && uv.x <= 1f && uv.y >= 0f && uv.y <= 1f;
-            dot.gameObject.SetActive(inView);
-            if (!inView) return;
-            dot.anchorMin = uv;
-            dot.anchorMax = uv;
-            dot.anchoredPosition = Vector2.zero;
-        }
-
-        private Vector2 MapTileToFullViewport(float tileX, float tileY)
-        {
-            float nx = Mathf.Clamp01(tileX / _world.Width);
-            float ny = Mathf.Clamp01(1f - (tileY / _world.Height));
-            if (_fullImage == null || _fullMapZoom <= 1.001f)
-                return new Vector2(nx, ny);
-            Rect r = _fullImage.uvRect;
-            return new Vector2((nx - r.x) / Mathf.Max(0.001f, r.width), (ny - r.y) / Mathf.Max(0.001f, r.height));
-        }
-
         private void BuildUI(Transform canvasRoot, Color panelBg, Color accentColor)
         {
             var oldMini = canvasRoot.Find("MinimapPanel");
@@ -898,282 +680,7 @@ namespace TerrariaMod.UI
             CreateMiniZoomBtn("ZoomResetBtn", _miniPanel.transform, new Vector2(-34f, 2f), () => _miniZoomTiles = 88f);
             CreateMiniZoomBtn("ZoomInBtn", _miniPanel.transform, new Vector2(-16f, 2f), () => _miniZoomTiles = Mathf.Clamp(_miniZoomTiles - 24f, 48f, 160f));
 
-            // Full-screen exploration map overlay
-            _fullPanel = new GameObject("FullMapPanel", typeof(RectTransform), typeof(Image));
-            _fullPanel.transform.SetParent(canvasRoot, false);
-            var fRt = _fullPanel.GetComponent<RectTransform>();
-            fRt.anchorMin = Vector2.zero;
-            fRt.anchorMax = Vector2.one;
-            fRt.offsetMin = new Vector2(48f, 48f);
-            fRt.offsetMax = new Vector2(-48f, -48f);
-            var fullBgImg = _fullPanel.GetComponent<Image>();
-            if (_slicedChatSp == null)
-                _slicedChatSp = _spriteAssets.LoadSlicedSpriteAsset(_catalog, "Chat_Back", "Assets/Sprites/UI/Chat_Back.png", new Vector4(8f, 8f, 8f, 8f));
-            if (_slicedChatSp != null)
-            {
-                fullBgImg.sprite = _slicedChatSp;
-                fullBgImg.type = Image.Type.Sliced;
-                fullBgImg.color = new Color(0.75f, 0.80f, 0.94f, 0.96f);
-            }
-            else
-            {
-                fullBgImg.color = panelBg;
-            }
-
-            var fullRawGo = new GameObject("FullMapImg", typeof(RectTransform), typeof(RawImage), typeof(FullMapClickReceiver));
-            fullRawGo.transform.SetParent(_fullPanel.transform, false);
-            var frRt = fullRawGo.GetComponent<RectTransform>();
-            frRt.anchorMin = Vector2.zero;
-            frRt.anchorMax = Vector2.one;
-            frRt.offsetMin = new Vector2(10f, 44f);
-            frRt.offsetMax = new Vector2(-10f, -38f);
-            _fullImage = fullRawGo.GetComponent<RawImage>();
-            _fullImage.texture = _mapTex;
-            fullRawGo.GetComponent<FullMapClickReceiver>().OnMapClick = OnFullMapClicked;
-            _fullMapOverlayParent = fullRawGo.transform;
-
-            var titleGo = new GameObject("FullMapStats", typeof(RectTransform), typeof(Text));
-            titleGo.transform.SetParent(_fullPanel.transform, false);
-            var tRt = titleGo.GetComponent<RectTransform>();
-            tRt.anchorMin = new Vector2(0f, 1f);
-            tRt.anchorMax = new Vector2(1f, 1f);
-            tRt.pivot = new Vector2(0f, 1f);
-            tRt.offsetMin = new Vector2(14f, -32f);
-            tRt.offsetMax = new Vector2(-206f, -6f);
-            _fullStatsText = titleGo.GetComponent<Text>();
-            _fullStatsText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            _fullStatsText.fontSize = 13;
-            _fullStatsText.color = accentColor;
-            _fullStatsText.alignment = TextAnchor.MiddleLeft;
-
-            var previewBtnGo = new GameObject("PreviewAllBtn", typeof(RectTransform), typeof(Image), typeof(Button));
-            previewBtnGo.transform.SetParent(_fullPanel.transform, false);
-            var pbRt = previewBtnGo.GetComponent<RectTransform>();
-            pbRt.anchorMin = new Vector2(1f, 1f);
-            pbRt.anchorMax = new Vector2(1f, 1f);
-            pbRt.pivot = new Vector2(1f, 1f);
-            pbRt.anchoredPosition = new Vector2(-84f, -6f);
-            pbRt.sizeDelta = new Vector2(110f, 26f);
-            previewBtnGo.GetComponent<Image>().color = new Color(0.22f, 0.30f, 0.48f, 0.95f);
-            previewBtnGo.GetComponent<Button>().onClick.AddListener(ToggleFullWorldPreview);
-            var pbTxtGo = new GameObject("Label", typeof(RectTransform), typeof(Text));
-            pbTxtGo.transform.SetParent(previewBtnGo.transform, false);
-            var pbTxtRt = pbTxtGo.GetComponent<RectTransform>();
-            pbTxtRt.anchorMin = Vector2.zero; pbTxtRt.anchorMax = Vector2.one;
-            pbTxtRt.offsetMin = Vector2.zero; pbTxtRt.offsetMax = Vector2.zero;
-            var pbTxt = pbTxtGo.GetComponent<Text>();
-            pbTxt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            pbTxt.fontSize = 12;
-            pbTxt.color = Color.white;
-            pbTxt.alignment = TextAnchor.MiddleCenter;
-            pbTxt.text = "切换全图预览";
-            pbTxt.raycastTarget = false;
-
-            CreateFullMapActionBtn("CloseFullMapBtn", _fullPanel.transform, new Vector2(-12f, -7f), 64f, "× 关闭", CloseFullMap);
-
-            // Bottom quick-teleport dock bar (auto-spaced, zero overlap)
-            var dockGo = new GameObject("LandmarkTeleportDock", typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup));
-            dockGo.transform.SetParent(_fullPanel.transform, false);
-            var dockRt = dockGo.GetComponent<RectTransform>();
-            dockRt.anchorMin = new Vector2(0f, 0f);
-            dockRt.anchorMax = new Vector2(1f, 0f);
-            dockRt.pivot = new Vector2(0.5f, 0f);
-            dockRt.offsetMin = new Vector2(10f, 8f);
-            dockRt.offsetMax = new Vector2(-10f, 38f);
-            dockGo.GetComponent<Image>().color = new Color(0.08f, 0.11f, 0.20f, 0.92f);
-            var hlg = dockGo.GetComponent<HorizontalLayoutGroup>();
-            hlg.spacing = 6f;
-            hlg.padding = new RectOffset(8, 8, 3, 3);
-            hlg.childAlignment = TextAnchor.MiddleCenter;
-            hlg.childControlWidth = true;
-            hlg.childControlHeight = true;
-            hlg.childForceExpandWidth = true;
-            hlg.childForceExpandHeight = true;
-            _fullDockContainer = dockGo.transform;
-
-            _fullSpawnDot = CreateMarker("SpawnDot", fullRawGo.transform, _spawnIconSp, Color.white, _spawnIconSp != null ? 16f : 8f);
-            _fullPlayerDot = CreateMarker("PlayerDot", fullRawGo.transform, _guideHeadSp, Color.white, _guideHeadSp != null ? 18f : 10f);
-            _fullBossDot = CreateMarker("BossDot", fullRawGo.transform, _bossHeadSp, Color.white, _bossHeadSp != null ? 20f : 12f);
-            _fullPanel.SetActive(false);
-        }
-
-        private void RebuildFullMapLandmarkUI()
-        {
-            if (_fullDockContainer != null)
-            {
-                for (int i = _fullDockContainer.childCount - 1; i >= 0; i--)
-                    Destroy(_fullDockContainer.GetChild(i).gameObject);
-            }
-
-            if (_fullMapOverlayParent != null)
-            {
-                for (int i = _fullMapOverlayParent.childCount - 1; i >= 0; i--)
-                {
-                    var child = _fullMapOverlayParent.GetChild(i);
-                    if (child.name.StartsWith("LandmarkBadge_"))
-                        Destroy(child.gameObject);
-                }
-            }
-
-            foreach (var lm in _landmarks)
-            {
-                if (!lm.Available) continue;
-                var captured = lm;
-
-                if (_fullDockContainer != null)
-                {
-                    var btnGo = new GameObject("TpBtn_" + lm.Key, typeof(RectTransform), typeof(Image), typeof(Button));
-                    btnGo.transform.SetParent(_fullDockContainer, false);
-                    btnGo.GetComponent<Image>().color = new Color(0.16f, 0.23f, 0.38f, 0.95f);
-                    btnGo.GetComponent<Button>().onClick.AddListener(() => TeleportPlayerToLandmark(captured));
-
-                    var txtGo = new GameObject("Label", typeof(RectTransform), typeof(Text));
-                    txtGo.transform.SetParent(btnGo.transform, false);
-                    var txtRt = txtGo.GetComponent<RectTransform>();
-                    txtRt.anchorMin = Vector2.zero; txtRt.anchorMax = Vector2.one;
-                    txtRt.offsetMin = Vector2.zero; txtRt.offsetMax = Vector2.zero;
-                    var txt = txtGo.GetComponent<Text>();
-                    txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-                    txt.fontSize = 11;
-                    txt.fontStyle = FontStyle.Bold;
-                    txt.color = lm.Color;
-                    txt.alignment = TextAnchor.MiddleCenter;
-                    txt.text = lm.DockLabel;
-                    txt.raycastTarget = false;
-                    lm.DockBtnGo = btnGo;
-                }
-
-                if (_fullMapOverlayParent != null && lm.Key != "Spawn")
-                {
-                    lm.BadgeRt = CreateMapLabelBadge("LandmarkBadge_" + lm.Key, _fullMapOverlayParent, lm.BadgeLabel, lm.Color, () => TeleportPlayerToLandmark(captured));
-                }
-            }
-        }
-
-        private sealed class FullMapClickReceiver : MonoBehaviour, IPointerClickHandler
-        {
-            public Action<PointerEventData> OnMapClick;
-            public void OnPointerClick(PointerEventData eventData) => OnMapClick?.Invoke(eventData);
-        }
-
-        private void OnFullMapClicked(PointerEventData eventData)
-        {
-            if (!_fullOpen || _fullImage == null || _world == null || _player == null) return;
-            if (eventData.button != PointerEventData.InputButton.Left && eventData.button != PointerEventData.InputButton.Right)
-                return;
-
-            var rt = _fullImage.rectTransform;
-            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, eventData.position, eventData.pressEventCamera, out Vector2 local))
-                return;
-
-            Rect rect = rt.rect;
-            if (rect.width <= 1f || rect.height <= 1f) return;
-
-            float nx = Mathf.Clamp01((local.x - rect.xMin) / rect.width);
-            float ny = Mathf.Clamp01((local.y - rect.yMin) / rect.height);
-            Rect uv = _fullImage.uvRect;
-            float u = Mathf.Clamp01(uv.x + nx * uv.width);
-            float v = Mathf.Clamp01(uv.y + ny * uv.height);
-
-            int tx = Mathf.Clamp(Mathf.RoundToInt(u * (_world.Width - 1)), 10, _world.Width - 11);
-            int ty = Mathf.Clamp(Mathf.RoundToInt((1f - v) * (_world.Height - 1)), 10, _world.Height - 11);
-
-            if (!TryFindSafeLandingSpot(_world, tx, ty, 24, 24, false, out Vector2Int safe))
-                safe = FindNearestOpenAirTile(_world, tx, ty, 24);
-
-            _player.TeleportToTile(safe.x, safe.y);
-            RevealAroundPlayer();
-            CloseFullMap();
-        }
-
-        private static Vector2Int FindNearestOpenAirTile(WorldMap world, int tx, int ty, int radius)
-        {
-            for (int r = 0; r <= radius; r++)
-            {
-                for (int dy = -r; dy <= r; dy++)
-                {
-                    for (int dx = -r; dx <= r; dx++)
-                    {
-                        if (Math.Abs(dx) != r && Math.Abs(dy) != r) continue;
-                        int cx = tx + dx;
-                        int cy = ty + dy;
-                        if (cx < 6 || cx >= world.Width - 6 || cy < 6 || cy >= world.Height - 6) continue;
-                        if (!TileRules.IsSolid(world, cx, cy) && !TileRules.IsSolid(world, cx, cy - 1) && !TileRules.IsSolid(world, cx, cy - 2))
-                            return new Vector2Int(cx, cy);
-                    }
-                }
-            }
-            return new Vector2Int(tx, ty);
-        }
-
-        private void TeleportPlayerToLandmark(MapLandmark lm)
-        {
-            if (lm == null || !lm.Available || _player == null || _world == null) return;
-            Vector2Int safe = lm.SafeGroundTile;
-            // Re-validate in case the player mined or flooded the landmark after world load
-            if (!IsSafeStandingSpot(_world, safe.x, safe.y))
-                TryFindSafeLandingSpot(_world, safe.x, safe.y, 40, 24, false, out safe);
-
-            _player.TeleportToTile(safe.x, safe.y);
-            RevealAroundPlayer();
-            ToggleFullMap();
-        }
-
-        private static void CreateFullMapActionBtn(string name, Transform parent, Vector2 anchoredPos, float width, string label, UnityEngine.Events.UnityAction onClick)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(parent, false);
-            var rt = go.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(1f, 1f);
-            rt.anchorMax = new Vector2(1f, 1f);
-            rt.pivot = new Vector2(1f, 1f);
-            rt.anchoredPosition = anchoredPos;
-            rt.sizeDelta = new Vector2(width, 24f);
-            go.GetComponent<Image>().color = new Color(0.18f, 0.28f, 0.44f, 0.95f);
-            go.GetComponent<Button>().onClick.AddListener(onClick);
-            var txtGo = new GameObject("Label", typeof(RectTransform), typeof(Text));
-            txtGo.transform.SetParent(go.transform, false);
-            var txtRt = txtGo.GetComponent<RectTransform>();
-            txtRt.anchorMin = Vector2.zero; txtRt.anchorMax = Vector2.one;
-            txtRt.offsetMin = Vector2.zero; txtRt.offsetMax = Vector2.zero;
-            var txt = txtGo.GetComponent<Text>();
-            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            txt.fontSize = 11;
-            txt.color = Color.white;
-            txt.alignment = TextAnchor.MiddleCenter;
-            txt.text = label;
-            txt.raycastTarget = false;
-        }
-
-        private static RectTransform CreateMapLabelBadge(string name, Transform parent, string text, Color textColor, UnityEngine.Events.UnityAction onClick = null)
-        {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
-            go.transform.SetParent(parent, false);
-            var rt = go.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(Mathf.Max(74f, text.Length * 11f + 16f), 18f);
-            var bg = go.GetComponent<Image>();
-            bg.color = new Color(0.06f, 0.09f, 0.16f, 0.88f);
-            bg.raycastTarget = onClick != null;
-            var btn = go.GetComponent<Button>();
-            if (onClick != null) btn.onClick.AddListener(onClick);
-            else btn.interactable = false;
-
-            var tGo = new GameObject("Label", typeof(RectTransform), typeof(Text));
-            tGo.transform.SetParent(go.transform, false);
-            var tRt = tGo.GetComponent<RectTransform>();
-            tRt.anchorMin = Vector2.zero;
-            tRt.anchorMax = Vector2.one;
-            tRt.offsetMin = Vector2.zero;
-            tRt.offsetMax = Vector2.zero;
-            var txt = tGo.GetComponent<Text>();
-            txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            txt.fontSize = 11;
-            txt.fontStyle = FontStyle.Bold;
-            txt.color = textColor;
-            txt.alignment = TextAnchor.MiddleCenter;
-            txt.text = text;
-            txt.raycastTarget = false;
-            return rt;
+            BuildFullMapUI(canvasRoot, panelBg, accentColor);
         }
 
         private static void CreateMiniZoomBtn(string name, Transform parent, Vector2 bottomRightOffset, UnityEngine.Events.UnityAction onClick)

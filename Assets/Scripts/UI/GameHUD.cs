@@ -76,6 +76,8 @@ namespace TerrariaMod.UI
         private Text _touchBagBarTitle;
         private int _touchSelectedBagSlot = -1;
 
+        internal bool IsMapHandlingZoom => _minimap != null && _minimap.IsHandlingZoom;
+
         public bool IsGamepadOrModalBlockingWorld =>
             (_minimap != null && _minimap.IsFullMapOpen) ||
             (_optionsMenuPanel != null && _optionsMenuPanel.activeSelf) ||

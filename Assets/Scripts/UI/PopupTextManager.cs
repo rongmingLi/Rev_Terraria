@@ -115,7 +115,7 @@ namespace TerrariaMod.UI
             tm.color = col;
             tm.text = text;
             var mr = go.GetComponent<MeshRenderer>();
-            if (mr != null) mr.sortingOrder = 45;
+            if (mr != null) { mr.sortingLayerName = "LiquidFront"; mr.sortingOrder = 45; }
 
             Vector3 spawnPos = new Vector3(
                 worldPos.x + Random.Range(-0.45f, 0.45f),
@@ -214,7 +214,7 @@ namespace TerrariaMod.UI
             tm.color = col;
             tm.text = display;
             var mr = go.GetComponent<MeshRenderer>();
-            if (mr != null) mr.sortingOrder = 40;
+            if (mr != null) { mr.sortingLayerName = "LiquidFront"; mr.sortingOrder = 40; }
 
             Vector3 spawnPos = new Vector3(worldPos.x, worldPos.y + 1.4f + _active.Count * 0.45f, -0.4f);
             go.transform.position = spawnPos;

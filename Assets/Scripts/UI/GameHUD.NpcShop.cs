@@ -280,6 +280,13 @@ namespace TerrariaMod.UI
         {
             if (_activeNpc == null || _inventory == null || _player == null) return;
 
+            if (_activeNpc.IsDungeonEncounterNpc)
+            {
+                if (_bootstrap.TryDungeonNpcAction(_activeNpc)) CloseNpcDialogue();
+                else _npcBodyText.text = _activeNpc.NextDialogueTip();
+                return;
+            }
+
             if (_activeNpc.CanQueryRecipes)
             {
                 var def = _inventory.GetSelectedItemDef();
@@ -366,20 +373,29 @@ namespace TerrariaMod.UI
         private void OpenNpcDialogue(TownNpcEntity npc)
         {
             if (npc == null || _npcPanel == null) return;
+            if (npc.NpcId == NPCID.BoundMechanic && _bootstrap.TryDungeonNpcAction(npc))
+            {
+                CloseNpcDialogue();
+                return;
+            }
             if (_npcPanel.activeSelf && _activeNpc == npc)
             {
                 CloseNpcDialogue();
                 return;
             }
             _activeNpc = npc;
+            _npcPanel.transform.Find("NpcCheckHouseBtn").gameObject.SetActive(!npc.IsDungeonEncounterNpc);
+            _npcPanel.transform.Find("NpcHappinessBtn").gameObject.SetActive(!npc.IsDungeonEncounterNpc);
             if (_npcShopBtn != null)
                 _npcShopBtn.SetActive(npc.HasShop);
             if (_npcSpecialBtn != null)
             {
-                bool hasSpecial = npc.CanQueryRecipes || npc.CanReforge || npc.CanHeal || npc.CanAnglerQuest;
+                bool hasSpecial = npc.CanQueryRecipes || npc.CanReforge || npc.CanHeal || npc.CanAnglerQuest ||
+                    npc.CanBreakDungeonCurse || npc.NpcId == NPCID.BoundMechanic;
                 _npcSpecialBtn.SetActive(hasSpecial);
                 if (_npcSpecialBtnText != null && hasSpecial)
-                    _npcSpecialBtnText.text = npc.CanQueryRecipes ? "查材料配方"
+                    _npcSpecialBtnText.text = npc.NpcId == NPCID.BoundMechanic ? "解救"
+                        : npc.CanBreakDungeonCurse ? "诅咒" : npc.CanQueryRecipes ? "查材料配方"
                         : (npc.CanReforge ? "重铸工坊"
                         : (npc.CanAnglerQuest ? "钓鱼任务" : "治疗回满"));
             }
@@ -408,6 +424,11 @@ namespace TerrariaMod.UI
         private void RefreshNpcHeader()
         {
             if (_activeNpc == null || _npcTitleText == null) return;
+            if (_activeNpc.IsDungeonEncounterNpc)
+            {
+                _npcTitleText.text = _activeNpc.RoleTitle;
+                return;
+            }
             string homeInfo = _activeNpc.HasHome
                 ? $"已入住房屋 ({_activeNpc.HomeX}, {_activeNpc.HomeY})"
                 : "暂未分配房屋";

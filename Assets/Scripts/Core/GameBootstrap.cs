@@ -42,6 +42,7 @@ namespace TerrariaMod.Core
         private readonly SceneMetrics _sceneMetrics = new SceneMetrics();
         private WorldEventManager _eventMgr;
         private GameHUD _hud;
+        private bool _waitForCameraZoomRelease;
         private const string PlayerInvincibilityPrefKey = "TerrariaMod.PlayerInvincibility";
 
         public WorldMap ActiveWorld => _world;
@@ -49,6 +50,7 @@ namespace TerrariaMod.Core
         public PlayerInteraction ActiveInteraction => _interaction;
         public TerrariaWorldController WorldController => _worldCtrl;
         public SceneMetrics ActiveMetrics => _sceneMetrics;
+        public bool TryDungeonNpcAction(TownNpcEntity npc) => _townNpcMgr?.TryDungeonNpcAction(npc, _enemyMgr) == true;
         public bool CanUsePlayerInvincibility => Application.isEditor || Debug.isDebugBuild || IsDevelopmentSession;
         public bool PlayerInvincibilityEnabled => CanUsePlayerInvincibility &&
             PlayerPrefs.GetInt(PlayerInvincibilityPrefKey, 0) != 0;
@@ -114,18 +116,7 @@ namespace TerrariaMod.Core
         {
             if (mainCamera == null || _player == null) return;
 
-            // Vanilla +/- camera zoom (plus Gamepad LB+DPad & Touch pinch via TerrariaInput.ConsumeZoomDelta)
-            float zoomInput = 0f;
-            if (TerrariaInput.GetAction(InputActionId.ViewZoomIn)) zoomInput += 12f * Time.deltaTime;
-            if (TerrariaInput.GetAction(InputActionId.ViewZoomOut)) zoomInput -= 12f * Time.deltaTime;
-            zoomInput += TerrariaInput.ConsumeZoomDelta();
-            if (Mathf.Abs(zoomInput) > 0.001f)
-            {
-                mainCamera.orthographicSize = Mathf.Clamp(
-                    mainCamera.orthographicSize - zoomInput,
-                    minOrthoSize,
-                    maxOrthoSize);
-            }
+            UpdateCameraZoom();
 
             Vector3 target = new Vector3(_player.transform.position.x, _player.transform.position.y + 1.5f, -10f);
             if (_world != null)
@@ -151,9 +142,29 @@ namespace TerrariaMod.Core
                 bool blood = _eventMgr != null && _eventMgr.IsBloodMoon;
                 bool slime = _eventMgr != null && _eventMgr.IsSlimeRain;
                 bool goblin = _eventMgr != null && _eventMgr.IsGoblinArmy;
+                _sceneMetrics.ResolveWaterStyle(blood && !_world.DayTime, out int waterLiquidId, out int waterWaterfallId);
+                _worldCtrl?.SetWaterStyle(waterLiquidId, waterWaterfallId);
                 SoundManager.Instance?.UpdateMusic(_sceneMetrics, _world, raining, blood, slime, goblin);
             }
             _parallaxBg?.SyncToCamera();
+        }
+
+        private void UpdateCameraZoom()
+        {
+            float touchZoom = TerrariaInput.ConsumeZoomDelta();
+            bool zoomIn = TerrariaInput.GetAction(InputActionId.ViewZoomIn);
+            bool zoomOut = TerrariaInput.GetAction(InputActionId.ViewZoomOut);
+            if ((_hud != null && _hud.IsMapHandlingZoom) || _waitForCameraZoomRelease)
+            {
+                _waitForCameraZoomRelease = zoomIn || zoomOut;
+                return;
+            }
+
+            float zoomInput = touchZoom;
+            if (zoomIn) zoomInput += 12f * Time.deltaTime;
+            if (zoomOut) zoomInput -= 12f * Time.deltaTime;
+            if (Mathf.Abs(zoomInput) > 0.001f)
+                mainCamera.orthographicSize = Mathf.Clamp(mainCamera.orthographicSize - zoomInput, minOrthoSize, maxOrthoSize);
         }
 
         public void SaveSession()
@@ -500,8 +511,10 @@ namespace TerrariaMod.Core
             _player.Died += OnPlayerDied;
             _worldCtrl.SetPlayerLightSource(_player.transform, _inventory);
             _enemyMgr.Initialize(_world, _worldCtrl, _player, catalog);
+            WiringSystem.TrapProjectileManager = _enemyMgr;
             _enemyMgr.DebugShortcutsEnabled = IsDevelopmentSession;
             _townNpcMgr?.ClearSpawnedTownNpcs(_guideNpc);
+            if (_guideNpc == null) _guideNpc = new GameObject("GuideNPC").AddComponent<TownNpcEntity>();
             _guideNpc.Initialize(_world, catalog);
             _interaction.Initialize(_world, _worldCtrl, _inventory, _player, mainCamera, catalog, _enemyMgr);
             _interaction.ChestOpened -= OnChestOpened;
@@ -511,12 +524,14 @@ namespace TerrariaMod.Core
             _interaction.TryDropCarriedItemOverride = () => _hud != null && _hud.TryDropCarriedItemToWorld();
             _interaction.IsWorldInputBlocked = () => _hud != null && _hud.IsGamepadOrModalBlockingWorld;
             _hud.Initialize(this, _inventory, _itemDb, _recipeDb, catalog, _player, _world);
-            _townNpcMgr?.Initialize(_world, catalog, _player, _inventory, _hud);
+            _townNpcMgr?.Initialize(_world, catalog, _player, _inventory, _hud, _enemyMgr);
 
             if (mainCamera != null)
                 mainCamera.transform.position = new Vector3(_player.transform.position.x, _player.transform.position.y + 1.5f, -10f);
 
             _sceneMetrics.Evaluate(_world, WorldMap.WorldToTileX(_player.Center.x), WorldMap.WorldToTileY(_player.Center.y));
+            _sceneMetrics.ResolveWaterStyle(false, out int initWaterLiquidId, out int initWaterWaterfallId);
+            _worldCtrl.SetWaterStyle(initWaterLiquidId, initWaterWaterfallId);
             _parallaxBg?.Initialize(_world, catalog, mainCamera, _sceneMetrics, _eventMgr);
             _eventMgr?.ResetForWorld(_world);
             if (buildTestPool)
