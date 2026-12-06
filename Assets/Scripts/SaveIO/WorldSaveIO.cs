@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using TerrariaMod.World;
@@ -29,6 +30,10 @@ namespace TerrariaMod.SaveIO
         public int GameMode;
         public bool? IsCrimson;
         public MechanicalBossProgress MechanicalBosses;
+        public bool DownedSkeletron;
+        public bool DownedPlantera;
+        public bool DownedGolem;
+        public bool SavedMechanic;
         public bool HardMode;
         public bool DrunkWorld;
         public bool ForTheWorthyWorld;
@@ -55,12 +60,8 @@ namespace TerrariaMod.SaveIO
     /// Unencrypted .wld reader/writer compatible with Terraria v2 format
     /// (verified against Terraria.IO.WorldFile.SaveWorld_Version2 @ 0x1A1A864 and tutorial/World.bytes).
     /// </summary>
-    public static class WorldSaveIO
+    public static partial class WorldSaveIO
     {
-        // From the byte after downedMechBossAny to hardMode (world versions 135+):
-        // three bosses, three rescued NPCs, four events, orb/meteor flags, orb count, altar count.
-        private const int BytesBeforeHardMode = 3 + 3 + 4 + 2 + 1 + sizeof(int);
-
         public static WorldHeaderSummary ReadSummary(string wldPath)
         {
             if (!File.Exists(wldPath))
@@ -113,11 +114,73 @@ namespace TerrariaMod.SaveIO
         public static WorldMap LoadWorld(string wldPath)
         {
             if (!File.Exists(wldPath))
+            {
+                string bakOnly = wldPath + ".bak";
+                if (File.Exists(bakOnly))
+                {
+                    UnityEngine.Debug.LogWarning($"[WorldSaveIO] Primary world missing, recovering from backup: {bakOnly}");
+                    return LoadWorld(File.ReadAllBytes(bakOnly));
+                }
                 throw new FileNotFoundException(".wld file not found", wldPath);
-            return LoadWorld(File.ReadAllBytes(wldPath));
+            }
+
+            // Vanilla playWorldCallBack (Figure 4 & 6): retry primary load once, then fall back to .bak if present.
+            Exception lastError = null;
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                try
+                {
+                    return LoadWorld(File.ReadAllBytes(wldPath));
+                }
+                catch (Exception ex)
+                {
+                    lastError = ex;
+                }
+            }
+
+            string bakPath = wldPath + ".bak";
+            if (File.Exists(bakPath))
+            {
+                UnityEngine.Debug.LogWarning($"[WorldSaveIO] Primary load failed twice ({lastError?.Message}); falling back to backup {bakPath}.");
+                return LoadWorld(File.ReadAllBytes(bakPath));
+            }
+            throw new InvalidDataException($"Failed to load world '{wldPath}' after 2 attempts.", lastError);
         }
 
-        public static WorldMap LoadWorld(byte[] wldBytes)
+        public static WorldMap LoadWorld(byte[] wldBytes) => LoadWorldInternal(wldBytes, postLoadCleanup: true);
+
+        /// <summary>
+        /// Vanilla WorldFile.ValidateWorld (@ 0x1a19ecc, Figure 3):
+        /// re-reads serialized bytes to verify header, section pointers, tile RLE, chests, and footer integrity.
+        /// </summary>
+        public static bool ValidateWorld(byte[] wldBytes, WorldMap expected = null) =>
+            ValidateWorld(wldBytes, expected, expectedChestCount: null);
+
+        private static bool ValidateWorld(byte[] wldBytes, WorldMap expected, int? expectedChestCount)
+        {
+            try
+            {
+                var verified = LoadWorldInternal(wldBytes, postLoadCleanup: false);
+                if (verified == null || verified.Width <= 0 || verified.Height <= 0)
+                    return false;
+                if (expected != null)
+                {
+                    if (verified.Width != expected.Width || verified.Height != expected.Height)
+                        return false;
+                    if (verified.WorldId != expected.WorldId)
+                        return false;
+                    if (verified.Chests.Count != (expectedChestCount ?? GetSerializableChests(expected).Count))
+                        return false;
+                }
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static WorldMap LoadWorldInternal(byte[] wldBytes, bool postLoadCleanup)
         {
             if (wldBytes == null || wldBytes.Length < 64)
                 throw new InvalidDataException("Invalid .wld byte buffer.");
@@ -137,6 +200,10 @@ namespace TerrariaMod.SaveIO
                     GameMode = summary.GameMode,
                     IsCrimson = summary.IsCrimson ?? false,
                     MechanicalBosses = summary.MechanicalBosses,
+                    DownedSkeletron = summary.DownedSkeletron,
+                    DownedPlantera = summary.DownedPlantera,
+                    DownedGolem = summary.DownedGolem,
+                    SavedMechanic = summary.SavedMechanic,
                     HardMode = summary.HardMode,
                     DrunkWorld = summary.DrunkWorld,
                     ForTheWorthyWorld = summary.ForTheWorthyWorld,
@@ -158,7 +225,10 @@ namespace TerrariaMod.SaveIO
 
                 if (summary.SectionOffsets.Length >= 2)
                 {
-                    ms.Position = summary.SectionOffsets[1];
+                    int sec1 = summary.SectionOffsets[1];
+                    if (sec1 < 0 || sec1 >= wldBytes.Length)
+                        throw new InvalidDataException($"Invalid tile section offset {sec1}.");
+                    ms.Position = sec1;
                     LoadWorldTiles(reader, world, summary.FormatVersion, summary.TileFrameImportant);
 
                     if (!summary.IsCrimson.HasValue)
@@ -176,17 +246,43 @@ namespace TerrariaMod.SaveIO
                     if (summary.SectionOffsets.Length >= 3)
                     {
                         int sec2 = summary.SectionOffsets[2];
-                        if (sec2 >= 0 && sec2 < wldBytes.Length)
-                        {
-                            ms.Position = sec2;
-                            LoadWorldChests(reader, world);
+                        if (sec2 < 0 || sec2 >= wldBytes.Length)
+                            throw new InvalidDataException($"Invalid chest section offset {sec2}.");
+                        ms.Position = sec2;
+                        LoadWorldChests(reader, world);
 
-                            // Store full trailing blob from section 2 onward AND preserve section 0 header
-                            int headerLen = summary.SectionOffsets[1] - summary.SectionOffsets[0];
-                            int tailLen = wldBytes.Length - sec2;
-                            world.TrailingSectionsBlob = BuildPreservedBlob(wldBytes, summary.SectionOffsets[0], headerLen, summary.SectionOffsets, sec2, tailLen);
+                        // Store full trailing blob from section 2 onward AND preserve section 0 header
+                        int headerLen = summary.SectionOffsets[1] - summary.SectionOffsets[0];
+                        int tailLen = wldBytes.Length - sec2;
+                        world.TrailingSectionsBlob = BuildPreservedBlob(wldBytes, summary.SectionOffsets[0], headerLen, summary.SectionOffsets, sec2, tailLen);
+                    }
+
+                    // Vanilla LoadFooter (@ 0x1a27cf8, Figure 5): validate footer flag, world name, and world ID.
+                    if (summary.SectionOffsets.Length >= 4)
+                    {
+                        int lastSec = summary.SectionOffsets[summary.SectionOffsets.Length - 1];
+                        if (lastSec <= 0 || lastSec > wldBytes.Length - 5)
+                        {
+                            throw new InvalidDataException(
+                                $"Invalid world footer offset {lastSec} (length={wldBytes.Length}).");
+                        }
+                        ms.Position = lastSec;
+                        bool footerValid = reader.ReadBoolean();
+                        string footerName = reader.ReadString();
+                        int footerId = reader.ReadInt32();
+                        if (!footerValid || footerId != summary.WorldId ||
+                            !string.Equals(footerName, summary.WorldName, StringComparison.Ordinal))
+                        {
+                            throw new InvalidDataException(
+                                $"World footer mismatch (valid={footerValid}, name='{footerName}' vs '{summary.WorldName}', id={footerId} vs {summary.WorldId}).");
                         }
                     }
+                }
+
+                if (postLoadCleanup)
+                {
+                    // Vanilla WorldFile.LoadWorld post-load settle (Figure 5: QuickWater / WaterCheck up to 100000 iterations).
+                    GenerationLiquidSettler.Settle(world, 100000);
                 }
 
                 return world;
@@ -200,19 +296,41 @@ namespace TerrariaMod.SaveIO
             if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
                 Directory.CreateDirectory(dir);
 
-            byte[] data = SerializeWorld(world);
+            // Vanilla InternalSaveWorld (Figure 3): keep previous bytes, write, read back & ValidateWorld, then roll .bak or rollback.
+            byte[] previousBytes = File.Exists(wldPath) ? File.ReadAllBytes(wldPath) : null;
+            var chests = GetSerializableChests(world);
+            byte[] data = SerializeWorld(world, chests);
             string tmpPath = wldPath + ".tmp";
             File.WriteAllBytes(tmpPath, data);
-            if (File.Exists(wldPath))
+
+            byte[] readBack = File.ReadAllBytes(tmpPath);
+            if (!ValidateWorld(readBack, world, chests.Count))
+            {
+                try { if (File.Exists(tmpPath)) File.Delete(tmpPath); } catch { }
+                if (previousBytes != null && !File.Exists(wldPath))
+                    File.WriteAllBytes(wldPath, previousBytes);
+                throw new InvalidDataException($"World save validation failed for '{wldPath}'; previous save preserved.");
+            }
+
+            if (previousBytes != null)
             {
                 string bakPath = wldPath + ".bak";
-                File.Copy(wldPath, bakPath, overwrite: true);
+                File.WriteAllBytes(bakPath, previousBytes);
                 File.Replace(tmpPath, wldPath, null);
             }
-            else File.Move(tmpPath, wldPath);
+            else
+            {
+                File.Move(tmpPath, wldPath);
+            }
+
+            if (chests.Count != world.Chests.Count)
+                world.Chests.RemoveAll(chest => !HasSavedContainerTiles(world, chest));
         }
 
-        public static byte[] SerializeWorld(WorldMap world)
+        public static byte[] SerializeWorld(WorldMap world) =>
+            SerializeWorld(world, GetSerializableChests(world));
+
+        private static byte[] SerializeWorld(WorldMap world, IReadOnlyList<WorldChest> chests)
         {
             using (var ms = new MemoryStream(256 * 1024))
             using (var writer = new BinaryWriter(ms, Encoding.UTF8, leaveOpen: true))
@@ -232,7 +350,15 @@ namespace TerrariaMod.SaveIO
                 for (int i = 0; i < sectionCount; i++)
                     writer.Write(0);
 
-                WriteImportanceBits(writer, world.TileFrameImportant);
+                bool[] frameImportance = world.TileFrameImportant;
+                if (frameImportance == null || frameImportance.Length <= TileID.Platforms || !frameImportance[TileID.Platforms])
+                {
+                    var updated = new bool[Math.Max(frameImportance?.Length ?? 0, TileID.Platforms + 1)];
+                    frameImportance?.CopyTo(updated, 0);
+                    updated[TileID.Platforms] = true;
+                    frameImportance = updated;
+                }
+                WriteImportanceBits(writer, frameImportance);
 
                 int[] newSections = new int[sectionCount];
                 newSections[0] = (int)ms.Position;
@@ -248,21 +374,33 @@ namespace TerrariaMod.SaveIO
                 }
 
                 newSections[1] = (int)ms.Position;
-                SaveWorldTiles(writer, world, version);
+                SaveWorldTiles(writer, world, version, frameImportance);
 
                 newSections[2] = (int)ms.Position;
-                SaveWorldChests(writer, world);
+                SaveWorldChests(writer, chests);
 
                 if (preservedTail != null && preservedTail.Length > 0 && oldSections != null && oldSections.Length == sectionCount && sectionCount >= 4)
                 {
                     int oldSec3Rel = oldSections[3] - oldSections[2];
+                    int oldFooterRel = oldSections[sectionCount - 1] - oldSections[2];
                     if (oldSec3Rel >= 0 && oldSec3Rel < preservedTail.Length)
                     {
                         newSections[3] = (int)ms.Position;
                         int delta = newSections[3] - oldSections[3];
                         for (int i = 4; i < sectionCount; i++)
                             newSections[i] = oldSections[i] + delta;
-                        writer.Write(preservedTail, oldSec3Rel, preservedTail.Length - oldSec3Rel);
+                        if (oldFooterRel >= oldSec3Rel && oldFooterRel <= preservedTail.Length)
+                        {
+                            writer.Write(preservedTail, oldSec3Rel, oldFooterRel - oldSec3Rel);
+                            newSections[sectionCount - 1] = (int)ms.Position;
+                            writer.Write(true);
+                            writer.Write(world.WorldName ?? "World");
+                            writer.Write(world.WorldId);
+                        }
+                        else
+                        {
+                            writer.Write(preservedTail, oldSec3Rel, preservedTail.Length - oldSec3Rel);
+                        }
                     }
                     else
                     {
@@ -294,62 +432,6 @@ namespace TerrariaMod.SaveIO
             writer.Write(true);
             writer.Write(world.WorldName ?? "World");
             writer.Write(world.WorldId);
-        }
-
-        private static void LoadWorldChests(BinaryReader reader, WorldMap world)
-        {
-            world.Chests.Clear();
-            short count = reader.ReadInt16();
-            short maxItems = reader.ReadInt16();
-            for (int i = 0; i < count; i++)
-            {
-                var chest = new WorldChest
-                {
-                    X = reader.ReadInt32(),
-                    Y = reader.ReadInt32(),
-                    Name = reader.ReadString() ?? string.Empty
-                };
-                for (int slot = 0; slot < maxItems; slot++)
-                {
-                    short stack = reader.ReadInt16();
-                    if (stack > 0)
-                    {
-                        int netId = reader.ReadInt32();
-                        byte prefix = reader.ReadByte();
-                        if (slot < WorldChest.MaxSlots)
-                            chest.Items[slot] = new TerrariaMod.Player.InventorySlot { itemId = netId, stack = stack, prefix = prefix };
-                    }
-                }
-                world.Chests.Add(chest);
-            }
-        }
-
-        private static void SaveWorldChests(BinaryWriter writer, WorldMap world)
-        {
-            var chests = world.Chests;
-            writer.Write((short)chests.Count);
-            writer.Write((short)WorldChest.MaxSlots);
-            for (int i = 0; i < chests.Count; i++)
-            {
-                var c = chests[i];
-                writer.Write(c.X);
-                writer.Write(c.Y);
-                writer.Write(c.Name ?? string.Empty);
-                for (int slot = 0; slot < WorldChest.MaxSlots; slot++)
-                {
-                    var item = c.Items[slot];
-                    if (item.IsEmpty)
-                    {
-                        writer.Write((short)0);
-                    }
-                    else
-                    {
-                        writer.Write((short)item.stack);
-                        writer.Write(item.itemId);
-                        writer.Write(item.prefix);
-                    }
-                }
-            }
         }
 
         private static bool[] ReadImportanceBits(BinaryReader reader)
@@ -397,189 +479,6 @@ namespace TerrariaMod.SaveIO
             }
             if (bitMask != 1)
                 writer.Write(currentByte);
-        }
-
-        private static void ReadHeaderCore(BinaryReader reader, WorldHeaderSummary summary, int headerStart, int headerEnd)
-        {
-            int ver = summary.FormatVersion;
-            summary.WorldName = reader.ReadString();
-            summary.SeedText = reader.ReadString();
-            summary.WorldGeneratorVersion = reader.ReadUInt64();
-            summary.UniqueId = reader.ReadBytes(16);
-            summary.WorldId = reader.ReadInt32();
-
-            summary.LeftWorld = reader.ReadInt32();
-            summary.RightWorld = reader.ReadInt32();
-            summary.TopWorld = reader.ReadInt32();
-            summary.BottomWorld = reader.ReadInt32();
-            summary.MaxTilesY = reader.ReadInt32();
-            summary.MaxTilesX = reader.ReadInt32();
-
-            summary.GameMode = ver >= 209 ? reader.ReadInt32() : (reader.ReadBoolean() ? 1 : 0);
-            if (ver >= 222) summary.DrunkWorld = reader.ReadBoolean();
-            if (ver >= 227) summary.ForTheWorthyWorld = reader.ReadBoolean();
-            if (ver >= 238) summary.TenthAnniversaryWorld = reader.ReadBoolean();
-            if (ver >= 239) summary.DontStarveWorld = reader.ReadBoolean();
-            if (ver >= 241) summary.NotTheBeesWorld = reader.ReadBoolean();
-            if (ver >= 249) summary.RemixWorld = reader.ReadBoolean();
-            if (ver >= 266) summary.NoTrapsWorld = reader.ReadBoolean();
-            if (ver >= 267) summary.ZenithWorld = reader.ReadBoolean();
-
-            if (ver >= 302) reader.ReadBoolean(); // skyblock seed
-            reader.ReadInt64(); // creationTime
-            if (ver >= 284) reader.ReadInt64(); // lastPlayed
-            reader.ReadByte();  // moonType
-            for (int i = 0; i < 3; i++) reader.ReadInt32(); // treeX
-            for (int i = 0; i < 4; i++) reader.ReadInt32(); // treeStyle
-            for (int i = 0; i < 3; i++) reader.ReadInt32(); // caveBackX
-            for (int i = 0; i < 4; i++) reader.ReadInt32(); // caveBackStyle
-            reader.ReadInt32(); // iceBackStyle
-            reader.ReadInt32(); // jungleBackStyle
-            reader.ReadInt32(); // hellBackStyle
-
-            summary.SpawnTileX = reader.ReadInt32();
-            summary.SpawnTileY = reader.ReadInt32();
-            summary.SurfaceLayer = reader.ReadDouble();
-            summary.RockLayer = reader.ReadDouble();
-
-            long limit = headerEnd > headerStart ? Math.Min(headerEnd, reader.BaseStream.Length) : reader.BaseStream.Length;
-            if (reader.BaseStream.Position + 9 <= limit)
-            {
-                summary.TimeOffsetInHeader = (int)(reader.BaseStream.Position - headerStart);
-                summary.Time = reader.ReadDouble();
-                summary.DayTime = reader.ReadBoolean();
-                if (reader.BaseStream.Position + 15 <= limit)
-                {
-                    reader.BaseStream.Seek(6, SeekOrigin.Current); // moonPhase, bloodMoon, eclipse
-                    summary.DungeonX = reader.ReadInt32();
-                    summary.DungeonY = reader.ReadInt32();
-                    summary.IsCrimson = reader.ReadBoolean();
-                    if (reader.BaseStream.Position + 8 <= limit)
-                    {
-                        reader.BaseStream.Seek(4, SeekOrigin.Current); // Eye, evil boss, Skeletron, Queen Bee
-                        summary.MechanicalBosses.Destroyer = reader.ReadBoolean();
-                        summary.MechanicalBosses.Twins = reader.ReadBoolean();
-                        summary.MechanicalBosses.SkeletronPrime = reader.ReadBoolean();
-                        summary.MechanicalBosses.Any = reader.ReadBoolean();
-                        if (reader.BaseStream.Position + BytesBeforeHardMode < limit)
-                        {
-                            reader.BaseStream.Seek(BytesBeforeHardMode, SeekOrigin.Current);
-                            summary.HardMode = reader.ReadBoolean();
-                        }
-                    }
-                }
-            }
-            else
-            {
-                summary.TimeOffsetInHeader = -1;
-                summary.Time = 13500.0;
-                summary.DayTime = true;
-            }
-        }
-
-        private static byte[] PatchPreservedHeader(byte[] header, int version, WorldMap world)
-        {
-            var summary = new WorldHeaderSummary { FormatVersion = version };
-            using var input = new MemoryStream(header, writable: false);
-            using var reader = new BinaryReader(input);
-            ReadHeaderCore(reader, summary, 0, header.Length);
-            int timeOffset = summary.TimeOffsetInHeader;
-            if (timeOffset < 0)
-            {
-                if (input.Position != header.Length)
-                    throw new InvalidDataException("Incomplete world time in preserved header.");
-                timeOffset = header.Length; // Legacy project header ended after rockLayer.
-            }
-
-            const int crimsonOffset = 23;
-            const int mechOffset = 28;
-            const int hardModeOffset = mechOffset + 4 + BytesBeforeHardMode;
-            int length = header.Length - timeOffset;
-            if (length < mechOffset + 4 && length != 0 && length != 9 && length != crimsonOffset + 1)
-                throw new InvalidDataException("Incomplete boss progression in preserved world header.");
-
-            byte[] patched = new byte[Math.Max(header.Length, timeOffset + hardModeOffset + 1)];
-            Buffer.BlockCopy(header, 0, patched, 0, header.Length);
-            using var output = new MemoryStream(patched);
-            using var writer = new BinaryWriter(output);
-            output.Position = timeOffset;
-            writer.Write(world.Time);
-            writer.Write(world.DayTime);
-            output.Position = timeOffset + 15; // moonPhase/bloodMoon/eclipse precede dungeon coordinates
-            writer.Write(world.DungeonX);
-            writer.Write(world.DungeonY);
-            output.Position = timeOffset + crimsonOffset;
-            writer.Write(world.IsCrimson);
-            output.Position = timeOffset + mechOffset;
-            WriteMechanicalBosses(writer, world.MechanicalBosses);
-            output.Position = timeOffset + hardModeOffset;
-            writer.Write(world.HardMode);
-            return patched;
-        }
-
-        private static void WriteMechanicalBosses(BinaryWriter writer, MechanicalBossProgress bosses)
-        {
-            writer.Write(bosses.Destroyer);
-            writer.Write(bosses.Twins);
-            writer.Write(bosses.SkeletronPrime);
-            writer.Write(bosses.Any);
-        }
-
-        private static void WriteMinimalHeader(BinaryWriter writer, WorldMap world, int ver)
-        {
-            writer.Write(world.WorldName ?? "World");
-            writer.Write(world.SeedText ?? "12345");
-            writer.Write(world.WorldGeneratorVersion);
-            byte[] uid = world.UniqueId != null && world.UniqueId.Length == 16 ? world.UniqueId : new byte[16];
-            writer.Write(uid);
-            writer.Write(world.WorldId);
-
-            writer.Write(0);
-            writer.Write(world.Width * 16);
-            writer.Write(0);
-            writer.Write(world.Height * 16);
-            writer.Write(world.Height);
-            writer.Write(world.Width);
-
-            writer.Write(world.GameMode);
-            if (ver >= 222) writer.Write(world.DrunkWorld);
-            if (ver >= 227) writer.Write(world.ForTheWorthyWorld);
-            if (ver >= 238) writer.Write(world.TenthAnniversaryWorld);
-            if (ver >= 239) writer.Write(world.DontStarveWorld);
-            if (ver >= 241) writer.Write(world.NotTheBeesWorld);
-            if (ver >= 249) writer.Write(world.RemixWorld);
-            if (ver >= 266) writer.Write(world.NoTrapsWorld);
-            if (ver >= 267) writer.Write(world.ZenithWorld);
-
-            if (ver >= 302) writer.Write(false); // skyblock seed
-            long timestamp = DateTime.UtcNow.ToBinary();
-            writer.Write(timestamp);
-            if (ver >= 284) writer.Write(timestamp); // lastPlayed
-            writer.Write((byte)0);
-            for (int i = 0; i < 3; i++) writer.Write(world.Width);
-            for (int i = 0; i < 4; i++) writer.Write(0);
-            for (int i = 0; i < 3; i++) writer.Write(world.Width);
-            for (int i = 0; i < 4; i++) writer.Write(0);
-            writer.Write(0);
-            writer.Write(0);
-            writer.Write(0);
-
-            writer.Write(world.SpawnX);
-            writer.Write(world.SpawnY);
-            writer.Write(world.SurfaceLayer);
-            writer.Write(world.RockLayer);
-            writer.Write(world.Time);
-            writer.Write(world.DayTime);
-            writer.Write(0); // moon phase
-            writer.Write(false); // blood moon
-            writer.Write(false); // eclipse
-            writer.Write(world.DungeonX);
-            writer.Write(world.DungeonY);
-            writer.Write(world.IsCrimson);
-            writer.Write(0); // Eye, evil boss, Skeletron, Queen Bee
-            WriteMechanicalBosses(writer, world.MechanicalBosses);
-            writer.Write(new byte[BytesBeforeHardMode]);
-            writer.Write(world.HardMode);
         }
 
         private static void LoadWorldTiles(BinaryReader reader, WorldMap world, int ver, bool[] importance)
@@ -686,11 +585,10 @@ namespace TerrariaMod.SaveIO
             }
         }
 
-        private static void SaveWorldTiles(BinaryWriter writer, WorldMap world, int ver)
+        private static void SaveWorldTiles(BinaryWriter writer, WorldMap world, int ver, bool[] imp)
         {
             int maxX = world.Width;
             int maxY = world.Height;
-            bool[] imp = world.TileFrameImportant;
             byte[] buf = new byte[16];
 
             for (int x = 0; x < maxX; x++)
