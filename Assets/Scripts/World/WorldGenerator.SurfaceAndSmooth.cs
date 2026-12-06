@@ -116,23 +116,84 @@ namespace TerrariaMod.World
             }
         }
 
+        private static bool IsSmoothableTileType(ushort t)
+        {
+            if (!TileRules.IsSolidForFraming(t) || IsDungeonBrick(t))
+                return false;
+            return t is not (
+                TileID.Spikes or TileID.Traps or TileID.WoodenSpikes or TileID.LivingWood or TileID.LeafBlock or
+                TileID.WoodBlock or TileID.Sunplate or TileID.ObsidianBrick or TileID.HellstoneBrick or
+                TileID.LihzahrdBrick or TileID.Hive or TileID.HoneyBlock or TileID.CrispyHoneyBlock or
+                TileID.Sand or TileID.Ebonsand or TileID.Crimsand or TileID.Pearlsand or TileID.Silt or TileID.Slush or
+                TileID.Containers or TileID.Containers2 or TileID.DemonAltar or TileID.LihzahrdAltar or
+                TileID.ClosedDoor or TileID.OpenDoor or TileID.Platforms or TileID.Boulder or TileID.MinecartTrack or
+                151 or 274);
+        }
+
+        private static bool CanSmoothNaturalBlock(WorldGenerationContext context, WorldMap world, int x, int y)
+        {
+            if (!world.InBounds(x, y) || !world.IsActive(x, y) || world.IsInActive(x, y))
+                return false;
+            ushort t = world.GetTileType(x, y);
+            if (!IsSmoothableTileType(t))
+                return false;
+            ushort w = world.GetWallType(x, y);
+            if (IsDungeonWall(w) || w == WallID.LihzahrdBrickUnsafe)
+                return false;
+            if (context.DungeonAccess?.Contains(world, x, y) == true)
+                return false;
+            if (Math.Abs(x - world.SpawnX) <= 10 && y <= context.WorldSurface + 5)
+                return false;
+            return true;
+        }
+
+        private static bool HasSolidTopFace(WorldMap world, int x, int y)
+        {
+            if (!SolidTile(world, x, y) || world.IsHalfBrick(x, y)) return false;
+            byte sl = world.GetSlope(x, y);
+            return sl != 1 && sl != 2;
+        }
+
+        private static bool HasSolidBottomFace(WorldMap world, int x, int y)
+        {
+            if (!SolidTile(world, x, y)) return false;
+            byte sl = world.GetSlope(x, y);
+            return sl != 3 && sl != 4;
+        }
+
+        private static bool HasSolidLeftFace(WorldMap world, int x, int y)
+        {
+            if (!SolidTile(world, x, y) || world.IsHalfBrick(x, y)) return false;
+            byte sl = world.GetSlope(x, y);
+            return sl != 2 && sl != 4;
+        }
+
+        private static bool HasSolidRightFace(WorldMap world, int x, int y)
+        {
+            if (!SolidTile(world, x, y) || world.IsHalfBrick(x, y)) return false;
+            byte sl = world.GetSlope(x, y);
+            return sl != 1 && sl != 3;
+        }
+
         // 1:1 Pass 057: SmoothWorld (0x194bca0)
         private static void PassSmoothWorld(WorldGenerationContext context)
         {
             var world = context.World;
             var rng = context.Random;
 
+            // Pass 1: Remove 1-tile floating/protruding stubs and fill sharp single-tile step pockets.
             for (int i = 20; i < world.Width - 20; i++)
             {
                 for (int j = 20; j < world.Height - 20; j++)
                 {
                     ushort t = world.GetTileType(i, j);
-                    if (IsDungeonBrick(t) || IsDungeonWall(world.GetWallType(i, j)) ||
+                    ushort w = world.GetWallType(i, j);
+                    if (IsDungeonBrick(t) || IsDungeonWall(w) || t == TileID.LihzahrdBrick || w == WallID.LihzahrdBrickUnsafe ||
                         t == 48 || t == 137 || t == 232 || t == 191 || t == 151 || t == 274 ||
                         t == TileID.Containers || t == TileID.Containers2 || t == TileID.DemonAltar || t == TileID.LihzahrdAltar)
                         continue;
 
-                    if (!world.IsActive(i, j - 1) && SolidTile(world, i, j))
+                    if (!world.IsActive(i, j - 1) && SolidTile(world, i, j) && CanSmoothNaturalBlock(context, world, i, j))
                     {
                         if (SolidTile(world, i, j + 1))
                         {
@@ -160,7 +221,7 @@ namespace TerrariaMod.World
                         if (SolidTile(world, i - 1, j) && !world.IsActive(i - 1, j - 1) && !world.IsActive(i + 1, j))
                         {
                             ushort nt = world.GetTileType(i - 1, j);
-                            if (nt != TileID.Containers && nt != TileID.Containers2 && nt != TileID.DemonAltar && nt != TileID.LihzahrdAltar)
+                            if (IsSmoothableTileType(nt) && context.DungeonAccess?.Contains(world, i, j) != true)
                             {
                                 world.SetTile(i, j, nt);
                                 _ = rng.Next(2);
@@ -169,7 +230,7 @@ namespace TerrariaMod.World
                         else if (SolidTile(world, i + 1, j) && !world.IsActive(i + 1, j - 1) && !world.IsActive(i - 1, j))
                         {
                             ushort nt = world.GetTileType(i + 1, j);
-                            if (nt != TileID.Containers && nt != TileID.Containers2 && nt != TileID.DemonAltar && nt != TileID.LihzahrdAltar)
+                            if (IsSmoothableTileType(nt) && context.DungeonAccess?.Contains(world, i, j) != true)
                             {
                                 world.SetTile(i, j, nt);
                                 _ = rng.Next(2);
@@ -179,11 +240,47 @@ namespace TerrariaMod.World
                 }
             }
 
+            // Pass 2: Hammer exposed natural surface and cavern corners into vanilla 45-degree slopes (1..4).
             for (int i = 20; i < world.Width - 20; i++)
             {
                 for (int j = 20; j < world.Height - 20; j++)
                 {
-                    _ = rng.Next(2);
+                    if (!CanSmoothNaturalBlock(context, world, i, j))
+                        continue;
+                    if (world.IsHalfBrick(i, j) || world.GetSlope(i, j) != 0)
+                        continue;
+
+                    bool upActive = world.IsActive(i, j - 1);
+                    bool downActive = world.IsActive(i, j + 1);
+                    bool leftActive = world.IsActive(i - 1, j);
+                    bool rightActive = world.IsActive(i + 1, j);
+
+                    // Leave liquid-retaining pool lips flat for Pass 058 (Waterfalls) to shape intentionally.
+                    if (!leftActive && !rightActive &&
+                        (world.Liquid[world.Index(i - 1, j)] > 0) != (world.Liquid[world.Index(i + 1, j)] > 0))
+                        continue;
+
+                    bool topSolid = HasSolidBottomFace(world, i, j - 1);
+                    bool botSolid = HasSolidTopFace(world, i, j + 1);
+                    bool leftSolid = HasSolidRightFace(world, i - 1, j);
+                    bool rightSolid = HasSolidLeftFace(world, i + 1, j);
+
+                    if (!upActive && botSolid && leftSolid && !rightActive)
+                    {
+                        world.SetTileShape(i, j, halfBrick: false, slope: 1); // ◣
+                    }
+                    else if (!upActive && botSolid && !leftActive && rightSolid)
+                    {
+                        world.SetTileShape(i, j, halfBrick: false, slope: 2); // ◢
+                    }
+                    else if (topSolid && !downActive && leftSolid && !rightActive)
+                    {
+                        world.SetTileShape(i, j, halfBrick: false, slope: 3); // ◤
+                    }
+                    else if (topSolid && !downActive && !leftActive && rightSolid)
+                    {
+                        world.SetTileShape(i, j, halfBrick: false, slope: 4); // ◥
+                    }
                 }
             }
         }
@@ -198,16 +295,42 @@ namespace TerrariaMod.World
             {
                 for (int j = 20; j < world.Height - 20; j++)
                 {
-                    if (SolidTile(world, i, j) && !world.IsActive(i - 1, j) && SolidTile(world, i, j + 1) && !world.IsActive(i + 1, j))
+                    if (!CanSmoothNaturalBlock(context, world, i, j))
+                        continue;
+                    if (world.IsActive(i, j - 1) || world.Liquid[world.Index(i, j - 1)] > 0)
+                        continue;
+                    if (!HasSolidTopFace(world, i, j + 1))
+                        continue;
+                    if (world.IsActive(i - 1, j) || world.IsActive(i + 1, j))
+                        continue;
+
+                    byte liqL = world.Liquid[world.Index(i - 1, j)];
+                    byte liqR = world.Liquid[world.Index(i + 1, j)];
+                    int spillDir = 0;
+                    if (liqL >= 128 && liqR == 0) spillDir = 1;
+                    else if (liqR >= 128 && liqL == 0) spillDir = -1;
+                    else continue;
+
+                    int dryX = i + spillDir;
+                    if (SolidTile(world, dryX, j + 1) || SolidTile(world, dryX, j + 2))
+                        continue;
+                    if (world.Liquid[world.Index(dryX, j + 1)] > 0)
+                        continue;
+
+                    bool nearHalfBrick = false;
+                    for (int nx = i - 6; nx <= i + 6 && !nearHalfBrick; nx++)
                     {
-                        if (world.Liquid[world.Index(i - 1, j)] > 0 || world.Liquid[world.Index(i + 1, j)] > 0)
+                        for (int ny = j - 4; ny <= j + 4 && !nearHalfBrick; ny++)
                         {
-                            _ = rng.Next(8, 20);
-                            _ = rng.Next(8, 20);
-                            ushort t = world.GetTileType(i, j);
-                            if (t == 75 || t == 76) _ = rng.Next(10);
+                            if (world.InBounds(nx, ny) && world.IsActive(nx, ny) && world.IsHalfBrick(nx, ny))
+                                nearHalfBrick = true;
                         }
                     }
+                    if (nearHalfBrick) continue;
+
+                    if (rng.Next(2) != 0) continue;
+
+                    world.SetTileShape(i, j, halfBrick: true, slope: 0);
                 }
             }
         }
@@ -275,7 +398,7 @@ namespace TerrariaMod.World
                 int y = rng.Next(context.WorldSurface, Math.Max(context.WorldSurface + 10, world.Height - 190));
                 double dist = Math.Sqrt((x - context.ShimmerPosition.X) * (x - context.ShimmerPosition.X) +
                                         (y - context.ShimmerPosition.Y) * (y - context.ShimmerPosition.Y));
-                if (dist < 120.0 || !world.InWorld(x, y, 5) || !world.IsActive(x, y)) continue;
+                if (dist < 120.0 || !world.InWorld(x, y, 5) || !world.IsActive(x, y) || IsInsideMushroomBiome(context, x, y)) continue;
 
                 ushort t = world.GetTileType(x, y);
                 int wallType = 0;

@@ -258,12 +258,13 @@ namespace TerrariaMod.World
             int ax = Math.Clamp(boss.X + boss.Width / 2, 20, world.Width - 20);
             int ay = Math.Clamp(boss.Y + boss.Height / 2, 20, world.Height - 20);
             while (ay < world.Height - 15 && !world.IsActive(ax, ay + 2)) ay++;
-            for (int ox = ax - 1; ox <= ax + 1; ox++)
+            for (int ox = ax; ox <= ax + 2; ox++)
                 if (world.InWorld(ox, ay + 2, 5)) world.SetTile(ox, ay + 2, TileID.LihzahrdBrick);
             for (int ox = ax - 1; ox <= ax + 2; ox++)
                 for (int oy = ay; oy < ay + 2; oy++)
                     if (world.InWorld(ox, oy, 5)) world.ClearTile(ox, oy);
             PlaceMultiTile(world, ax, ay, TileID.LihzahrdAltar, 3, 2, 0, 0);
+            PlaceTemplePowerCellChest(context, ax, ay);
             context.LAltarX = ax;
             context.LAltarY = ay;
 
@@ -273,6 +274,29 @@ namespace TerrariaMod.World
             context.TBottom = bottom;
             context.TRooms = count;
             context.TempleEntrance = PrepareTempleEntrance(context, accessPoints);
+            context.TempleEntrance.Build(world);
+        }
+
+        private static void PlaceTemplePowerCellChest(WorldGenerationContext context, int altarX, int altarY)
+        {
+            var world = context.World;
+            for (int distance = 5; distance <= 15; distance++)
+            for (int side = -1; side <= 1; side += 2)
+            {
+                int x = altarX + distance * side;
+                int y = altarY;
+                while (y < altarY + 6 && !SolidTile(world, x, y + 2)) y++;
+                if (!world.InWorld(x, y, 5) || !CanStandOnSolid(world, x, y + 2, 2) ||
+                    world.IsActive(x, y) || world.IsActive(x + 1, y) ||
+                    world.IsActive(x, y + 1) || world.IsActive(x + 1, y + 1) ||
+                    world.GetWallType(x, y) != WallID.LihzahrdBrickUnsafe ||
+                    world.GetWallType(x + 1, y) != WallID.LihzahrdBrickUnsafe)
+                    continue;
+
+                PlaceMultiTile(world, x, y, TileID.Containers, 2, 2, 16 * 36, 0);
+                world.GetOrCreateChest(x, y).AddItem(ItemID.LihzahrdPowerCell, 1, 0, null);
+                return;
+            }
         }
 
         private static void TemplePather(WorldGenerationContext context, ref int num, ref int num2, int destX, int destY)

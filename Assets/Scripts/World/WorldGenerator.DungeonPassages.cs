@@ -6,6 +6,10 @@ namespace TerrariaMod.World
 {
     public static partial class WorldGenerator
     {
+        // LegacyHall 0xAFAA28–0xAFAAC0 computes the limit from the larger size scalar.
+        private static int GetDungeonHallDepthLimit(WorldGenerationContext context, DungeonRuntimeData data) =>
+            context.UnderworldY - (int)(100.0 * Math.Max(data.HallSizeScalar, data.RoomSizeScalar));
+
         private static DungeonHallInfo GenerateLegacyHall(WorldGenerationContext context, DungeonRuntimeData data,
             ushort brickTile, ushort crackedTile, ushort brickWall, int i, int j, int seed, bool isEntranceHall)
         {
@@ -34,7 +38,7 @@ namespace TerrariaMod.World
                 steps /= 2;
             }
 
-            int underworldCutoff = context.UnderworldY - 100;
+            int underworldCutoff = GetDungeonHallDepthLimit(context, data);
             double startDirX = 0, startDirY = 0;
             bool flipVerticalFlag = false;
 
@@ -66,7 +70,7 @@ namespace TerrariaMod.World
                         int s = hallRng.Next(2) == 0 ? -1 : 1;
                         int r = hallRng.Next(10, 20);
                         vx = s * r * 0.1;
-                        vy = 0;
+                        vy = dirSign;
                         startDirY = dirSign;
                         flipVerticalFlag = true;
                     }
@@ -75,7 +79,7 @@ namespace TerrariaMod.World
                         int s = hallRng.Next(2) == 0 ? -1 : 1;
                         int r = hallRng.Next(20, 40);
                         vx = s * r * 0.01;
-                        vy = 0;
+                        vy = dirSign;
                         startDirY = dirSign;
                     }
                     else
@@ -145,6 +149,26 @@ namespace TerrariaMod.World
                     vy = hallRng.Next(3) == 0 ? (hallRng.Next(2) == 0 ? -0.2 : 0.2) : 0.0;
                     startDirX = 1; startDirY = 0;
                 }
+
+                if (data.BodyLimits is { } limits)
+                {
+                    if ((i <= limits.Left + 9 && vx <= 0) || (i >= limits.Right - 9 && vx >= 0))
+                    {
+                        vx = i <= limits.Left + 9 ? 1 : -1;
+                        vy = j <= limits.Top + 9 ? 0.35 : hallRng.Next(-4, 5) * 0.1;
+                        startDirX = vx;
+                        startDirY = 0;
+                        flipVerticalFlag = false;
+                    }
+                    else if (j <= limits.Top + 9 && (vy <= 0 || flipVerticalFlag))
+                    {
+                        vx = hallRng.Next(-5, 6) * 0.1;
+                        vy = 1;
+                        startDirX = 0;
+                        startDirY = 1;
+                        flipVerticalFlag = false;
+                    }
+                }
             }
 
             data.LastHallDirX = startDirX;
@@ -163,11 +187,12 @@ namespace TerrariaMod.World
             {
                 if (!isEntranceHall)
                 {
+                    if (data.BodyLimits is { } limits && !limits.Contains((int)px, (int)py)) break;
                     bool outOfBounds = (vx > 0 && px > world.Width - 100) ||
                                        (vx < 0 && px < 100) ||
                                        (vy > 0 && py >= underworldCutoff) ||
                                        (vy < 0 && py < 100) ||
-                                       (!flipVerticalFlag && py < context.RockLayer + 50);
+                                       (vy < 0 && !flipVerticalFlag && py < context.RockLayer + 50);
                     if (outOfBounds) break;
                 }
                 else if (py <= FindDungeonSurfaceY(context, (int)px) + 2)
@@ -230,14 +255,15 @@ namespace TerrariaMod.World
                     }
                 }
 
-                // Use world depth for the ascent so adjoining segments share the same spacing.
-                if (isEntranceHall ? (int)py % 5 == 0 : steps % 15 == 0)
+                // Only add occasional bridge spots across tall drops or rare wide gaps
+                bool steepShaft = Math.Abs(vy) > Math.Abs(vx) * 1.5;
+                if (isEntranceHall ? ((int)py % 28 == 0 && hallRng.Next(2) == 0) : (steepShaft ? (steps % 28 == 0 && hallRng.Next(2) == 0) : (steps % 45 == 0 && hallRng.Next(4) == 0)))
                     data.PlatformSpots.Add(((int)px, (int)py));
                 if (steps == 2)
                     data.DoorSpots.Add(((int)px, (int)py));
 
                 px += vx;
-                py += vy;
+                py = !isEntranceHall && vy > 0.0 ? Math.Min(py + vy, underworldCutoff) : py + vy;
                 steps--;
 
                 if (flipVerticalFlag && (flipCounter + 1) > hallRng.Next(10, 20))
@@ -251,15 +277,15 @@ namespace TerrariaMod.World
                 }
             }
 
-            data.GeneratingX = Math.Clamp((int)px, 50, world.Width - 50);
-            data.GeneratingY = Math.Clamp((int)py, 40, world.Height - 50);
+            data.GeneratingX = Math.Clamp((int)px, data.BodyLimits?.Left ?? 50, data.BodyLimits?.Right ?? world.Width - 50);
+            data.GeneratingY = Math.Clamp((int)py, data.BodyLimits?.Top ?? 40, data.BodyLimits?.Bottom ?? world.Height - 50);
             hall.EndX = data.GeneratingX;
             hall.EndY = data.GeneratingY;
             return hall;
         }
 
-        private static void GenerateLegacyEntrance(WorldGenerationContext context, DungeonRuntimeData data,
-            ushort brickTile, ushort brickWall, int i, int j, int seed)
+        private static (int X, int Y) GenerateLegacyEntrance(WorldGenerationContext context, DungeonRuntimeData data,
+            ushort brickTile, ushort brickWall, int i, int j, int seed, DungeonAccessPath access)
         {
             var world = context.World;
             var entRng = new GenerationRandom(seed);
@@ -336,9 +362,11 @@ namespace TerrariaMod.World
                 for (int y = pillarMinY; y < minY; y++)
                     world.SetTile(x, y, brickTile);
 
+            // A surface entrance sits on its local grade, which may be well above the global layer line.
+            int mainFoundationBottom = onSurface && access != null ? maxY + 8 : context.WorldSurface;
             for (int x = minX; x < maxX; x++)
             {
-                for (int y = maxY - 1; y < context.WorldSurface && y < world.Height - 10; y++)
+                for (int y = maxY - 1; y < mainFoundationBottom && y < world.Height - 10; y++)
                 {
                     if (IsOpenDungeonTile(world, x, y)) continue;
                     world.Liquid[world.Index(x, y)] = 0;
@@ -414,13 +442,14 @@ namespace TerrariaMod.World
                 for (int y = porchCeilingY; y < floorY; y++)
                     if (world.InWorld(x, y, 4)) world.SetWall(x, y, brickWall);
             }
+            int porchFoundationBottom = onSurface && access != null ? floorY + 12 : Math.Max(floorY + 6, context.WorldSurface + 4);
+            int baseBottom = Math.Min(world.Height - 10, porchFoundationBottom);
             for (int x = porchStartX; x <= porchEndX; x++)
             {
-                int baseBottom = Math.Min(world.Height - 10, Math.Max(floorY + 6, context.WorldSurface + 4));
                 for (int y = floorY; y <= baseBottom; y++)
                 {
                     if (!world.InWorld(x, y, 4)) continue;
-                    if (IsOpenDungeonTile(world, x, y)) continue;
+                    if (y > floorY && IsOpenDungeonTile(world, x, y)) continue;
                     if (y > floorY + 3 && SolidTile(world, x, y) && !IsDungeonBrick(world.GetTileType(x, y)))
                         break;
                     world.Liquid[world.Index(x, y)] = 0;
@@ -451,34 +480,101 @@ namespace TerrariaMod.World
                 if (world.InWorld(midPillarX, y, 4)) world.SetTile(midPillarX, y, brickTile);
             }
 
-            // Entrance steps leading down from porch outside edge
-            int stepEdgeX = dir > 0 ? porchEndX + 1 : porchStartX - 1;
-            for (int s = 0; s < 5; s++)
+            int outerEdge = dir > 0 ? porchEndX : porchStartX;
+            if (onSurface)
             {
-                int sx = stepEdgeX + dir * s;
-                int sy = floorY + s;
-                if (!world.InWorld(sx, sy, 4)) break;
-                for (int cy = sy - 6; cy < sy; cy++)
-                    if (world.InWorld(sx, cy, 4)) world.ClearTile(sx, cy);
-                for (int fy = sy; fy < Math.Min(world.Height - 10, sy + 8); fy++)
+                BuildDungeonEntrancePortal(world, access, brickTile, brickWall, outerEdge, floorY, dir, DungeonEntranceStyle.Classic);
+                BuildDungeonSurfaceApproach(context, data, access, brickTile, outerEdge, floorY, dir);
+                access?.PreserveEntranceFloor(world, porchStartX, porchEndX, floorY);
+                int routeStart = dir > 0 ? innerMaxX - 2 : outerEdge + 1;
+                int routeEnd = dir > 0 ? outerEdge - 2 : innerMinX;
+                for (int x = routeStart; x <= routeEnd; x++)
+                    access?.AddStep(world, x, floorY - 1);
+            }
+            else
+            {
+                for (int s = 0; s < 5; s++)
                 {
-                    if (fy > sy + 1 && SolidTile(world, sx, fy)) break;
-                    world.SetTile(sx, fy, brickTile);
+                    int sx = outerEdge + dir * (s + 1);
+                    int sy = floorY + s;
+                    if (!world.InWorld(sx, sy, 4)) break;
+                    for (int cy = sy - 6; cy < sy; cy++)
+                        if (world.InWorld(sx, cy, 4)) world.ClearTile(sx, cy);
+                    for (int fy = sy; fy < Math.Min(world.Height - 10, sy + 8); fy++)
+                    {
+                        if (fy > sy + 1 && SolidTile(world, sx, fy)) break;
+                        world.SetTile(sx, fy, brickTile);
+                    }
                 }
             }
 
             // Hang a chandelier inside the porch and inside the main entrance hall
             int porchMidX = (porchStartX + porchEndX) / 2;
             if (world.InWorld(porchMidX, porchCeilingY + 2, 4))
-                PlaceMultiTile(world, porchMidX - 1, porchCeilingY, TileID.Chandeliers, 3, 3, 0, 0);
+                PlaceDungeonFurniture(world, porchMidX - 1, porchCeilingY, TileID.Chandeliers, 3, 3, data.GenVars.DungeonColor);
+            if (onSurface)
+            {
+                PlaceDungeonEntranceLamp(world, porchMidX - dir * 3, floorY, data.GenVars.DungeonColor);
+                PlaceDungeonEntranceLamp(world, porchMidX + dir * 3, floorY, data.GenVars.DungeonColor);
+            }
             int hallMidX = (innerMinX + innerMaxX) / 2;
             if (world.InWorld(hallMidX, innerMinY + 2, 4))
-                PlaceMultiTile(world, hallMidX - 1, innerMinY, TileID.Chandeliers, 3, 3, 0, 0);
+                PlaceDungeonFurniture(world, hallMidX - 1, innerMinY, TileID.Chandeliers, 3, 3, data.GenVars.DungeonColor);
 
             data.DungeonBounds.UpdateBounds(porchStartX, porchRoofTopY, porchEndX, floorY + 6);
 
             world.DungeonX = Math.Clamp(porchMidX, 10, world.Width - 10);
             world.DungeonY = Math.Clamp(floorY - 1, 10, world.Height - 20);
+            return (i, floorY + 3);
+        }
+
+        private static void BuildDungeonSurfaceApproach(WorldGenerationContext context, DungeonRuntimeData data,
+            DungeonAccessPath access, ushort brickTile, int porchEdge, int floorY, int direction)
+        {
+            var world = context.World;
+            const int landingWidth = 4;
+            int grade = floorY;
+            int surfaceSteps = 0;
+            access?.SetSurfaceEntrance(porchEdge, floorY);
+            for (int step = 1; step <= 96; step++)
+            {
+                int x = porchEdge + direction * step;
+                if (!world.InWorld(x, grade, 6)) break;
+
+                int ground = FindDungeonSurfaceY(context, x);
+                if (step > landingWidth)
+                    grade += Math.Sign(ground - grade);
+
+                bool naturalFooting = grade == ground && SolidTile(world, x, grade) &&
+                    !IsDungeonBrick(world.GetTileType(x, grade));
+                if (step <= landingWidth || !naturalFooting)
+                {
+                    for (int y = grade; y < grade + 8 && world.InWorld(x, y, 5); y++)
+                    {
+                        if (y > grade && SolidTile(world, x, y)) break;
+                        world.SetTile(x, y, brickTile);
+                        world.Liquid[world.Index(x, y)] = 0;
+                    }
+                }
+
+                int openingTop = Math.Min(grade - 6, ground - 4);
+                int scanTop = Math.Max(4, grade - 34);
+                for (int y = scanTop; y < openingTop; y++)
+                {
+                    if (!SolidTile(world, x, y)) continue;
+                    openingTop = Math.Max(4, y - 2);
+                    break;
+                }
+                for (int y = openingTop; y < grade; y++)
+                {
+                    ClearDungeonEntranceTile(world, x, y, 0);
+                }
+                access?.AddExteriorColumn(world, x, openingTop, grade);
+                data.DungeonBounds.UpdateBounds(x, openingTop, x, grade + 7);
+
+                surfaceSteps = step > landingWidth && naturalFooting ? surfaceSteps + 1 : 0;
+                if (surfaceSteps >= 3) break;
+            }
         }
 
         private static bool IsOpenDungeonTile(WorldMap world, int x, int y) =>

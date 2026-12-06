@@ -97,7 +97,7 @@ namespace TerrariaMod.World
                 }
             }
 
-            LiquidSim.QuickWater(world, -2);
+            LiquidSim.QuickWater(world, -2, context.LavaLine);
 
             // 4. Ash islands & underworld caverns
             for (int n = 0; n < maxTilesX; n++)
@@ -304,7 +304,7 @@ namespace TerrariaMod.World
             int num = (int)(world.Width * 0.38f);
             int num2 = (int)(world.Width * 0.62f);
             int num3 = world.Height - 1;
-            LiquidSim.QuickWater(world, -2);
+            LiquidSim.QuickWater(world, -2, context.LavaLine);
 
             bool flag = false;
             for (int i = num; i < num2 || num3 < world.Height - 1; i++)
@@ -353,7 +353,7 @@ namespace TerrariaMod.World
                 }
             }
 
-            LiquidSim.QuickWater(world, -2);
+            LiquidSim.QuickWater(world, -2, context.LavaLine);
             num2 += 15;
             for (int l = num; l < num2; l++)
             {

@@ -31,9 +31,6 @@ namespace TerrariaMod.World
             public DungeonGenVars GenVars { get; set; }
             public GenerationBounds DungeonBounds { get; } = new GenerationBounds();
             public int[] WallVariants { get; set; } = new int[] { 7, 94, 95 };
-            public int ChandelierItemType { get; set; } = 2652;
-            public int PlatformItemType { get; set; } = 1384;
-            public int DoorItemType { get; set; } = 1411;
             public int[] ShelfStyles { get; } = new int[3];
             public int[] LanternStyles { get; } = new int[3];
             public int[] BannerStyles { get; } = new int[] { 10, 11, 12, 13, 14, 15 };
@@ -54,6 +51,7 @@ namespace TerrariaMod.World
             public int GeneratingX { get; set; }
             public int GeneratingY { get; set; }
             public bool CreatedEntranceOnSurface { get; set; }
+            public GenerationBounds BodyLimits { get; set; }
             public List<DungeonRoomInfo> Rooms { get; } = new List<DungeonRoomInfo>();
             public List<DungeonHallInfo> Halls { get; } = new List<DungeonHallInfo>();
             public List<(int X, int Y)> PlatformSpots { get; } = new List<(int, int)>();
@@ -66,7 +64,7 @@ namespace TerrariaMod.World
             int cx = Math.Clamp(x, 10, world.Width - 11);
             int terrainGround = context.Terrain != null ? context.Terrain.GroundAt(cx) : (int)context.WorldSurfaceLow;
             int scanStart = Math.Clamp(terrainGround - 40, 20, Math.Max(21, world.Height - 60));
-            int scanEnd = Math.Clamp(context.WorldSurface + 15, scanStart + 10, world.Height - 40);
+            int scanEnd = Math.Clamp(Math.Max(context.WorldSurface + 15, terrainGround + 40), scanStart + 10, world.Height - 40);
 
             for (int y = scanStart; y <= scanEnd; y++)
             {
@@ -77,20 +75,12 @@ namespace TerrariaMod.World
                 if (SolidTile(world, cx, y))
                     return y;
             }
-            return Math.Clamp(terrainGround, 40, Math.Max(41, context.WorldSurface));
+            return Math.Clamp(terrainGround, 40, world.Height - 40);
         }
 
-        private static bool IsDungeonWall(ushort wall)
-        {
-            return wall == 7 || wall == 8 || wall == 9 ||
-                   wall == 94 || wall == 95 || wall == 96 || wall == 97 || wall == 98 || wall == 99;
-        }
+        private static bool IsDungeonWall(ushort wall) => DungeonHabitat.IsUnsafeWall(wall);
 
-        private static bool IsDungeonBrick(ushort tile)
-        {
-            return tile == TileID.BlueDungeonBrick || tile == TileID.GreenDungeonBrick || tile == TileID.PinkDungeonBrick ||
-                   tile == 481 || tile == 482 || tile == 483;
-        }
+        private static bool IsDungeonBrick(ushort tile) => DungeonHabitat.IsDungeonBrick(tile) || DungeonHabitat.IsCrackedBrick(tile);
 
         // Pass 036: Dungeon (WorldGen.<AddPasses>b__306_31, 0x193b708)
         private static void PassDungeon(WorldGenerationContext context)
@@ -155,26 +145,7 @@ namespace TerrariaMod.World
                 default: data.WallVariants = new int[] { 7, 94, 95 }; break;
             }
 
-            switch (genVars.DungeonColor)
-            {
-                case 1:
-                    data.ChandelierItemType = 2653;
-                    data.PlatformItemType = 1386;
-                    data.DoorItemType = 1412;
-                    break;
-                case 2:
-                    data.ChandelierItemType = 2654;
-                    data.PlatformItemType = 1385;
-                    data.DoorItemType = 1413;
-                    break;
-                default:
-                    data.ChandelierItemType = 2652;
-                    data.PlatformItemType = 1384;
-                    data.DoorItemType = 1411;
-                    break;
-            }
-
-            data.ShelfStyles[0] = rng.Next(9, 13);
+            data.ShelfStyles[0] = 11; // Wood Shelf (primary dungeon brick wall)
             data.ShelfStyles[1] = rng.Next(9, 13);
             while (data.ShelfStyles[1] == data.ShelfStyles[0])
                 data.ShelfStyles[1] = rng.Next(9, 13);
@@ -203,6 +174,22 @@ namespace TerrariaMod.World
             ushort brickTile = genVars.BrickTileType != 0 ? genVars.BrickTileType : TileID.BlueDungeonBrick;
             ushort crackedTile = genVars.BrickCrackedTileType != 0 ? genVars.BrickCrackedTileType : (ushort)481;
             ushort brickWall = genVars.BrickWallType != 0 ? genVars.BrickWallType : (ushort)7;
+
+            bool undergroundEntranceSeed = context.DrunkWorldGen || context.NoSurfaceSecretSeed || context.RemixWorldGen;
+            bool planSurfaceRoute = !undergroundEntranceSeed && !context.DualDungeonsSecretSeed;
+            int surfaceY = y;
+            if (planSurfaceRoute)
+            {
+                surfaceY = FindDungeonSurfaceY(context, x);
+                int deepest = GetDungeonHallDepthLimit(context, data);
+                int rockStart = (int)Math.Ceiling(context.RockLayer) + 24;
+                int minimumStart = Math.Min(deepest, Math.Max(rockStart, surfaceY + 58));
+                y = Math.Clamp(y, minimumStart, deepest);
+                int reach = Math.Clamp(world.Width / 17, 100, 380);
+                data.BodyLimits = new GenerationBounds();
+                data.BodyLimits.SetBounds(Math.Max(50, x - reach), Math.Min(y, rockStart - 10),
+                    Math.Min(world.Width - 51, x + reach), deepest);
+            }
 
             data.GeneratingX = x;
             data.GeneratingY = y;
@@ -258,8 +245,7 @@ namespace TerrariaMod.World
             // The starting room is carved around this point. Its bounding box can include solid corners.
             data.GeneratingX = x;
             data.GeneratingY = y;
-            bool undergroundEntranceSeed = context.DrunkWorldGen || context.NoSurfaceSecretSeed || context.RemixWorldGen;
-            data.CreatedEntranceOnSurface = undergroundEntranceSeed;
+            data.CreatedEntranceOnSurface = undergroundEntranceSeed || planSurfaceRoute;
             roomLock = 5;
             int tries = 100;
             while (!data.CreatedEntranceOnSurface && tries > 0)
@@ -283,13 +269,28 @@ namespace TerrariaMod.World
                     data.CreatedEntranceOnSurface = true;
             }
 
-            GenerateLegacyEntrance(context, data, brickTile, brickWall, data.GeneratingX, data.GeneratingY, rng.Next());
-            if (!undergroundEntranceSeed && !context.DualDungeonsSecretSeed)
-                context.DungeonAccess = PrepareDungeonAccess(context, data, brickTile, brickWall);
+            DungeonAccessPath access = null;
+            if (planSurfaceRoute)
+            {
+                access = new DungeonAccessPath(brickWall);
+                int entranceSeed = rng.Next();
+                var junction = GenerateDungeonEntrance(context, data, brickTile, brickWall, x, surfaceY, entranceSeed, access);
+                CarveDungeonRoute(world, data, access, brickTile, brickWall, junction, startRoom.Center,
+                    new GenerationRandom(entranceSeed), isMainDescent: true);
+                EnsureDungeonRoomSpread(context, data, brickTile, brickWall);
+                PrepareDungeonAccess(context, data, brickTile, brickWall, access, entranceSeed);
+                context.DungeonAccess = access;
+            }
+            else
+            {
+                GenerateDungeonEntrance(context, data, brickTile, brickWall, data.GeneratingX, data.GeneratingY,
+                    rng.Next(), access);
+            }
 
             // Global features (exact order from MakeDungeon 0xacb954)
             DungeonGlobalSpikes(context, data);
-            DungeonGlobalDoors(context, data, brickTile);
+            DungeonGlobalPits(context, data, brickTile, brickWall);
+            DungeonGlobalDoors(context, data);
             DungeonGlobalWallVariants(context, data);
             DungeonGlobalPlatforms(context, data);
             DungeonGlobalBiomeChests(context, data);
@@ -307,6 +308,8 @@ namespace TerrariaMod.World
             DungeonGlobalGroundFurniture(context, data);
             DungeonGlobalPaintings(context, data);
             DungeonGlobalBanners(context, data);
+            DungeonGlobalPotsAndDetails(context, data);
+            access?.KeepOpen(world);
 
             context.Structures.AddProtectedStructure(
                 data.DungeonBounds.Left,

@@ -615,7 +615,9 @@ namespace TerrariaMod.World
                             style = (context.CrimsonLeft ? (x < world.Width / 2) : (x >= world.Width / 2)) ? 1 : 0;
 
                         if (!IsTileNearby(world, x, y, TileID.DemonAltar, 3) && world.InWorld(x, y, 10) &&
-                            !world.IsActive(x, y) && CanStandOnSolid(world, x - 1, y + 1, 3))
+                            !IsDungeonWall(world.GetWallType(x, y)) &&
+                            IsDungeonAreaClear(world, x - 1, y - 1, 3, 2, requireDungeonWall: false) &&
+                            CanStandOnSolid(world, x - 1, y + 1, 3))
                         {
                             PlaceMultiTile(world, x - 1, y - 1, TileID.DemonAltar, 3, 2, style * 54, 0);
                             break;

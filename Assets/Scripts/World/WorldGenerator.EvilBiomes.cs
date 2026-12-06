@@ -797,16 +797,22 @@ namespace TerrariaMod.World
                             (right > desert.X && right < desert.X + desert.Width)))
                             valid = false;
 
-                        if (left < snowLeft && right > snowRight) { snowLeft--; snowRight++; }
-
-                        if ((!context.NotTheBeesWorldGen || context.RemixWorldGen) && right > jungleLeft && jungleLeft < jungleRight)
+                        if ((!context.NotTheBeesWorldGen || context.RemixWorldGen) &&
+                            jungleLeft < jungleRight && right > jungleLeft && left < jungleRight)
                         {
-                            jungleLeft++;
-                            jungleRight--;
+                            jungleLeft += 2;
+                            jungleRight -= 2;
                             continue;
                         }
 
-                        if (valid && (right <= snowRight || left >= snowLeft))
+                        if (snowLeft < snowRight && right > snowLeft && left < snowRight)
+                        {
+                            snowLeft += 2;
+                            snowRight -= 2;
+                            continue;
+                        }
+
+                        if (valid)
                             break;
                     }
 
@@ -1024,16 +1030,22 @@ namespace TerrariaMod.World
                         (right > desert.X && right < desert.X + desert.Width)))
                         valid = false;
 
-                    if (left < snowLeft && right > snowRight) { snowLeft--; snowRight++; }
-
-                    if ((!context.NotTheBeesWorldGen || context.RemixWorldGen) && right > jungleLeft && jungleLeft < jungleRight)
+                    if ((!context.NotTheBeesWorldGen || context.RemixWorldGen) &&
+                        jungleLeft < jungleRight && right > jungleLeft && left < jungleRight)
                     {
-                        jungleLeft++;
-                        jungleRight--;
+                        jungleLeft += 2;
+                        jungleRight -= 2;
                         continue;
                     }
 
-                    if (valid && (right <= snowRight || left >= snowLeft))
+                    if (snowLeft < snowRight && right > snowLeft && left < snowRight)
+                    {
+                        snowLeft += 2;
+                        snowRight -= 2;
+                        continue;
+                    }
+
+                    if (valid)
                         break;
                 }
 

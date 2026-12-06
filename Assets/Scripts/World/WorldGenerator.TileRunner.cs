@@ -146,7 +146,7 @@ namespace TerrariaMod.World
         {
             if (y > OceanLevel(world))
                 return false;
-            return x < BeachDistance || x >= world.Width - BeachDistance;
+            return x < BeachDistance || x > world.Width - BeachDistance;
         }
 
         // Tile.ClearEverything (0x16ba564 -> TileData.ClearEverything @ 0x16d6238)

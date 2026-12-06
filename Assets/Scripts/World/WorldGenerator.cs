@@ -256,7 +256,6 @@ namespace TerrariaMod.World
         {
             var world = context.World;
             if (!IsSafeSpawn(world, world.SpawnX, world.SpawnY)) ClearSpawnArea(world);
-            ValidateGeneratedChests(world);
             FinishNaturalBiomeTerrain(context);
             FrameAllTiles(world);
             // Preserve the exact 1:1 SurfaceLayer and RockLayer computed by PassTerrain (001).

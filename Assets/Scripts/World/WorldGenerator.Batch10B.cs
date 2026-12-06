@@ -6,15 +6,84 @@ namespace TerrariaMod.World
     public static partial class WorldGenerator
     {
         // 1:1 Pass 081: Piles (0x196491c)
+        private static void PlaceBiomeLargePile(WorldMap world, GenerationRandom rng, int x, int y, ushort floorT)
+        {
+            // Exact 1:1 style & tile mapping verified from 081-Piles.asm (L676-1352) and TileObjects.json
+            ushort pileTile;
+            int style;
+            if (floorT == TileID.SnowBlock || floorT == TileID.IceBlock || floorT == TileID.BreakableIce)
+            {
+                pileTile = TileID.LargePiles;
+                style = rng.Next(26, 32); // 081-Piles.asm L885: [26, 32)
+            }
+            else if (floorT == TileID.MushroomGrass)
+            {
+                pileTile = TileID.LargePiles;
+                style = rng.Next(32, 35); // 081-Piles.asm L1138: [32, 35)
+            }
+            else if (floorT == TileID.JungleGrass)
+            {
+                pileTile = TileID.LargePiles2;
+                style = rng.Next(0, 6); // 081-Piles.asm L936: [0, 6)
+            }
+            else if (floorT == TileID.Ash || floorT == TileID.Hellstone)
+            {
+                pileTile = TileID.LargePiles2;
+                style = rng.Next(6, 9); // 081-Piles.asm L1036: [6, 9)
+            }
+            else if (floorT == TileID.LihzahrdBrick)
+            {
+                pileTile = TileID.LargePiles2;
+                style = rng.Next(18, 23); // 081-Piles.asm L1087: [18, 23)
+            }
+            else if (floorT == TileID.Sandstone || floorT == TileID.HardenedSand || floorT == TileID.DesertFossil)
+            {
+                pileTile = TileID.LargePiles2;
+                style = rng.Next(29, 35); // 081-Piles.asm L1245: [29, 35)
+            }
+            else if (floorT == TileID.Granite)
+            {
+                pileTile = TileID.LargePiles2;
+                style = rng.Next(35, 41); // 081-Piles.asm L1296: [35, 41) -> row 1 cols 0..5
+            }
+            else if (floorT == TileID.Marble)
+            {
+                pileTile = TileID.LargePiles2;
+                style = rng.Next(41, 47); // 081-Piles.asm L1347: [41, 47) -> row 1 cols 6..11
+            }
+            else if (floorT == TileID.WoodBlock || floorT == TileID.Platforms || floorT == TileID.Ebonstone || floorT == TileID.Crimstone)
+            {
+                pileTile = TileID.LargePiles;
+                style = rng.Next(0, 7); // 081-Piles.asm L779: [0, 7)
+            }
+            else
+            {
+                pileTile = TileID.LargePiles;
+                style = rng.Next(0, 12);
+            }
+
+            if (pileTile == TileID.LargePiles2)
+            {
+                // TileObjects.json: LargePiles2 styleWrapLimit = 35 (Tiles_187.png is 1890x72 = 35x2 styles)
+                int col = style % 35;
+                int row = style / 35;
+                PlaceMultiTile(world, x, y - 1, TileID.LargePiles2, 3, 2, col * 54, row * 36);
+            }
+            else
+            {
+                PlaceMultiTile(world, x, y - 1, TileID.LargePiles, 3, 2, style * 54, 0);
+            }
+        }
+
         private static void PassPiles(WorldGenerationContext context)
         {
             if (context.SkyblockWorldGen) return;
             var world = context.World;
             var rng = context.Random;
 
-            float undergroundCount = world.Width * 0.06f;
+            float undergroundCount = world.Width * 0.08f;
             int minY = context.WorldSurface;
-            int maxY = Math.Max(minY + 10, world.Height - 300);
+            int maxY = Math.Max(minY + 10, world.Height - 200);
             for (int i = 0; i < undergroundCount; i++)
             {
                 int x = rng.Next(40, Math.Max(41, world.Width - 40));
@@ -24,17 +93,50 @@ namespace TerrariaMod.World
                 if (world.InWorld(x, y, 5) && !world.IsActive(x, y) && !world.IsActive(x + 1, y) &&
                     CanStandOnSolid(world, x, y + 1, 2) && !IsDungeonWall(world.GetWallType(x, y)))
                 {
-                    if (rng.Next(4) == 0 && !world.IsActive(x + 2, y) && !world.IsActive(x, y - 1) && !world.IsActive(x + 1, y - 1) && !world.IsActive(x + 2, y - 1) &&
+                    ushort floorT = world.GetTileType(x, y + 1);
+                    bool biomeLarge = floorT is TileID.MushroomGrass or TileID.SnowBlock or TileID.IceBlock or
+                        TileID.JungleGrass or TileID.Sandstone or TileID.HardenedSand or TileID.DesertFossil or
+                        TileID.Granite or TileID.Marble or TileID.LihzahrdBrick;
+
+                    if ((biomeLarge || rng.Next(3) == 0) &&
+                        !world.IsActive(x + 2, y) && !world.IsActive(x, y - 1) && !world.IsActive(x + 1, y - 1) && !world.IsActive(x + 2, y - 1) &&
                         CanStandOnSolid(world, x, y + 1, 3))
                     {
-                        int style = rng.Next(0, 12);
-                        PlaceMultiTile(world, x, y - 1, 186, 3, 2, style * 54, 0); // Large Piles
+                        PlaceBiomeLargePile(world, rng, x, y, floorT);
                     }
-                    else
+                    else if (floorT != TileID.MushroomGrass)
                     {
+                        // SmallPiles (Tiles_185.png): row 1 (frameY = 18) holds 2x1 small piles
                         int style = rng.Next(7, 15);
-                        PlaceMultiTile(world, x, y, 185, 2, 1, style * 36, 0);
+                        PlaceMultiTile(world, x, y, TileID.SmallPiles, 2, 1, style * 36, 18);
                     }
+                }
+            }
+
+            // Dedicated Glowing Mushroom 3x2 Large Piles (Tiles_186 styles 32..34) inside every Glowing Mushroom biome
+            for (int m = 0; m < context.NumMushroomBiomes; m++)
+            {
+                var center = context.MushroomBiomesPosition[m];
+                int targetPiles = rng.Next(6, 11);
+                int placedPiles = 0;
+                for (int tries = 0; tries < 320 && placedPiles < targetPiles; tries++)
+                {
+                    int x = center.X + rng.Next(-65, 66);
+                    int y = center.Y + rng.Next(-26, 27);
+                    if (!world.InWorld(x, y, 8) || world.IsActive(x, y)) continue;
+                    int drop = 0;
+                    while (drop < 18 && y < world.Height - 25 && !world.IsActive(x, y + 1)) { y++; drop++; }
+                    if (!world.InWorld(x, y, 8) || !CanStandOnSolid(world, x, y + 1, 3)) continue;
+                    if (world.GetTileType(x, y + 1) != TileID.MushroomGrass && world.GetTileType(x + 1, y + 1) != TileID.MushroomGrass)
+                        continue;
+                    if (world.IsActive(x, y) || world.IsActive(x + 1, y) || world.IsActive(x + 2, y) ||
+                        world.IsActive(x, y - 1) || world.IsActive(x + 1, y - 1) || world.IsActive(x + 2, y - 1))
+                        continue;
+                    if (world.Liquid[world.Index(x, y)] > 0 || world.Liquid[world.Index(x + 1, y)] > 0 || world.Liquid[world.Index(x + 2, y)] > 0)
+                        continue;
+
+                    PlaceBiomeLargePile(world, rng, x, y, TileID.MushroomGrass);
+                    placedPiles++;
                 }
             }
 
@@ -49,7 +151,7 @@ namespace TerrariaMod.World
                     CanStandOnSolid(world, x, y + 1, 2))
                 {
                     int style = rng.Next(7);
-                    PlaceMultiTile(world, x, y, 185, 2, 1, style * 36, 0);
+                    PlaceMultiTile(world, x, y, TileID.SmallPiles, 2, 1, style * 36, 18);
                 }
             }
         }
@@ -179,15 +281,44 @@ namespace TerrariaMod.World
             for (int i = 0; i < num; i++)
             {
                 int cx = rng.Next(world.Width);
-                int minX = Math.Max(5, cx - rng.Next(10) - 7);
-                int maxX = Math.Min(world.Width - 6, cx + rng.Next(10) + 7);
+                int minX = Math.Max(6, cx - rng.Next(10) - 7);
+                int maxX = Math.Min(world.Width - 8, cx + rng.Next(10) + 7);
                 for (int j = minX; j < maxX; j++)
                 {
-                    for (int k = 5; k < context.WorldSurface - 1; k++)
+                    if (rng.Next(3) != 0) continue;
+
+                    for (int k = 8; k < context.WorldSurface - 1; k++)
                     {
-                        if (world.GetTileType(j, k) == TileID.Grass && world.IsActive(j, k) && !world.IsActive(j, k - 1))
-                            world.SetTile(j, k - 1, TileID.Sunflower);
-                        if (world.IsActive(j, k)) break;
+                        if (!world.IsActive(j, k)) continue;
+
+                        // Vanilla Place2x4 Sunflower: requires 2 flat Grass tiles below & 2x4 empty dry clearance above
+                        if (world.GetTileType(j, k) == TileID.Grass &&
+                            world.IsActive(j + 1, k) && world.GetTileType(j + 1, k) == TileID.Grass &&
+                            !world.IsHalfBrick(j, k) && world.GetSlope(j, k) == 0 &&
+                            !world.IsHalfBrick(j + 1, k) && world.GetSlope(j + 1, k) == 0)
+                        {
+                            bool clear = true;
+                            for (int dx = 0; dx < 2 && clear; dx++)
+                            {
+                                for (int dy = 1; dy <= 4; dy++)
+                                {
+                                    int tx = j + dx;
+                                    int ty = k - dy;
+                                    if (!world.InBounds(tx, ty) || world.IsActive(tx, ty) || world.Liquid[world.Index(tx, ty)] > 0)
+                                    {
+                                        clear = false;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (clear)
+                            {
+                                int style = rng.Next(3);
+                                PlaceMultiTile(world, j, k - 4, TileID.Sunflower, 2, 4, style * 36, 0);
+                                j += rng.Next(2, 5); // natural spacing between sunflowers in a patch
+                            }
+                        }
+                        break;
                     }
                 }
             }
@@ -210,7 +341,7 @@ namespace TerrariaMod.World
                             _ = j + k;
                 }
             }
-            PassTrees(world, rng, context.Terrain, context.OceanWidth);
+            PassTrees(world, rng, context.OceanWidth, context.DungeonAccess);
         }
 
         // Pass 087: Alchemy herbs

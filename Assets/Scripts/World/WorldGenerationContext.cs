@@ -178,6 +178,11 @@ namespace TerrariaMod.World
             _structures.Add(new GenerationArea(x, y, width, height));
         }
 
+        public bool IntersectsAnyProtected(int x, int y, int width, int height)
+        {
+            return IntersectsAnyPotentialDungeonBounds(new GenerationArea(x, y, width, height));
+        }
+
         public bool IntersectsAnyPotentialDungeonBounds(int x, int y, int padding = 0)
         {
             return IntersectsAnyPotentialDungeonBounds(new GenerationArea(x - padding, y - padding, padding * 2 + 1, padding * 2 + 1));
@@ -211,6 +216,7 @@ namespace TerrariaMod.World
         public WorldMap World { get; }
         public int Seed { get; }
         internal WorldGenerator.DungeonAccessPath DungeonAccess { get; set; }
+        internal HashSet<int> DungeonShelfSupports { get; } = new HashSet<int>();
         internal WorldGenerator.TempleEntrancePlan TempleEntrance { get; set; }
         public GenerationRandom Random { get; internal set; }
         public GenerationTerrain Terrain { get; }

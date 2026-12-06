@@ -72,8 +72,8 @@ namespace TerrariaMod.World
             public GenerationArea CombinedArea;
             public GenerationArea Desert;
             public GenerationArea Hive;
-            public double BlockScaleX = 10.0;
-            public double BlockScaleY = 10.0;
+            public const int BlockScaleX = 4;
+            public const int BlockScaleY = 2;
             public int BlockColumnCount;
             public int BlockRowCount;
             public bool IsValid;
@@ -104,18 +104,15 @@ namespace TerrariaMod.World
         }
 
         // 1:1 DesertDescription.CreateFromPlacement (0xb6e59c)
-        private static DesertDescription CreateDesertDescription(WorldGenerationContext context, int originX, int originY)
+        private static DesertDescription CreateDesertDescription(WorldGenerationContext context, int originX)
         {
             var world = context.World;
             double worldScale = world.Width / 4200.0;
-            const double defaultScaleX = 10.0;
-            const double defaultScaleY = 10.0;
-
-            // Vanilla Underground Desert proportions: ~380-440 x 285-360 on Small4200, scaling with world size
-            int width = (int)(worldScale * (380.0 + context.Random.NextDouble() * 60.0));
-            int rawHeight = context.RemixWorldGen
-                ? (int)(worldScale * 340.0)
-                : (int)(worldScale * ((context.Random.NextDouble() * 0.4 + 1.5) * 190.0));
+            int blockColumnCount = (int)(worldScale * 80.0);
+            double rows = (context.Random.NextDouble() * 0.5 + 1.5) * 170.0;
+            int blockRowCount = (int)(worldScale * (context.RemixWorldGen ? 340.0 : rows));
+            int width = blockColumnCount * DesertDescription.BlockScaleX;
+            int height = blockRowCount * DesertDescription.BlockScaleY;
 
             int x = originX - width / 2;
             var surface = DesertSurfaceMap.FromArea(world, x - 5, width + 10);
@@ -124,21 +121,14 @@ namespace TerrariaMod.World
                 return new DesertDescription { IsValid = false };
 
             int y = (int)(surface.Average + surface.Top) / 2;
-            int hiveOffset = context.Random.Next(36, 52);
+            int hiveOffset = context.Random.Next(40, 60);
             int anniversaryOffset = context.TenthAnniversaryWorldGen ? (int)(worldScale * 20.0) : 0;
-            int maxHeight = Math.Max(180, context.UnderworldY - y - hiveOffset - 130);
-            int height = Math.Min(rawHeight, maxHeight);
-            int blockColumnCount = Math.Max(16, (int)Math.Round(width / defaultScaleX));
-            int blockRowCount = Math.Max(14, (int)Math.Round(height / defaultScaleY));
-            int desertSurfaceDepth = Math.Min(height / 3 + hiveOffset + anniversaryOffset, hiveOffset + 85);
 
             return new DesertDescription
             {
                 CombinedArea = new GenerationArea(x, y, width, height + hiveOffset),
                 Hive = new GenerationArea(x, y + hiveOffset + anniversaryOffset, width, height - anniversaryOffset),
-                Desert = new GenerationArea(x, y, width, desertSurfaceDepth),
-                BlockScaleX = defaultScaleX,
-                BlockScaleY = defaultScaleY,
+                Desert = new GenerationArea(x, y, width, height / 2 + hiveOffset + anniversaryOffset),
                 BlockColumnCount = blockColumnCount,
                 BlockRowCount = blockRowCount,
                 IsValid = true,
@@ -146,7 +136,7 @@ namespace TerrariaMod.World
             };
         }
 
-        // 1:1 DesertBiome (0x1924a40) & DesertBiome.Place (0xb39cb0) — Stage 022
+        // DesertBiome (0x1924a40) & DesertBiome.Place (0xb39cb0) — Stage 022
         private static void PassDesertBiome(WorldGenerationContext context)
         {
             if (context.SkyblockWorldGen)
@@ -162,7 +152,7 @@ namespace TerrariaMod.World
 
             while (true)
             {
-                desc = CreateDesertDescription(context, x, (int)context.WorldSurfaceHigh + 25);
+                desc = CreateDesertDescription(context, x);
                 bool overlapsSpawn = desc != null && desc.CombinedArea.X < halfW + 140 && (desc.CombinedArea.X + desc.CombinedArea.Width) > halfW - 140;
                 if (desc != null && desc.IsValid && (!overlapsSpawn || round >= 2))
                     break;
@@ -596,226 +586,6 @@ namespace TerrariaMod.World
                 for (int k = 0; k < depth; k++)
                     world.ClearTile(x, sy + k);
             }
-        }
-
-        // 1:1 DesertHive.Place (0xb6ec20) & ClusterGroup.Generate (0xb70fcc) & PlaceClustersArea (0xb6fb08) & AddTileVariance (0xb6ef38)
-        private static void DesertHivePlace(WorldGenerationContext context, DesertDescription desc)
-        {
-            var world = context.World;
-            int cw = desc.BlockColumnCount;
-            int ch = desc.BlockRowCount;
-            if (cw <= 2 || ch <= 2)
-                return;
-
-            bool[,] grid = new bool[cw, ch];
-            int halfW = cw / 2 - 1;
-            int halfH = ch / 2 - 1;
-
-            for (int y = 0; y <= halfH * 2; y++)
-            {
-                double ny = halfW / (double)Math.Max(1, halfH) * (y - halfH);
-                int span = Math.Min(halfW, (int)Math.Sqrt(Math.Max(0.0, (cw / 2) * (cw / 2) - ny * ny)));
-                for (int x = halfW - span; x <= halfW + span; x++)
-                    grid[x, y] = context.Random.Next(2) == 0;
-            }
-
-            var clusters = new List<List<(int X, int Y)>>();
-            for (int x = 0; x < cw; x++)
-            {
-                for (int y = 0; y < ch; y++)
-                {
-                    if (grid[x, y] && context.Random.Next(2) == 0)
-                    {
-                        var cluster = new List<(int, int)>();
-                        SearchForHiveCluster(grid, cw, ch, cluster, x, y, 2);
-                        if (cluster.Count >= 3)
-                            clusters.Add(cluster);
-                    }
-                }
-            }
-
-            int[,] owner = new int[cw, ch];
-            for (int x = 0; x < cw; x++)
-                for (int y = 0; y < ch; y++)
-                    owner[x, y] = -1;
-
-            for (int c = 0; c < clusters.Count; c++)
-                foreach (var pt in clusters[c])
-                    owner[pt.X, pt.Y] = c;
-
-            for (int c = 0; c < clusters.Count; c++)
-            {
-                foreach (var pt in clusters[c])
-                {
-                    int o = owner[pt.X, pt.Y];
-                    if (o == -1) continue;
-                    if (pt.X - 1 >= 0) AttemptClaimHiveCell(pt.X - 1, pt.Y, owner, clusters, o);
-                    if (pt.X + 1 < cw) AttemptClaimHiveCell(pt.X + 1, pt.Y, owner, clusters, o);
-                    if (pt.Y - 1 >= 0) AttemptClaimHiveCell(pt.X, pt.Y - 1, owner, clusters, o);
-                    if (pt.Y + 1 < ch) AttemptClaimHiveCell(pt.X, pt.Y + 1, owner, clusters, o);
-                }
-            }
-
-            foreach (var c in clusters) c.Clear();
-            for (int x = 0; x < cw; x++)
-                for (int y = 0; y < ch; y++)
-                    if (owner[x, y] != -1)
-                        clusters[owner[x, y]].Add((x, y));
-
-            var hiveClusters = new List<List<(double X, double Y)>>();
-            foreach (var c in clusters)
-            {
-                if (c.Count <= 3) continue;
-                var pts = new List<(double, double)>(c.Count);
-                foreach (var pt in c)
-                    pts.Add((pt.X + (context.Random.NextDouble() - 0.5) * 0.5, pt.Y + (context.Random.NextDouble() - 0.5) * 0.5));
-                hiveClusters.Add(pts);
-            }
-
-            // PlaceClustersArea
-            var fastRandom = new FastRandom(context.WorldId).WithModifier(57005);
-            int areaX = desc.Hive.X - 20;
-            int areaY = desc.Hive.Y - 20;
-            int areaR = desc.Hive.Right + 20;
-            int areaB = desc.Hive.Bottom + 20;
-            double halfHiveW = desc.Hive.Width / 2.0;
-            double halfHiveH = desc.Hive.Height / 2.0;
-
-            for (int x = areaX; x < areaR; x++)
-            {
-                for (int y = areaY; y < areaB; y++)
-                {
-                    if (x < 1 || y < 1 || x >= world.Width - 1 || y >= world.Height - 1)
-                        continue;
-
-                    int idx = x * world.Height + y;
-                    byte savedLiquid = world.Liquid[idx];
-                    ushort tileType = fastRandom.Next(3) == 0 ? TileID.Sand : TileID.HardenedSand;
-
-                    double relX = x - desc.Hive.X;
-                    double relY = y - desc.Hive.Y;
-                    double cxNorm = (relX - halfHiveW) / Math.Max(1.0, halfHiveW);
-                    double cyNorm = (relY - halfHiveH) / Math.Max(1.0, halfHiveH);
-                    double edgeWobble = 0.055 * Math.Sin(relX * 0.045 + relY * 0.025 + context.WorldId * 0.01)
-                                      + 0.035 * Math.Cos(relY * 0.070 - relX * 0.030 - context.WorldId * 0.017);
-                    double distFromCenter = Math.Sqrt(cxNorm * cxNorm + cyNorm * cyNorm) + edgeWobble;
-                    if (distFromCenter > 1.05)
-                        continue;
-
-                    // Keep surface-to-hive entrance tunnels open where they pierce the upper hardened-sand cap
-                    if (cyNorm < -0.60 && !world.IsActive(x, y) && world.GetWallType(x, y) == WallID.Sandstone)
-                        continue;
-
-                    double px = (relX - halfHiveW) / desc.BlockScaleX + cw * 0.5;
-                    double py = (relY - halfHiveH) / desc.BlockScaleY + ch * 0.5;
-
-                    double best1 = 0.0, best2 = 0.0;
-                    int closestCluster = 0;
-                    for (int ci = 0; ci < hiveClusters.Count; ci++)
-                    {
-                        var pts = hiveClusters[ci];
-                        if (Math.Abs(pts[0].X - px) > 8.0 || Math.Abs(pts[0].Y - py) > 8.0)
-                            continue;
-
-                        double sum = 0.0;
-                        for (int pi = 0; pi < pts.Count; pi++)
-                        {
-                            double dx = pts[pi].X - px;
-                            double dy = pts[pi].Y - py;
-                            double d2 = dx * dx + dy * dy;
-                            if (d2 < 1e-4) d2 = 1e-4;
-                            sum += 1.0 / d2;
-                        }
-
-                        if (sum > best1)
-                        {
-                            best2 = best1;
-                            best1 = sum;
-                            closestCluster = ci;
-                        }
-                        else if (sum > best2)
-                        {
-                            best2 = sum;
-                        }
-                    }
-
-                    double total = best1 + best2;
-                    double ratio = total > 1e-6 ? (best1 - best2) / total : 1.0;
-                    bool wallCond = !context.RemixWorldGen || y >= context.RockLayer + context.Random.Next(-1, 2);
-
-                    // Dual Voronoi ant-nest: interconnected winding tunnels along cluster boundaries (low ratio),
-                    // solid sandstone islands inside cluster cores (high ratio), fossil veins in select cores,
-                    // wrapped in an organic hardened-sand outer shell.
-                    if (distFromCenter < 0.85 && best2 > 0.32 && ratio < 0.36)
-                    {
-                        world.ClearTile(x, y);
-                        if (wallCond) world.SetWall(x, y, WallID.Sandstone);
-                        if (!context.RemixWorldGen && y < context.LavaLine)
-                            world.Liquid[idx] = 0;
-                    }
-                    else if (distFromCenter < 0.89 && total > 0.55)
-                    {
-                        if (wallCond) world.SetWall(x, y, WallID.Sandstone);
-                        if (!context.RemixWorldGen && y < context.LavaLine)
-                            world.Liquid[idx] = 0;
-                        ushort bodyTile = (closestCluster % 10 == 2 && ratio > 0.72)
-                            ? TileID.DesertFossil
-                            : TileID.Sandstone;
-                        world.SetTile(x, y, bodyTile, active: true);
-                    }
-                    else if (distFromCenter < 0.99)
-                    {
-                        if (fastRandom.WithModifier(x - desc.Hive.X, y - desc.Hive.Y).NextDouble() < (1.01 - distFromCenter) / 0.12)
-                        {
-                            if (wallCond) world.SetWall(x, y, WallID.HardenedSand);
-                            if (!context.RemixWorldGen && y < context.LavaLine)
-                                world.Liquid[idx] = 0;
-                            if (distFromCenter < 0.94 || world.IsActive(x, y))
-                                world.SetTile(x, y, tileType, active: true);
-                        }
-                    }
-
-                    if (context.RemixWorldGen)
-                        world.Liquid[idx] = savedLiquid;
-                }
-            }
-
-            // AddTileVariance (0xb6ef38)
-            for (int dx = -20; dx < desc.Hive.Width + 20; dx++)
-            {
-                int x = dx + desc.Hive.X;
-                for (int dy = -20; dy < desc.Hive.Height + 20; dy++)
-                {
-                    int y = dy + desc.Hive.Y;
-                    if (x >= 1 && y >= 1 && x < world.Width - 1 && y < world.Height - 2 &&
-                        world.GetTileType(x, y) == TileID.Sand &&
-                        (!SolidTile(world, x, y + 1) || !SolidTile(world, x, y + 2)))
-                    {
-                        world.TileType[x * world.Height + y] = TileID.HardenedSand;
-                    }
-                }
-            }
-        }
-
-        private static void SearchForHiveCluster(bool[,] grid, int w, int h, List<(int X, int Y)> cluster, int x, int y, int maxDist)
-        {
-            if (x < 0 || y < 0 || x >= w || y >= h || !grid[x, y])
-                return;
-            grid[x, y] = false;
-            cluster.Add((x, y));
-            if (maxDist <= 0)
-                return;
-            SearchForHiveCluster(grid, w, h, cluster, x + 1, y, maxDist - 1);
-            SearchForHiveCluster(grid, w, h, cluster, x - 1, y, maxDist - 1);
-            SearchForHiveCluster(grid, w, h, cluster, x, y + 1, maxDist - 1);
-            SearchForHiveCluster(grid, w, h, cluster, x, y - 1, maxDist - 1);
-        }
-
-        private static void AttemptClaimHiveCell(int x, int y, int[,] owner, List<List<(int X, int Y)>> clusters, int targetCluster)
-        {
-            int cur = owner[x, y];
-            if (cur == -1 && clusters[targetCluster].Count > 0)
-                owner[x, y] = targetCluster;
         }
 
         // 1:1 DesertBiome.CleanupArea (0xb3a044)

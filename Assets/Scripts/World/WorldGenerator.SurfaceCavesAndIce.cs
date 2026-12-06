@@ -389,9 +389,9 @@ namespace TerrariaMod.World
                 context.SnowMinX[y] = minX;
                 context.SnowMaxX[y] = maxX;
 
-                for (int x = minX; x < maxX; x++)
+                if (y < snowEndY)
                 {
-                    if (y < snowEndY)
+                    for (int x = minX; x < maxX; x++)
                     {
                         int idx = world.Index(x, y);
                         if (world.WallType[idx] == WallID.DirtUnsafe)
@@ -403,25 +403,21 @@ namespace TerrariaMod.World
                         else if (t == TileID.Stone)
                             world.TileType[idx] = TileID.IceBlock;
                     }
-                    else
+                }
+                else if (y == snowEndY)
+                {
+                    int depth = rng.Next(15, 35);
+                    for (int x = minX; x < maxX; x++)
                     {
-                        int depth = y + rng.Next(-3, 4);
+                        depth += rng.Next(-3, 4);
                         if (rng.Next(3) == 0)
                             depth += rng.Next(-4, 5);
-
-                        if (depth >= 0)
-                        {
-                            if (depth >= 51)
-                                depth = 50 - rng.Next(3);
-                        }
-                        else
-                        {
-                            depth = rng.Next(3);
-                        }
+                        depth = Math.Clamp(depth, 4, 55);
 
                         for (int dy = 0; dy < depth; dy++)
                         {
                             int ty = y + dy;
+                            if (ty >= world.Height - 10) break;
                             int idx = world.Index(x, ty);
                             if (world.WallType[idx] == WallID.DirtUnsafe)
                                 world.WallType[idx] = WallID.SnowWallUnsafe;

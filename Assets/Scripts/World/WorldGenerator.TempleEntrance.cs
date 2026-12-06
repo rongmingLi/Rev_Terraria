@@ -125,6 +125,24 @@ namespace TerrariaMod.World
                     world.SetTile(x, y, TileID.LihzahrdBrick);
                 }
             }
+
+            internal void ClearDoorVestibule(WorldMap world)
+            {
+                // Lightweight FinalCleanup guard: clear stray blocks/liquids directly blocking the door swing without rebuilding geometry.
+                for (int x = doorX - 2; x <= doorX + 2; x++)
+                {
+                    if (!world.InWorld(x, feetY, 4)) continue;
+                    for (int y = feetY - 2; y <= feetY; y++)
+                    {
+                        int index = world.Index(x, y);
+                        world.Liquid[index] = world.LiquidType[index] = 0;
+                        if (x == doorX) continue;
+                        if (world.IsActive(x, y) && world.GetTileType(x, y) != TileID.ClosedDoor &&
+                            world.GetTileType(x, y) != TileID.OpenDoor)
+                            world.ClearTile(x, y);
+                    }
+                }
+            }
         }
 
         private static TempleEntrancePlan PrepareTempleEntrance(WorldGenerationContext context, (int X, int Y)[] rooms)
@@ -162,6 +180,11 @@ namespace TerrariaMod.World
             plan.Connect(world, (outsideX, feet), cave, inside: false);
             context.Structures.AddProtectedStructure(context.TLeft, context.TTop,
                 context.TRight - context.TLeft, context.TBottom - context.TTop);
+            int appLeft = Math.Min(outsideX, cave.X) - 2;
+            int appTop = Math.Min(feet, cave.Y) - 4;
+            int appWidth = Math.Abs(cave.X - outsideX) + 6;
+            int appHeight = Math.Abs(cave.Y - feet) + 8;
+            context.Structures.AddProtectedStructure(appLeft, appTop, appWidth, appHeight);
             return plan;
         }
 

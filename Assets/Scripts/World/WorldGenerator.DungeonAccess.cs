@@ -9,7 +9,10 @@ namespace TerrariaMod.World
         internal sealed class DungeonAccessPath
         {
             private readonly HashSet<int> tiles = new HashSet<int>();
+            private readonly HashSet<int> exteriorTiles = new HashSet<int>();
+            private readonly HashSet<int> entranceFloor = new HashSet<int>();
             private readonly ushort wall;
+            private (int X, int Y)? surfaceEntrance;
 
             internal DungeonAccessPath(ushort wall) => this.wall = wall;
 
@@ -22,6 +25,27 @@ namespace TerrariaMod.World
 
             internal bool Contains(WorldMap world, int x, int y) => tiles.Contains(world.Index(x, y));
 
+            internal void SetSurfaceEntrance(int x, int y) => surfaceEntrance = (x, y);
+
+            internal bool BlocksSurfaceVegetation(int x, int groundY) => surfaceEntrance is { } entrance &&
+                Math.Abs(x - entrance.X) <= 9 && Math.Abs(groundY - entrance.Y) <= 28;
+
+            internal void AddExteriorColumn(WorldMap world, int x, int fromY, int floorY)
+            {
+                for (int y = fromY; y < floorY; y++)
+                {
+                    int index = world.Index(x, y);
+                    tiles.Add(index);
+                    exteriorTiles.Add(index);
+                }
+            }
+
+            internal void PreserveEntranceFloor(WorldMap world, int left, int right, int y)
+            {
+                for (int x = left; x <= right; x++)
+                    entranceFloor.Add(world.Index(x, y));
+            }
+
             internal bool Intersects(WorldMap world, int x, int y, int width, int height)
             {
                 for (int dx = 0; dx < width; dx++)
@@ -31,27 +55,80 @@ namespace TerrariaMod.World
                 return false;
             }
 
+            private static bool IsDoorOrLintel(WorldMap world, int x, int y)
+            {
+                if (!world.InBounds(x, y) || !world.IsActive(x, y)) return false;
+                ushort t = world.GetTileType(x, y);
+                if (t == TileID.ClosedDoor || t == TileID.OpenDoor) return true;
+                if (!DungeonHabitat.IsDungeonBrick(t)) return false;
+                // Preserve the vertical 1-tile brick lintel directly above a Dungeon door.
+                for (int dy = 1; dy <= 11 && world.InBounds(x, y + dy); dy++)
+                {
+                    if (!world.IsActive(x, y + dy)) return false;
+                    ushort below = world.GetTileType(x, y + dy);
+                    if (below == TileID.ClosedDoor || below == TileID.OpenDoor) return true;
+                    if (!DungeonHabitat.IsDungeonBrick(below)) return false;
+                }
+                return false;
+            }
+
+            internal void ClearSurfaceEntranceObstructions(WorldMap world)
+            {
+                // Lightweight FinalCleanup guard: remove stray sand/debris/liquids spilled onto the surface approach by later passes.
+                foreach (int index in exteriorTiles)
+                {
+                    int x = index / world.Height;
+                    int y = index % world.Height;
+                    if (!world.InBounds(x, y)) continue;
+                    if (world.IsActive(x, y))
+                        world.ClearTile(x, y);
+                    world.SetWall(x, y, 0);
+                    world.Liquid[index] = 0;
+                    world.LiquidType[index] = 0;
+                }
+            }
+
             internal void KeepOpen(WorldMap world)
             {
                 foreach (int index in tiles)
                 {
                     int x = index / world.Height;
                     int y = index % world.Height;
-                    if (TileRules.IsSolid(world, x, y))
+                    bool outdoors = exteriorTiles.Contains(index);
+                    if (!outdoors && IsDoorOrLintel(world, x, y))
+                        continue;
+                    if (outdoors ? world.IsActive(x, y) : TileRules.IsSolid(world, x, y))
+                    {
                         world.ClearTile(x, y);
-                    if (!IsDungeonWall(world.WallType[index]))
+                        // Clear any 2x2 pot directly resting on this removed floor so nothing is left floating.
+                        if (world.InBounds(x, y - 1) && world.IsActive(x, y - 1) && world.GetTileType(x, y - 1) == TileID.Pots)
+                            ClearMultiTilePotAt(world, x, y - 1);
+                    }
+                    if (outdoors)
+                        world.SetWall(x, y, 0);
+                    else if (!IsDungeonWall(world.WallType[index]))
                         world.SetWall(x, y, wall);
                     world.Liquid[index] = 0;
                     world.LiquidType[index] = 0;
                 }
+
+                short platformFrame = DungeonPlatformFrameY(DungeonFurnitureColor(wall));
+                foreach (int index in entranceFloor)
+                {
+                    int x = index / world.Height;
+                    int y = index % world.Height;
+                    if (!world.IsActive(x, y))
+                        world.SetTile(x, y, TileID.Platforms, frameY: platformFrame);
+                }
             }
         }
 
-        private static DungeonAccessPath PrepareDungeonAccess(WorldGenerationContext context, DungeonRuntimeData data,
-            ushort brickTile, ushort brickWall)
+        private static void PrepareDungeonAccess(WorldGenerationContext context, DungeonRuntimeData data,
+            ushort brickTile, ushort brickWall, DungeonAccessPath access, int seed)
         {
             var world = context.World;
-            int minimumRoomDepth = Math.Min((int)Math.Ceiling(context.RockLayer) + 6, context.UnderworldY - 32);
+            var routeRandom = new GenerationRandom(seed);
+            int minimumRoomDepth = Math.Min((int)Math.Ceiling(context.RockLayer) + 6, GetDungeonHallDepthLimit(context, data));
             var destinations = new HashSet<int>();
             var deepestRoom = data.Rooms[0];
             foreach (var room in data.Rooms)
@@ -69,7 +146,6 @@ namespace TerrariaMod.World
                 destinations.Add(world.Index(x, minimumRoomDepth));
             }
 
-            var access = new DungeonAccessPath(brickWall);
             int entrance = world.Index(world.DungeonX, world.DungeonY);
             int end = FindDungeonAccess(world, entrance, destinations, allowCrackedBrick: false, out var previous);
             if (end < 0)
@@ -79,18 +155,84 @@ namespace TerrariaMod.World
             {
                 // Join the closest reached point to a deep room if the generated passages have a gap.
                 var (from, to) = ClosestDungeonAccessEndpoints(world, entrance, previous, destinations);
-                CarveDungeonAccessConnector(world, data, access, from, to, brickWall);
+                CarveDungeonAccessConnector(world, data, access, from, to, brickTile, brickWall, routeRandom);
                 end = from;
             }
 
+            ProtectDungeonRoute(world, access, previous, end);
+            access.KeepOpen(world);
+            EnsureDungeonRoomsReachable(world, data, access, entrance, brickTile, brickWall, routeRandom);
+        }
+
+        private static void ProtectDungeonRoute(WorldMap world, DungeonAccessPath access,
+            Dictionary<int, int> previous, int end)
+        {
             for (int step = end; previous.TryGetValue(step, out int parent); step = parent)
             {
                 access.AddStep(world, step / world.Height, step % world.Height);
                 if (step == parent) break;
             }
+        }
 
-            access.KeepOpen(world);
-            return access;
+        private static void EnsureDungeonRoomSpread(WorldGenerationContext context, DungeonRuntimeData data,
+            ushort brickTile, ushort brickWall)
+        {
+            int left = data.Rooms[0].Center.X;
+            int right = left;
+            var distinct = new List<DungeonRoomInfo>();
+            foreach (var room in data.Rooms)
+            {
+                left = Math.Min(left, room.Center.X);
+                right = Math.Max(right, room.Center.X);
+                if (!distinct.Exists(other => Math.Abs(other.Center.X - room.Center.X) +
+                    Math.Abs(other.Center.Y - room.Center.Y) < 24))
+                    distinct.Add(room);
+            }
+            if (distinct.Count >= 3 && right - left >= 52) return;
+
+            // Recover two branch rooms when a constrained layout clusters around its starting point.
+            var anchor = data.Rooms[0];
+            var rng = new GenerationRandom(anchor.RandomSeed);
+            int limit = GetDungeonHallDepthLimit(context, data);
+            int baseY = Math.Max(anchor.Center.Y, (int)Math.Ceiling(context.RockLayer) + 14);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                int x = Math.Clamp(anchor.Center.X + side * rng.Next(43, 60), 30, context.World.Width - 31);
+                int y = Math.Clamp(baseY + side * rng.Next(8, 19), 40, limit);
+                data.Rooms.Add(GenerateLegacyRoom(context, data, brickTile, brickWall, x, y,
+                    rng.Next(), startingRoom: false));
+            }
+        }
+
+        private static void EnsureDungeonRoomsReachable(WorldMap world, DungeonRuntimeData data,
+            DungeonAccessPath access, int entrance, ushort brickTile, ushort brickWall, GenerationRandom routeRandom)
+        {
+            var disconnected = new HashSet<int>();
+            foreach (var room in data.Rooms)
+                disconnected.Add(world.Index(room.Center.X, room.Center.Y));
+
+            var noStopPoints = new HashSet<int>();
+            while (disconnected.Count > 0)
+            {
+                FindDungeonAccess(world, entrance, noStopPoints, allowCrackedBrick: true, out var reached);
+                disconnected.RemoveWhere(room =>
+                {
+                    if (!reached.ContainsKey(room)) return false;
+                    ProtectDungeonRoute(world, access, reached, room);
+                    return true;
+                });
+                if (disconnected.Count == 0)
+                {
+                    access.KeepOpen(world);
+                    break;
+                }
+
+                var (from, to) = ClosestDungeonAccessEndpoints(world, entrance, reached, disconnected);
+                ProtectDungeonRoute(world, access, reached, from);
+                CarveDungeonAccessConnector(world, data, access, from, to, brickTile, brickWall, routeRandom);
+                disconnected.Remove(to);
+                access.KeepOpen(world);
+            }
         }
 
         private static int FindDungeonAccess(WorldMap world, int entrance, HashSet<int> destinations,
@@ -161,35 +303,11 @@ namespace TerrariaMod.World
         }
 
         private static void CarveDungeonAccessConnector(WorldMap world, DungeonRuntimeData data, DungeonAccessPath access,
-            int from, int to, ushort brickWall)
+            int from, int to, ushort brickTile, ushort brickWall, GenerationRandom routeRandom)
         {
-            int fromX = from / world.Height;
-            int fromY = from % world.Height;
-            int toX = to / world.Height;
-            int toY = to % world.Height;
-
-            int top = Math.Min(fromY, toY);
-            int bottom = Math.Max(fromY, toY);
-            for (int y = top; y <= bottom; y++)
-            {
-                access.AddStep(world, fromX, y);
-                if (y > top && (y - top) % 5 == 0)
-                    data.PlatformSpots.Add((fromX, y));
-            }
-
-            int left = Math.Min(fromX, toX);
-            int right = Math.Max(fromX, toX);
-            for (int x = left; x <= right; x++)
-            {
-                access.AddStep(world, x, toY);
-                if (!world.IsActive(x, toY + 1))
-                {
-                    world.SetWall(x, toY + 1, brickWall);
-                    data.PlatformSpots.Add((x, toY + 1));
-                }
-            }
-
-            data.DungeonBounds.UpdateBounds(left, top - 2, right + 1, bottom + 1);
+            CarveDungeonRoute(world, data, access, brickTile, brickWall,
+                (from / world.Height, from % world.Height), (to / world.Height, to % world.Height),
+                routeRandom, isMainDescent: false);
         }
     }
 }

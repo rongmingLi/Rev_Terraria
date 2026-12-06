@@ -55,7 +55,7 @@ namespace TerrariaMod.World
             }
         }
 
-        private static void PassTrees(WorldMap world, Random rng, GenerationTerrain terrain, int oceanW)
+        private static void PassTrees(WorldMap world, Random rng, int oceanW, DungeonAccessPath dungeonAccess)
         {
             int maxSurfY = Math.Min(world.Height - 20, Math.Max((int)world.SurfaceLayer + 30, 420));
             int cooldown = 0;
@@ -68,6 +68,7 @@ namespace TerrariaMod.World
                 int sy = 5;
                 while (sy < maxSurfY && !world.IsActive(x, sy)) sy++;
                 if (sy >= maxSurfY || sy <= 15) continue;
+                if (dungeonAccess?.BlocksSurfaceVegetation(x, sy) == true) continue;
                 if (world.Liquid[world.Index(x, sy - 1)] != 0) continue;
 
                 ushort top = world.GetTileType(x, sy);

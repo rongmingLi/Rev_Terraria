@@ -5,6 +5,19 @@ namespace TerrariaMod.World
 {
     public static partial class WorldGenerator
     {
+        private static bool IsInsideMushroomBiome(WorldGenerationContext context, int x, int y)
+        {
+            for (int m = 0; m < context.NumMushroomBiomes; m++)
+            {
+                var mp = context.MushroomBiomesPosition[m];
+                int dx = x - mp.X;
+                int dy = y - mp.Y;
+                if (dx * dx + dy * dy * 4 < 76 * 76)
+                    return true;
+            }
+            return false;
+        }
+
         // 1:1 GlowingMushroomPatches (0x1925484) — Stage 023
         private static void PassGlowingMushroomPatches(WorldGenerationContext context)
         {
@@ -274,7 +287,9 @@ namespace TerrariaMod.World
                         if (y < posY && dist < carveR)
                         {
                             world.Flags[idx] &= unchecked((byte)~1);
-                            world.WallType[idx] = WallID.MushroomUnsafe;
+                            // Keep carved open cavern air wall-free (0) so vanilla 1.4 Background_63/65
+                            // dark-indigo fungal cavern parallax shows through instead of opaque vertical Wall_80 stripes.
+                            world.WallType[idx] = 0;
                         }
                         else
                         {
@@ -285,8 +300,11 @@ namespace TerrariaMod.World
                                 if (num3 == firstIterNum3 && y > posY)
                                     world.Flags[idx] |= 1;
 
-                                if (dist < mudR * 0.92)
+                                // Only retain MushroomUnsafe wall behind solid mud/shell, leaving open cavern air clear
+                                if (dist < mudR * 0.92 && (world.Flags[idx] & 1) != 0)
                                     world.WallType[idx] = WallID.MushroomUnsafe;
+                                else if ((world.Flags[idx] & 1) == 0 && world.WallType[idx] == WallID.MushroomUnsafe)
+                                    world.WallType[idx] = 0;
                             }
                         }
                     }

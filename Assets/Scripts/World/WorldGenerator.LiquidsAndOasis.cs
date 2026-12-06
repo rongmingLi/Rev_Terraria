@@ -5,12 +5,13 @@ namespace TerrariaMod.World
 {
     public static partial class WorldGenerator
     {
-        // 1:1 Pass 053: SettleLiquids (0x194ae98)
+        // Pass 053: SettleLiquids (0x194902c)
         private static void PassSettleLiquids(WorldGenerationContext context)
         {
             if (context.SkyblockWorldGen) return;
             var world = context.World;
-            for (int y = 0; y <= context.WaterLine && y < world.Height; y++)
+            double oceanLevel = OceanLevel(world);
+            for (int y = 0; y <= oceanLevel && y < world.Height; y++)
             {
                 for (int x = 0; x < world.Width; x++)
                 {
@@ -149,6 +150,7 @@ namespace TerrariaMod.World
                     double dist = Math.Sqrt(d8 + dy * 1.35 * (dy * 1.35));
                     double threshold = (rng.NextDouble() * 0.04 + 0.53) * halfWidth;
 
+                    if (context.DungeonAccess?.Contains(world, i, j) == true) continue;
                     if (dist < threshold)
                     {
                         world.ClearTile(i, j);
@@ -175,6 +177,30 @@ namespace TerrariaMod.World
                 context.OasisPosition[context.NumOasis] = (x, y);
                 context.OasisWidth[context.NumOasis] = width;
                 context.NumOasis++;
+            }
+
+            // Place OasisPlants (TileID.OasisPlants = 530, 3x2, 9 horizontal styles) along sandy oasis shores
+            int placedPlants = 0;
+            for (int px = Math.Max(8, x - width); px <= Math.Min(world.Width - 10, x + width) && placedPlants < 10; px++)
+            {
+                if (rng.Next(5) != 0) continue;
+                for (int py = Math.Max(10, y - height * 2); py < Math.Min(world.Height - 20, y + height); py++)
+                {
+                    if (!world.IsActive(px, py)) continue;
+                    if (world.GetTileType(px, py) == TileID.Sand &&
+                        world.IsActive(px + 1, py) && world.GetTileType(px + 1, py) == TileID.Sand &&
+                        world.IsActive(px + 2, py) && world.GetTileType(px + 2, py) == TileID.Sand &&
+                        !world.IsActive(px, py - 1) && !world.IsActive(px + 1, py - 1) && !world.IsActive(px + 2, py - 1) &&
+                        !world.IsActive(px, py - 2) && !world.IsActive(px + 1, py - 2) && !world.IsActive(px + 2, py - 2) &&
+                        world.Liquid[world.Index(px + 1, py - 1)] < 128)
+                    {
+                        int style = rng.Next(9); // Tiles_530.png: 9 horizontal 3x2 styles (54px per style)
+                        PlaceMultiTile(world, px, py - 2, TileID.OasisPlants, 3, 2, style * 54, 0);
+                        placedPlants++;
+                        px += 3;
+                    }
+                    break;
+                }
             }
             return true;
         }

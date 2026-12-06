@@ -5,7 +5,9 @@ namespace TerrariaMod.World
 {
     public static partial class WorldGenerator
     {
-        // Pass 091: Cave mushrooms and jungle plants
+        // 1:1 Pass 091: GlowingMushroomPlantsUndergroundAndJunglePlants (0x1973720)
+        // Vanilla calls WorldGen.TryGrowingTreeByType(TileID.Trees = 5, i, j - 1) up to 3x on MushroomGrass (70),
+        // then WorldGen.PlaceTile(i, j - 1, TileID.MushroomPlants = 71) if still unoccupied.
         private static void PassGlowingMushroomPlantsUndergroundAndJunglePlants(WorldGenerationContext context)
         {
             if (context.SkyblockWorldGen) return;
@@ -17,37 +19,29 @@ namespace TerrariaMod.World
                 {
                     if (!CanPlaceGroundPlant(world, i, j)) continue;
                     ushort soil = world.GetTileType(i, j);
-                    if (j >= context.WorldSurface && soil == TileID.MushroomGrass)
+                    if (soil == TileID.MushroomGrass)
                     {
-                        if (world.Liquid[world.Index(i, j - 1)] == 0 && rng.Next(7) == 0)
+                        bool underground = j >= context.WorldSurface;
+                        if (world.Liquid[world.Index(i, j - 1)] == 0 &&
+                            !world.IsHalfBrick(i, j) && world.GetSlope(i, j) == 0 &&
+                            rng.Next(underground ? 3 : 5) == 0)
                         {
-                            bool nearTree = false;
-                            for (int nx = i - 3; nx <= i + 3 && !nearTree; nx++)
-                                if (world.InBounds(nx, j - 1) && world.IsActive(nx, j - 1) && world.GetTileType(nx, j - 1) == TileID.MushroomTrees)
-                                    nearTree = true;
-                            if (!nearTree)
+                            // Exact vanilla 091-*.asm pattern: up to 3 attempts of TryGrowingTreeByType(TileID.Trees = 5)
+                            for (int attempt = 0; attempt < 3 && !world.IsActive(i, j - 1); attempt++)
                             {
-                                int maxClear = 0;
-                                for (int dy = 1; dy <= 10; dy++)
-                                {
-                                    if (!world.InBounds(i, j - dy) || world.IsActive(i, j - dy)) break;
-                                    maxClear = dy;
-                                }
-                                if (maxClear >= 5)
-                                {
-                                    int h = Math.Min(rng.Next(4, 9), maxClear - 1);
-                                    for (int dy = 1; dy <= h; dy++)
-                                    {
-                                        short fx = (short)(dy == h ? 18 : 0);
-                                        short fy = (short)(rng.Next(3) * 18);
-                                        world.SetTile(i, j - dy, TileID.MushroomTrees, active: true, frameX: fx, frameY: fy);
-                                    }
-                                    continue;
-                                }
+                                if (WorldEvolution.TryGrowTree(world, i, j - 1, rng, TileID.Trees))
+                                    break;
                             }
+                            if (world.IsActive(i, j - 1))
+                                continue;
                         }
-                        if (rng.Next(5) == 0)
-                            PlaceWeed(context, i, j - 1, TileID.MushroomPlants, 5);
+
+                        // Lush glowing mushroom carpet along MushroomGrass terraces (TileID.MushroomPlants = 71)
+                        if (!world.IsActive(i, j - 1) && (underground ? rng.Next(5) != 0 : rng.Next(3) == 0))
+                        {
+                            int mStyle = rng.Next(4) == 0 ? rng.Next(0, 2) : rng.Next(2, 5);
+                            world.SetTile(i, j - 1, TileID.MushroomPlants, active: true, frameX: (short)(mStyle * 18), frameY: 0);
+                        }
                     }
                     else if ((soil == TileID.JungleGrass || soil == TileID.LihzahrdBrick) && rng.Next(5) == 0)
                         TryPlaceJunglePlant(context, i, j);
@@ -142,6 +136,21 @@ namespace TerrariaMod.World
 
                     if (world.IsActive(i, j) && world.GetTileType(i, j) == TileID.JungleGrass && rng.Next(5) <= 2)
                         vineLen = rng.Next(1, 10);
+                }
+
+                // Glowing Mushroom hanging vines (TileID.MushroomVines = 528) under MushroomGrass ceilings:
+                // Dense fringe of short 1..3-tile glowing buds interspersed with long 4..11-tile hanging drapes.
+                vineLen = 0;
+                for (int j = 5; j < world.Height - 5; j++)
+                {
+                    vineLen--;
+                    if (vineLen >= 0 && !world.IsActive(i, j) && world.Liquid[world.Index(i, j)] == 0)
+                        world.SetTile(i, j, TileID.MushroomVines);
+                    else
+                        vineLen = 0;
+
+                    if (world.IsActive(i, j) && world.GetTileType(i, j) == TileID.MushroomGrass && rng.Next(4) != 0)
+                        vineLen = rng.Next(3) == 0 ? rng.Next(4, 12) : rng.Next(1, 4);
                 }
             }
         }

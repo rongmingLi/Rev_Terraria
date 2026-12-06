@@ -17,6 +17,8 @@ namespace TerrariaMod.World
                 int y = rng.Next(surfBase + 35, underworldY - 15);
                 if (!world.IsActive(x, y) && !world.IsActive(x + 1, y) &&
                     !world.IsActive(x, y + 1) && !world.IsActive(x + 1, y + 1) &&
+                    !IsDungeonWall(world.GetWallType(x, y)) && !IsDungeonWall(world.GetWallType(x + 1, y)) &&
+                    !IsDungeonWall(world.GetWallType(x, y + 1)) && !IsDungeonWall(world.GetWallType(x + 1, y + 1)) &&
                     world.Liquid[world.Index(x, y + 1)] == 0 &&
                     CanStandOnSolid(world, x, y + 2, 2))
                 {
@@ -38,6 +40,8 @@ namespace TerrariaMod.World
                 int y = rng.Next(surfBase + 15, underworldY - 10);
                 if (!world.IsActive(x, y) && !world.IsActive(x + 1, y) &&
                     !world.IsActive(x, y + 1) && !world.IsActive(x + 1, y + 1) &&
+                    !IsDungeonWall(world.GetWallType(x, y)) && !IsDungeonWall(world.GetWallType(x + 1, y)) &&
+                    !IsDungeonWall(world.GetWallType(x, y + 1)) && !IsDungeonWall(world.GetWallType(x + 1, y + 1)) &&
                     world.Liquid[world.Index(x, y + 1)] == 0 &&
                     CanStandOnSolid(world, x, y + 2, 2))
                 {

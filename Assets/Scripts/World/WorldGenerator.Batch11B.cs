@@ -38,6 +38,7 @@ namespace TerrariaMod.World
                     for (int y = 5; y < maxY; y++)
                     {
                         if (!world.IsActive(x, y) || world.GetTileType(x, y) != TileID.Sand) continue;
+                        if (context.DungeonAccess?.BlocksSurfaceVegetation(x, y) == true) continue;
                         if (!world.IsActive(x, y - 1) && world.GetWallType(x, y - 1) == 0)
                         {
                             if (!desert && world.Liquid[world.Index(x, y - 2)] == 255)
@@ -181,6 +182,9 @@ namespace TerrariaMod.World
             var world = context.World;
             var rng = context.Random;
 
+            // Core vanilla MicroBiomes: Minecart Tracks, Enchanted Sword Shrines, Dead Man's Chests
+            GenerateVanillaMicroBiomes(context);
+
             // ThinIce patches
             int thinIceCount = Math.Max(2, world.Width / 420);
             for (int i = 0; i < thinIceCount; i++)
@@ -189,16 +193,6 @@ namespace TerrariaMod.World
                 int y = context.WorldSurface + rng.Next(50, 100);
                 if (world.InWorld(x, y, 10) && world.IsActive(x, y) && world.GetTileType(x, y) == TileID.IceBlock)
                     world.SetTile(x, y, 162);
-            }
-
-            // Lava Traps
-            double trapCount = world.Width * 0.02;
-            for (int n = 0; n < trapCount; n++)
-            {
-                int x = rng.Next(200, Math.Max(201, world.Width - 200));
-                int y = rng.Next(Math.Max(20, context.LavaLine - 100), Math.Max(30, world.Height - 210));
-                if (world.InWorld(x, y, 5) && !world.IsActive(x, y) && SolidTile(world, x, y + 1))
-                    world.SetTile(x, y, TileID.Traps);
             }
         }
 
@@ -278,14 +272,65 @@ namespace TerrariaMod.World
             }
         }
 
-        // 1:1 Pass 108: BrokenTrapCleanup (0x1986394)
+        // 1:1 Pass 108: BrokenTrapCleanup (0x1986394 -> WorldGen.ClearBrokenTraps)
         private static void PassBrokenTrapCleanup(WorldGenerationContext context)
         {
-            if (!context.NoTrapsWorldGen && !context.TenthAnniversaryWorldGen && !context.NotTheBeesWorldGen)
-                return;
+            if (context.SkyblockWorldGen) return;
+            ClearBrokenTraps(context.World);
         }
 
-        // 1:1 Pass 109: FinalCleanup (0x19866d0)
+        private static bool HasAnyWire(WorldMap world, int x, int y) =>
+            world.HasWire(x, y, 1) || world.HasWire(x, y, 2) || world.HasWire(x, y, 3) || world.HasWire(x, y, 4);
+
+        private static void ClearBrokenTraps(WorldMap world)
+        {
+            for (int x = 2; x < world.Width - 2; x++)
+            {
+                for (int y = 2; y < world.Height - 2; y++)
+                {
+                    if (!world.IsActive(x, y)) continue;
+                    ushort t = world.GetTileType(x, y);
+
+                    // Pressure plates must sit on a full solid floor and be connected to at least one wire.
+                    if (t == TileID.PressurePlates)
+                    {
+                        if (!IsFullSolidSupport(world, x, y + 1, rejectCracked: true) || !HasAnyWire(world, x, y))
+                            world.ClearTile(x, y);
+                        continue;
+                    }
+
+                    // Boulders (2x2) must be intact and resting on solid ground.
+                    if (t == TileID.Boulder)
+                    {
+                        int idx = world.Index(x, y);
+                        int ox = x - (world.FrameX[idx] >= 0 ? (world.FrameX[idx] % 36) / 18 : 0);
+                        int oy = y - (world.FrameY[idx] >= 0 ? (world.FrameY[idx] % 36) / 18 : 0);
+                        if (!IsIntactMultiTile(world, ox, oy, 2, 2, TileID.Boulder) ||
+                            !HasSolidRowSupport(world, ox, oy + 2, 2, rejectCracked: true))
+                        {
+                            ClearMatchingArea(world, ox, oy, 2, 2, TileID.Boulder);
+                        }
+                        continue;
+                    }
+
+                    // Dart/SuperDart/Flame/SpikyBall traps left unwired by later carvings.
+                    if (t == TileID.Traps && !HasAnyWire(world, x, y))
+                    {
+                        world.ClearTile(x, y);
+                        continue;
+                    }
+
+                    // Geyser traps must be anchored to solid floor or ceiling.
+                    if (t == TileID.GeyserTrap)
+                    {
+                        bool anchored = IsFullSolidSupport(world, x, y + 1) || IsFullSolidSupport(world, x, y - 1);
+                        if (!anchored) world.ClearTile(x, y);
+                    }
+                }
+            }
+        }
+
+        // 1:1 Pass 109: FinalCleanup (0x19866d0 -> FillWallHolesInArea + liquid/tile finalization)
         private static void PassFinalCleanup(WorldGenerationContext context)
         {
             var world = context.World;
@@ -295,14 +340,36 @@ namespace TerrariaMod.World
                 for (int j = 0; j < world.Height; j++)
                 {
                     int idx = world.Index(i, j);
-                    if ((world.Flags[idx] & 1) == 0) continue;
-                    ushort type = world.TileType[idx];
-                    if (IsDungeonWall(world.WallType[idx]))
+                    ushort w = world.WallType[idx];
+                    if (IsDungeonWall(w))
                     {
                         world.LiquidType[idx] = 0;
-                        if (type == 374) world.TileType[idx] = 373;
+                        if ((world.Flags[idx] & 1) != 0 && world.TileType[idx] == 374)
+                            world.TileType[idx] = 373;
                     }
-                    if (world.WallType[idx] == 87) world.Liquid[idx] = 0;
+                    if (w == WallID.LihzahrdBrickUnsafe)
+                        world.Liquid[idx] = 0;
+                }
+            }
+
+            // Fill stray 1-tile background wall holes inside underground Dungeon & Temple interiors (vanilla FillWallHolesInArea).
+            int holeMinY = Math.Max(10, context.WorldSurface + 6);
+            for (int x = 10; x < world.Width - 10; x++)
+            {
+                for (int y = holeMinY; y < world.Height - 10; y++)
+                {
+                    if (world.GetWallType(x, y) != 0) continue;
+                    ushort wl = world.GetWallType(x - 1, y);
+                    ushort wr = world.GetWallType(x + 1, y);
+                    ushort wu = world.GetWallType(x, y - 1);
+                    ushort wd = world.GetWallType(x, y + 1);
+                    ushort candidate = wl != 0 ? wl : (wr != 0 ? wr : (wu != 0 ? wu : wd));
+                    if (candidate == 0 || (!IsDungeonWall(candidate) && candidate != WallID.LihzahrdBrickUnsafe))
+                        continue;
+                    int matches = (wl == candidate ? 1 : 0) + (wr == candidate ? 1 : 0) +
+                                  (wu == candidate ? 1 : 0) + (wd == candidate ? 1 : 0);
+                    if (matches >= 3)
+                        world.SetWall(x, y, candidate);
                 }
             }
 
@@ -320,6 +387,9 @@ namespace TerrariaMod.World
                 }
             }
 
+            context.DungeonAccess?.ClearSurfaceEntranceObstructions(world);
+            context.TempleEntrance?.ClearDoorVestibule(world);
+            RunVanillaTileIntegrityCleanup(world);
             FinalizeWorld(context);
         }
     }

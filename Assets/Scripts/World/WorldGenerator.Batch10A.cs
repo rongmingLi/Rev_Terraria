@@ -19,7 +19,7 @@ namespace TerrariaMod.World
             {
                 int x = rng.Next(200, Math.Max(201, world.Width - 200));
                 int y = rng.Next(minY, maxY);
-                if (world.InWorld(x, y, 5) && !world.IsActive(x, y) && world.GetWallType(x, y) == 0)
+                if (world.InWorld(x, y, 5) && !world.IsActive(x, y) && world.GetWallType(x, y) == 0 && !IsInsideMushroomBiome(context, x, y))
                 {
                     int wType = rng.Next(2) == 0 ? 59 : 61;
                     if (y > context.LavaLine) wType = 79;
@@ -54,6 +54,7 @@ namespace TerrariaMod.World
                 {
                     if ((rng.Next(10) == 0 || context.DrunkWorldGen) &&
                         world.IsActive(i, j) && world.GetTileType(i, j) == TileID.JungleGrass &&
+                        context.DungeonAccess?.BlocksSurfaceVegetation(i, j) != true &&
                         !world.IsActive(i, j - 1) && world.Liquid[world.Index(i, j - 1)] == 0)
                     {
                         if (WorldEvolution.TryGrowTree(world, i, j - 1, rng))
@@ -128,27 +129,25 @@ namespace TerrariaMod.World
                     }
 
                     ushort wall = world.WallType[idx];
-                    if (wall == 187 || wall == 216)
-                    {
-                        ushort t = world.TileType[idx];
-                        if (t == 59 || t == 123 || t == 224 || t == 368 || t == 367)
-                            world.TileType[idx] = 397;
-                    }
+                    if (wall != WallID.Sandstone && wall != WallID.HardenedSand)
+                        continue;
 
-                    if (!context.DualDungeonsSecretSeed)
+                    ushort tile = world.TileType[idx];
+                    if (tile == TileID.Mud || tile == TileID.Silt || tile == TileID.Slush ||
+                        tile == TileID.Granite || tile == TileID.Marble)
+                        world.TileType[idx] = TileID.HardenedSand;
+
+                    if (context.DualDungeonsSecretSeed)
+                        continue;
+
+                    if (j <= context.RockLayer)
                     {
-                        if (j > context.RockLayer)
-                        {
-                            if (world.Liquid[idx] > 0 && world.LiquidType[idx] == 0)
-                            {
-                                world.Liquid[idx] = 255;
-                                world.LiquidType[idx] = 1;
-                            }
-                        }
-                        else if (!OceanDepths(world, i, j) && world.LiquidType[idx] == 1)
-                        {
-                            world.Liquid[idx] = 0;
-                        }
+                        world.Liquid[idx] = 0;
+                    }
+                    else if (world.Liquid[idx] > 0)
+                    {
+                        world.Liquid[idx] = 255;
+                        world.LiquidType[idx] = 1;
                     }
                 }
             }
@@ -178,12 +177,59 @@ namespace TerrariaMod.World
                         !world.IsActive(x, y) && !world.IsActive(x + 1, y) &&
                         !world.IsActive(x, y - 1) && !world.IsActive(x + 1, y - 1) &&
                         CanStandOnSolid(world, x, y + 1, 2) &&
-                        world.Liquid[world.Index(x, y)] == 0 && !OceanDepths(world, x, y))
+                        !world.IsHalfBrick(x, y + 1) && !world.IsHalfBrick(x + 1, y + 1) &&
+                        world.GetSlope(x, y + 1) == 0 && world.GetSlope(x + 1, y + 1) == 0 &&
+                        !DungeonHabitat.IsCrackedBrick(world, x, y + 1) && !DungeonHabitat.IsCrackedBrick(world, x + 1, y + 1) &&
+                        world.GetTileType(x, y + 1) != TileID.Spikes && world.GetTileType(x + 1, y + 1) != TileID.Spikes &&
+                        context.DungeonAccess?.Intersects(world, x, y - 1, 2, 3) != true &&
+                        world.Liquid[world.Index(x, y)] == 0 && world.Liquid[world.Index(x + 1, y)] == 0 &&
+                        !OceanDepths(world, x, y))
                     {
-                        int style = rng.Next(0, 4);
-                        PlaceMultiTile(world, x, y - 1, TileID.Pots, 2, 2, style * 36, 0);
+                        ushort floorType = world.GetTileType(x, y + 1);
+                        ushort bgWall = world.GetWallType(x, y);
+                        int col = rng.Next(0, 3); // Tiles_28.png has 3 columns (0, 36, 72)
+                        int row;
+                        if (IsDungeonWall(bgWall) || DungeonHabitat.IsDungeonBrick(floorType))
+                            row = rng.Next(10, 13); // Dungeon skull pots
+                        else if (y > world.Height - 200 || floorType == TileID.Ash || floorType == TileID.ObsidianBrick || floorType == TileID.HellstoneBrick)
+                            row = rng.Next(13, 16); // Underworld pots
+                        else if (floorType == TileID.IceBlock || floorType == TileID.SnowBlock || floorType == TileID.Slush)
+                            row = rng.Next(4, 7);   // Tundra pots
+                        else if (floorType == TileID.JungleGrass || floorType == TileID.Mud)
+                            row = rng.Next(7, 10);  // Jungle pots
+                        else
+                            row = rng.Next(0, 4);   // Standard cave/forest clay pots
+                        PlaceMultiTile(world, x, y - 1, TileID.Pots, 2, 2, col * 36, row * 36);
                         placed = true;
                     }
+                }
+            }
+
+            // Ensure every Glowing Mushroom biome gets natural cavern pots scattered on its terraces
+            for (int m = 0; m < context.NumMushroomBiomes; m++)
+            {
+                var center = context.MushroomBiomesPosition[m];
+                int target = rng.Next(4, 8);
+                int done = 0;
+                for (int tries = 0; tries < 240 && done < target; tries++)
+                {
+                    int x = center.X + rng.Next(-60, 61);
+                    int y = center.Y + rng.Next(-24, 25);
+                    if (!world.InWorld(x, y, 6) || world.IsActive(x, y)) continue;
+                    int drop = 0;
+                    while (drop < 18 && y < world.Height - 25 && !world.IsActive(x, y + 1)) { y++; drop++; }
+                    if (!world.InWorld(x, y, 6) || !CanStandOnSolid(world, x, y + 1, 2)) continue;
+                    if (world.GetTileType(x, y + 1) != TileID.MushroomGrass) continue;
+                    if (world.IsActive(x, y) || world.IsActive(x + 1, y) ||
+                        world.IsActive(x, y - 1) || world.IsActive(x + 1, y - 1)) continue;
+                    if (world.IsHalfBrick(x, y + 1) || world.IsHalfBrick(x + 1, y + 1) ||
+                        world.GetSlope(x, y + 1) != 0 || world.GetSlope(x + 1, y + 1) != 0) continue;
+                    if (world.Liquid[world.Index(x, y)] > 0 || world.Liquid[world.Index(x + 1, y)] > 0) continue;
+
+                    int col = rng.Next(0, 3);
+                    int row = rng.Next(0, 4);
+                    PlaceMultiTile(world, x, y - 1, TileID.Pots, 2, 2, col * 36, row * 36);
+                    done++;
                 }
             }
         }
@@ -376,7 +422,9 @@ namespace TerrariaMod.World
                     int tx = x + dir * dist;
                     int ty = py - rng.Next(0, 2);
                     if (!world.InWorld(tx, ty, 6) || !SolidTile(world, tx, ty)) continue;
+                    if (context.DungeonShelfSupports.Contains(world.Index(tx, ty))) continue;
                     ushort existing = world.GetTileType(tx, ty);
+                    if (IsDungeonBrick(existing) || IsDungeonWall(world.GetWallType(tx, ty))) continue;
                     if (existing == TileID.Containers || existing == TileID.Containers2 || existing == TileID.DemonAltar || existing == TileID.LihzahrdAltar || existing == TileID.Heart)
                         continue;
                     if (world.IsActive(tx, ty - 1) && (world.GetTileType(tx, ty - 1) == TileID.Containers || world.GetTileType(tx, ty - 1) == TileID.Containers2))

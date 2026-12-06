@@ -27,7 +27,12 @@ namespace TerrariaMod.World
 
                     ushort replacement = BiomeWallAt(world, x, y);
                     if (replacement == 0 && !world.IsActive(x, y))
+                    {
                         replacement = FindSupportedCaveWall(world, x, y);
+                        // Leave Glowing Mushroom open cavern air clear so Background_63/65 shows through cleanly
+                        if (replacement == WallID.MushroomUnsafe)
+                            replacement = 0;
+                    }
                     if (replacement != 0)
                         world.SetWall(x, y, replacement);
                 }

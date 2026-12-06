@@ -97,8 +97,6 @@ namespace TerrariaMod.World
                     report.Add(new GenerationPassResult(pass, GenerationPassState.Completed, context.Random.Next(), timer.ElapsedMilliseconds));
                     completed += pass.Weight;
                 }
-                context.DungeonAccess?.KeepOpen(context.World);
-                context.TempleEntrance?.Build(context.World);
                 report.LiquidSettlementConvergence = context.LiquidSettlementConvergence.AsReadOnly();
                 report.Completed = true;
                 progress?.Invoke("世界生成完成", 1);

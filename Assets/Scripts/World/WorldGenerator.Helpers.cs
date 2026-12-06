@@ -255,8 +255,14 @@ namespace TerrariaMod.World
             int w = world.Width, h = world.Height;
             for (int x = 0; x < w; x++)
                 for (int y = 0; y < h; y++)
-                    if (world.IsActive(x, y))
+                {
+                    if (!world.IsActive(x, y)) continue;
+                    ushort type = world.GetTileType(x, y);
+                    if (type is TileID.Containers or TileID.Containers2)
+                        CheckGeneratedChestTile(world, x, y, type);
+                    else
                         TileFraming.FrameTile(world, x, y);
+                }
         }
 
     }

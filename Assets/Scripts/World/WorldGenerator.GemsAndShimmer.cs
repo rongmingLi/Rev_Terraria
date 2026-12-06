@@ -95,6 +95,7 @@ namespace TerrariaMod.World
                         {
                             for (int k = j; k < belowY; k++)
                             {
+                                if (context.DungeonAccess?.Contains(world, i, k) == true) continue;
                                 if (world.IsActive(i, k))
                                 {
                                     ushort kt = world.GetTileType(i, k);
