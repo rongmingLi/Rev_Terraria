@@ -69,7 +69,7 @@ namespace TerrariaMod.Player
             if (def.createTile >= 0 || def.createWall > 0) return true;
             if (def.useAmmo > 0 || def.shoot > 0 || def.damage > 0) return true;
             if (def.healLife > 0 || def.healMana > 0 || def.buffType > 0 || def.mountType >= 0) return true;
-            if (IsUtilityUseItem(def)) return true;
+            if (IsUtilityUseItem(def) || IsLiquidTool(def.id)) return true;
             return def.id == ItemID.Wrench || def.id == ItemID.BlueWrench || def.id == ItemID.GreenWrench ||
                    def.id == ItemID.YellowWrench || def.id == ItemID.WireCutter;
         }

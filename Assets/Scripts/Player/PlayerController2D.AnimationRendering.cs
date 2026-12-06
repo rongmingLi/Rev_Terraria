@@ -17,6 +17,11 @@ namespace TerrariaMod.Player
             _visualRoot.localScale = new Vector3(_facing, GravDir, 1f);
             _visualRoot.localPosition = new Vector3(0f, GravDir < 0 ? Height : 0f, 0f);
 
+            // The bank hides sprite overhang underwater. In lava, its outline seal must also cover the character.
+            int sortOrder = IsInLava ? LavaCharacterSortOrder : IsSubmerged ? SubmergedCharacterSortOrder : CharacterSortOrder;
+            if (_characterSortingGroup.sortingOrder != sortOrder)
+                _characterSortingGroup.sortingOrder = sortOrder;
+
             bool isStoned = HasBuff(BuffID.Stoned);
             int bodyRow = 0;
             int legRow = 0;
@@ -157,7 +162,7 @@ namespace TerrariaMod.Player
             ApplyExpressionVisuals(bodyRow, legRow);
             ApplySpecialPoseVisuals();
             var heldDefinition = IsSwinging ? _inventory?.GetActiveUseItemDef() : _inventory?.GetSelectedItemDef();
-            if (heldDefinition != null && heldDefinition.noUseGraphic) _heldItemSr.enabled = false;
+            if (ShouldHideHeldItem(heldDefinition)) _heldItemSr.enabled = false;
         }
 
         private void UpdateSwingPose(float t, int bodyRow, float localAim)

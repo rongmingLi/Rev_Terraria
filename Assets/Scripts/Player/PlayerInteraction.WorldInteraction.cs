@@ -77,7 +77,9 @@ namespace TerrariaMod.Player
                         t != TileID.Containers && t != TileID.Containers2 &&
                         t != TileID.Switches && t != TileID.Lever &&
                         t != TileID.Timers && t != TileID.TeleportationPylon &&
-                        t != TileID.MinecartTrack && !PlayerController2D.IsRestFurniture(t))
+                        t != TileID.MinecartTrack && t != TileID.BewitchingTable && t != TileID.LihzahrdAltar &&
+                        t != TileID.Extractinator && t != TileID.ChlorophyteExtractinator &&
+                        !PlayerController2D.IsRestFurniture(t))
                         continue;
 
                     float d = Vector2.SqrMagnitude(new Vector2(WorldMap.TileToWorldX(x), WorldMap.TileToWorldY(y)) - pc);
@@ -160,6 +162,8 @@ namespace TerrariaMod.Player
         {
             if (!_world.InBounds(tx, ty) || !_world.IsActive(tx, ty)) return false;
             ushort t = _world.GetTileType(tx, ty);
+            if (t == TileID.LihzahrdAltar) return TryActivateTempleAltar(tx, ty);
+            if (t == TileID.Extractinator || t == TileID.ChlorophyteExtractinator) return TryUseExtractinator(tx, ty);
             if (t == TileID.Switches || t == TileID.Lever || t == TileID.Timers)
             {
                 WiringSystem.HitSwitch(_world, tx, ty, _player, _worldCtrl.NotifyLightingChangedAround);
@@ -198,6 +202,73 @@ namespace TerrariaMod.Player
             return false;
         }
 
+        private bool TryUseExtractinator(int tx, int ty)
+        {
+            if (_inventory == null || _worldCtrl == null) return false;
+            var slot = _inventory.SelectedSlot;
+            if (slot.IsEmpty || (slot.itemId != ItemID.SiltBlock && slot.itemId != ItemID.SlushBlock && slot.itemId != ItemID.DesertFossil))
+            {
+                ActionToast?.Invoke("手持泥沙、雪泥或沙漠化石右键提炼机即可提炼");
+                return true;
+            }
+
+            int inputId = slot.itemId;
+            if (!_inventory.ConsumeSelected(1)) return true;
+
+            Vector2 dropPos = new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty - 1));
+            DustManager.SpawnTileDust(tx, ty, inputId == ItemID.DesertFossil ? TileID.DesertFossil : (inputId == ItemID.SlushBlock ? TileID.Slush : TileID.Silt), 6);
+            SoundManager.PlayDig(true);
+
+            int outItem;
+            int outStack = 1;
+            if (inputId == ItemID.DesertFossil)
+            {
+                float r = Random.value;
+                if (r < 0.0006f) outItem = ItemID.AmberMosquito;
+                else if (r < 0.11f) { outItem = ItemID.FossilOre; outStack = Random.Range(1, 3); }
+                else if (r < 0.145f) { outItem = ItemID.Amber; outStack = Random.Range(1, 3); }
+                else if (r < 0.21f) outItem = RollExtractinatorGem();
+                else if (r < 0.44f) { outItem = RollExtractinatorOre(); outStack = Random.Range(1, 4); }
+                else RollExtractinatorCoins(out outItem, out outStack);
+            }
+            else
+            {
+                float r = Random.value;
+                if (r < 0.0002f) outItem = ItemID.AmberMosquito;
+                else if (r < 0.035f) outItem = ItemID.Amber;
+                else if (r < 0.105f) outItem = RollExtractinatorGem();
+                else if (r < 0.36f) { outItem = RollExtractinatorOre(); outStack = Random.Range(1, 5); }
+                else RollExtractinatorCoins(out outItem, out outStack);
+            }
+
+            _worldCtrl.SpawnDrop(outItem, outStack, dropPos);
+            return true;
+        }
+
+        private static int RollExtractinatorGem()
+        {
+            short[] gems = { ItemID.Amethyst, ItemID.Topaz, ItemID.Sapphire, ItemID.Emerald, ItemID.Ruby, ItemID.Diamond };
+            return gems[Random.Range(0, gems.Length)];
+        }
+
+        private static int RollExtractinatorOre()
+        {
+            short[] ores =
+            {
+                ItemID.CopperOre, ItemID.TinOre, ItemID.IronOre, ItemID.LeadOre,
+                ItemID.SilverOre, ItemID.TungstenOre, ItemID.GoldOre, ItemID.PlatinumOre
+            };
+            return ores[Random.Range(0, ores.Length)];
+        }
+
+        private static void RollExtractinatorCoins(out int coinId, out int stack)
+        {
+            float r = Random.value;
+            if (r < 0.015f) { coinId = ItemID.GoldCoin; stack = 1; }
+            else if (r < 0.22f) { coinId = ItemID.SilverCoin; stack = Random.Range(1, 12); }
+            else { coinId = ItemID.CopperCoin; stack = Random.Range(5, 45); }
+        }
+
         private bool TryOpenChest(int tx, int ty)
         {
             if (!_world.InBounds(tx, ty) || !_world.IsActive(tx, ty)) return false;
@@ -207,7 +278,14 @@ namespace TerrariaMod.Player
             int idx = _world.Index(tx, ty);
             int dx = (_world.FrameX[idx] / 18) % 2;
             int dy = (_world.FrameY[idx] / 18) % 2;
-            var chest = _world.GetOrCreateChest(tx - dx, ty - dy);
+            int x = tx - dx;
+            int y = ty - dy;
+            int style = _world.FrameX[idx] / 36;
+            if (!TryUnlockDungeonChest(x, y, type, style)) return true;
+            // Vanilla Dead Man's Chest (TileID.Containers2, style 4) triggers all connected wires when opened!
+            if (type == TileID.Containers2 && style == 4)
+                WiringSystem.TripWire(_world, x, y, 2, 2, _player, _worldCtrl.NotifyLightingChangedAround);
+            var chest = _world.GetOrCreateChest(x, y);
             SoundManager.PlayMenu(true);
             ChestOpened?.Invoke(chest);
             return true;
@@ -227,14 +305,18 @@ namespace TerrariaMod.Player
 
             if (type == TileID.ClosedDoor)
             {
-                int dir = _player.Center.x < tx + 0.5f ? 1 : -1;
+                // Vanilla WorldGen.OpenDoor: prefer swinging away from the player,
+                // and automatically fall back to the opposite side if the far side is blocked.
+                int preferredDir = _player.Center.x < tx + 0.5f ? 1 : -1;
+                int dir = 0;
+                if (CanDoorSwingTo(tx, topY, preferredDir))
+                    dir = preferredDir;
+                else if (CanDoorSwingTo(tx, topY, -preferredDir))
+                    dir = -preferredDir;
+                else
+                    return false;
+
                 int swingX = tx + dir;
-                if (!_world.InBounds(swingX, topY) || !_world.InBounds(swingX, topY + 2)) return false;
-                for (int r = 0; r < 3; r++)
-                {
-                    if (_world.IsActive(swingX, topY + r) && !TileRules.IsCuttablePlant(_world.GetTileType(swingX, topY + r)))
-                        return false;
-                }
 
                 if (TempleDoor.IsLocked(_world, tx, ty))
                 {
@@ -287,6 +369,19 @@ namespace TerrariaMod.Player
                 SoundManager.PlayDoor(false);
                 return true;
             }
+        }
+
+        private bool CanDoorSwingTo(int tx, int topY, int dir)
+        {
+            int swingX = tx + dir;
+            if (!_world.InBounds(swingX, topY) || !_world.InBounds(swingX, topY + 2))
+                return false;
+            for (int r = 0; r < 3; r++)
+            {
+                if (_world.IsActive(swingX, topY + r) && !TileRules.IsCuttablePlant(_world.GetTileType(swingX, topY + r)))
+                    return false;
+            }
+            return true;
         }
     }
 }

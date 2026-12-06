@@ -13,16 +13,16 @@ namespace TerrariaMod.Player
     public partial class PlayerInteraction
     {
 
-        private bool TryResolveMultiTilePlacement(ushort tileId, int mw, int mh, int ox, int oy, int tx, int ty, out int startX, out int startY)
+        private bool TryResolveMultiTilePlacement(ushort tileId, int placeStyle, int mw, int mh, int ox, int oy, int tx, int ty, out int startX, out int startY)
         {
             startX = tx - ox;
             if (tileId == TileID.ClosedDoor)
-                return TryResolveDoorPlacement(tx, ty, out startY);
+                return TryResolveDoorPlacement(tx, ty, out startY, placeStyle);
 
             if (TileRules.IsSolid(_world, tx, ty) || TileRules.IsSolidTop(_world, tx, ty))
             {
                 startY = ty - mh;
-                if (CanPlaceMultiTileAt(startX, startY, mw, mh)) return true;
+                if (CanPlaceMultiTileAt(startX, startY, mw, mh, tileId, placeStyle)) return true;
             }
 
             int baseStartY = ty - oy;
@@ -30,21 +30,21 @@ namespace TerrariaMod.Player
             for (int i = 0; i < offsets.Length; i++)
             {
                 startY = baseStartY + offsets[i];
-                if (CanPlaceMultiTileAt(startX, startY, mw, mh))
+                if (CanPlaceMultiTileAt(startX, startY, mw, mh, tileId, placeStyle))
                     return true;
             }
             startY = baseStartY;
             return false;
         }
 
-        private bool TryResolveDoorPlacement(int tx, int ty, out int startY)
+        private bool TryResolveDoorPlacement(int tx, int ty, out int startY, int placeStyle = 0)
         {
             int[] candStarts = { ty - 1, ty - 2, ty, ty - 3 };
             int fallbackStart = -1;
             for (int i = 0; i < candStarts.Length; i++)
             {
                 int sy = candStarts[i];
-                if (!CanPlaceMultiTileAt(tx, sy, 1, 3)) continue;
+                if (!CanPlaceMultiTileAt(tx, sy, 1, 3, TileID.ClosedDoor, placeStyle)) continue;
                 bool hasTopFrame = _world.InBounds(tx, sy - 1) && TileRules.IsSolid(_world, tx, sy - 1);
                 if (hasTopFrame)
                 {
@@ -58,7 +58,18 @@ namespace TerrariaMod.Player
             return fallbackStart >= 0;
         }
 
-        private bool CanPlaceMultiTileAt(int startX, int startY, int mw, int mh)
+        private bool IsBlockedByLiquid(ushort tileId, int placeStyle, int mw, int tx, int ty)
+        {
+            int idx = _world.Index(tx, ty);
+            if (_world.Liquid[idx] == 0) return false;
+            byte liqType = _world.LiquidType[idx];
+            TileRules.GetPlacementBaseFrame(tileId, placeStyle, mw, out int baseFx, out int baseFy);
+            if (liqType == LiquidSim.LiquidLava)
+                return TileRules.IsLavaDeathTile(tileId, (short)baseFy, (short)baseFx);
+            return TileRules.IsWaterDeathTile(tileId, (short)baseFy);
+        }
+
+        private bool CanPlaceMultiTileAt(int startX, int startY, int mw, int mh, ushort tileId = 0, int placeStyle = 0)
         {
             for (int iy = 0; iy < mh; iy++)
             {
@@ -68,6 +79,8 @@ namespace TerrariaMod.Player
                     int gy = startY + iy;
                     if (!_world.InBounds(gx, gy)) return false;
                     if (_world.IsActive(gx, gy) && !TileRules.IsCuttablePlant(_world.GetTileType(gx, gy)))
+                        return false;
+                    if (tileId != 0 && IsBlockedByLiquid(tileId, placeStyle, mw, gx, gy))
                         return false;
                 }
             }
@@ -89,18 +102,19 @@ namespace TerrariaMod.Player
                 ushort tileId = (ushort)item.createTile;
                 if (TileRules.GetMultiTileSize(tileId, out int mw, out int mh, out int ox, out int oy))
                 {
-                    if (!TryResolveMultiTilePlacement(tileId, mw, mh, ox, oy, tx, ty, out int startX, out int startY))
+                    if (!TryResolveMultiTilePlacement(tileId, item.placeStyle, mw, mh, ox, oy, tx, ty, out int startX, out int startY))
                         return;
                     if (!_inventory.ConsumeSelected(1)) return;
 
+                    TileRules.GetPlacementBaseFrame(tileId, item.placeStyle, mw, out int baseFx, out int baseFy);
                     for (int iy = 0; iy < mh; iy++)
                     {
                         for (int ix = 0; ix < mw; ix++)
                         {
                             int gx = startX + ix;
                             int gy = startY + iy;
-                            short fx = (short)(item.placeStyle * (mw * 18) + ix * 18);
-                            short fy = (short)(iy * 18);
+                            short fx = (short)(baseFx + ix * 18);
+                            short fy = (short)(baseFy + iy * 18);
                             _world.SetTile(gx, gy, tileId, active: true, frameX: fx, frameY: fy);
                             _world.MarkTileAndNeighborsDirty(gx, gy);
                         }
@@ -113,7 +127,9 @@ namespace TerrariaMod.Player
 
                 bool canReplacePlant = _world.IsActive(tx, ty) && TileRules.IsCuttablePlant(_world.GetTileType(tx, ty));
                 if (_world.IsActive(tx, ty) && !canReplacePlant) return;
-                if (tileId == TileID.Torches && !TileRules.IsWaterSafeTorchStyle(item.placeStyle) && _world.Liquid[_world.Index(tx, ty)] >= 32)
+                if (IsBlockedByLiquid(tileId, item.placeStyle, 1, tx, ty))
+                    return;
+                if (TileRules.IsShelfProp(tileId) && !TileRules.SupportsShelfProp(_world, tx, ty + 1))
                     return;
                 if (tileId == TileID.MinecartTrack ? !HasMinecartTrackAnchor(tx, ty) : !HasAnchorNeighbor(tx, ty)) return;
 
@@ -123,12 +139,12 @@ namespace TerrariaMod.Player
 
                 if (!_inventory.ConsumeSelected(1)) return;
 
-                int styleStride = tileId == TileID.DyePlants ? TileRules.DyePlantFrameStride : 18;
-                short initFx = tileId == TileID.Platforms ? (short)0 : (short)(item.placeStyle * styleStride);
-                short initFy = tileId == TileID.Platforms ? (short)(item.placeStyle * 18) : (short)0;
-                _world.SetTile(tx, ty, tileId, active: true, frameX: initFx, frameY: initFy);
+                TileRules.GetPlacementBaseFrame(tileId, item.placeStyle, 1, out int initFx, out int initFy);
+                _world.SetTile(tx, ty, tileId, active: true, frameX: (short)initFx, frameY: (short)initFy);
                 TileFraming.FrameNeighborhood(_world, tx, ty);
                 _worldCtrl.NotifyLightingChangedAround(tx, ty);
+                if (TileRules.IsFallingTile(tileId) && _world.InBounds(tx, ty + 1) && !TileRules.IsSolid(_world, tx, ty + 1))
+                    TryCollapseFallingTilesAbove(tx, ty + 1);
             }
             else if (item.createWall > 0)
             {

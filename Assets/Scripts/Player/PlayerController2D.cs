@@ -180,8 +180,7 @@ namespace TerrariaMod.Player
         public PlayerSaveData SaveData => _saveData;
         public Vector2 Center => new Vector2(transform.position.x, transform.position.y + Height * 0.5f);
 
-        private float _breathAccum;
-        private float _drownTickTimer;
+        private int _breathTicks;
         private float _lavaCooldown;
         private float _shimmerExitCooldown;
         private float _manaRegenAccum;
@@ -440,7 +439,7 @@ namespace TerrariaMod.Player
                     }
                 }
             }
-            else if (_saveData != null && _saveData.StatLife < _saveData.StatLifeMax)
+            else if (_saveData != null && _saveData.StatLife < _saveData.StatLifeMax && !HasBuff(BuffID.Bleeding))
             {
                 if (_regenDelayTimer > 0f)
                 {
@@ -464,9 +463,9 @@ namespace TerrariaMod.Player
             }
 
             UpdateBuffs(dt);
+            _dungeonSpikeCooldown = Mathf.Max(0f, _dungeonSpikeCooldown - dt);
             RefreshAccessoryEffects();
             BeginFrameSummonResetAndTick(dt);
-            UpdateLiquidState(dt);
             UpdateGrapple(dt);
 
             // Latch one-shot edges so no input is dropped at high frame rates (120Hz+)
@@ -481,7 +480,12 @@ namespace TerrariaMod.Player
             while (_physicsAccum >= TerrariaPhysics.FixedTickDt)
             {
                 _physicsAccum -= TerrariaPhysics.FixedTickDt;
+                UpdateLiquidState(TerrariaPhysics.FixedTickDt);
+                if (IsDead) return;
+                Vector2 velocityBeforeMovement = _velocity;
                 UpdateMovement(TerrariaPhysics.FixedTickDt);
+                UpdateDungeonTileContact(velocityBeforeMovement);
+                if (IsDead) return;
                 TickExpressionState(IsSleeping);
                 if (!IsStoned)
                 {
@@ -494,7 +498,7 @@ namespace TerrariaMod.Player
                 _pendingLeftDown = false;
                 _pendingRightDown = false;
             }
-            CollectNearbyDrops(dt);
+            CollectNearbyDrops();
         }
 
         private void LateUpdate()
@@ -503,20 +507,24 @@ namespace TerrariaMod.Player
             UpdateVisuals(Time.deltaTime);
         }
 
-        private void CollectNearbyDrops(float dt)
+        private void CollectNearbyDrops()
         {
             if (_inventory == null) return;
+            const float grabRange = 42f / TerrariaPhysics.PixelsPerTile;
             Vector2 center = Center;
+            Vector2 contactExtent = new Vector2(HalfWidth, Height * 0.5f) + Vector2.one * WorldItemDrop.HalfSize;
             for (int i = WorldItemDrop.ActiveDrops.Count - 1; i >= 0; i--)
             {
                 WorldItemDrop drop = WorldItemDrop.ActiveDrops[i];
-                if (drop == null || !drop.CanBePickedUp) continue;
+                if (drop == null || !drop.IsInWorld(_world) || !drop.CanBePickedUp) continue;
 
                 if (!_inventory.CanAcceptAny(drop.ItemId))
                     continue;
 
-                float dist = Vector2.Distance(center, drop.transform.position);
-                if (dist < 1.15f)
+                Vector2 offset = (Vector2)drop.transform.position - center;
+                float dx = Mathf.Abs(offset.x);
+                float dy = Mathf.Abs(offset.y);
+                if (dx < contactExtent.x && dy < contactExtent.y)
                 {
                     int left = _inventory.AddItem(drop.ItemId, drop.Stack, drop.Prefix);
                     if (left < drop.Stack)
@@ -528,14 +536,13 @@ namespace TerrariaMod.Player
                         else SoundManager.PlayGrab();
                         TerrariaMod.UI.PopupTextManager.SpawnPickup(drop.ItemId, picked, Center);
                     }
+                    drop.SetStack(left);
                     if (left <= 0)
                         Destroy(drop.gameObject);
-                    else if (left < drop.Stack)
-                        drop.SetStack(left);
                 }
-                else if (dist < 6.0f)
+                else if (dx < contactExtent.x + grabRange && dy < contactExtent.y + grabRange)
                 {
-                    drop.PullToward(center, dt);
+                    drop.PullToward(center, _velocity.x);
                 }
             }
         }

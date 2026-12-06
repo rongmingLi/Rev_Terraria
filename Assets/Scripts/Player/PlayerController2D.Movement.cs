@@ -23,6 +23,8 @@ namespace TerrariaMod.Player
                     mount.internalName.IndexOf("Slime", StringComparison.OrdinalIgnoreCase) >= 0);
         }
 
+        private static bool IsLavaSharkMount(MountDefinition mount) => mount != null && mount.id == 49;
+
         private void UpdateMovement(float dt)
         {
             bool isStoned = HasBuff(BuffID.Stoned);
@@ -162,16 +164,20 @@ namespace TerrariaMod.Player
 
             // 1:1 Vanilla gravity, liquid viscosity, space low-gravity, Featherfall, Umbrella & Stoned modifiers
             float wellFedSpeed = HasBuff(BuffID.WellFed3) ? 1.40f : (HasBuff(BuffID.WellFed2) ? 1.30f : (HasBuff(BuffID.WellFed) ? 1.20f : 1f));
-            float liquidSpeedMult = IsInHoney ? 0.35f : (IsWet ? 0.55f : 1f);
-            float speedMult = liquidSpeedMult * (_hasSprintBoots ? 1.42f : 1f) * (HasBuff(BuffID.Swiftness) ? 1.25f : 1f) * wellFedSpeed * (1f + _prefixMoveSpeedBonus + ActiveArmorSet.BonusMoveSpeed) * GetExpandedMoveSpeedMultiplier();
+            float speedMult = (_hasSprintBoots ? 1.42f : 1f) * (HasBuff(BuffID.Swiftness) ? 1.25f : 1f) * wellFedSpeed * (1f + _prefixMoveSpeedBonus + ActiveArmorSet.BonusMoveSpeed) * GetExpandedMoveSpeedMultiplier();
 
             float spaceGravMult = TerrariaPhysics.ComputeSpaceGravityMultiplier(-transform.position.y, _world.Height);
-            float gravMult = IsInHoney
+            bool waterSlow = IsWet && !IsMerfolkSwimming && !IsLavaSharkSwimming;
+            float gravMult = IsInHoney && !IsLavaSharkSwimming
                 ? TerrariaPhysics.PlayerHoneyGravityMult
-                : (IsWet ? TerrariaPhysics.PlayerWaterGravityMult : 1f);
-            float fallCap = IsInHoney
+                : (IsInShimmer
+                    ? TerrariaPhysics.PlayerShimmerGravityMult
+                    : (waterSlow ? TerrariaPhysics.PlayerWaterGravityMult : 1f));
+            float fallCap = IsInHoney && !IsLavaSharkSwimming
                 ? TerrariaPhysics.PlayerHoneyMaxFall
-                : (IsWet ? TerrariaPhysics.PlayerWaterMaxFall : maxFallSpeed);
+                : (IsInShimmer
+                    ? TerrariaPhysics.PlayerShimmerMaxFall
+                    : (waterSlow ? TerrariaPhysics.PlayerWaterMaxFall : maxFallSpeed));
 
             gravMult *= spaceGravMult;
 
@@ -212,20 +218,10 @@ namespace TerrariaMod.Player
             }
 
             float effMoveSpeed = moveSpeed * speedMult;
-            float effAccel = (_isGrounded ? acceleration : acceleration * 0.72f) * (IsInHoney ? 0.5f : (IsWet ? 0.7f : 1f)) * GetExpandedAccelMultiplier();
+            float effAccel = (_isGrounded ? acceleration : acceleration * 0.72f) * GetExpandedAccelMultiplier();
             float effJumpVel = (_hasBalloon ? TerrariaPhysics.PlayerBalloonJumpSpeed : jumpVelocity)
                                + (_hasFrogLeg ? TerrariaPhysics.PlayerFrogLegJumpBoost : 0f);
             int effJumpTicks = _hasBalloon ? TerrariaPhysics.PlayerBalloonJumpTicks : TerrariaPhysics.PlayerDefaultJumpTicks;
-            if (IsInHoney)
-            {
-                effJumpVel *= 0.65f;
-                effJumpTicks = Mathf.Max(1, Mathf.RoundToInt(effJumpTicks * 0.7f));
-            }
-            else if (IsWet)
-            {
-                effJumpVel *= 0.85f;
-            }
-
             if (mount != null)
             {
                 float mountRun = mount.dashSpeed > 0f ? mount.dashSpeed : (mount.runSpeed > 0f ? mount.runSpeed : 6f);
@@ -310,7 +306,7 @@ namespace TerrariaMod.Player
                     ResetFallStart(curFeetPos.y);
                     SoundManager.PlayJump(false);
                 }
-                else if (jumpPressed && _hasFlipper && (IsWet || IsInHoney))
+                else if (jumpPressed && CanSwimInLiquid && IsWet)
                 {
                     _animationState.BeginSwim();
                     _velocity.y = GravDir * effJumpVel * 0.72f;
@@ -363,7 +359,29 @@ namespace TerrariaMod.Player
                     ResetFallStart(curFeetPos.y);
                 }
 
-                if ((mount == null || !mount.usesHover) && !usingWingOrRocket && !holdingVanillaJump)
+                if (IsLavaSharkSwimming)
+                {
+                    float swimY = (jumpHeld ? 1f : 0f) - (downHeld ? 1f : 0f);
+                    // Vanilla Lava Shark vertical swim cap ~6 px/tick = 22.5 tiles/s.
+                    _velocity.y = Mathf.MoveTowards(_velocity.y, swimY * (6f * TerrariaPhysics.VelocityScale), gravity * 1.15f * dt);
+                    _isGrounded = false;
+                    ResetFallStart(curFeetPos.y);
+                }
+                else if (isSlimeMount && (IsWet || IsInHoney) && !IsInShimmer && !downHeld)
+                {
+                    // Vanilla Slime Mount rapidly accelerates upward in liquid (~8.5 px/tick = 31.875 tiles/s) to breach the surface.
+                    _velocity.y = Mathf.MoveTowards(_velocity.y, GravDir * (8.5f * TerrariaPhysics.VelocityScale), gravity * 1.65f * dt);
+                    _isGrounded = false;
+                    ResetFallStart(curFeetPos.y);
+                }
+                else if (_hasFloatingTube && IsWet && !IsInShimmer && !CanSwimInLiquid && !downHeld &&
+                    mount == null && !usingWingOrRocket && !holdingVanillaJump)
+                {
+                    // Vanilla Inner Tube buoyancy: ~4.5 px/tick = 16.875 tiles/s upward cap, 0.35 px/tick^2 accel.
+                    _velocity.y = Mathf.MoveTowards(_velocity.y, GravDir * (4.5f * TerrariaPhysics.VelocityScale), 0.35f * TerrariaPhysics.AccelScale * dt);
+                    _isGrounded = false;
+                }
+                else if ((mount == null || !mount.usesHover) && !usingWingOrRocket && !holdingVanillaJump)
                 {
                     float effGrav = gravity * gravMult;
                     if (GravDir > 0)
@@ -376,11 +394,11 @@ namespace TerrariaMod.Player
             Vector2 pos = transform.position;
             bool wasGrounded = _isGrounded;
 
-            // Shimmer phasing: fall straight through solid tiles until open air pocket, with anti-burial safeguard
+            // Shimmer phasing: vanilla velocity.Y = 2.0 px/tick (7.5 tiles/s) straight through solid tiles
             if (HasBuff(BuffID.Shimmer))
             {
                 _velocity.x = 0f;
-                _velocity.y = -8.5f;
+                _velocity.y = -2.0f * TerrariaPhysics.VelocityScale;
                 _jumpHoldTicks = 0;
                 GravDir = 1;
                 pos.y = Mathf.Clamp(pos.y + _velocity.y * dt, -(_world.Height - 4f), -2f);
@@ -488,13 +506,14 @@ namespace TerrariaMod.Player
                 ResolveTileOverlap(ref pos);
 
             // Horizontal move + vanilla slope climb + 1-tile Terraria auto-step
-            float targetX = pos.x + _velocity.x * dt;
+            float travelDt = dt * LiquidTravelScale;
+            float targetX = pos.x + _velocity.x * travelDt;
             if (!OverlapsSolid(new Vector2(targetX, pos.y)))
             {
                 pos.x = targetX;
                 if (GravDir > 0 && wasGrounded && _velocity.y <= 0f)
                 {
-                    float maxStick = Mathf.Max(0.2f, Mathf.Abs(_velocity.x * dt) * 1.25f + 0.08f);
+                    float maxStick = Mathf.Max(0.2f, Mathf.Abs(_velocity.x * travelDt) * 1.25f + 0.08f);
                     if (TryFindFloorInRange(pos.x, pos.y + 0.02f, pos.y - maxStick, out float stickY) &&
                         !OverlapsSolid(new Vector2(pos.x, stickY)))
                     {
@@ -515,7 +534,7 @@ namespace TerrariaMod.Player
             }
 
             // Swept vertical move (respects GravDir=+1 floor landing and GravDir=-1 inverted ceiling landing)
-            float targetY = pos.y + _velocity.y * dt;
+            float targetY = pos.y + _velocity.y * travelDt;
             float xL = pos.x - HalfWidth + 0.04f;
             float xR = pos.x + HalfWidth - 0.04f;
             int minX = WorldMap.WorldToTileX(xL);
@@ -535,7 +554,7 @@ namespace TerrariaMod.Player
                     {
                         if (TileRules.IsSolid(_world, tx, ty))
                         {
-                            GetTileVerticalBounds(tx, ty, xL, xR, out float floorY, out float ceilY);
+                            TerrariaPhysics.GetTileVerticalBounds(_world, tx, ty, xL, xR, out float floorY, out float ceilY);
                             if ((floorY <= pos.y + 0.15f && floorY >= targetY - 0.02f && floorY > bestFloorY) ||
                                 (pos.y < floorY && pos.y + Height > ceilY && floorY - pos.y <= 0.65f && floorY > bestFloorY))
                             {
@@ -543,10 +562,11 @@ namespace TerrariaMod.Player
                                 hitFloor = true;
                             }
                         }
-                        else if (GravDir > 0 && !downHeld && CanWalkOnLiquidTile(tx, ty) && pos.y >= -ty - 0.14f)
+                        else if (GravDir > 0 && !downHeld && CanWalkOnLiquidTile(tx, ty))
                         {
-                            float liqY = -ty;
-                            if (liqY <= pos.y + 0.15f && liqY >= targetY - 0.02f && liqY > bestFloorY)
+                            float liqY = -(ty + 1) + _world.Liquid[_world.Index(tx, ty)] / 256f;
+                            float stepAllow = wasGrounded ? 0.60f : 0.15f;
+                            if (liqY <= pos.y + stepAllow && liqY >= targetY - 0.02f && liqY > bestFloorY)
                             {
                                 bestFloorY = liqY;
                                 hitFloor = true;
@@ -602,7 +622,7 @@ namespace TerrariaMod.Player
                     {
                         if (TileRules.IsSolid(_world, tx, ty))
                         {
-                            GetTileVerticalBounds(tx, ty, xL, xR, out float floorY, out float ceilY);
+                            TerrariaPhysics.GetTileVerticalBounds(_world, tx, ty, xL, xR, out float floorY, out float ceilY);
                             bool ceilContact = GravDir < 0
                                 ? (ceilY >= pos.y + Height - 0.15f && targetY + Height >= ceilY - 0.02f && ceilY < bestCeilY)
                                 : (pos.y < floorY - 0.01f && targetY + Height > ceilY + 0.005f && ceilY < bestCeilY);

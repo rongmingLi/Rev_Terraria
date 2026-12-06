@@ -33,6 +33,10 @@ namespace TerrariaMod.Player
         private bool _hasAnkhImmunity;
         private bool _hasSandBoots;
         private bool _hasExtendedRocketBoots;
+        private bool _hasMerfolkShell;
+        private bool _hasShimmerCloak;
+        private bool _hasFloatingTube;
+        private bool _hasUnderwaterLight;
 
         // Combat & sustain accessories
         private bool _hasMeleeAutoReuse;
@@ -66,6 +70,7 @@ namespace TerrariaMod.Player
         public bool HasMeleeAutoReuseGlove => _hasMeleeAutoReuse;
         public bool HasMagmaStone => _hasMagmaStone;
         public bool HasMagiluminescence => _hasMagiluminescence;
+        public bool HasUnderwaterLight => _hasUnderwaterLight && (IsWet || IsInHoney);
         public bool HasMagicQuiver => _hasMagicQuiver;
         public bool HasMoltenQuiver => _hasMoltenQuiver;
         public bool HasRifleScope => _hasRifleScope;
@@ -75,6 +80,7 @@ namespace TerrariaMod.Player
             _hasJumpSandstorm = _hasJumpBlizzard = _hasJumpFart = _hasJumpTsunami = _hasJumpCloud = false;
             _hasEoCShield = _hasTabiDash = _hasNinjaDodge = false;
             _hasWaterWalking = _hasLavaWalking = _hasLavaCharm = _hasObsidianRose = false;
+            _hasMerfolkShell = _hasShimmerCloak = _hasFloatingTube = _hasUnderwaterLight = false;
             _hasFireBlockImmune = _hasAnkhImmunity = _hasSandBoots = _hasExtendedRocketBoots = false;
             _hasMeleeAutoReuse = _hasTitanKnockback = _hasMagmaStone = false;
             _hasPhilosophersStone = _hasNaturesGift = _hasMagicCuffs = false;
@@ -158,12 +164,14 @@ namespace TerrariaMod.Player
                 case ItemID.TerrasparkBoots:
                     _accessoryMoveSpeedBonus += 0.08f;
                     _hasExtendedRocketBoots = true;
+                    goto case ItemID.LavaWaders;
+                case ItemID.LavaWaders:
                     _hasWaterWalking = true;
                     _hasLavaWalking = true;
                     _hasLavaCharm = true;
                     _hasObsidianRose = true;
                     _hasFireBlockImmune = true;
-                    LavaImmuneMax = Mathf.Max(LavaImmuneMax, 7.0f);
+                    LavaImmuneMax += 7f;
                     break;
                 case ItemID.AmphibianBoots:
                     _hasSprintBoots = true;
@@ -183,7 +191,26 @@ namespace TerrariaMod.Player
                     break;
                 case ItemID.LavaCharm:
                     _hasLavaCharm = true;
-                    LavaImmuneMax = Mathf.Max(LavaImmuneMax, 7.0f);
+                    LavaImmuneMax += 7f;
+                    break;
+                case ItemID.MoltenCharm:
+                    _hasLavaCharm = _hasFireBlockImmune = true;
+                    LavaImmuneMax += 7f;
+                    break;
+                case ItemID.NeptunesShell:
+                case ItemID.MoonShell:
+                    _hasMerfolkShell = true;
+                    break;
+                case ItemID.ShimmerCloak:
+                    _hasShimmerCloak = true;
+                    break;
+                case ItemID.FloatingTube:
+                    _hasFloatingTube = true;
+                    break;
+                case ItemID.JellyfishNecklace:
+                case ItemID.JellyfishDivingGear:
+                case ItemID.ArcticDivingGear:
+                    _hasUnderwaterLight = true;
                     break;
                 case ItemID.ObsidianRose:
                     _hasObsidianRose = true;
@@ -268,6 +295,7 @@ namespace TerrariaMod.Player
                     break;
                 case ItemID.CelestialStone:
                 case ItemID.CelestialShell:
+                    if (id == ItemID.CelestialShell) _hasMerfolkShell = true;
                     _hasCelestialStone = true;
                     _accessoryDamageBonus += 0.10f;
                     _accessoryCritBonus += 2;
@@ -420,15 +448,18 @@ namespace TerrariaMod.Player
 
         private bool CanWalkOnLiquidTile(int tx, int ty)
         {
-            if (_world == null || !_world.InBounds(tx, ty)) return false;
+            if (_world == null || !_world.InBounds(tx, ty) || IsLavaSharkMount(ActiveMount)) return false;
             int idx = _world.Index(tx, ty);
             if (_world.Liquid[idx] == 0) return false;
             if (_world.InBounds(tx, ty - 1) && _world.Liquid[_world.Index(tx, ty - 1)] > 0) return false;
 
             byte liqType = _world.LiquidType[idx];
-            if (liqType == 1) // Lava
-                return _hasLavaWalking || HasBuff(BuffID.WaterWalking);
-            return _hasWaterWalking || HasBuff(BuffID.WaterWalking);
+            return liqType switch
+            {
+                LiquidSim.LiquidShimmer => false,
+                LiquidSim.LiquidLava => _hasLavaWalking || HasBuff(BuffID.WaterWalking),
+                _ => _hasWaterWalking || HasBuff(BuffID.WaterWalking)
+            };
         }
 
         private float GetExpandedMoveSpeedMultiplier()
@@ -482,7 +513,7 @@ namespace TerrariaMod.Player
             if (inLava)
                 LavaImmuneRemaining = Mathf.Max(0f, LavaImmuneRemaining - dt);
             else
-                LavaImmuneRemaining = Mathf.Min(LavaImmuneMax, LavaImmuneRemaining + dt * 1.4f);
+                LavaImmuneRemaining = Mathf.Min(LavaImmuneMax, LavaImmuneRemaining + dt * 0.5f);
         }
 
         private void OnPlayerDamagedAccessoryHooks(int rawDamage)

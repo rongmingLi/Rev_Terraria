@@ -52,7 +52,7 @@ namespace TerrariaMod.Player
         {
             bool shell = HasVisualAccessory(ItemID.NeptunesShell, ItemID.MoonShell, ItemID.CelestialShell);
             bool moon = HasVisualAccessory(ItemID.MoonCharm, ItemID.MoonShell, ItemID.CelestialShell);
-            bool fish = HasBuff(BuffID.Merfolk) || (shell && (IsWet || IsInHoney) && !IsInLava);
+            bool fish = HasBuff(BuffID.Merfolk) || (shell && (IsWet || IsInHoney) && !IsInLava && !IsInShimmer);
             bool wolf = !fish && (HasBuff(BuffID.Werewolf) || (moon && _world != null && !_world.DayTime));
             if (IsStoned || (!fish && !wolf)) return;
             int headSlot = fish ? 39 : 38;

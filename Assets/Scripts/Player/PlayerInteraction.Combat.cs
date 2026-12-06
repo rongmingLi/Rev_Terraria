@@ -77,6 +77,7 @@ namespace TerrariaMod.Player
                                  effAnimTicks > effUseTicks && effUseTicks > 0 && (effAnimTicks / effUseTicks) >= 2;
             _useCooldown = isBurstRanged ? animSec : (def.useAmmo > 0 ? useSec : Mathf.Max(useSec, animSec));
             _hitEnemiesThisSwing.Clear();
+            _hitClothierThisSwing = false;
 
             Vector2 aimDir = ((Vector2)wp - _player.Center).normalized;
             if (aimDir.sqrMagnitude < 0.01f) aimDir = new Vector2(_player.Facing, 0f);
@@ -190,7 +191,8 @@ namespace TerrariaMod.Player
                 SoundManager.Play(snd, 0.55f, 0.06f);
 
                 float baseShootSpd = PrefixUtility.GetEffectiveShootSpeed(def, prefix);
-                float velScale = (def.ranged || def.useStyle == 13) ? TerrariaPhysics.VelocityScale : 2.8f;
+                bool thrownExplosive = ProjectileEntity.IsThrownExplosive(def.shoot);
+                float velScale = (def.ranged || def.useStyle == 13 || thrownExplosive) ? TerrariaPhysics.VelocityScale : 2.8f;
                 float speed = (baseShootSpd > 0f ? baseShootSpd : 9f) * velScale;
                 float dmgMult = def.ranged ? _player.GetRangedDamageMultiplier(false) : _player.GetDamageMultiplier(isMagic: def.magic);
                 int totalDmg = Mathf.Max(1, Mathf.RoundToInt(PrefixUtility.GetEffectiveDamage(def, prefix) * dmgMult));
@@ -519,6 +521,9 @@ namespace TerrariaMod.Player
 
             float minX = Mathf.Min(xA, xB);
             float maxX = Mathf.Max(xA, xB);
+            if (!_hitClothierThisSwing)
+                _hitClothierThisSwing = _player.TryHitClothier(Rect.MinMaxRect(minX, minY, maxX, maxY),
+                    PrefixUtility.GetEffectiveDamage(def, prefix));
 
             if (_world != null)
             {
@@ -530,12 +535,32 @@ namespace TerrariaMod.Player
                 {
                     for (int tx = tMinX; tx <= tMaxX; tx++)
                     {
-                        if (_world.InBounds(tx, ty) && _world.IsActive(tx, ty) && TileRules.IsCuttablePlant(_world.GetTileType(tx, ty)))
+                        if (!_world.InBounds(tx, ty) || !_world.IsActive(tx, ty)) continue;
+                        ushort pType = _world.GetTileType(tx, ty);
+                        if (pType == TileID.RollingCactus)
                         {
-                            ushort pType = _world.GetTileType(tx, ty);
+                            float pushDir = WorldMap.TileToWorldX(tx) >= _player.Center.x ? 1f : -1f;
+                            TryTriggerRollingCactus(tx, ty, pushDir);
+                            continue;
+                        }
+                        if (pType == TileID.AntlionLarva)
+                        {
+                            TryTriggerAntlionLarva(tx, ty);
+                            continue;
+                        }
+                        if (TileRules.IsCuttablePlant(pType) || TileFraming.IsVineTile(pType) || pType == TileID.Cobweb)
+                        {
+                            int pIdx = _world.Index(tx, ty);
+                            int dropId = TileRules.GetDropItemForTile(pType, _world.FrameX[pIdx], _world.FrameY[pIdx]);
                             _world.ClearTile(tx, ty);
                             TileFraming.FrameNeighborhood(_world, tx, ty);
                             DustManager.SpawnTileDust(tx, ty, pType, 5);
+                            if (dropId > 0 && _worldCtrl != null)
+                                _worldCtrl.SpawnDrop(dropId, 1, new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty)));
+                            if (pType == TileID.MushroomPlants && _worldCtrl != null && Random.value < 0.025f)
+                                _worldCtrl.SpawnDrop(ItemID.MushroomGrassSeeds, 1, new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty)));
+                            if (TileFraming.IsVineTile(pType))
+                                CascadeCutHangingVinesBelow(tx, ty);
                         }
                     }
                 }

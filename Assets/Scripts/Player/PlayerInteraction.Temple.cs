@@ -1,6 +1,7 @@
 using TerrariaMod.Core;
 using TerrariaMod.ID;
 using TerrariaMod.World;
+using UnityEngine;
 
 namespace TerrariaMod.Player
 {
@@ -17,6 +18,15 @@ namespace TerrariaMod.Player
                     _world.ClearTile(left + dx, top + dy);
             _worldCtrl.NotifyLightingChangedAround(left, top);
             SoundManager.PlayDig(false);
+        }
+
+        private bool TryActivateTempleAltar(int x, int y)
+        {
+            int index = _world.Index(x, y);
+            int left = x - (_world.FrameX[index] / 18) % 3;
+            int top = y - (_world.FrameY[index] / 18) % 2;
+            Vector2 spawn = new Vector2(WorldMap.TileToWorldX(left + 1), -top + 1.5f);
+            return _enemyMgr?.TrySummonTempleGuardian(spawn, _inventory) == true;
         }
     }
 }

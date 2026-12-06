@@ -92,6 +92,7 @@ namespace TerrariaMod.Player
         public static bool IsTimeLeftDoesNotDecreaseBuff(int buffType)
         {
             if (buffType <= 0) return false;
+            if (buffType == BuffID.Bewitched) return true;
             if (PersistentSummonAndPetBuffs.Contains(buffType)) return true;
             if (GameDataRegistry.IsInitialized)
             {

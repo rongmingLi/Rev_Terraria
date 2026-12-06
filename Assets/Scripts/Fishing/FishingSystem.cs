@@ -126,7 +126,7 @@ namespace TerrariaMod.Fishing
 
         // Global progression flags for fishing rules
         public static bool UnlockedSlimeRedSpawn;
-        public static bool DownedBoss3 = true;
+        public static bool DownedBoss3;
         public static bool HardMode;
         public static bool CombatBookUsed;
         public static int CurrentAnglerQuestFish = -1;
@@ -588,8 +588,8 @@ namespace TerrariaMod.Fishing
             ctx.World = world;
             ctx.Player = player;
             ctx.Fisher = fisher;
-            ctx.HardMode = HardMode;
-            ctx.DownedBoss3 = DownedBoss3;
+            ctx.HardMode = world?.HardMode ?? HardMode;
+            ctx.DownedBoss3 = world?.DownedSkeletron ?? DownedBoss3;
             bool bloodActive = IsBloodMoonFlagActive();
             ctx.IsBloodMoon = bloodActive && (world == null || !world.DayTime);
 

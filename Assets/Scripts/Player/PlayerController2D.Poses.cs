@@ -37,6 +37,13 @@ namespace TerrariaMod.Player
         {
             if (_world == null || IsDead || IsStoned || !_world.InBounds(tx, ty) || !_world.IsActive(tx, ty)) return false;
             ushort tileType = _world.GetTileType(tx, ty);
+            if (tileType == TileID.BewitchingTable)
+            {
+                if ((Center - new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty))).sqrMagnitude > 25f)
+                    return false;
+                AddBuff(BuffID.Bewitched, 2f);
+                return true;
+            }
             if (!IsRestFurniture(tileType)) return false;
             if (!TryResolveFurnitureTarget(_world, tx, ty, out Vector2 feet, out int direction,
                 out Vector2Int origin, out Vector2 sleepOffset)) return false;

@@ -54,6 +54,7 @@ namespace TerrariaMod.Player
         private readonly List<HitTileEntry> _hitTiles = new List<HitTileEntry>(16);
         private readonly Stack<SpriteRenderer> _crackPool = new Stack<SpriteRenderer>(16);
         private readonly HashSet<int> _hitEnemiesThisSwing = new HashSet<int>();
+        private bool _hitClothierThisSwing;
         private Sprite[,] _crackSprites;
         private readonly RuntimeSpriteCache _crackSpriteCache = new RuntimeSpriteCache();
         private Transform _crackRoot;
@@ -301,6 +302,7 @@ namespace TerrariaMod.Player
                             float animSec = animTicks / 60f;
                             int toolStyle = holdDef.useStyle > 0 ? holdDef.useStyle : 1;
                             _hitEnemiesThisSwing.Clear();
+                            _hitClothierThisSwing = false;
                             // Native ItemCheck_StartActualUse (@ 0x13df8d0) & useTurn: face cursor at swing start unless walking with useTurn
                             float moveX = TerrariaInput.HorizontalAxisRaw();
                             if (startingFresh || !holdDef.useTurn || Mathf.Abs(moveX) <= 0.05f)
@@ -330,6 +332,16 @@ namespace TerrariaMod.Player
                 bool allowContinuousHold = CanItemHoldReuse(def);
                 if (_primaryConsumedThisPress && !allowContinuousHold)
                     return;
+
+                if (IsLiquidTool(def.id))
+                {
+                    if (IsHoverInRange)
+                    {
+                        _primaryConsumedThisPress = true;
+                        PerformActionAt(HoveredTileX, HoveredTileY);
+                    }
+                    return;
+                }
 
                 if (PlayerController2D.IsGrappleItem(def.id))
                 {
@@ -417,13 +429,14 @@ namespace TerrariaMod.Player
                 if (Mathf.Abs(dx) > 0.25f)
                     _player.SetFacing(dx > 0f ? 1 : -1);
                 _hitEnemiesThisSwing.Clear();
+                _hitClothierThisSwing = false;
                 Vector2 targetWorld = new Vector2(WorldMap.TileToWorldX(tx), WorldMap.TileToWorldY(ty));
                 _player.TriggerSwing(animSec, effectiveStyle, ComputeAimAngleDeg(targetWorld));
                 if (effectiveStyle == 1)
                     SoundManager.PlaySwing();
             }
 
-            if (TryUseWiringTool(def, tx, ty))
+            if (TryUseLiquidTool(def.id, tx, ty) || TryUseWiringTool(def, tx, ty))
                 return;
 
             bool wantPlace = touchModeOverride == InteractionToolMode.Place ||

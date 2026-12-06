@@ -245,6 +245,11 @@ namespace TerrariaMod.Player
                     _grapplePos += step;
                     int tx = WorldMap.WorldToTileX(_grapplePos.x);
                     int ty = WorldMap.WorldToTileY(_grapplePos.y);
+                    if (DungeonHabitat.TryBreakCrackedBrick(_world, tx, ty))
+                    {
+                        _grappleState = 3;
+                        break;
+                    }
                     if (CanTileBeLatchedOnTo(tx, ty))
                     {
                         _grappleState = 2;

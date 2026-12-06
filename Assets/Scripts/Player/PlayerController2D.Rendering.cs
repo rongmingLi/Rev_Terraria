@@ -9,11 +9,16 @@ using TerrariaMod.UI;
 using TerrariaMod.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 
 namespace TerrariaMod.Player
 {
     public partial class PlayerController2D
     {
+        private const int CharacterSortOrder = 16;
+        private const int SubmergedCharacterSortOrder = -1;
+        private const int LavaCharacterSortOrder = -3;
+        private SortingGroup _characterSortingGroup;
 
         private void BuildCharacterVisuals()
         {
@@ -24,8 +29,8 @@ namespace TerrariaMod.Player
             _visualRoot.localPosition = Vector3.zero;
 
             // Keep enemies behind the whole character, while preserving body-part order inside it.
-            var sortingGroup = _visualRoot.gameObject.AddComponent<UnityEngine.Rendering.SortingGroup>();
-            sortingGroup.sortingOrder = 16;
+            _characterSortingGroup = _visualRoot.gameObject.AddComponent<SortingGroup>();
+            _characterSortingGroup.sortingOrder = CharacterSortOrder;
 
             _riderRoot = new GameObject("RiderRoot").transform;
             _riderRoot.SetParent(_visualRoot, false);
@@ -207,8 +212,15 @@ namespace TerrariaMod.Player
                         Mathf.Lerp(bounds.min.y, bounds.max.y, grip.y), 0f);
                 }
             }
-            _heldItemSr.enabled = _heldItemSr.sprite != null && (def == null || !def.noUseGraphic) &&
+            _heldItemSr.enabled = _heldItemSr.sprite != null && !ShouldHideHeldItem(def) &&
                 (_swingTimer > 0f || holdFront || holdUp);
+        }
+
+        private bool ShouldHideHeldItem(ItemDefinition definition)
+        {
+            // The active slot can change before the use animation finishes.
+            return definition?.noUseGraphic == true ||
+                (IsSwinging && _inventory?.GetItemDef(_swingItemId)?.noUseGraphic == true);
         }
 
         private static Vector2 HeldItemGripPoint(ItemDefinition def, bool holdFront)

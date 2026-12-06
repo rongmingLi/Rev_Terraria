@@ -30,6 +30,7 @@ namespace TerrariaMod.Player
                 }
             }
             if (HasBuff(BuffID.Ironskin)) def += 8;
+            if (HasBuff(BuffID.CatBast)) def += 5;
             if (HasBuff(BuffID.WellFed3)) def += 4;
             else if (HasBuff(BuffID.WellFed2)) def += 3;
             else if (HasBuff(BuffID.WellFed)) def += 2;
@@ -253,15 +254,16 @@ namespace TerrariaMod.Player
                     RemoveBuffAt(i);
             Breath = BreathMax;
             PotionDelay = 0f;
-            _breathAccum = 0f;
-            _drownTickTimer = 0f;
+            _breathTicks = 0;
+            _lavaCooldown = 0f;
             _debuffDotAccum = 0f;
             _immuneTimer = 0f;
+            _dungeonSpikeCooldown = 0f;
         }
 
         public static bool IsBuffNoTimeDisplay(int buffType)
         {
-            if (buffType == BuffID.Campfire || IsTimeLeftDoesNotDecreaseBuff(buffType)) return true;
+            if (buffType == BuffID.Campfire || buffType == BuffID.CatBast || IsTimeLeftDoesNotDecreaseBuff(buffType)) return true;
             if (GameDataRegistry.IsInitialized)
             {
                 var def = GameDataRegistry.Buffs.GetById(buffType);
@@ -323,19 +325,21 @@ namespace TerrariaMod.Player
                 int minY = Mathf.Max(0, pty - 30);
                 int maxY = Mathf.Min(_world.Height - 1, pty + 30);
                 bool nearCampfire = false;
-                for (int x = minX; x <= maxX && !nearCampfire; x++)
+                bool nearCatBast = false;
+                for (int x = minX; x <= maxX && !(nearCampfire && nearCatBast); x++)
                 {
                     for (int y = minY; y <= maxY; y++)
                     {
-                        if (_world.IsActive(x, y) && _world.GetTileType(x, y) == TileID.Campfire)
-                        {
-                            nearCampfire = true;
-                            break;
-                        }
+                        if (!_world.IsActive(x, y)) continue;
+                        ushort t = _world.GetTileType(x, y);
+                        if (t == TileID.Campfire) nearCampfire = true;
+                        else if (t == TileID.CatBast) nearCatBast = true;
                     }
                 }
                 if (nearCampfire)
                     AddBuff(BuffID.Campfire, 2.0f);
+                if (nearCatBast)
+                    AddBuff(BuffID.CatBast, 2.0f);
             }
 
             if (PotionDelay > 0f)
@@ -354,20 +358,24 @@ namespace TerrariaMod.Player
             }
         }
 
-        public bool HurtPlayer(int rawDamage, float knockbackX, float knockbackY, PlayerDeathReason? deathReason = null)
+        public bool HurtPlayer(int rawDamage, float knockbackX, float knockbackY, PlayerDeathReason? deathReason = null,
+            bool fromDungeonSpikes = false)
         {
-            if (IsInvincible || IsDead || _immuneTimer > 0f || rawDamage <= 0) return false;
+            bool fromLava = deathReason?.Kind == DeathCauseKind.Lava;
+            ref float hitCooldown = ref (fromLava ? ref _lavaCooldown :
+                ref (fromDungeonSpikes ? ref _dungeonSpikeCooldown : ref _immuneTimer));
+            if (IsInvincible || IsDead || HasBuff(BuffID.Shimmer) || hitCooldown > 0f || rawDamage <= 0) return false;
 
             if (_hasNinjaDodge && UnityEngine.Random.value < 0.10f)
             {
-                _immuneTimer = 0.8f;
+                hitCooldown = 0.8f;
                 DustManager.SpawnColorBurst(Center, new Color(0.25f, 0.25f, 0.35f, 0.9f), 10, 5f);
                 return false;
             }
 
             int defense = GetDefense();
             int dmg = Mathf.Max(1, rawDamage - Mathf.CeilToInt(defense * 0.5f));
-            _immuneTimer = _hasCrossNecklace ? 1.33f : 0.67f; // 80 vs 40 vanilla ticks
+            hitCooldown = _hasCrossNecklace ? 1.33f : 0.67f; // 80 vs 40 vanilla ticks
             BlinkOnHurt();
             ExitFurnitureAndRopePose();
             _regenDelayTimer = 5f;
@@ -427,6 +435,8 @@ namespace TerrariaMod.Player
                 _saveData.StatLife = Mathf.Max(100, _saveData.StatLifeMax);
             Breath = BreathMax;
             _immuneTimer = 1.0f;
+            _lavaCooldown = _immuneTimer;
+            _breathTicks = 0;
             TeleportToSpawn();
             if (_visualRoot != null)
                 _visualRoot.gameObject.SetActive(true);
@@ -602,11 +612,21 @@ namespace TerrariaMod.Player
                     _hasSprintBoots = true;
                     _hasRocketBoots = true;
                 }
-                else if (id == ItemID.Flipper)
+                else if (id is ItemID.Flipper or ItemID.FrogFlipper or ItemID.FrogGear)
+                {
                     _hasFlipper = true;
-                else if (id == ItemID.DivingHelmet)
+                    if (id != ItemID.Flipper)
+                    {
+                        _hasFrogLeg = true;
+                        _extraFallTiles += TerrariaPhysics.PlayerFrogLegExtraFall;
+                    }
+                }
+                else if (id is ItemID.DivingHelmet or ItemID.DivingGear or ItemID.JellyfishDivingGear or ItemID.ArcticDivingGear)
+                {
                     _hasDivingHelmet = true;
-                else if (id == ItemID.FrogLeg)
+                    if (id != ItemID.DivingHelmet) _hasFlipper = true;
+                }
+                else if (id is ItemID.FrogLeg or ItemID.FrogWebbing)
                 {
                     _hasFrogLeg = true;
                     _extraFallTiles += TerrariaPhysics.PlayerFrogLegExtraFall;
